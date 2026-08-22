@@ -23,6 +23,86 @@
       "type": "array",
       "uniqueItems": true
     },
+    "deadline_rules": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "authority_source_refs": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "boundary_inclusive": {
+            "type": "boolean"
+          },
+          "counting_mode": {
+            "enum": [
+              "CALENDAR_DAYS",
+              "BUSINESS_DAYS"
+            ]
+          },
+          "duration_days": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "effective_from": {
+            "format": "date",
+            "type": "string"
+          },
+          "effective_to": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "holiday_calendar_required": {
+            "type": "boolean"
+          },
+          "jurisdiction": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "rule_claim_ref": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "rule_version": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "start_offset_days": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "timezone": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule_claim_ref",
+          "rule_version",
+          "jurisdiction",
+          "effective_from",
+          "effective_to",
+          "duration_days",
+          "counting_mode",
+          "start_offset_days",
+          "boundary_inclusive",
+          "timezone",
+          "holiday_calendar_required",
+          "authority_source_refs"
+        ],
+        "type": "object"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
     "historical_claim_refs": {
       "items": {
         "minLength": 1,
@@ -30,6 +110,10 @@
       },
       "type": "array",
       "uniqueItems": true
+    },
+    "holiday_calendar_version": {
+      "minLength": 1,
+      "type": "string"
     },
     "jurisdiction": {
       "minLength": 1,
@@ -49,6 +133,10 @@
     },
     "provider_receipt_hash": {
       "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "provider_version": {
+      "minLength": 1,
       "type": "string"
     },
     "query_hash": {
@@ -79,6 +167,8 @@
     "schema_version",
     "snapshot_id",
     "provider_id",
+    "provider_version",
+    "holiday_calendar_version",
     "as_of",
     "jurisdiction",
     "query_hash",
@@ -87,6 +177,7 @@
     "current_claim_refs",
     "historical_claim_refs",
     "source_hashes",
+    "deadline_rules",
     "open_gaps",
     "snapshot_hash"
   ],

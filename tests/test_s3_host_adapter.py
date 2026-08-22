@@ -264,6 +264,7 @@ class S3HostAdapterTests(unittest.TestCase):
     def test_exact_role_ticket_and_successful_evidence_triangle(self) -> None:
         dispatch = self.prepare()
         self.assertEqual(dispatch["ticket"]["role_id"], "case-conductor")
+        self.assertIsNone(dispatch["ticket"]["knowledge_provider_handle"])
         self.assertNotIn("runtime_identity", dispatch["ticket"])
         node_result = result(self.store, self.node)
         accepted = self.importer.accept(success_bundle(self.store, dispatch, node_result, "child-session-A"), node_result)
@@ -272,6 +273,21 @@ class S3HostAdapterTests(unittest.TestCase):
         receipt = accepted["receipt"]
         self.assertEqual(receipt["issued_by"], "LegalHarnessHostBroker")
         self.assertEqual(len(receipt["host_event_hashes"]), 4)
+
+    def test_ticket_binds_latest_core_accepted_knowledge_snapshot(self) -> None:
+        snapshot = {"schema_version": "1.0", "snapshot_id": "knowledge-ticket-fixture"}
+        artifact_hash = self.store.cas.put_bytes(
+            json.dumps(snapshot, sort_keys=True, separators=(",", ":")).encode("utf-8"),
+        )["sha256"]
+        self.store.record_provider_receipt(
+            task_id="knowledge-ticket", matter_id="matter-1", operation="KNOWLEDGE_QUERY",
+            input_hash="1" * 64, artifact_hash=artifact_hash, outcome="PASS", receipt=snapshot,
+        )
+        dispatch = self.prepare()
+        handle = f"cas://{artifact_hash}"
+        self.assertEqual(dispatch["ticket"]["knowledge_provider_handle"], handle)
+        self.assertIn(handle, dispatch["ticket"]["input_refs"])
+        self.assertIn(handle, dispatch["leaf_policy"]["readable_refs"])
 
     def test_signature_role_ticket_result_and_session_tampering_are_rejected(self) -> None:
         cases = ("signature", "role", "ticket", "result", "session", "lease")

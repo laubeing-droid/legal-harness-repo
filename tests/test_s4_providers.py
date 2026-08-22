@@ -1,19 +1,25 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
+import hmac
 import json
+import os
 import sqlite3
 import sys
 import tempfile
 import unittest
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools/workflow-tools"))
 
 from harness.application_service import ApplicationService  # noqa: E402
-from harness.matter_store import MatterConflictError, MatterStore, StoreCorruptionError, _hash  # noqa: E402
+from harness.matter_store import MatterConflictError, MatterStore, StoreCorruptionError, _canonical, _hash  # noqa: E402
+from harness.public_entry import service as public_service  # noqa: E402
 from harness.providers import (  # noqa: E402
     CalculationProvider,
     KnowledgeSnapshotService,
@@ -36,10 +42,14 @@ class SyntheticExtractor:
 
 class SyntheticKnowledgeProvider:
     provider_id = "synthetic-knowledge-contract-test"
+    provider_version = "synthetic-v1"
+    holiday_calendar_version = "synthetic-calendar-v1"
 
     def fetch(self, query: dict[str, object]) -> dict[str, object]:
         return {
             "schema_version": "1.0", "provider_id": self.provider_id,
+            "provider_version": self.provider_version,
+            "holiday_calendar_version": self.holiday_calendar_version,
             "receipt": {"query": query["query"], "nonce": "contract-test"},
             "claims": [
                 self._claim("claim://current", "CURRENT", "fujian", "2020-01-01", None, True, "1"),
@@ -59,10 +69,28 @@ class SyntheticKnowledgeProvider:
             "claim_ref": reference, "source_hash": digit * 64, "status": status,
             "jurisdiction": jurisdiction, "effective_from": effective_from,
             "effective_to": effective_to, "privacy_passed": privacy_passed,
+            "deadline_rule": ({
+                "rule_claim_ref": reference, "rule_version": "deadline-synthetic-v1",
+                "jurisdiction": jurisdiction, "effective_from": effective_from,
+                "effective_to": effective_to, "duration_days": 15,
+                "counting_mode": "CALENDAR_DAYS", "start_offset_days": 1,
+                "boundary_inclusive": True, "timezone": "Asia/Shanghai",
+                "holiday_calendar_required": False,
+                "authority_source_refs": [f"cas://{digit * 64}"],
+            } if reference == "claim://current" else None),
         }
 
     def verify(self, response: dict[str, object]) -> bool:
         return response.get("receipt") == {"query": "诉讼期限", "nonce": "contract-test"}
+
+
+class SyntheticHolidayCalendar:
+    provider_id = "synthetic-holiday-calendar"
+    holiday_calendar_version = "synthetic-calendar-v1"
+
+    def is_business_day(self, value: object) -> bool:
+        day = value.date()  # type: ignore[attr-defined]
+        return day.weekday() < 5 and day.isoformat() != "2026-08-31"
 
 
 class S4ProviderTests(unittest.TestCase):
@@ -73,6 +101,25 @@ class S4ProviderTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.temporary.cleanup()
+
+    def bind_procedural_event(
+        self, matter_id: str, *, served_at: str = "2026-08-22T10:00:00+08:00",
+    ) -> str:
+        event = {
+            "schema_version": "1.0", "event_id": f"served-{matter_id}",
+            "event_type": "SERVICE", "occurred_at": served_at, "served_at": served_at,
+            "source_refs": ["cas://" + "a" * 64], "open_gaps": [],
+        }
+        event_ref = f"cas://{self.store.cas.put_bytes(_canonical(event))['sha256']}"
+        profile = {
+            "schema_version": "1.0", "matter_id": matter_id, "title": "synthetic matter",
+            "client_objectives": ["synthetic test"], "party_refs": [],
+            "representation_profile_ref": None, "procedural_context_ref": None,
+            "procedural_event_refs": [event_ref], "open_gaps": [],
+        }
+        profile_ref = f"cas://{self.store.cas.put_bytes(_canonical(profile))['sha256']}"
+        self.store.create_matter(matter_id, profile_ref)
+        return event_ref
 
     def test_material_manifest_accounts_pages_and_marks_low_ocr_unusable(self) -> None:
         materials_root = self.root / "materials"
@@ -225,6 +272,7 @@ class S4ProviderTests(unittest.TestCase):
 
     def test_deadline_requires_current_claim_and_blocks_missing_business_calendar(self) -> None:
         hub = ProviderHub(self.store, knowledge_provider=SyntheticKnowledgeProvider())
+        event_ref = self.bind_procedural_event("matter-1")
         knowledge = hub.execute(
             task_id="knowledge-1", matter_id="matter-1", operation="KNOWLEDGE_QUERY",
             input_value={
@@ -234,19 +282,24 @@ class S4ProviderTests(unittest.TestCase):
         )
         base = {
             "schema_version": "1.0", "rule_claim_ref": "claim://current",
-            "knowledge_snapshot_ref": knowledge["artifact_ref"], "trigger_event_ref": "event://served",
-            "trigger_at": "2026-08-22T10:00:00+08:00", "timezone": "Asia/Shanghai",
-            "counting_mode": "CALENDAR_DAYS", "duration_days": 15, "start_offset_days": 1,
+            "knowledge_snapshot_ref": knowledge["artifact_ref"], "trigger_event_ref": event_ref,
         }
-        receipt = StatutoryDeadlineService(self.store).calculate(base)
+        receipt = hub.execute(
+            task_id="deadline-1", matter_id="matter-1",
+            operation="CALCULATE_STATUTORY_DEADLINE", input_value=base,
+        )["receipt"]
         self.assertTrue(receipt["starts_at"].startswith("2026-08-23T00:00:00"))
         self.assertTrue(receipt["expires_at"].startswith("2026-09-06T23:59:59"))
+        self.assertEqual(receipt["rule_version"], "deadline-synthetic-v1")
+        self.assertEqual(receipt["event_time_field"], "served_at")
+        for injected in (
+            {"duration_days": 99}, {"start_offset_days": 0}, {"counting_mode": "BUSINESS_DAYS"},
+            {"timezone": "Mars/Olympus"}, {"trigger_at": "2030-01-01T00:00:00+08:00"},
+        ):
+            with self.subTest(injected=injected), self.assertRaisesRegex(ValueError, "fields_not_closed"):
+                hub.deadlines.calculate(base | injected, matter_id="matter-1")
         with self.assertRaisesRegex(ProviderClosedBlock, "not_current"):
-            StatutoryDeadlineService(self.store).calculate(base | {"rule_claim_ref": "claim://history"})
-        with self.assertRaisesRegex(ProviderClosedBlock, "holiday_calendar"):
-            StatutoryDeadlineService(self.store).calculate(base | {"counting_mode": "BUSINESS_DAYS"})
-        with self.assertRaisesRegex(ValueError, "timezone_invalid"):
-            StatutoryDeadlineService(self.store).calculate(base | {"timezone": "Mars/Olympus"})
+            hub.deadlines.calculate(base | {"rule_claim_ref": "claim://history"}, matter_id="matter-1")
         fake_without_hash = {
             key: value for key, value in knowledge["receipt"].items() if key != "snapshot_hash"
         }
@@ -254,7 +307,136 @@ class S4ProviderTests(unittest.TestCase):
         fake = fake_without_hash | {"snapshot_hash": _hash(fake_without_hash)}
         fake_hash = self.store.cas.put_bytes(json.dumps(fake, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8"))["sha256"]
         with self.assertRaisesRegex(ProviderClosedBlock, "not_accepted_by_core"):
-            StatutoryDeadlineService(self.store).calculate(base | {"knowledge_snapshot_ref": f"cas://{fake_hash}"})
+            hub.deadlines.calculate(
+                base | {"knowledge_snapshot_ref": f"cas://{fake_hash}"}, matter_id="matter-1",
+            )
+
+        other_event = self.bind_procedural_event("matter-2")
+        with self.assertRaisesRegex(ProviderClosedBlock, "event_matter_mismatch"):
+            hub.deadlines.calculate(base | {"trigger_event_ref": other_event}, matter_id="matter-1")
+
+    def test_deadline_replays_leap_boundary_and_signed_calendar_rules(self) -> None:
+        cases = (
+            ("leap", "2028-02-28T10:00:00+08:00", {
+                "duration_days": 3, "start_offset_days": 0, "boundary_inclusive": True,
+            }, "2028-03-01T23:59:59"),
+            ("exclusive", "2026-01-31T10:00:00+08:00", {
+                "duration_days": 1, "start_offset_days": 0, "boundary_inclusive": False,
+            }, "2026-02-01T23:59:59"),
+            ("business", "2026-08-28T10:00:00+08:00", {
+                "duration_days": 1, "start_offset_days": 1, "boundary_inclusive": True,
+                "counting_mode": "BUSINESS_DAYS", "holiday_calendar_required": True,
+            }, "2026-09-01T23:59:59"),
+        )
+        for name, served_at, changes, expected in cases:
+            with self.subTest(case=name):
+                provider = SyntheticKnowledgeProvider()
+                original_fetch = provider.fetch
+
+                def fetch(query: dict[str, object]) -> dict[str, object]:
+                    response = original_fetch(query)
+                    response["claims"][0]["deadline_rule"].update(changes)  # type: ignore[index,union-attr]
+                    return response
+
+                provider.fetch = fetch  # type: ignore[method-assign]
+                hub = ProviderHub(
+                    self.store, knowledge_provider=provider,
+                    holiday_calendar=SyntheticHolidayCalendar(),
+                )
+                matter_id = f"deadline-{name}"
+                event_ref = self.bind_procedural_event(matter_id, served_at=served_at)
+                snapshot = hub.execute(
+                    task_id=f"knowledge-{name}", matter_id=matter_id, operation="KNOWLEDGE_QUERY",
+                    input_value={
+                        "schema_version": "1.0", "query": "诉讼期限",
+                        "as_of": "2026-08-22T12:00:00+08:00", "jurisdiction": "fujian",
+                        "include_historical": False,
+                    },
+                )
+                result = hub.execute(
+                    task_id=f"deadline-{name}", matter_id=matter_id,
+                    operation="CALCULATE_STATUTORY_DEADLINE", input_value={
+                        "schema_version": "1.0", "rule_claim_ref": "claim://current",
+                        "knowledge_snapshot_ref": snapshot["artifact_ref"],
+                        "trigger_event_ref": event_ref,
+                    },
+                )
+                self.assertEqual(result["status"], "PASS", result)
+                self.assertTrue(result["receipt"]["expires_at"].startswith(expected))
+
+    def test_public_entry_reads_signed_local_snapshot_without_network(self) -> None:
+        snapshot_root = self.root / "knowledge"
+        snapshot_root.mkdir()
+        key_path = self.root / "knowledge.verify.key"
+        key = b"local-snapshot-test-key-material-32"
+        key_path.write_bytes(key)
+        provider = SyntheticKnowledgeProvider()
+        response = provider.fetch({"query": "诉讼期限"})
+        unsigned = {
+            "schema_version": "1.0", "provider_id": "local-signed-snapshot",
+            "provider_version": provider.provider_version,
+            "generated_at": (datetime.now(UTC) - timedelta(days=1)).isoformat(),
+            "expires_at": (datetime.now(UTC) + timedelta(days=1)).isoformat(),
+            "jurisdiction": "fujian",
+            "holiday_calendar": {
+                "version": provider.holiday_calendar_version, "timezone": "Asia/Shanghai",
+                "valid_from": "2026-01-01", "valid_to": "2026-12-31",
+                "holiday_dates": [], "working_weekend_dates": [],
+            },
+            "claims": response["claims"],
+        }
+        bundle = unsigned | {
+            "signature": hmac.new(key, _canonical(unsigned), hashlib.sha256).hexdigest(),
+        }
+        (snapshot_root / "snapshot.json").write_bytes(_canonical(bundle))
+        state = self.root / "public-local-state"
+        with patch.dict(os.environ, {
+            "LH_LEGAL_STATE_ROOT": str(state),
+            "LH_KNOWLEDGE_PROVIDER_ROOT": str(snapshot_root),
+            "LH_KNOWLEDGE_PROVIDER_VERIFY_KEY": str(key_path),
+        }, clear=False):
+            application = public_service()
+            query = {
+                "schema_version": "1.0", "query": "诉讼期限",
+                "as_of": "2026-08-22T00:00:00+08:00",
+                "jurisdiction": "fujian", "include_historical": False,
+            }
+            input_ref = f"cas://{application.store.cas.put_bytes(_canonical(query))['sha256']}"
+            result = application.start({
+                "schema_version": "1.0", "task_id": "local-query", "matter_id": "matter-local",
+                "task_type": "tool", "work_mode": "FAST_DELIVERY", "output_type": "tool_artifact",
+                "interaction_mode": "GUIDED", "objective": "local query", "matter_profile_ref": None,
+                "materials_manifest_ref": None, "target_scope": None, "base_artifact_ref": None,
+                "resume_run_id": None, "parent_output_contract_ref": None,
+                "document_contract_ref": None, "benchmark_execution_ref": None,
+                "deadline_at": None, "delivery_reserve_minutes": None,
+                "tool_operation": "KNOWLEDGE_QUERY", "tool_input_ref": input_ref,
+            })
+        self.assertEqual(result["status"], "PASS", result)
+        self.assertEqual(result["provider_runtime"], {
+            "mode": "LOCAL_SIGNED_SNAPSHOT", "mock": False, "external_service": False,
+        })
+        bundle["signature"] = "0" * 64
+        (snapshot_root / "snapshot.json").write_bytes(_canonical(bundle))
+        with patch.dict(os.environ, {
+            "LH_LEGAL_STATE_ROOT": str(self.root / "public-bad-signature-state"),
+            "LH_KNOWLEDGE_PROVIDER_ROOT": str(snapshot_root),
+            "LH_KNOWLEDGE_PROVIDER_VERIFY_KEY": str(key_path),
+        }, clear=False):
+            blocked_application = public_service()
+            blocked_input_ref = f"cas://{blocked_application.store.cas.put_bytes(_canonical(query))['sha256']}"
+            blocked = blocked_application.start({
+                "schema_version": "1.0", "task_id": "bad-signature-query", "matter_id": "matter-local",
+                "task_type": "tool", "work_mode": "FAST_DELIVERY", "output_type": "tool_artifact",
+                "interaction_mode": "GUIDED", "objective": "local query", "matter_profile_ref": None,
+                "materials_manifest_ref": None, "target_scope": None, "base_artifact_ref": None,
+                "resume_run_id": None, "parent_output_contract_ref": None,
+                "document_contract_ref": None, "benchmark_execution_ref": None,
+                "deadline_at": None, "delivery_reserve_minutes": None,
+                "tool_operation": "KNOWLEDGE_QUERY", "tool_input_ref": blocked_input_ref,
+            })
+        self.assertEqual(blocked["status"], "CLOSED_BLOCK")
+        self.assertEqual(blocked["receipt"]["reason"], "knowledge_snapshot_signature_invalid")
 
     def test_legal_request_only_consumes_complete_core_accepted_material_manifest(self) -> None:
         materials_root = self.root / "legal-materials"

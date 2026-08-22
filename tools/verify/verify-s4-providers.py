@@ -19,9 +19,9 @@ from harness.application_service import ApplicationService  # noqa: E402
 REQUIRED_SCHEMA_FIELDS = {
     "materials-manifest.schema.json": {"source_hashes", "expected_count", "accounted_count", "usable_count", "unusable_count", "coverage_complete", "open_gaps", "manifest_hash"},
     "material-segment.schema.json": {"source_hash", "page_number", "extraction_method", "provider_id", "ocr_confidence", "usable", "open_gaps"},
-    "knowledge-snapshot.schema.json": {"query_hash", "provider_receipt_hash", "current_claim_refs", "historical_claim_refs", "source_hashes", "snapshot_hash"},
+    "knowledge-snapshot.schema.json": {"provider_version", "holiday_calendar_version", "query_hash", "provider_receipt_hash", "current_claim_refs", "historical_claim_refs", "source_hashes", "deadline_rules", "snapshot_hash"},
     "calculation-receipt.schema.json": {"formula", "inputs", "rounding", "amount_minor_units", "source_refs", "result_hash"},
-    "statutory-deadline-receipt.schema.json": {"rule_claim_ref", "knowledge_snapshot_ref", "trigger_at", "counting_mode", "duration_days", "start_offset_days", "calculation_hash"},
+    "statutory-deadline-receipt.schema.json": {"rule_claim_ref", "rule_version", "knowledge_snapshot_ref", "trigger_event_ref", "trigger_at", "event_time_field", "counting_mode", "duration_days", "start_offset_days", "boundary_inclusive", "holiday_calendar_version", "calculation_steps", "calculation_hash"},
     "provider-block-receipt.schema.json": {"operation", "reason", "input_hash", "open_gaps"},
 }
 
@@ -89,7 +89,7 @@ def main() -> int:
         for error in errors:
             print(f"[FAIL] {error}")
         return 1
-    print("[PASS] S4 material/knowledge/calculation/deadline providers; external knowledge remains CLOSED_BLOCK")
+    print("[PASS] S4 material/knowledge/calculation/deadline providers; unconfigured external knowledge remains CLOSED_BLOCK")
     return 0
 
 

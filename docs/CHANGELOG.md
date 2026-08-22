@@ -4,12 +4,20 @@
 
 - 当前事实入口：本文件。
 - 当前生产状态：`BLOCKED / releaseable=false / activation_performed=false`。
-- 当前代码状态：原 S0-S10 “离线门禁闭合”结论已被 2026-08-23 独立审计撤回；R1-R2 已完成，R3-R7 仍待逐波修复，真实宿主、业务验收、安装和激活均未执行。
+- 当前代码状态：原 S0-S10 “离线门禁闭合”结论已被 2026-08-23 独立审计撤回；R1-R2 已完成，R3 本地实现已完成但真实 provider 验收未完成，R4-R7 仍待逐波修复；真实宿主、业务验收、安装和激活均未执行。
 - 唯一公共入口：`/legal-harness:legal-harness`，机械入口为 `tools/workflow-tools/harness/public_entry.py`。
 - WorkBuddy 暴露面：1 Command / 5 Agents / 0 Skills；内部模块不作为公共路由。
 - 运行模式：`FULL_CASE`、`TARGETED_ISSUE`、`FAST_DELIVERY`、`RECOVER_RUN`。
 - 当前权威：合同目录、五份 RoleContract、MatterStore/CAS、静态生产门禁注册表、外置签封激活 ledger、当前 readiness 和 exact package allowlist。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
+
+## 2026-08-23 — R3 本地 KnowledgeProvider 与法定期限规则绑定（PARTIAL）
+
+- F04：期限工具输入缩减为 `rule_claim_ref / knowledge_snapshot_ref / trigger_event_ref`；天数、计日口径、起算偏移、边界包含性和时区全部来自 Core 已接受的当前规则快照，起算时间只从同 matter 的 `procedural-event` CAS 中读取。跨 matter 事件、调用方夹带参数、非当前规则、未接受快照和未知事件时间均关闭阻断。
+- F06 本地实现：公共入口从 `LH_KNOWLEDGE_PROVIDER_ROOT/snapshot.json` 与 `LH_KNOWLEDGE_PROVIDER_VERIFY_KEY` 装配同一个只读本地知识/节假日 provider；固定快照绑定 provider/version/有效期/辖区/规则/日历并验 HMAC，坏签名、过期、异辖区和未知效力状态关闭阻断。NodeTicket 固定绑定同 matter 最新 Core-accepted knowledge CAS handle。
+- 回归先行证据：首轮最小回归分别以 `deadline_input_fields_not_closed` 和公共入口返回 `external_knowledge_provider_unavailable` 复现 F04/F06；修复后 `python -B -m unittest tests.test_s1_contracts tests.test_s2_public_entry tests.test_s3_host_adapter tests.test_s4_providers tests.test_runtime_environment -v` 退出 0，48 tests 全部通过。期限算法 fixture 覆盖闰日、月末/排他边界、周末与节假日顺延；本地文件协议测试明确 `mock=false / external_service=false`，但其中法律内容仍是 synthetic fixture。
+- 验证证据：`python -B tools/verify/affected_checks.py ...` 退出 0，101 targeted tests；`powershell -NoProfile -ExecutionPolicy Bypass -File .\verify.ps1 -Targeted` 退出 0，19 个 verifier 与 159 tests 全部通过，`blocking failures: 0`。
+- 现实阻断：启动时 `LH_KNOWLEDGE_PROVIDER_ROOT` 与 `LH_KNOWLEDGE_PROVIDER_VERIFY_KEY` 均未配置，本机没有可识别的真实权威法源/期限/节假日固定快照可供非 mock 回放。因此 F06 不标关闭，R3 总体为 `PARTIAL`，缺配置时公共入口继续 `CLOSED_BLOCK`；未修改 `rules/current-readiness.json` 的 `BLOCKED`。
 
 ## 2026-08-23 — R2 正式文书法律研究硬门禁
 

@@ -33,6 +33,9 @@ class TargetRequestTests(unittest.TestCase):
         qc_receipt = json.loads((ROOT / "rules/contracts/qc-receipt.schema.json").read_text(encoding="utf-8"))
         document_receipt = json.loads((ROOT / "rules/contracts/document-receipt.schema.json").read_text(encoding="utf-8"))
         visual_receipt = json.loads((ROOT / "rules/contracts/visual-check-receipt.schema.json").read_text(encoding="utf-8"))
+        node_ticket = json.loads((ROOT / "rules/contracts/node-ticket.schema.json").read_text(encoding="utf-8"))
+        knowledge_snapshot = json.loads((ROOT / "rules/contracts/knowledge-snapshot.schema.json").read_text(encoding="utf-8"))
+        deadline_receipt = json.loads((ROOT / "rules/contracts/statutory-deadline-receipt.schema.json").read_text(encoding="utf-8"))
         node_result = json.loads((ROOT / "rules/contracts/node-results/issue_frame.schema.json").read_text(encoding="utf-8"))
         self.assertIn("task_items", task_plan["required"])
         self.assertIn("graph_hash", qc_receipt["required"])
@@ -45,6 +48,12 @@ class TargetRequestTests(unittest.TestCase):
         }.issubset(visual_receipt["required"]))
         self.assertIn("outputs", node_result["required"])
         self.assertEqual(node_result["properties"]["outputs"]["minItems"], 1)
+        self.assertIn("knowledge_provider_handle", node_ticket["required"])
+        self.assertIn("deadline_rules", knowledge_snapshot["required"])
+        self.assertTrue({
+            "rule_version", "event_time_field", "boundary_inclusive",
+            "holiday_calendar_version", "calculation_steps",
+        }.issubset(deadline_receipt["required"]))
 
     def test_external_cannot_submit_authority_fields(self) -> None:
         for field in ("PASS", "HostEvidence", "FIXED", "active"):

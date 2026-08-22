@@ -31,7 +31,7 @@
     "rules/contracts/installation-authorization.schema.json": "61454868741ed2d444c2248aa4308e23ab9dac3352df7968619cc7ccfa1f9421",
     "rules/contracts/installation-receipt.schema.json": "2ad727360e9357ce5819051a342b24bfb11d5dd268148504235297f379fdc4d8",
     "rules/contracts/issue.schema.json": "e7a547ab1b43a46dc00b9ef549d1f77a306a07cc36992eeb5f4fa9c31e1748c2",
-    "rules/contracts/knowledge-snapshot.schema.json": "c7ac37f635c872da472fa746bc45a4628bd5a639d0c2e239f8b2f715323238e3",
+    "rules/contracts/knowledge-snapshot.schema.json": "8334d4c000b9a9611d42707a1ee19d1678e4026b24e03e5ad6553a097d3e338f",
     "rules/contracts/leaf-policy.schema.json": "e8981389889d4375f7077ee35cf060935c7543e493d39b5ce8256d4d3cc8ba06",
     "rules/contracts/manual-candidate-slot.schema.json": "8ac36049922779a74cbd6a5b8d38a35b5c34701d91fa0ca4da211bc76a086d13",
     "rules/contracts/manual-index-receipt.schema.json": "9b3badaafd99797045e8251e41ce05b6ad39d68d47291763acf7004d953797ed",
@@ -55,7 +55,7 @@
     "rules/contracts/node-results/target_law.schema.json": "e253f9f98cb1c3f747a45ee7e64c80955a49aee2ce4f0d00b7c800d9c4094a4c",
     "rules/contracts/node-results/targeted_revision.schema.json": "d2dd9ec12d50359376c2ae3ad1a14c9ff2f5aa4f49347fcdbac17f6fc011092e",
     "rules/contracts/node-results/unresolved_law.schema.json": "e253f9f98cb1c3f747a45ee7e64c80955a49aee2ce4f0d00b7c800d9c4094a4c",
-    "rules/contracts/node-ticket.schema.json": "3b6fc40fafb6522555a1b8f45fe587db11633b05c459dcb86128ec994e686a86",
+    "rules/contracts/node-ticket.schema.json": "36809e9cb6eb4c5cbf613e99b1b7f47d2fef7cd99a04ca067594b601c94ddd76",
     "rules/contracts/observation-event.schema.json": "044f848f156660a6fd539d6431abb558e3d22b0bc8b6588243eeaa430791f713",
     "rules/contracts/output-contract.schema.json": "178e7621bedfa33abd316bed0b7128d1af0fbaa59eb19d609c8433e7d4d628fe",
     "rules/contracts/party.schema.json": "be8ca6e454ecfc7a04741561330ff21cd6a2849cc03c184a4376ab7292b04f3c",
@@ -72,7 +72,7 @@
     "rules/contracts/run-control-response.schema.json": "b7da11bf113bca21c30464413a3c1dac1f7ef8909f824e3c07f789a75aa2c1b7",
     "rules/contracts/run-state.schema.json": "b0c363f694a8edc1c9ea79710fe7bf9fb022107362055a3e5293da341bfe21da",
     "rules/contracts/sealed-diff-manifest.schema.json": "55eca39dc6a0b809656d8835ab5f838b2110a39a8f4edb3a148a21d6e351f48d",
-    "rules/contracts/statutory-deadline-receipt.schema.json": "3439ad579aad344aa758b1f840091afa0ad1e3a18b9f8c6c6c1fafefd1821d87",
+    "rules/contracts/statutory-deadline-receipt.schema.json": "f7739c84847769ed3544d6957a2a0b42c5a0a6a40c32c6959ee9c5e4ab1ad88c",
     "rules/contracts/task-plan-decision-receipt.schema.json": "a58ec316eb7781fbb0d6abf1c2095c8fe6b9bc5a1f187c7c851fabbed093d52a",
     "rules/contracts/task-plan.schema.json": "4fa2c5d4e430657dd0f54d22695d6b0099e33b1187479840814e07e557e2437e",
     "rules/contracts/terminal-result.schema.json": "e0d003f7d79c31f51e8769f8e2464196d933a705362584a9c787c79fdd0155c6",
@@ -106,5 +106,5 @@
     }
   },
   "schema_version": "1.0",
-  "source_catalog_sha256": "33ee97513c816384e73bf3fe35f07453c735516d8a89b6d0f1b9ead98283c7a4"
+  "source_catalog_sha256": "818bb5c2780cfb41564f9e7fe341f97ac180ba078df5a330056838688a49ba15"
 }

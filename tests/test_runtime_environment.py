@@ -18,7 +18,7 @@ from automation_retirement_guard import (  # noqa: E402
     enforce_retirement,
 )
 from harness.host_adapter import HostAdapterUnavailable, load_protected_key  # noqa: E402
-from harness.public_entry import material_root, state_root  # noqa: E402
+from harness.public_entry import local_knowledge_provider, material_root, state_root  # noqa: E402
 from harness.word_template import WordTemplateError, template_root_from_env  # noqa: E402
 
 WRAPPER_PATH = ROOT / "skills/legal-harness/run_harness.py"
@@ -66,6 +66,30 @@ class RuntimeEnvironmentPathTests(unittest.TestCase):
             expected = Path(temporary).resolve()
             with patch.dict(os.environ, {"LH_LEGAL_MATERIAL_ROOT": str(expected)}, clear=False):
                 self.assertEqual(material_root(), expected)
+
+    def test_local_knowledge_provider_paths_are_paired_and_absolute(self) -> None:
+        with patch.dict(os.environ, {
+            "LH_KNOWLEDGE_PROVIDER_ROOT": "",
+            "LH_KNOWLEDGE_PROVIDER_VERIFY_KEY": "",
+        }, clear=False):
+            self.assertIsNone(local_knowledge_provider())
+        with patch.dict(os.environ, {
+            "LH_KNOWLEDGE_PROVIDER_ROOT": "relative/provider",
+            "LH_KNOWLEDGE_PROVIDER_VERIFY_KEY": "relative/key",
+        }, clear=False):
+            with self.assertRaisesRegex(ValueError, "absolute"):
+                local_knowledge_provider()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            key = root / "verify.key"
+            key.write_bytes(b"k" * 32)
+            with patch.dict(os.environ, {
+                "LH_KNOWLEDGE_PROVIDER_ROOT": str(root),
+                "LH_KNOWLEDGE_PROVIDER_VERIFY_KEY": str(key),
+            }, clear=False):
+                provider = local_knowledge_provider()
+                self.assertIsNotNone(provider)
+                self.assertEqual(provider.root, root.resolve())
 
     def test_plugin_root_rejects_relative_file_symlink_and_state_overlap(self) -> None:
         with patch.dict(os.environ, {"WORKBUDDY_PLUGIN_ROOT": "relative/plugin"}, clear=False):

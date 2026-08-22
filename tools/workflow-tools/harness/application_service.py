@@ -18,7 +18,7 @@ from .host_adapter import (
 from .finalization import FinalizationService
 from .matter_store import MatterStore
 from .manuals import ManualService
-from .providers import ProviderHub, load_cas_json
+from .providers import HolidayCalendarPort, KnowledgeProviderPort, ProviderHub, load_cas_json
 from .qc import DefectRegistry, QCService
 from .workbuddy_yaml import safe_load_path
 
@@ -43,11 +43,16 @@ class ApplicationService:
     def __init__(
         self, state_root: Path, *, host_adapter: WorkBuddyHostAdapter | None = None,
         material_root: Path | None = None,
+        knowledge_provider: KnowledgeProviderPort | None = None,
+        holiday_calendar: HolidayCalendarPort | None = None,
     ) -> None:
         self.store = MatterStore(state_root)
         self.host_adapter = host_adapter or WorkBuddyHostAdapter(state_root)
         self.host_broker = HostDispatchBroker(self.store, self.host_adapter)
-        self.providers = ProviderHub(self.store, material_root=material_root)
+        self.providers = ProviderHub(
+            self.store, material_root=material_root, knowledge_provider=knowledge_provider,
+            holiday_calendar=holiday_calendar,
+        )
         self.manuals = ManualService(state_root)
         self.defects = DefectRegistry(self.store)
         self.qc = QCService(self.store)

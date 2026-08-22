@@ -135,6 +135,27 @@ def _descriptor(value: str) -> dict[str, Any]:
             ["task_id", "description", "source_node_id", "task_kind", "issue_id"],
         )
         return {"type": "array", "items": item, "minItems": 1, "uniqueItems": True}
+    if value == "deadline_rule_list":
+        return {
+            "type": "array", "uniqueItems": True,
+            "items": _closed_object(
+                {
+                    "rule_claim_ref": _descriptor("ref"), "rule_version": _descriptor("id"),
+                    "jurisdiction": _descriptor("str"), "effective_from": {"type": "string", "format": "date"},
+                    "effective_to": {"type": ["string", "null"], "format": "date"},
+                    "duration_days": _descriptor("positive_int"),
+                    "counting_mode": _descriptor("enum:CALENDAR_DAYS,BUSINESS_DAYS"),
+                    "start_offset_days": _descriptor("uint"), "boundary_inclusive": _descriptor("bool"),
+                    "timezone": _descriptor("str"), "holiday_calendar_required": _descriptor("bool"),
+                    "authority_source_refs": _descriptor("ref_list_nonempty"),
+                },
+                [
+                    "rule_claim_ref", "rule_version", "jurisdiction", "effective_from", "effective_to",
+                    "duration_days", "counting_mode", "start_offset_days", "boundary_inclusive",
+                    "timezone", "holiday_calendar_required", "authority_source_refs",
+                ],
+            ),
+        }
     if value == "acceptance_input_rows":
         item = _closed_object(
             {

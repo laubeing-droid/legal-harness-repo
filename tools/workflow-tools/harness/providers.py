@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import json
+import hashlib
+import hmac
 import os
-from datetime import datetime, time, timedelta
+import time as system_time
+from datetime import UTC, datetime, time, timedelta
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any, Protocol
@@ -68,6 +71,137 @@ class UnavailableKnowledgeProvider:
 
     def verify(self, response: dict[str, Any]) -> bool:
         return False
+
+
+class LocalSignedSnapshotProvider:
+    """Read one external, HMAC-fixed knowledge/calendar snapshot without network access."""
+
+    provider_id = "local-signed-snapshot"
+    provider_runtime = {
+        "mode": "LOCAL_SIGNED_SNAPSHOT", "mock": False, "external_service": False,
+    }
+
+    def __init__(self, root: Path, verify_key_path: Path) -> None:
+        self.root = root
+        self.verify_key_path = verify_key_path
+
+    def fetch(self, query: dict[str, Any]) -> dict[str, Any]:
+        bundle = self._bundle()
+        if query["jurisdiction"] != bundle["jurisdiction"]:
+            raise ProviderClosedBlock("knowledge_snapshot_jurisdiction_mismatch")
+        receipt = {
+            "provider_version": bundle["provider_version"],
+            "generated_at": bundle["generated_at"], "expires_at": bundle["expires_at"],
+            "jurisdiction": bundle["jurisdiction"],
+            "bundle_hash": _hash({key: value for key, value in bundle.items() if key != "signature"}),
+            "bundle_signature": bundle["signature"],
+            "holiday_calendar_version": bundle["holiday_calendar"]["version"],
+        }
+        return {
+            "schema_version": "1.0", "provider_id": self.provider_id,
+            "provider_version": bundle["provider_version"],
+            "holiday_calendar_version": bundle["holiday_calendar"]["version"],
+            "receipt": receipt, "claims": bundle["claims"],
+        }
+
+    def verify(self, response: dict[str, Any]) -> bool:
+        try:
+            expected = self.fetch({"jurisdiction": response["receipt"]["jurisdiction"]})
+        except (KeyError, ProviderClosedBlock):
+            return False
+        return hmac.compare_digest(_hash(response), _hash(expected))
+
+    def is_business_day(self, value: datetime) -> bool:
+        calendar = self._bundle()["holiday_calendar"]
+        try:
+            zone = ZoneInfo(calendar["timezone"])
+        except ZoneInfoNotFoundError as error:
+            raise ProviderClosedBlock("holiday_calendar_timezone_invalid") from error
+        local_date = value.astimezone(zone).date()
+        try:
+            valid_from = datetime.fromisoformat(calendar["valid_from"]).date()
+            valid_to = datetime.fromisoformat(calendar["valid_to"]).date()
+        except ValueError as error:
+            raise ProviderClosedBlock("holiday_calendar_validity_invalid") from error
+        if not valid_from <= local_date <= valid_to:
+            raise ProviderClosedBlock("holiday_calendar_date_outside_snapshot")
+        iso = local_date.isoformat()
+        if iso in calendar["working_weekend_dates"]:
+            return True
+        return local_date.weekday() < 5 and iso not in calendar["holiday_dates"]
+
+    @property
+    def holiday_calendar_version(self) -> str:
+        return str(self._bundle()["holiday_calendar"]["version"])
+
+    def _bundle(self) -> dict[str, Any]:
+        root = self._regular_path(self.root, directory=True, reason="knowledge_provider_root_invalid")
+        key_path = self._regular_path(
+            self.verify_key_path, directory=False, reason="knowledge_provider_verify_key_invalid",
+        )
+        try:
+            key = key_path.read_bytes()
+            snapshot_path = self._regular_path(
+                root / "snapshot.json", directory=False, reason="knowledge_snapshot_unavailable",
+            )
+            raw = snapshot_path.read_bytes()
+            bundle = json.loads(raw.decode("utf-8", errors="strict"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise ProviderClosedBlock("knowledge_snapshot_unavailable") from error
+        required = {
+            "schema_version", "provider_id", "provider_version", "generated_at", "expires_at",
+            "jurisdiction", "holiday_calendar", "claims", "signature",
+        }
+        if not isinstance(bundle, dict) or set(bundle) != required or bundle.get("schema_version") != "1.0":
+            raise ProviderClosedBlock("knowledge_snapshot_fields_not_closed")
+        if bundle["provider_id"] != self.provider_id or not isinstance(bundle["provider_version"], str):
+            raise ProviderClosedBlock("knowledge_snapshot_provider_identity_invalid")
+        if len(key) < 32 or not isinstance(bundle["signature"], str):
+            raise ProviderClosedBlock("knowledge_snapshot_verify_key_invalid")
+        unsigned = {key: value for key, value in bundle.items() if key != "signature"}
+        expected = hmac.new(key, _canonical(unsigned), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(expected, bundle["signature"]):
+            raise ProviderClosedBlock("knowledge_snapshot_signature_invalid")
+        try:
+            generated_at = datetime.fromisoformat(bundle["generated_at"])
+            expires_at = datetime.fromisoformat(bundle["expires_at"])
+        except (TypeError, ValueError) as error:
+            raise ProviderClosedBlock("knowledge_snapshot_validity_invalid") from error
+        now = datetime.fromtimestamp(system_time.time(), UTC)
+        if generated_at.tzinfo is None or expires_at.tzinfo is None or not generated_at <= now < expires_at:
+            raise ProviderClosedBlock("knowledge_snapshot_outside_validity")
+        calendar = bundle["holiday_calendar"]
+        calendar_fields = {
+            "version", "timezone", "valid_from", "valid_to", "holiday_dates", "working_weekend_dates",
+        }
+        if (
+            not isinstance(calendar, dict) or set(calendar) != calendar_fields
+            or not all(isinstance(calendar[name], str) and calendar[name] for name in calendar_fields - {"holiday_dates", "working_weekend_dates"})
+            or not all(isinstance(calendar[name], list) for name in ("holiday_dates", "working_weekend_dates"))
+            or not isinstance(bundle["claims"], list)
+        ):
+            raise ProviderClosedBlock("knowledge_snapshot_payload_invalid")
+        return bundle
+
+    @staticmethod
+    def _regular_path(path: Path, *, directory: bool, reason: str) -> Path:
+        if not path.is_absolute():
+            raise ProviderClosedBlock(reason)
+        is_junction = getattr(os.path, "isjunction", lambda value: False)
+        cursor = path
+        while True:
+            if cursor.is_symlink() or is_junction(cursor):
+                raise ProviderClosedBlock(reason)
+            if cursor.parent == cursor:
+                break
+            cursor = cursor.parent
+        try:
+            resolved = path.resolve(strict=True)
+        except OSError as error:
+            raise ProviderClosedBlock(reason) from error
+        if (directory and not resolved.is_dir()) or (not directory and not resolved.is_file()):
+            raise ProviderClosedBlock(reason)
+        return resolved
 
 
 class UnavailableHolidayCalendar:
@@ -326,9 +460,18 @@ class KnowledgeSnapshotService:
             raise
         except Exception as error:
             raise ProviderClosedBlock(f"knowledge_provider_error:{type(error).__name__}") from error
-        if not isinstance(response, dict) or set(response) != {"schema_version", "provider_id", "receipt", "claims"}:
+        response_fields = {
+            "schema_version", "provider_id", "provider_version",
+            "holiday_calendar_version", "receipt", "claims",
+        }
+        if not isinstance(response, dict) or set(response) != response_fields:
             raise ProviderClosedBlock("knowledge_provider_response_not_closed")
-        if response["schema_version"] != "1.0" or response["provider_id"] != self.provider.provider_id:
+        if (
+            response["schema_version"] != "1.0" or response["provider_id"] != self.provider.provider_id
+            or not isinstance(response["provider_version"], str) or not response["provider_version"]
+            or not isinstance(response["holiday_calendar_version"], str)
+            or not response["holiday_calendar_version"]
+        ):
             raise ProviderClosedBlock("knowledge_provider_identity_invalid")
         try:
             verified = self.provider.verify(response)
@@ -343,11 +486,13 @@ class KnowledgeSnapshotService:
         historical: list[str] = []
         source_hashes: set[str] = set()
         seen_claims: set[str] = set()
+        deadline_rules: list[dict[str, Any]] = []
         gaps: set[str] = set()
         as_of_date = as_of.date()
         for claim in response["claims"]:
             required_claim = {
-                "claim_ref", "source_hash", "status", "jurisdiction", "effective_from", "effective_to", "privacy_passed",
+                "claim_ref", "source_hash", "status", "jurisdiction", "effective_from", "effective_to",
+                "privacy_passed", "deadline_rule",
             }
             if not isinstance(claim, dict) or set(claim) != required_claim:
                 raise ProviderClosedBlock("knowledge_claim_fields_not_closed")
@@ -370,24 +515,63 @@ class KnowledgeSnapshotService:
             except ValueError as error:
                 raise ProviderClosedBlock("knowledge_claim_date_invalid") from error
             status = claim["status"]
+            if status not in {"CURRENT", "HISTORICAL", "REPEALED", "SUPERSEDED"}:
+                raise ProviderClosedBlock("knowledge_claim_effectivity_unknown")
+            if effective_to is not None and effective_to < effective_from:
+                raise ProviderClosedBlock("knowledge_claim_effectivity_invalid")
             is_current = status == "CURRENT" and effective_from <= as_of_date and (effective_to is None or effective_to >= as_of_date)
             if is_current:
                 current.append(claim_ref)
                 source_hashes.add(source_hash)
+                rule = claim["deadline_rule"]
+                if rule is not None:
+                    self._validate_deadline_rule(rule, claim)
+                    deadline_rules.append(rule)
             elif value["include_historical"] and status in {"HISTORICAL", "REPEALED", "SUPERSEDED"} and effective_from <= as_of_date:
                 historical.append(claim_ref)
                 source_hashes.add(source_hash)
             else:
                 gaps.add(f"{claim_ref}:not_usable_as_of")
         seed = {
-            "schema_version": "1.0", "provider_id": self.provider.provider_id, "as_of": as_of.isoformat(),
+            "schema_version": "1.0", "provider_id": self.provider.provider_id,
+            "provider_version": response["provider_version"],
+            "holiday_calendar_version": response["holiday_calendar_version"],
+            "as_of": as_of.isoformat(),
             "jurisdiction": jurisdiction, "query_hash": query_hash, "provider_receipt_hash": provider_receipt_hash,
             "claim_refs": sorted(current + historical), "current_claim_refs": sorted(current),
-            "historical_claim_refs": sorted(historical), "source_hashes": sorted(source_hashes), "open_gaps": sorted(gaps),
+            "historical_claim_refs": sorted(historical), "source_hashes": sorted(source_hashes),
+            "deadline_rules": sorted(deadline_rules, key=lambda rule: rule["rule_claim_ref"]),
+            "open_gaps": sorted(gaps),
         }
         snapshot_id = "knowledge-" + _hash(seed)[:24]
         without_hash = {"snapshot_id": snapshot_id} | seed
         return without_hash | {"snapshot_hash": _hash(without_hash)}
+
+    @staticmethod
+    def _validate_deadline_rule(rule: Any, claim: dict[str, Any]) -> None:
+        fields = {
+            "rule_claim_ref", "rule_version", "jurisdiction", "effective_from", "effective_to",
+            "duration_days", "counting_mode", "start_offset_days", "boundary_inclusive",
+            "timezone", "holiday_calendar_required", "authority_source_refs",
+        }
+        if not isinstance(rule, dict) or set(rule) != fields:
+            raise ProviderClosedBlock("deadline_rule_fields_not_closed")
+        if (
+            rule["rule_claim_ref"] != claim["claim_ref"]
+            or rule["jurisdiction"] != claim["jurisdiction"]
+            or rule["effective_from"] != claim["effective_from"]
+            or rule["effective_to"] != claim["effective_to"]
+            or not isinstance(rule["rule_version"], str) or not rule["rule_version"]
+            or not isinstance(rule["duration_days"], int) or isinstance(rule["duration_days"], bool)
+            or rule["duration_days"] <= 0 or rule["counting_mode"] not in {"CALENDAR_DAYS", "BUSINESS_DAYS"}
+            or rule["start_offset_days"] not in {0, 1}
+            or not isinstance(rule["boundary_inclusive"], bool)
+            or not isinstance(rule["holiday_calendar_required"], bool)
+            or not isinstance(rule["timezone"], str) or not rule["timezone"]
+            or not isinstance(rule["authority_source_refs"], list) or not rule["authority_source_refs"]
+            or any(not isinstance(ref, str) or not ref for ref in rule["authority_source_refs"])
+        ):
+            raise ProviderClosedBlock("deadline_rule_invalid")
 
 
 class CalculationProvider:
@@ -469,56 +653,81 @@ class StatutoryDeadlineService:
         self.store = store
         self.holiday_calendar = holiday_calendar or UnavailableHolidayCalendar()
 
-    def calculate(self, value: dict[str, Any]) -> dict[str, Any]:
-        required = {
-            "schema_version", "rule_claim_ref", "knowledge_snapshot_ref", "trigger_event_ref", "trigger_at",
-            "timezone", "counting_mode", "duration_days", "start_offset_days",
-        }
+    def calculate(self, value: dict[str, Any], *, matter_id: str) -> dict[str, Any]:
+        required = {"schema_version", "rule_claim_ref", "knowledge_snapshot_ref", "trigger_event_ref"}
         if not isinstance(value, dict) or set(value) != required or value.get("schema_version") != "1.0":
             raise ValueError("deadline_input_fields_not_closed")
         if not isinstance(value["trigger_event_ref"], str) or not value["trigger_event_ref"]:
             raise ValueError("deadline_trigger_event_ref_invalid")
         snapshot_ref = str(value["knowledge_snapshot_ref"])
-        snapshot = self._snapshot(snapshot_ref)
+        snapshot = self._snapshot(snapshot_ref, matter_id)
         rule_ref = str(value["rule_claim_ref"])
         if rule_ref not in snapshot.get("current_claim_refs", []):
             raise ProviderClosedBlock("deadline_rule_not_current_in_snapshot")
+        rules = {
+            str(rule["rule_claim_ref"]): rule for rule in snapshot.get("deadline_rules", [])
+            if isinstance(rule, dict) and "rule_claim_ref" in rule
+        }
+        rule = rules.get(rule_ref)
+        if rule is None:
+            raise ProviderClosedBlock("deadline_rule_parameters_unavailable")
+        event_ref = str(value["trigger_event_ref"])
+        event = self._event(event_ref, matter_id)
+        trigger_value = event.get("served_at")
+        if trigger_value == "unknown":
+            raise ProviderClosedBlock("deadline_trigger_event_time_unknown")
         try:
-            zone = ZoneInfo(str(value["timezone"]))
+            zone = ZoneInfo(str(rule["timezone"]))
         except ZoneInfoNotFoundError as error:
-            raise ValueError("deadline_timezone_invalid") from error
+            raise ProviderClosedBlock("deadline_rule_timezone_invalid") from error
         try:
-            trigger = datetime.fromisoformat(str(value["trigger_at"]))
+            trigger = datetime.fromisoformat(str(trigger_value))
         except ValueError as error:
-            raise ValueError("deadline_trigger_at_invalid") from error
+            raise ProviderClosedBlock("deadline_trigger_event_time_invalid") from error
         if trigger.tzinfo is None:
-            raise ValueError("deadline_trigger_timezone_required")
-        duration = value["duration_days"]
-        offset = value["start_offset_days"]
-        if not isinstance(duration, int) or isinstance(duration, bool) or duration <= 0 or offset not in {0, 1}:
-            raise ValueError("deadline_duration_or_offset_invalid")
+            raise ProviderClosedBlock("deadline_trigger_event_timezone_required")
+        duration = int(rule["duration_days"])
+        offset = int(rule["start_offset_days"])
         local_trigger = trigger.astimezone(zone)
         starts_date = local_trigger.date() + timedelta(days=offset)
         starts_at = datetime.combine(starts_date, time.min, zone)
-        mode = value["counting_mode"]
+        mode = rule["counting_mode"]
+        inclusive_adjustment = 1 if rule["boundary_inclusive"] else 0
         if mode == "CALENDAR_DAYS":
-            expires_date = starts_date + timedelta(days=duration - 1)
+            expires_date = starts_date + timedelta(days=duration - inclusive_adjustment)
         elif mode == "BUSINESS_DAYS":
-            expires_date = self._business_expiry(starts_at, duration).date()
+            if (
+                snapshot["holiday_calendar_version"]
+                != getattr(self.holiday_calendar, "holiday_calendar_version", None)
+            ):
+                raise ProviderClosedBlock("holiday_calendar_snapshot_mismatch")
+            expires_date = self._business_expiry(
+                starts_at, duration + (0 if rule["boundary_inclusive"] else 1),
+            ).date()
         else:
-            raise ValueError("deadline_counting_mode_invalid")
+            raise ProviderClosedBlock("deadline_rule_counting_mode_invalid")
         expires_at = datetime.combine(expires_date, time(23, 59, 59), zone)
         seed = {
             "schema_version": "1.0", "rule_claim_ref": rule_ref, "knowledge_snapshot_ref": snapshot_ref,
-            "trigger_event_ref": str(value["trigger_event_ref"]), "trigger_at": trigger.isoformat(),
+            "rule_version": rule["rule_version"], "trigger_event_ref": event_ref,
+            "trigger_at": trigger.isoformat(), "event_time_field": "served_at",
             "starts_at": starts_at.isoformat(),
-            "expires_at": expires_at.isoformat(), "timezone": str(value["timezone"]), "counting_mode": mode,
-            "duration_days": duration, "start_offset_days": offset, "open_gaps": [],
+            "expires_at": expires_at.isoformat(), "timezone": rule["timezone"], "counting_mode": mode,
+            "duration_days": duration, "start_offset_days": offset,
+            "boundary_inclusive": rule["boundary_inclusive"],
+            "holiday_calendar_version": snapshot["holiday_calendar_version"],
+            "authority_source_refs": rule["authority_source_refs"],
+            "calculation_steps": [
+                f"trigger:{trigger.isoformat()}", f"start_offset_days:{offset}",
+                f"starts_at:{starts_at.isoformat()}", f"counting_mode:{mode}",
+                f"duration_days:{duration}", f"expires_at:{expires_at.isoformat()}",
+            ],
+            "open_gaps": [],
         }
         calculation_hash = _hash(seed)
         return {"receipt_id": "deadline-" + calculation_hash[:24]} | seed | {"calculation_hash": calculation_hash}
 
-    def _snapshot(self, reference: str) -> dict[str, Any]:
+    def _snapshot(self, reference: str, matter_id: str) -> dict[str, Any]:
         if not reference.startswith("cas://"):
             raise ValueError("knowledge_snapshot_ref_not_cas")
         artifact_hash = reference[6:]
@@ -533,9 +742,30 @@ class StatutoryDeadlineService:
             accepted = self.store.provider_receipt_by_artifact(artifact_hash)
         except KeyError as error:
             raise ProviderClosedBlock("knowledge_snapshot_not_accepted_by_core") from error
-        if accepted["operation"] != "KNOWLEDGE_QUERY" or accepted["outcome"] != "PASS" or accepted["receipt"] != value:
+        if (
+            accepted["operation"] != "KNOWLEDGE_QUERY" or accepted["outcome"] != "PASS"
+            or accepted["matter_id"] != matter_id or accepted["receipt"] != value
+        ):
             raise ProviderClosedBlock("knowledge_snapshot_provider_binding_invalid")
         return value
+
+    def _event(self, reference: str, matter_id: str) -> dict[str, Any]:
+        if not isinstance(reference, str) or not reference.startswith("cas://"):
+            raise ValueError("deadline_trigger_event_ref_not_cas")
+        try:
+            matter = self.store.matter(matter_id)
+            profile = self.store.load_contract_ref(matter["profile_ref"], "matter-profile.schema.json")
+        except (KeyError, ValueError) as error:
+            raise ProviderClosedBlock("deadline_matter_profile_unavailable") from error
+        if profile["matter_id"] != matter_id or reference not in profile["procedural_event_refs"]:
+            raise ProviderClosedBlock("deadline_trigger_event_matter_mismatch")
+        try:
+            event = self.store.load_contract_ref(reference, "procedural-event.schema.json")
+        except ValueError as error:
+            raise ProviderClosedBlock("deadline_trigger_event_unavailable") from error
+        if event["open_gaps"]:
+            raise ProviderClosedBlock("deadline_trigger_event_has_open_gaps")
+        return event
 
     def _business_expiry(self, starts_at: datetime, duration: int) -> datetime:
         cursor = starts_at
@@ -573,11 +803,14 @@ class ProviderHub:
         if existing:
             if existing["operation"] != operation or existing["input_hash"] != input_hash:
                 raise MatterConflictError("provider_task_id_conflict")
-            return {
+            response = {
                 "status": existing["outcome"], "operation": operation, "receipt": existing["receipt"],
                 "artifact_ref": f"cas://{existing['artifact_hash']}", "idempotent": True,
                 "formal_legal_conclusion": False, "production_ready": False,
             }
+            if operation == "KNOWLEDGE_QUERY" and hasattr(self.knowledge.provider, "provider_runtime"):
+                response["provider_runtime"] = self.knowledge.provider.provider_runtime
+            return response
         try:
             if operation == "MATERIAL_INGEST":
                 receipt = self.materials.build(matter_id, input_value)
@@ -586,7 +819,7 @@ class ProviderHub:
             elif operation == "CALCULATE_AMOUNT":
                 receipt = self.calculations.calculate(input_value)
             else:
-                receipt = self.deadlines.calculate(input_value)
+                receipt = self.deadlines.calculate(input_value, matter_id=matter_id)
             outcome = "PASS"
         except ProviderClosedBlock as error:
             outcome = "CLOSED_BLOCK"
@@ -600,11 +833,14 @@ class ProviderHub:
             task_id=task_id, matter_id=matter_id, operation=operation, input_hash=input_hash,
             artifact_hash=artifact_hash, outcome=outcome, receipt=receipt,
         )
-        return {
+        response = {
             "status": outcome, "operation": operation, "receipt": receipt,
             "artifact_ref": f"cas://{artifact_hash}", "idempotent": False,
             "formal_legal_conclusion": False, "production_ready": False,
         }
+        if operation == "KNOWLEDGE_QUERY" and hasattr(self.knowledge.provider, "provider_runtime"):
+            response["provider_runtime"] = self.knowledge.provider.provider_runtime
+        return response
 
 
 def load_cas_json(store: MatterStore, reference: str) -> dict[str, Any]:

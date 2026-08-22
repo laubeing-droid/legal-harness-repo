@@ -245,6 +245,10 @@ class HostDispatchBroker:
 
     def prepare(self, run_id: str, node_id: str, *, input_refs: list[str]) -> dict[str, Any]:
         probe = self.adapter.require_ready()
+        run = self.store.run(run_id)
+        knowledge_provider_handle = self.store.knowledge_provider_handle(run["matter_id"])
+        if knowledge_provider_handle is not None and knowledge_provider_handle not in input_refs:
+            input_refs = [*input_refs, knowledge_provider_handle]
         node = next((value for value in self.store.nodes(run_id) if value["node_id"] == node_id), None)
         if node is None:
             raise KeyError(f"node_not_found:{node_id}")
@@ -267,6 +271,7 @@ class HostDispatchBroker:
             "role_contract_hash": node["role_contract_hash"], "input_refs": input_refs,
             "required_outputs": json.loads(node["required_outputs_json"]),
             "allowed_tools": policy_source["allowed"], "leaf_policy_ref": f"cas://{leaf_policy_hash}",
+            "knowledge_provider_handle": knowledge_provider_handle,
             "status": "dispatched",
         }
         ticket_hash = _hash(ticket)

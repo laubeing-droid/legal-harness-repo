@@ -23,6 +23,13 @@
       "type": "array",
       "uniqueItems": true
     },
+    "knowledge_provider_handle": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "leaf_policy_ref": {
       "minLength": 1,
       "type": "string"
@@ -84,6 +91,7 @@
     "required_outputs",
     "allowed_tools",
     "leaf_policy_ref",
+    "knowledge_provider_handle",
     "status"
   ],
   "title": "node-ticket",

@@ -37,6 +37,20 @@
       "default_behavior": "closed_block"
     },
     {
+      "name": "LH_KNOWLEDGE_PROVIDER_ROOT",
+      "value_kind": "absolute_directory_path",
+      "required": false,
+      "consumer": "local-signed-knowledge-provider",
+      "default_behavior": "knowledge_query_closed_block"
+    },
+    {
+      "name": "LH_KNOWLEDGE_PROVIDER_VERIFY_KEY",
+      "value_kind": "absolute_file_path",
+      "required": false,
+      "consumer": "local-signed-knowledge-provider",
+      "default_behavior": "knowledge_query_closed_block"
+    },
+    {
       "name": "LH_LEGAL_MATERIAL_ROOT",
       "value_kind": "absolute_directory_path",
       "required": false,

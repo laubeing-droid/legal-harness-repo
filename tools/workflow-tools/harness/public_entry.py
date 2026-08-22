@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "tools/workflow-tools"))
 
 from harness.application_service import ApplicationService  # noqa: E402
 from harness.host_adapter import HostAdapterUnavailable  # noqa: E402
+from harness.providers import LocalSignedSnapshotProvider  # noqa: E402
 from automation_retirement_guard import (  # noqa: E402
     AutomationRetirementRejected,
     enforce_retirement,
@@ -62,9 +63,27 @@ def material_root() -> Path | None:
     return candidate.resolve()
 
 
+def local_knowledge_provider() -> LocalSignedSnapshotProvider | None:
+    configured_root = os.environ.get("LH_KNOWLEDGE_PROVIDER_ROOT")
+    configured_key = os.environ.get("LH_KNOWLEDGE_PROVIDER_VERIFY_KEY")
+    if not configured_root and not configured_key:
+        return None
+    if not configured_root or not configured_key:
+        return None
+    root = Path(configured_root)
+    key = Path(configured_key)
+    if not root.is_absolute() or not key.is_absolute() or _has_link_component(root) or _has_link_component(key):
+        raise ValueError("lh_knowledge_provider_paths_not_absolute_regular")
+    return LocalSignedSnapshotProvider(root.resolve(), key.resolve())
+
+
 def service() -> ApplicationService:
     root = state_root()
-    application = ApplicationService(root, material_root=material_root())
+    knowledge = local_knowledge_provider()
+    application = ApplicationService(
+        root, material_root=material_root(), knowledge_provider=knowledge,
+        holiday_calendar=knowledge,
+    )
     try:
         receipt = enforce_retirement()
     except AutomationRetirementRejected as error:

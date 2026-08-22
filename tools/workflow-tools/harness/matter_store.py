@@ -1949,6 +1949,19 @@ class MatterStore:
                 raise KeyError(f"provider_artifact_not_accepted:{artifact_hash}")
         return dict(row) | {"receipt": json.loads(row["receipt_json"])}
 
+    def knowledge_provider_handle(self, matter_id: str) -> str | None:
+        with contextlib.closing(self._connect()) as connection:
+            row = connection.execute(
+                "SELECT artifact_hash FROM provider_receipts "
+                "WHERE matter_id=? AND operation='KNOWLEDGE_QUERY' AND outcome='PASS' "
+                "ORDER BY created_at DESC, rowid DESC LIMIT 1",
+                (matter_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        self.cas.verify(row["artifact_hash"])
+        return f"cas://{row['artifact_hash']}"
+
     def verify_material_manifest_ref(self, reference: str | None, matter_id: str) -> None:
         if reference is None:
             return
