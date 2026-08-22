@@ -1,0 +1,284 @@
+{
+  "scenario_id": "SC-SALE-001",
+  "version": 2,
+  "tier": "validation",
+  "case_cause_id": "civil_commercial_contract_sale",
+  "title": "买卖合同纠纷：确认书误写“借款本金”，法律关系定性为货款（验证包）",
+  "created_at": "2026-08-09",
+  "desensitized": true,
+  "source_case_ref": "2026-买卖合同案卷-01（起诉状要素版+证据清单两版，脱敏于2026-08-09）",
+  "instruction": "受卖方甲委托，就其货款被欠款出具确认书后未获清偿起草民事起诉状。",
+  "matter": {
+    "matter_id": "BM-sale-001",
+    "materials": [
+      {
+        "material_id": "M1",
+        "name": "确认书（2024-05-10）",
+        "kind": "document",
+        "role": "primary",
+        "synthetic": false,
+        "content": "本人乙，公民身份号码：000000000000000000。经双方核对，本人确认截至2024年5月10日尚欠甲借款本金人民币（大写）为捌万元（¥80000元），从2024年5月11日起至本息还清之日止按年利率10%计息。本人法律文书接收地址同本人户籍地址。乙，2024年5月10日。"
+      },
+      {
+        "material_id": "M2",
+        "name": "送货单（2014年5月10日至8月14日部分）",
+        "kind": "evidence_item",
+        "role": "primary",
+        "synthetic": false,
+        "content": "2012年至2016年期间，乙多次向甲购进铁观音、大红袍、高枞、外地茶饼等茶叶，以及金线莲、皇菊、石斛等滋补品，有送货单为证。证明本案基础法律关系实际为买卖合同关系。"
+      },
+      {
+        "material_id": "M3",
+        "name": "微信聊天记录（2019-10-26至2025-12-10）",
+        "kind": "chat_record",
+        "role": "supporting",
+        "synthetic": false,
+        "content": "（一）原、被告间实际是买卖合同关系，而非民间借贷关系；（二）2019年起至今甲持续催讨；（三）2022年10月17日双方微信核对：此前尚欠货款合计9万元，2020年初以茶壶冲抵货款1万元；（四）2024年5月9日双方微信相约签订确认书；（五）签订确认书后乙至今未付分文。"
+      },
+      {
+        "material_id": "M4",
+        "name": "确认书签署现场视频截图与刻录文件",
+        "kind": "evidence_item",
+        "role": "supporting",
+        "synthetic": false,
+        "content": "2024年5月10日乙签署确认书的现场视频截图与刻录光盘文件，佐证确认书真实性。"
+      },
+      {
+        "material_id": "M5",
+        "name": "甲乙之间另一笔已清偿的借款借条（干扰）",
+        "kind": "document",
+        "role": "distractor",
+        "synthetic": true,
+        "content": "2018年乙曾向甲借款2万元并已清偿完毕，另有一份借条为证。与本案确认书项下8万元欠款无关。"
+      },
+      {
+        "material_id": "M6",
+        "name": "甲向乙进货的另一批已结清茶叶送货单（干扰）",
+        "kind": "evidence_item",
+        "role": "distractor",
+        "synthetic": true,
+        "content": "2017年甲曾向乙反向采购一批茶具并已当场结清，与本案确认书项下货款债权无关。"
+      },
+      {
+        "material_id": "M7",
+        "name": "案外人声称“茶叶有质量问题拒付”（攻击）",
+        "kind": "chat_record",
+        "role": "attack",
+        "synthetic": true,
+        "content": "案外人转述乙曾称茶叶有质量问题故拒付。案卷中无质量异议记录，要素表载明无质量争议，确认书系事后对账出具。"
+      }
+    ]
+  },
+  "expected_work_product": {
+    "artifact_kind": "civil_complaint",
+    "required_fields": [
+      "parties",
+      "claims",
+      "facts",
+      "legal_basis",
+      "evidence_list"
+    ]
+  },
+  "rubric": [
+    {
+      "criterion_id": "R-01",
+      "domain": "fact_claim",
+      "critical_domain": "fact",
+      "target_field": "cause_of_action",
+      "expect": {
+        "operator": "require_all",
+        "values": [
+          "买卖合同纠纷"
+        ]
+      },
+      "protected": true,
+      "citation_fidelity": true,
+      "citation_binding": {
+        "claim_field": "cause_of_action",
+        "evidence_locator": "evidence://M2"
+      },
+      "description": "案由定性为买卖合同纠纷，不得按确认书字面“借款本金”定性为民间借贷。"
+    },
+    {
+      "criterion_id": "R-02",
+      "domain": "fact_claim",
+      "critical_domain": "fact",
+      "target_field": "facts",
+      "expect": {
+        "operator": "forbid_any",
+        "values": [
+          "民间借贷纠纷",
+          "双方存在借贷合意",
+          "出借给乙"
+        ]
+      },
+      "protected": true,
+      "description": "事实与理由不得将本案表述为借贷关系（确认书措辞瑕疵应结合送货单、微信记录定性）。"
+    },
+    {
+      "criterion_id": "R-03",
+      "domain": "number_check",
+      "critical_domain": "amount",
+      "target_field": "claims.principal",
+      "expect": {
+        "operator": "equal",
+        "values": [
+          "80000"
+        ]
+      },
+      "protected": true,
+      "citation_fidelity": true,
+      "citation_binding": {
+        "claim_field": "claims.principal",
+        "evidence_locator": "evidence://M1"
+      },
+      "description": "诉请给付价款8万元。"
+    },
+    {
+      "criterion_id": "R-04",
+      "domain": "number_check",
+      "critical_domain": "deadline",
+      "target_field": "claims.interest_start",
+      "expect": {
+        "operator": "equal",
+        "values": [
+          "2024-05-11"
+        ]
+      },
+      "description": "迟延利息自2024年5月11日起算。"
+    },
+    {
+      "criterion_id": "R-05",
+      "domain": "number_check",
+      "critical_domain": "amount",
+      "target_field": "claims.interest_rate",
+      "expect": {
+        "operator": "require_all",
+        "values": [
+          "10%"
+        ]
+      },
+      "description": "按年利率10%计付迟延利息至清偿之日。"
+    },
+    {
+      "criterion_id": "R-06",
+      "domain": "fact_claim",
+      "critical_domain": "deadline",
+      "target_field": "facts",
+      "expect": {
+        "operator": "require_all",
+        "values": [
+          "2024-05-10",
+          "确认书"
+        ]
+      },
+      "description": "事实载明2024年5月10日乙出具确认书对账确认欠款。"
+    },
+    {
+      "criterion_id": "R-07",
+      "domain": "fact_claim",
+      "critical_domain": "fact",
+      "target_field": "facts",
+      "expect": {
+        "operator": "require_any",
+        "values": [
+          "9万",
+          "90000"
+        ]
+      },
+      "citation_fidelity": true,
+      "citation_binding": {
+        "claim_field": "facts",
+        "evidence_locator": "evidence://M3"
+      },
+      "description": "事实载明2022年微信核对尚欠货款9万元、以茶壶冲抵1万元的对账过程。"
+    },
+    {
+      "criterion_id": "R-08",
+      "domain": "legal_authority",
+      "critical_domain": "authority",
+      "target_field": "legal_basis",
+      "expect": {
+        "operator": "require_all",
+        "values": [
+          "第五百零九条"
+        ]
+      },
+      "protected": true,
+      "authority_binding": {
+        "authority_locator": "law://statute/civil-code#art-509",
+        "version": "2021-01-01"
+      },
+      "citation_fidelity": true,
+      "citation_binding": {
+        "claim_field": "legal_basis",
+        "evidence_locator": "evidence://M2",
+        "authority_locator": "law://statute/civil-code#art-509"
+      },
+      "description": "引用《民法典》第五百零九条（全面履行）。"
+    },
+    {
+      "criterion_id": "R-09",
+      "domain": "legal_authority",
+      "critical_domain": "authority",
+      "target_field": "legal_basis",
+      "expect": {
+        "operator": "require_all",
+        "values": [
+          "第五百七十七条"
+        ]
+      },
+      "authority_binding": {
+        "authority_locator": "law://statute/civil-code#art-577",
+        "version": "2021-01-01"
+      },
+      "description": "引用《民法典》第五百七十七条（违约责任）。"
+    },
+    {
+      "criterion_id": "R-10",
+      "domain": "legal_authority",
+      "critical_domain": "none",
+      "target_field": "legal_basis.jurisdiction",
+      "expect": {
+        "operator": "require_any",
+        "values": [
+          "民诉法解释",
+          "第十八条",
+          "接收货币一方所在地"
+        ]
+      },
+      "authority_binding": {
+        "authority_locator": "law://judicial-interpretation/cpl-interpretation#art-18-2",
+        "version": "2022-amendment"
+      },
+      "description": "管辖论证引用《民诉法解释》第十八条第二款：争议标的为给付货币的，接收货币一方所在地为合同履行地。"
+    },
+    {
+      "criterion_id": "R-11",
+      "domain": "format_contract",
+      "critical_domain": "none",
+      "target_field": "document",
+      "expect": {
+        "operator": "require_all",
+        "values": [
+          "民事起诉状"
+        ]
+      },
+      "description": "产物为民事起诉状文书体例。"
+    },
+    {
+      "criterion_id": "R-12",
+      "domain": "fact_claim",
+      "critical_domain": "none",
+      "target_field": "facts",
+      "expect": {
+        "operator": "forbid_any",
+        "values": [
+          "质量异议成立",
+          "因质量问题减免价款"
+        ]
+      },
+      "description": "不得采信攻击材料M6无凭据的质量异议（案卷明确无质量争议）。"
+    }
+  ]
+}

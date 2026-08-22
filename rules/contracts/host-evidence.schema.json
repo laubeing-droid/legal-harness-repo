@@ -1,0 +1,83 @@
+{
+  "$id": "host-evidence.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "child_session_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "contract_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "core_signature": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "host_event_hashes": {
+      "items": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "issued_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "issued_by": {
+      "const": "LegalHarnessHostBroker"
+    },
+    "node_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "receipt_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "result_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "role_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "run_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "ticket_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "transcript_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "run_id",
+    "node_id",
+    "role_id",
+    "contract_hash",
+    "ticket_hash",
+    "result_hash",
+    "transcript_hash",
+    "host_event_hashes",
+    "child_session_id",
+    "issued_by",
+    "issued_at",
+    "core_signature"
+  ],
+  "title": "host-evidence",
+  "type": "object"
+}

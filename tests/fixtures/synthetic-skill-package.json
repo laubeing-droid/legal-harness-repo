@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "source_id": "fixture-skill-package",
+  "license_status": "cleanroom_permitted",
+  "privacy_status": "cleared",
+  "scripts": [],
+  "capability": "ask-for-missing-acceptance-record",
+  "trigger": "construction_acceptance_gap",
+  "behavior_rule": "request_acceptance_record_before_liability_analysis"
+}

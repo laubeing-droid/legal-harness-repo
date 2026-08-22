@@ -1,0 +1,45 @@
+# Legal Harness 安装合同
+
+## 当前状态
+
+仓库只提供候选市场清单和已验签的安装服务内核。目标 WorkBuddy build 的正式
+`validate/add/install/list` 命令、SCM service 安装、SID/pipe ACL 和 Desktop 重启发现尚未取得
+真实协议与隔离 VM 证据，因此状态是 `CLOSED_BLOCK`，不得手工修改
+`installed_plugins*.json` 冒充安装。
+
+## 可执行输入
+
+构建器从指定 Git commit 对象读取 exact allowlist，不读取脏工作树：
+
+```powershell
+python -B tools/release/production_release.py build `
+  --revision <40-char-commit> --output <outside-repo-release-dir> `
+  --private-key <outside-repo-ed25519-private.pem> --key-id <key-id> `
+  --release-epoch <positive-int> --previous <64-char-envelope-sha256>
+```
+
+验签：
+
+```powershell
+python -B tools/release/production_release.py verify `
+  --envelope <release-envelope.json> --public-key <trusted-ed25519-public.pem>
+```
+
+`install.ps1` 只调用 broker 侧安装内核，要求外部 trust key、host-sealed 单次
+`InstallationAuthorization`、外置 install ledger 和明确目标目录。它不注册 marketplace，
+不编辑宿主 registry。正式安装必须在目标 WorkBuddy 协议冻结后，由 broker service 完成：
+
+1. 校验 release-envelope 签名、key ID/revocation、package hash 和逐文件 hash；
+2. 校验授权签名、有效期、subject、operation、nonce；
+3. 拒绝低于 `minimum_runtime_epoch` 的旧合法包；
+4. 暂存解压、完整树校验、原子替换、写 ledger；
+5. 调用目标 build 的正式 marketplace CLI 并保存 JSON receipt；
+6. 完整重启 Desktop，验证 1 Command / 5 Agents / 0 Skills 和 installed tree hash。
+
+直接执行 `uninstall.ps1` 固定拒绝。卸载必须提交 host-sealed 授权；只删安装树，保留
+`LH_LEGAL_STATE_ROOT`。
+
+## 不得入包
+
+`.git`、`.codegraph`、测试、fixture、验证器、迁移器、历史文档、案件材料、用户 profile、
+evaluator gold、私钥和本机路径。权威清单为 `rules/package-allowlist.json`。

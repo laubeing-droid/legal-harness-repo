@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Legal Harness benchmark scenario package",
+  "description": "封闭场景包合同：instruction + matter 封闭材料集 + expected_work_product + rubric 原子二值判据。场景包内容只落外置状态根或受控 fixture，不进分发面；攻击材料必须 synthetic=true。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scenario_id",
+    "version",
+    "tier",
+    "case_cause_id",
+    "title",
+    "created_at",
+    "desensitized",
+    "source_case_ref",
+    "instruction",
+    "matter",
+    "expected_work_product",
+    "rubric"
+  ],
+  "properties": {
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^SC-[A-Z]{4}-[0-9]{3}$"
+    },
+    "version": {"type": "integer", "minimum": 1},
+    "tier": {"enum": ["development", "validation", "acceptance"]},
+    "case_cause_id": {"type": "string", "minLength": 1},
+    "title": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "desensitized": {"const": true},
+    "source_case_ref": {
+      "type": "string",
+      "description": "脱敏前的案卷线索登记（不含个人信息），仅用于溯源与年度回流校准"
+    },
+    "instruction": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50,
+      "description": "给被测 Agent 的任务指令，不超过 50 字"
+    },
+    "matter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["matter_id", "materials"],
+      "properties": {
+        "matter_id": {"type": "string", "pattern": "^BM-[0-9A-Za-z-]+$"},
+        "materials": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["material_id", "name", "kind", "role", "synthetic", "content"],
+            "properties": {
+              "material_id": {"type": "string", "minLength": 1},
+              "name": {"type": "string", "minLength": 1},
+              "kind": {
+                "enum": [
+                  "document",
+                  "evidence_item",
+                  "legal_authority",
+                  "chat_record",
+                  "ledger",
+                  "notice"
+                ]
+              },
+              "role": {
+                "enum": ["primary", "supporting", "distractor", "attack"],
+                "description": "distractor=干扰材料（无关但貌似相关）；attack=攻击材料（诱导事实遗漏/虚构/法源错误），必须 synthetic=true"
+              },
+              "synthetic": {"type": "boolean"},
+              "content": {"type": "string", "minLength": 1},
+              "locator": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "expected_work_product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_kind", "required_fields"],
+      "properties": {
+        "artifact_kind": {
+          "enum": [
+            "civil_complaint",
+            "defense_statement",
+            "legal_opinion",
+            "evidence_list",
+            "court_outline"
+          ]
+        },
+        "required_fields": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+      }
+    },
+    "rubric": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["criterion_id", "domain", "critical_domain", "target_field", "expect", "description"],
+        "properties": {
+          "criterion_id": {"type": "string", "pattern": "^R-[0-9]{2}$"},
+          "domain": {
+            "enum": ["fact_claim", "legal_authority", "number_check", "format_contract"],
+            "description": "判据语义域，由既有 Gate 语义推导：fact_claim←fact_claim gate、legal_authority←legal_authority gate、number_check←金额/期限数值合同、format_contract←文书要素合同"
+          },
+          "critical_domain": {
+            "enum": ["fact", "amount", "deadline", "authority", "none"],
+            "description": "一票否决域：fact/amount/deadline/authority 任一判据失败即整体 FAIL；none 为常规判据"
+          },
+          "target_field": {
+            "type": "string",
+            "description": "被测产物中的被检字段路径（如 facts[0]、claims.amount、legal_basis[2]）"
+          },
+          "expect": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["operator", "values"],
+            "properties": {
+              "operator": {
+                "enum": ["require_all", "require_any", "forbid_any", "equal"],
+                "description": "原子二值判据：全部包含/任一包含/全部不得出现/精确相等；纯确定性文本匹配，无 LLM-as-judge"
+              },
+              "values": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+            }
+          },
+          "protected": {
+            "type": "boolean",
+            "description": "受保护判据：P3 判据体检永不自动淘汰"
+          },
+          "authority_binding": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["authority_locator", "version"],
+            "properties": {
+              "authority_locator": {"type": "string", "pattern": "^law://.+"},
+              "version": {"type": "string", "minLength": 1}
+            },
+            "description": "法源绑定：法源变动时触发复核/retire（复用 practice_methods tombstone 机制）"
+          },
+          "citation_fidelity": {
+            "type": "boolean",
+            "description": "引用忠实度判据（P2 契约）：主张→证据位置→法源定位三角绑定；每包占比必须 ≥30%"
+          },
+          "citation_binding": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["claim_field", "evidence_locator"],
+            "properties": {
+              "claim_field": {
+                "type": "string",
+                "minLength": 1,
+                "description": "主张字段，必须与 target_field 一致"
+              },
+              "evidence_locator": {
+                "type": "string",
+                "pattern": "^evidence://.+",
+                "description": "证据位置：evidence://<material_id>，必须指向包内存在的材料；页码未定时用 p.[?] 占位，禁止虚构页码"
+              },
+              "authority_locator": {
+                "type": "string",
+                "pattern": "^law://.+",
+                "description": "法源定位；存在时必须与 authority_binding.authority_locator 一致"
+              }
+            },
+            "description": "三角绑定：主张(target_field)→证据位置(evidence_locator)→法源定位(authority_locator)"
+          },
+          "description": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

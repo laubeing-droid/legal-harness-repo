@@ -1,0 +1,7 @@
+# Deterministic S1 contract sources and generated outputs hash bytes, so pin LF.
+rules/contracts/** text eol=lf
+rules/role-contracts/** text eol=lf
+rules/generated/** text eol=lf
+agents/*.md text eol=lf
+tools/workflow-tools/harness/generated_contracts.py text eol=lf
+tools/workflow-tools/harness/generated-contracts.ts text eol=lf

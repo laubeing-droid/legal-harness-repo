@@ -1,0 +1,63 @@
+{
+  "$id": "run-state.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "checkpoint_ref": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "matter_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "mode_plan_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "open_gaps": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "phase": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "run_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "status": {
+      "enum": [
+        "CREATED",
+        "RUNNING",
+        "WAITING_USER",
+        "PAUSED",
+        "STALLED_RECOVERABLE",
+        "TERMINAL"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "matter_id",
+    "phase",
+    "status",
+    "mode_plan_ref",
+    "checkpoint_ref",
+    "open_gaps"
+  ],
+  "title": "run-state",
+  "type": "object"
+}

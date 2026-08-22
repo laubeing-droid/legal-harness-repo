@@ -1,0 +1,99 @@
+{
+  "$id": "incident-state-receipt.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "capability": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "controller_signature": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "degraded_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "evidence_hashes": {
+      "items": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "installed_tree_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "issuer": {
+      "const": "IncidentAuthority/v1"
+    },
+    "issuer_key_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "new_state": {
+      "const": "DEGRADED"
+    },
+    "observed_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "previous_state": {
+      "const": "ACTIVATED_OBSERVING"
+    },
+    "receipt_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "release_envelope_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "requested_action": {
+      "const": "STOP_NEW_TASKS"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "severity": {
+      "enum": [
+        "P0",
+        "P1",
+        "P2"
+      ]
+    },
+    "signal_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "signal_id": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "signal_id",
+    "signal_hash",
+    "previous_state",
+    "new_state",
+    "release_envelope_hash",
+    "installed_tree_sha256",
+    "capability",
+    "severity",
+    "evidence_hashes",
+    "requested_action",
+    "issuer",
+    "issuer_key_id",
+    "observed_at",
+    "degraded_at",
+    "controller_signature"
+  ],
+  "title": "incident-state-receipt",
+  "type": "object"
+}

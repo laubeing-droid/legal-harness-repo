@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "stage_assignment": {
+    "S1": ["P0-05", "P0-26", "P1-01", "P1-02", "P1-03", "P1-04"],
+    "S2": ["P0-06", "P0-07", "P0-08", "P0-09", "P0-15", "P0-20", "P0-21", "P1-05", "P1-07", "P1-10"],
+    "S3": ["P0-01", "P0-02", "P0-03", "P0-04"],
+    "S4": ["P0-10", "P0-11", "P0-18", "P1-06"],
+    "S5": ["P0-16", "P0-17", "P0-22", "P0-25", "P0-27", "P1-09", "P2-07", "P2-11"],
+    "S6": ["P0-12", "P0-13", "P0-14", "P1-13"],
+    "S7": ["P0-19", "P1-08", "P1-12", "P1-14", "P2-01", "P2-02", "P2-03", "P2-04", "P2-05", "P2-06", "P2-08", "P2-09", "P2-10"],
+    "S9": ["P0-23", "P0-24", "P1-11", "P1-15", "P1-16"]
+  },
+  "external_closed_block": {
+    "P0-01": "official WorkBuddy install and discovery absent",
+    "P0-03": "real host evidence and child sessions absent",
+    "P0-04": "qualified fail-closed WorkBuddy build absent",
+    "P0-10": "verified external KnowledgeProvider absent",
+    "P0-14": "ten real templates and Word/WPS visual run absent",
+    "P0-18": "current-law snapshot and calendar inputs absent",
+    "P0-19": "formal marketplace and SCM broker VM evidence absent",
+    "P0-23": "five-business real acceptance absent",
+    "P0-24": "governed external inputs remain incomplete",
+    "P1-06": "real current-law deadline evidence absent",
+    "P1-08": "formal external trust and service keys absent",
+    "P1-11": "real Desktop UX run absent",
+    "P1-12": "formal service operations run absent",
+    "P1-13": "real all-format business artifacts absent",
+    "P1-14": "offline dependency and SCM/marketplace production evidence absent",
+    "P1-15": "real runtime assets to acceptance scenarios absent"
+  },
+  "waves": {"S1": "completed_local", "S2": "completed_local", "S3": "completed_local", "S4": "completed_local", "S5": "completed_local", "S6": "completed_local", "S7": "completed_local", "S8": "closed_block_external", "S9": "closed_block_external", "S10": "closed_block_external"}
+}

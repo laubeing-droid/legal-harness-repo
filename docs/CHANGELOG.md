@@ -1,0 +1,121 @@
+# Changelog
+
+## 当前索引
+
+- 当前事实入口：本文件。
+- 当前生产状态：`BLOCKED / releaseable=false / activation_performed=false`。
+- 当前代码状态：S0-S10 仓库实现与离线门禁闭合；真实宿主、业务验收、安装和激活均未执行。
+- 唯一公共入口：`/legal-harness:legal-harness`，机械入口为 `tools/workflow-tools/harness/public_entry.py`。
+- WorkBuddy 暴露面：1 Command / 5 Agents / 0 Skills；内部模块不作为公共路由。
+- 运行模式：`FULL_CASE`、`TARGETED_ISSUE`、`FAST_DELIVERY`、`RECOVER_RUN`。
+- 当前权威：合同目录、五份 RoleContract、MatterStore/CAS、静态生产门禁注册表、外置签封激活 ledger、当前 readiness 和 exact package allowlist。
+- 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
+
+## 2026-08-22 — 发布前 L1-L4 审计与修复固定点
+
+### 范围与发布边界
+
+- 用户授权：完成发布前审计和修复固定点后，用本地 `master` 覆盖远端 `master`。
+- 仓库发布与产品激活分离。该授权允许 Git 分支发布，不构成 WorkBuddy 安装、启用、真实案件运行或生产 gate 签署授权。
+- 远端只发布经脱敏验证的当前树；旧提交仅保留本地归档引用，不发布归档引用或 tags。
+- 仓库快照继续由 `rules/current-readiness.json` 保持 `BLOCKED`；`rules/production-gates.yaml` 只登记 22 个 gate 的 owner/phase/不可跳过属性，不保存动态 PASS/BLOCKED。真实运行态只能来自外置、签封、release/tree-bound activation ledger；离线测试通过不得改写生产状态。
+
+### L1 供应链与发布完整性
+
+- 根因：依赖闭包未全部按 hash 锁定；CI runner 与 Actions 引用可漂移；package allowlist 使用目录前缀；发布包校验没有把 Git mode、NUL 路径解析、包内清单和逐文件 hash 完整闭合。
+- 修复：`requirements.lock` 固定 7 个运行依赖及全部下载 hash；其中 `tzdata==2026.3` 为 Windows `zoneinfo` 提供 IANA 时区数据。不入发布包的 `requirements-audit.lock` 固定 29 个 `pip-audit` 工具链依赖及 hash。
+- 修复：CI 固定 `windows-2025`；`checkout`、`setup-python` 两种外部 Action 均锁定完整提交对象；运行依赖与隔离审计环境都使用 `--require-hashes`，漏洞审计严格失败关闭，不再调用第三方 pip-audit Action。
+- 修复：发布清单改为 133 个排序、去重、大小写无碰撞的 exact files；`prefixes=[]`。测试、文档、Git 元数据、审计工具锁、迁移器和 verifier 不入生产包；72 个闭合 schema、生产 YAML reader、host/activation/incident/acceptance 合同均进入精确闭包。
+- 修复：发布器只从固定 commit/tree blob 构建 canonical ZIP；清理继承的 `GIT_*` 与 replace/config 影响，使用绝对 Git executable，复核 Git mode、NUL 路径、Win32 drive/ADS/device/trailing-dot-space/case alias、包内 manifest、SHA256SUMS、SBOM、provenance、依赖闭包和 Ed25519 envelope。`key_id` 为真实公钥指纹，envelope 绑定 gate registry hash。
+- 修复：安装服务先固定不可变 package bytes，再校验压缩条目数/大小、canonical envelope、host-sealed 单次授权、operation/path/state、授权期限、nonce、anti-downgrade、原子替换与外置 HMAC ledger；bootstrap anchor、单调 anchor、严格 previous-envelope/epoch 链和双目录锁使删除、截断、回放、降级、并发与硬退出均失败关闭。
+- 修复：RepositoryCommitBroker 使用隔离 index 与 `commit-tree`，禁用 hooks 和继承 Git 配置；授权绑定解析后的 repo root、branch、ledger、base ref、sealed diff、Git mode、blob object id、staged bytes、nonce 和 anti-replay，最终 `update-ref` 使用 CAS。授权及 ledger 不得跨 repo/branch/path 复用。
+- 修复：pre-push 只接受一次 `checked-out master -> remote master` 更新，并在 outgoing commit 的独立 detached worktree 执行 Full、发布脱敏和 S7；本地、pre-commit、pre-push 与 CI 共用同一全量门禁。
+- 修复：S0 对 tracked 文件的 bytes/hash 改为读取 Git index blob，拒绝 checkout 的 `core.autocrlf`/EOL 表现影响发布事实；回归覆盖 CRLF 工作树与 LF blob 不同而清册仍绑定待发布对象。
+- 修复：GitHub `windows-2025` 回验暴露两项环境差异：运行锁补齐 `tzdata`；安装回滚测试的 backup 故障注入改用解析后路径，确保 runner 路径别名不使注入漏命中。安装器状态机未放宽。
+
+### L2 隐私、凭证与历史清理
+
+- 根因：跟踪树和历史说明含个人绝对路径、外部运行状态、过时宿主脚本、nightly triage、CodeGraph 数据库及旧执行面；普通发布包路径排除不足以阻止 Git 历史泄漏。
+- 修复：删除 `.codegraph/**`、旧 hook/cleanup 脚本、nightly triage、旧升级报告及不再消费的 changelog 历史卷；`.gitignore` 阻止 CodeGraph 回流。
+- 修复：删除无消费者的 `tools/legal-data/**` 旧数据库、蒸馏队列、参考文档和清单；材料、知识、计算与期限只经当前 provider port，法律正文不在本仓库静默兜底。
+- 修复：上位施工方案中的本机路径改为语义占位符；当前 Changelog 只保留无个人标识的现行结论。
+- 修复：新增 publication sanitizer，扫描 tracked 与未忽略 untracked 文件，拒绝个人绝对路径、UNC/扩展 UNC、私网拓扑、邮箱、手机号、身份证号、案件当事人标题、常见 token、五类 PEM 私钥头、明文凭证、未知二进制和退役运行标记；本机 named pipe 与文件路径分型，不保留无条件二进制豁免。
+- 发布策略：以洁净单根提交发布当前树，阻断旧远端提交继续出现在分支历史；远端对象最终物理回收仍由托管端 GC 决定。
+
+### L3 语义、权限与运行时真实性
+
+- 根因：初始任务可在用户确认前编图；新任务建议缺少同 run 决策闭环；HostEvidence、视觉回执和测试旁路存在由调用方自报或注入的空间；运行时 YAML 解析器放在 verifier 目录。
+- 修复：MatterStore schema v5 新增 task plan、用户决定、历史和 graph revision。初始法律请求先公开规范化 `task_items` 与可复算的 `proposed_tasks_hash`，返回 `NEEDS_TASK_DECISION`；签名决定后才建 run/graph。
+- 修复：初始决定支持确认、拒绝、修改；执行中 proposed task 保持同 run 等待用户决定，接受后编译含交付链与 QC 的完整最小分支，并递增 graph revision。
+- 修复：任务决定绑定 plan、matter、run、revision、任务 hash、用户消息 hash、subject、nonce、期限和固定受保护密钥；重放、过期、跨 matter/run 和篡改均拒绝。
+- 修复：WorkBuddyHostAdapter 只接受外置状态根中的签名、限时 host probe 和受保护宿主事件；probe 绑定当前 executable/plugin tree，成功轨迹必须只有一个 child session，事件时间在 dispatch 窗口内单调递增；五个生产 Agent 身份、ticket、session、transcript、result 和 broker signature 必须一致。
+- 修复：NodeResult 不再接受测试模式或调用方直传结果；每个节点按严格 schema 提交精确 `outputs[{output_kind,artifact_sha256}]`，必须与节点 `required_outputs` 完全相等并逐项 CAS 复核。dispatch 使用可直接回读的 CAS 业务引用，包含请求目标、问题、主张、缺陷、已确认任务及依赖结果/产物；旧未封存结果迁移失败关闭。
+- 修复：新 RULE 争点会生成同 run 的签封 task plan 并原子进入 `WAITING_USER`；确认后才扩出完整法律研究/交付/QC 分支。人工决定、缺陷修复和 gap 接受均绑定 source run 或可验证的 `RECOVER_RUN` 后代，不得跨 matter、兄弟 run 或祖先反向解锁。
+- 修复：运行时路径必须为绝对目录并拒绝 symlink/junction、状态根与插件根重叠、受保护密钥逃逸；测试 fixture 不能改变生产路径合同。
+- 修复：YAML reader 移入生产 harness；wrapper 从已安装插件根解析入口并运行 preflight；9 个运行环境变量由 `rules/runtime-environment.json` 闭合集合约束。
+- 修复：测试 fixture 生成真实 HMAC TaskPlan、host probe、事件和 broker/importer 证据；生产代码中测试旁路标记为零。
+
+### L4 激活、验收与失败关闭
+
+- 根因：激活命令、授权消费、host receipt、终局回执和 ledger 的字段及 hash 绑定不足；完成图会被提前标为 TERMINAL；formal fills 可由 CLI 任意注入；安装目标、状态根与 ledger 可形成危险路径关系；验收分母可与 readiness blocker 漂移。
+- 修复：ActivationController 闭合命令、receipt、authorization consumption、时间窗、release/tree/profile/manual bundle、publisher、状态迁移和幂等语义；publisher key 与 authorization key 必须独立。
+- 修复：激活 ledger 使用显式 bootstrap、整账 HMAC、单调 anchor 和跨进程目录锁；44 份 gate report 按 owner 使用独立 key，绑定 release/evidence/有效期及 PRE→LIVE 时序。删除、回滚、篡改、重复 nonce/命令、未来/过期报告和状态跳跃均拒绝。
+- 修复：安装授权闭合 13 字段，安装树、状态根、ledger 必须是互不包含的绝对路径；卸载前必须存在持久状态，且授权同时绑定三个路径。
+- 修复：图完成只进入 `FINALIZATION/RUNNING`；MatterStore 从 output type 内生三 QC 分母，复算 HMAC `qc_basis_hash`，并在唯一原子终局入口重验当前 graph、节点、CAS、缺陷、QC、期限取消活动、accepted gap、时间顺序和产物归属。旧 QC、调用方伪报 PASS、伪 DocumentReceipt、无因果 FIXED 和省略保留项均不能 terminalize。
+- 修复：正式文书改为 prepare/commit 两段式；fills 必须来自当前 `document_check_and_delivery` 节点的 CAS 产物并出现在 PASS receipt 中。十类模板、四类表达语料、manual receipt、用户授权和视觉 key 均为外置 hash-bound readiness，prepare 与 commit 两次复验。Win32 文件名、唯一正式产物、DocumentReceipt HMAC/时间/QC/合同绑定全部关闭；签封 promotion intent 支持 FS promotion 后硬退出幂等恢复，且首份 intent 原子获胜，预存或并发覆盖均拒绝。
+- 修复：公共入口补齐 QC、非正式终局、正式 prepare/commit 命令；非正式交付也只能引用适配交付节点的受管产物。
+- 修复：S9 默认 `CLOSED_BLOCK`；只有 release/package-bound 的 44 份报告、五类业务、性能、成本和独立律师审查由不同 owner 签封并完整通过时才可 PASS。`security_contracts` 不再固定 PASS，raw gold/rubric/evaluator payload 禁止进入运行包。
+- 修复：非 Benchmark 法律运行在 start、dispatch、result、advance、QC、非正式终局、正式 prepare/commit 每步复验 host/manual/finalization/activation；纯白名单工具保持前置旁路。签封 IncidentSignal 只能把 `ACTIVATED_OBSERVING` 降为 `DEGRADED`，停止新任务并要求人工接管；不得自动恢复、调参、修复、提交、发布或回滚。
+- 结果：控制器可验证，不代表已激活；本轮未安装插件、未写 WorkBuddy registry、未创建真实 activation ledger、未消费最终激活授权。
+
+### 本轮验证记录
+
+- 主 Agent 聚焦复验：105 项高风险单测通过；完整离线单测分母 149 项，全部通过。
+- 合同与运行面：72 个闭合 schema、5 份 RoleContract、288 条正负矩阵；S2/S3/S6/S7/S9/S10、运行环境、开发门禁和 publication sanitizer 全部通过。sanitizer 检查 251 个当时 tracked/untracked 路径，0 findings。
+- 供应链独立复算：22 个包内 Python 文件 AST/内部导入 0 缺口，96 个包内 JSON 0 解析错误；运行依赖 7 项、审计工具依赖 29 项均 exact pin + hash；删除面没有存活 runtime/config 消费引用。
+- 发布门禁：S7 verifier 和 23 项 release 单测通过，覆盖确定性双构建、canonical envelope、签名/篡改/撤销、授权、ledger 回放/降级/删除/并发、Git mode/object/config/env、Win32 路径、checkout EOL 独立性及 state 保留。
+- 最终 S0 重建、两轮无变更 Full、最终根提交双构建、远端覆盖和 fresh-clone 回验属于提交/发布固定点，精确 SHA、tree、包 hash 与远端结果写入本次外部发布回执；Changelog 不自引用尚未生成的 commit hash。
+
+### 当前外部阻断
+
+以下输入或验收尚未取得，不能由本地实现或离线 fixture 替代：
+
+- 合格 WorkBuddy 宿主及真实插件发现、五身份 child session 证据；
+- 外部现行法知识 provider；
+- 十类真实 DOCX 模板；
+- 用户本人确认的四层实务说明书；
+- 脱敏真实业务材料；
+- evaluator-only gold 与 rubric；
+- 独立律师盲审；
+- 22 个 gate 的 PRE/LIVE 共 44 份有效签名报告；
+- 目标 Windows build 上的 marketplace 安装面与 SCM commit broker service/ACL 实测；
+- 最终激活授权。
+
+### 口径修正
+
+- 【修改位置】当前结论、历史索引和发布口径。
+- 【修改内容】删除已退役架构及含个人环境信息的历史叙述；将“禁止 push”的旧施工期口径改为“本轮允许发布洁净当前树，但仍禁止安装和激活”。
+- 【修改原因】用户已明确授权覆盖远端；同时必须区分代码发布授权与生产启用授权，并消除旧 Git 历史中的敏感信息。
+
+## 2026-08-22 — S0-S10 当前架构收敛摘要
+
+- S0-S1：以动态处置清册、closed schemas、生成物 hash 和五份 RoleContract 建立单一事实与合同权威。
+- S2：MatterStore、CAS、Issue/Claim/Defect、attempt、NodeResult 和 Activity 在单一事务面闭合；旧多文件状态核和兼容执行器退役。
+- S3：WorkBuddy adapter、broker、importer 和 HostEvidence 失败关闭；通用 Agent 不得冒充五个生产身份。
+- S4：材料页覆盖、知识、金额、期限四类 provider 均以 receipt 入账；外部知识不可用时返回 open gap，不用仓库旧法源兜底。
+- S5：旧 practice/persona/evolution/runlog 多权威退役；个人经验只通过用户确认的外置四层说明书选择性读取。
+- S6：三 QC、Defect 状态机、外置 Word 模板、视觉回执和原子终局闭合；缺真实模板时不宣称生产可用。
+- S7：确定性包、签名 envelope、安装器、commit broker、SBOM、依赖锁和生产 gate 注册表闭合。
+- S8-S9：隔离演练、性能/恢复/隐私/验收框架完成本地部分；真实宿主、真实业务材料和独立验收保持外部阻断。
+- S10：激活只能由签名授权进入观察态；独立签封 incident 只能降级并停新任务。自动启用、恢复、回滚和修复均不存在。
+
+## 长期有效工程决策
+
+- 机器观察、人工决定、工程施工、独立验证、人工启用。
+- 初始任务必须确认；运行中新问题保持 `proposed_task`，用户决定后才扩图。
+- Lifecycle 独占节点状态、派发、返工和终止；case-conductor 不拥有机械调度状态。
+- 一个节点一个真实 session；仅允许五个生产 Agent 身份；中间编排 subagent 禁止。
+- 个人实务经验与现行法知识分离；法律正文、案例规则和法源状态由外部固定版本知识库提供。
+- 自动自进化已取消。观察器只能记录脱敏信号并生成人话建议，不能改代码、合同、路由、参数或发布状态。
+- verifier 证明合同与运行事实，不冻结不可用状态；迁移 verifier 完成后可退役，生产成果 verifier 按真实消费者保留。
+- 发布、安装、激活是三种独立授权；测试绿灯只证明门禁通过，不等于安装或启用。

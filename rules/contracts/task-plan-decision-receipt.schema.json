@@ -1,0 +1,101 @@
+{
+  "$id": "task-plan-decision-receipt.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "decided_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "CONFIRM_INITIAL",
+        "ACCEPT",
+        "REJECT",
+        "REVISE"
+      ]
+    },
+    "decision_signature": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "expires_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "graph_revision": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "matter_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "nonce": {
+      "pattern": "^[A-Za-z0-9_-]{16,128}$",
+      "type": "string"
+    },
+    "plan_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "plan_revision": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "proposed_tasks_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "receipt_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "revised_tasks": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "run_id": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "user_message_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "user_subject": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "plan_id",
+    "matter_id",
+    "run_id",
+    "plan_revision",
+    "graph_revision",
+    "proposed_tasks_hash",
+    "decision",
+    "revised_tasks",
+    "user_message_hash",
+    "user_subject",
+    "nonce",
+    "decided_at",
+    "expires_at",
+    "decision_signature"
+  ],
+  "title": "task-plan-decision-receipt",
+  "type": "object"
+}

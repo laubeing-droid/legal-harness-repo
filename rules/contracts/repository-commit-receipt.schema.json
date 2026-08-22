@@ -1,0 +1,45 @@
+{
+  "$id": "repository-commit-receipt.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authorization_consumption_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "base_commit": {
+      "pattern": "^[0-9a-f]{40,64}$",
+      "type": "string"
+    },
+    "commit_hash": {
+      "pattern": "^[0-9a-f]{40,64}$",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "receipt_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "sealed_diff_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "authorization_consumption_ref",
+    "sealed_diff_hash",
+    "base_commit",
+    "commit_hash",
+    "created_at"
+  ],
+  "title": "repository-commit-receipt",
+  "type": "object"
+}

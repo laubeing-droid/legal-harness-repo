@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "inputs": [
+    {"id": "qualified_workbuddy", "owner": "host_owner"},
+    {"id": "external_knowledge_provider", "owner": "knowledge_owner"},
+    {"id": "ten_real_docx_templates", "owner": "template_owner"},
+    {"id": "user_authored_manuals", "owner": "user"},
+    {"id": "real_business_materials", "owner": "data_owner"},
+    {"id": "evaluator_gold_and_rubric", "owner": "independent_evaluator"},
+    {"id": "independent_lawyer_blind_review", "owner": "independent_lawyer"},
+    {"id": "signed_PRE_LIVE_reports", "owner": "independent_acceptance"},
+    {"id": "final_activation_authorization", "owner": "user"}
+  ]
+}

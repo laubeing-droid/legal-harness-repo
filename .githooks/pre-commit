@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+repo_root="$(git rev-parse --show-toplevel)"
+# Git hook env may carry a polluted PSModulePath (e.g. PowerShell 7 dotnet-tool
+# paths) that breaks Windows PowerShell 5.1 module discovery (Get-FileHash etc.).
+# Reset it to the standard system paths before running the gates.
+program_files="${ProgramFiles:-${SystemDrive:-C:}\Program Files}"
+system_root="${SystemRoot:-${SystemDrive:-C:}\WINDOWS}"
+export PSModulePATH="$program_files\WindowsPowerShell\Modules;$system_root\system32\WindowsPowerShell\v1.0\Modules"
+exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$repo_root/verify.ps1"

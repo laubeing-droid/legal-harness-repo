@@ -1,0 +1,136 @@
+{
+  "$id": "procedural-context.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "claim_scope": {
+      "items": {
+        "oneOf": [
+          {
+            "minLength": 1,
+            "not": {
+              "const": "unknown"
+            },
+            "type": "string"
+          },
+          {
+            "const": "unknown"
+          }
+        ]
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "context_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "court": {
+      "oneOf": [
+        {
+          "minLength": 1,
+          "not": {
+            "const": "unknown"
+          },
+          "type": "string"
+        },
+        {
+          "const": "unknown"
+        }
+      ]
+    },
+    "defense_scope": {
+      "items": {
+        "oneOf": [
+          {
+            "minLength": 1,
+            "not": {
+              "const": "unknown"
+            },
+            "type": "string"
+          },
+          {
+            "const": "unknown"
+          }
+        ]
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "jurisdiction": {
+      "oneOf": [
+        {
+          "minLength": 1,
+          "not": {
+            "const": "unknown"
+          },
+          "type": "string"
+        },
+        {
+          "const": "unknown"
+        }
+      ]
+    },
+    "open_gaps": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "region": {
+      "oneOf": [
+        {
+          "minLength": 1,
+          "not": {
+            "const": "unknown"
+          },
+          "type": "string"
+        },
+        {
+          "const": "unknown"
+        }
+      ]
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "source_refs": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "stage": {
+      "oneOf": [
+        {
+          "minLength": 1,
+          "not": {
+            "const": "unknown"
+          },
+          "type": "string"
+        },
+        {
+          "const": "unknown"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "context_id",
+    "jurisdiction",
+    "court",
+    "region",
+    "stage",
+    "claim_scope",
+    "defense_scope",
+    "source_refs",
+    "open_gaps"
+  ],
+  "title": "procedural-context",
+  "type": "object"
+}

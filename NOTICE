@@ -1,0 +1,8 @@
+Legal Harness
+Copyright (c) 2026 Legal Harness contributors.
+
+Distributed under the MIT License. Runtime dependencies and their declared
+versions are listed in requirements.lock and the generated CycloneDX SBOM.
+No external legal source text, evaluator-only gold data, private key, case
+material, development history, test fixture, or local WorkBuddy profile is
+included in the production package.

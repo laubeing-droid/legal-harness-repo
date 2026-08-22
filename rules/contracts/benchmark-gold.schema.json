@@ -1,0 +1,70 @@
+{
+  "$id": "benchmark-gold.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "execution_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "expected_claims": {
+      "items": {
+        "$ref": "claim.schema.json"
+      },
+      "type": "array"
+    },
+    "expected_defects": {
+      "items": {
+        "$ref": "defect.schema.json"
+      },
+      "type": "array"
+    },
+    "expected_issues": {
+      "items": {
+        "$ref": "issue.schema.json"
+      },
+      "type": "array"
+    },
+    "gold_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "gold_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "provider_gold_refs": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "reference_docx_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "rubric_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "schema_version",
+    "gold_id",
+    "execution_hash",
+    "provider_gold_refs",
+    "expected_claims",
+    "expected_issues",
+    "expected_defects",
+    "reference_docx_ref",
+    "rubric_ref",
+    "gold_hash"
+  ],
+  "title": "benchmark-gold",
+  "type": "object"
+}

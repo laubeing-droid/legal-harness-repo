@@ -1,0 +1,51 @@
+{
+  "$id": "terminal-result.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "open_gaps": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "output_artifact_refs": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "release_status": {
+      "enum": [
+        "DRAFT_READY",
+        "DRAFT_READY_WITH_RESERVATIONS",
+        "STALLED_RECOVERABLE"
+      ]
+    },
+    "run_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "terminal_at": {
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "release_status",
+    "output_artifact_refs",
+    "open_gaps",
+    "terminal_at"
+  ],
+  "title": "terminal-result",
+  "type": "object"
+}

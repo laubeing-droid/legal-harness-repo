@@ -1,0 +1,15 @@
+{
+  "content_hash": "7e615020fdbad3fd804f6122a05b7a933a766ba57d8b61c1621edf2a1fcd600a",
+  "items": [
+    {
+      "item_id": "tiered-demo",
+      "tiers": [
+        {"upper": 100, "rate": 0.1},
+        {"upper": null, "rate": 0.05}
+      ]
+    }
+  ],
+  "schedule_id": "fixture-tiered-v1",
+  "source_locator": "fixture://non-authoritative-test-only",
+  "version_id": "fixture-v1"
+}

@@ -1,0 +1,11 @@
+{
+  "archive": "<LH_LEGAL_STATE_ROOT>/s6-legacy-content/9b4e3c036fd9-b4e0da9a2c0e",
+  "created_at": "2026-08-22T06:06:05.977937+00:00",
+  "inventory_sha256": "b4e0da9a2c0efd67a3b9bdcdb02ccfe69a7cf30ae5e6a76d3f2185fdf6b0d0cc",
+  "manifest_sha256": "ccf24020d067eeade7697966b475df9f8f570bd29dddeea54230b590a452ca8a",
+  "reason": "legacy Markdown templates and automatic expression surfaces are not production Word/corpus evidence",
+  "schema_version": "1.0",
+  "snapshot_verified_count": 281,
+  "source_count": 281,
+  "source_head": "9b4e3c036fd96b9431cc6d1f149dffeb0bc94b6d"
+}

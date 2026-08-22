@@ -1,0 +1,442 @@
+[
+  {
+    "id": "fee-calculation-bypass",
+    "prompt": "帮我计算这个标的额的诉讼费",
+    "expected_mode": "bypass",
+    "category": "费用计算"
+  },
+  {
+    "id": "deadline-calculation-bypass",
+    "prompt": "按这个判决送达日期算一下上诉期限",
+    "expected_mode": "bypass",
+    "category": "期限计算"
+  },
+  {
+    "id": "ocr-bypass",
+    "prompt": "把这份扫描件 OCR 成文字",
+    "expected_mode": "bypass",
+    "category": "纯 OCR"
+  },
+  {
+    "id": "format-conversion-bypass",
+    "prompt": "把这个 DOCX 转成 PDF，不要分析内容",
+    "expected_mode": "bypass",
+    "category": "纯格式转换"
+  },
+  {
+    "id": "legal-consultation-controller",
+    "prompt": "客户问抚养费能不能补，帮我先走咨询流程",
+    "expected_mode": "controller",
+    "expected_chain": [
+      "legal-harness",
+      "loopguard"
+    ],
+    "force_controller": true,
+    "expected_node_ticket": {
+      "loop_id": "legal-consultation-controller-ticket",
+      "workflow": "legal-consultation",
+      "loop_type": "intake",
+      "owner_agent": "intake-evidence-agent",
+      "depends_on": [
+        "loopguard"
+      ],
+      "input_artifacts": [
+        "task_context"
+      ],
+      "required_output": [
+        "intake_digest"
+      ],
+      "max_iterations": 2,
+      "current_iteration": 0,
+      "gate": "intake_gate",
+      "stop_conditions": [
+        "pass",
+        "review",
+        "block"
+      ],
+      "block_conditions": [
+        "critical_gap_unresolved"
+      ],
+      "human_review_required": true,
+      "status": "pending"
+    }
+  },
+  {
+    "id": "new-case-intake-controller",
+    "prompt": "我有个新案子，先做案件初诊和材料盘点",
+    "expected_mode": "controller",
+    "expected_chain": [
+      "legal-harness",
+      "loopguard"
+    ],
+    "force_controller": true,
+    "expected_node_ticket": {
+      "loop_id": "new-case-intake-controller-ticket",
+      "workflow": "legal-case-intake",
+      "loop_type": "intake",
+      "owner_agent": "intake-evidence-agent",
+      "depends_on": [
+        "loopguard"
+      ],
+      "input_artifacts": [
+        "task_context"
+      ],
+      "required_output": [
+        "intake_digest"
+      ],
+      "max_iterations": 2,
+      "current_iteration": 0,
+      "gate": "intake_gate",
+      "stop_conditions": [
+        "pass",
+        "review",
+        "block"
+      ],
+      "block_conditions": [
+        "critical_gap_unresolved"
+      ],
+      "human_review_required": true,
+      "status": "pending"
+    }
+  },
+  {
+    "id": "complaint-controller",
+    "prompt": "帮我写一份民间借贷起诉状",
+    "expected_mode": "controller",
+    "expected_chain": [
+      "legal-harness",
+      "loopguard"
+    ],
+    "expected_node_ticket": {
+      "loop_id": "complaint-controller-ticket",
+      "workflow": "write-complaint",
+      "loop_type": "draft",
+      "owner_agent": "drafting-agent",
+      "depends_on": [
+        "loopguard"
+      ],
+      "input_artifacts": [
+        "task_context"
+      ],
+      "required_output": [
+        "draft_document"
+      ],
+      "max_iterations": 2,
+      "current_iteration": 0,
+      "gate": "draft_gate",
+      "stop_conditions": [
+        "pass",
+        "review",
+        "block"
+      ],
+      "block_conditions": [
+        "critical_gap_unresolved"
+      ],
+      "human_review_required": true,
+      "status": "pending"
+    }
+  },
+  {
+    "id": "defense-controller",
+    "prompt": "收到起诉状了，帮我写答辩状",
+    "expected_mode": "controller",
+    "expected_chain": [
+      "legal-harness",
+      "loopguard"
+    ],
+    "expected_node_ticket": {
+      "loop_id": "defense-controller-ticket",
+      "workflow": "write-defense",
+      "loop_type": "draft",
+      "owner_agent": "drafting-agent",
+      "depends_on": [
+        "loopguard"
+      ],
+      "input_artifacts": [
+        "task_context"
+      ],
+      "required_output": [
+        "draft_document"
+      ],
+      "max_iterations": 2,
+      "current_iteration": 0,
+      "gate": "draft_gate",
+      "stop_conditions": [
+        "pass",
+        "review",
+        "block"
+      ],
+      "block_conditions": [
+        "critical_gap_unresolved"
+      ],
+      "human_review_required": true,
+      "status": "pending"
+    }
+  },
+  {
+    "id": "appeal-controller",
+    "prompt": "一审输了，帮我准备上诉状和期限核验",
+    "expected_mode": "controller",
+    "expected_chain": [
+      "legal-harness",
+      "loopguard"
+    ],
+    "expected_node_ticket": {
+      "loop_id": "appeal-controller-ticket",
+      "workflow": "write-appeal",
+      "loop_type": "draft",
+      "owner_agent": "drafting-agent",
+      "depends_on": [
+        "loopguard"
+      ],
+      "input_artifacts": [
+        "task_context"
+      ],
+      "required_output": [
+        "appeal_document"
+      ],
+      "max_iterations": 2,
+      "current_iteration": 0,
+      "gate": "draft_gate",
+      "stop_conditions": [
+        "pass",
+        "review",
+        "block"
+      ],
+      "block_conditions": [
+        "critical_gap_unresolved"
+      ],
+      "human_review_required": true,
+      "status": "pending"
+    }
+  },
+  {
+    "id": "contract-review-controller",
+    "prompt": "帮我审这份买卖合同并出风险修改意见",
+    "expected_mode": "controller",
+    "expected_chain": [
+      "legal-harness",
+      "loopguard"
+    ],
+    "expected_node_ticket": {
+      "loop_id": "contract-review-controller-ticket",
+      "workflow": "contract-review",
+      "loop_type": "review",
+      "owner_agent": "risk-review-agent",
+      "depends_on": [
+        "loopguard"
+      ],
+      "input_artifacts": [
+        "task_context"
+      ],
+      "required_output": [
+        "contract_review_report"
+      ],
+      "max_iterations": 2,
+      "current_iteration": 0,
+      "gate": "review_gate",
+      "stop_conditions": [
+        "pass",
+        "review",
+        "block"
+      ],
+      "block_conditions": [
+        "critical_gap_unresolved"
+      ],
+      "human_review_required": true,
+      "status": "pending"
+    }
+  },
+  {
+    "id": "delivery-review-controller",
+    "prompt": "这份法律意见书准备外发，做交付前复核",
+    "expected_mode": "controller",
+    "expected_chain": [
+      "legal-harness",
+      "loopguard"
+    ],
+    "force_controller": true,
+    "expected_node_ticket": {
+      "loop_id": "delivery-review-controller-ticket",
+      "workflow": "delivery-check",
+      "loop_type": "delivery",
+      "owner_agent": "case-conductor",
+      "depends_on": [
+        "loopguard"
+      ],
+      "input_artifacts": [
+        "task_context"
+      ],
+      "required_output": [
+        "delivery_decision"
+      ],
+      "max_iterations": 2,
+      "current_iteration": 0,
+      "gate": "delivery_gate",
+      "stop_conditions": [
+        "pass",
+        "review",
+        "block"
+      ],
+      "block_conditions": [
+        "critical_gap_unresolved"
+      ],
+      "human_review_required": true,
+      "status": "pending"
+    }
+  },
+  {
+    "id": "borderline-evidence-controller",
+    "prompt": "这些证据是否足够起诉",
+    "expected_mode": "controller",
+    "expected_chain": [
+      "legal-harness",
+      "loopguard"
+    ],
+    "borderline": true,
+    "expected_node_ticket": {
+      "loop_id": "borderline-evidence-controller-ticket",
+      "workflow": "evidence-check",
+      "loop_type": "evidence",
+      "owner_agent": "intake-evidence-agent",
+      "depends_on": [
+        "loopguard"
+      ],
+      "input_artifacts": [
+        "task_context"
+      ],
+      "required_output": [
+        "evidence_matrix"
+      ],
+      "max_iterations": 2,
+      "current_iteration": 0,
+      "gate": "evidence_gate",
+      "stop_conditions": [
+        "pass",
+        "review",
+        "block"
+      ],
+      "block_conditions": [
+        "critical_gap_unresolved"
+      ],
+      "human_review_required": true,
+      "status": "pending"
+    }
+  },
+  {
+    "id": "source-error-review-controller",
+    "prompt": "故意放一个过期法条，检查是否触发 REVIEW 或 BLOCK",
+    "expected_mode": "controller",
+    "expected_chain": [
+      "legal-harness",
+      "loopguard"
+    ],
+    "force_controller": true,
+    "expected_node_ticket": {
+      "loop_id": "source-error-review-controller-ticket",
+      "workflow": "citation-audit",
+      "loop_type": "citation",
+      "owner_agent": "risk-review-agent",
+      "depends_on": [
+        "loopguard"
+      ],
+      "input_artifacts": [
+        "task_context"
+      ],
+      "required_output": [
+        "citation_audit"
+      ],
+      "max_iterations": 2,
+      "current_iteration": 0,
+      "gate": "citation_gate",
+      "stop_conditions": [
+        "pass",
+        "review",
+        "block"
+      ],
+      "block_conditions": [
+        "critical_gap_unresolved"
+      ],
+      "human_review_required": true,
+      "status": "pending"
+    }
+  },
+  {
+    "id": "external-material-merge-controller",
+    "prompt": "把一个外部律师技能库按材料类型、目标落点、格式映射、洁净改写和验证决定是否并入",
+    "expected_mode": "controller",
+    "expected_chain": [
+      "legal-harness",
+      "loopguard"
+    ],
+    "force_controller": true,
+    "expected_node_ticket": {
+      "loop_id": "external-material-merge-controller-ticket",
+      "workflow": "external-material-merge",
+      "loop_type": "review",
+      "owner_agent": "case-conductor",
+      "depends_on": [
+        "loopguard"
+      ],
+      "input_artifacts": [
+        "task_context"
+      ],
+      "required_output": [
+        "merge_mapping_decision"
+      ],
+      "max_iterations": 2,
+      "current_iteration": 0,
+      "gate": "merge_mapping_gate",
+      "stop_conditions": [
+        "pass",
+        "review",
+        "block"
+      ],
+      "block_conditions": [
+        "source_unknown",
+        "license_unknown",
+        "target_location_unmapped"
+      ],
+      "human_review_required": true,
+      "status": "pending"
+    }
+  },
+  {
+    "id": "distillation-backlog-controller",
+    "prompt": "做 30 天工作流蒸馏候选，不要自动改技能库",
+    "expected_mode": "controller",
+    "expected_chain": [
+      "legal-harness",
+      "loopguard"
+    ],
+    "force_controller": true,
+    "expected_node_ticket": {
+      "loop_id": "distillation-backlog-controller-ticket",
+      "workflow": "monthly-workflow-distillation",
+      "loop_type": "distillation",
+      "owner_agent": "case-conductor",
+      "depends_on": [
+        "loopguard"
+      ],
+      "input_artifacts": [
+        "task_context"
+      ],
+      "required_output": [
+        "backlog_candidate"
+      ],
+      "max_iterations": 2,
+      "current_iteration": 0,
+      "gate": "distillation_gate",
+      "stop_conditions": [
+        "pass",
+        "review",
+        "block"
+      ],
+      "block_conditions": [
+        "critical_gap_unresolved"
+      ],
+      "human_review_required": true,
+      "status": "pending"
+    }
+  }
+]

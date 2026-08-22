@@ -1,0 +1,62 @@
+#!/bin/sh
+set -eu
+
+repo_root="$(git rev-parse --show-toplevel)"
+program_files="${ProgramFiles:-${SystemDrive:-C:}\Program Files}"
+system_root="${SystemRoot:-${SystemDrive:-C:}\WINDOWS}"
+export PSModulePATH="$program_files\WindowsPowerShell\Modules;$system_root\system32\WindowsPowerShell\v1.0\Modules"
+
+head_ref="$(git symbolic-ref --quiet HEAD || true)"
+head_sha="$(git rev-parse --verify 'HEAD^{commit}')"
+outgoing_sha=""
+ref_count=0
+while IFS=' ' read -r local_ref local_sha remote_ref remote_sha extra; do
+    [ -n "${local_ref:-}" ] || continue
+    ref_count=$((ref_count + 1))
+    if [ -n "${extra:-}" ] || [ -z "${remote_sha:-}" ]; then
+        echo "[FAIL] malformed pre-push ref update" >&2
+        exit 1
+    fi
+    if [ "$head_ref" != "refs/heads/master" ] || [ "$local_ref" != "refs/heads/master" ] || [ "$remote_ref" != "refs/heads/master" ]; then
+        echo "[FAIL] publication is restricted to checked-out master -> remote master" >&2
+        exit 1
+    fi
+    if [ "$local_sha" != "$head_sha" ]; then
+        echo "[FAIL] outgoing object is not the checked-out HEAD" >&2
+        exit 1
+    fi
+    outgoing_sha="$local_sha"
+done
+
+if [ "$ref_count" -ne 1 ] || [ -z "$outgoing_sha" ]; then
+    echo "[FAIL] exactly one master ref update is required" >&2
+    exit 1
+fi
+
+temp_parent="$(cd "${TMPDIR:-/tmp}" && pwd -P)"
+audit_base="$(mktemp -d "$temp_parent/legal-harness-prepush.XXXXXX")"
+audit_base="$(cd "$audit_base" && pwd -P)"
+case "$audit_base" in
+    "$temp_parent"/legal-harness-prepush.*) ;;
+    *) echo "[FAIL] unsafe pre-push audit directory: $audit_base" >&2; exit 1 ;;
+esac
+audit_tree="$audit_base/worktree"
+
+cleanup() {
+    status=$?
+    trap - EXIT HUP INT TERM
+    if [ -d "$audit_tree" ]; then
+        git -C "$repo_root" worktree remove --force "$audit_tree" || status=1
+    fi
+    rmdir "$audit_base" 2>/dev/null || status=1
+    exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+git -C "$repo_root" worktree add --detach "$audit_tree" "$outgoing_sha"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$audit_tree/verify.ps1" -Full
+python -B "$audit_tree/tools/verify/verify-publication-sanitization.py"
+python -B "$audit_tree/tools/verify/verify-s7-release.py"

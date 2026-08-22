@@ -1,0 +1,44 @@
+# WorkBuddy temp files
+*.tmp
+*.bak
+*.swp
+*~
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+**/.env
+
+# Node
+node_modules/
+
+# IDE
+.vscode/
+.idea/
+
+# WorkBuddy 遗留（已迁移到 WorkBuddy）
+.workbuddy/
+.workbuddy-plugin/
+.better-harness/
+
+# 工作区级会话记忆（workbuddy-memory 协议，本地不入仓）
+.workbuddy/
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# Runtime state and private case workspace logs
+.legal-workspace/
+tools/workflow-tools/playbook/playbook_runs.db
+
+# PowerShell host cache
+Microsoft/Windows/PowerShell/ModuleAnalysisCache
+
+# 退役夜间巡检遗留状态（本地不入仓）
+.nightly-triage-state.json
+
+# 本地代码/文档索引
+.codegraph/

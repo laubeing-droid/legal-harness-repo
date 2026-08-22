@@ -1,0 +1,43 @@
+{
+  "$id": "manual-search-request.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "budget": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "business_area": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "node_ticket_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "query": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "request_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "schema_version",
+    "request_id",
+    "node_ticket_ref",
+    "query",
+    "business_area",
+    "budget"
+  ],
+  "title": "manual-search-request",
+  "type": "object"
+}

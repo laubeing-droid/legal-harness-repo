@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "experiment_id", "round", "baseline_meta_skill_sha256",
+    "candidate_meta_skill_sha256", "selected_tasks", "pattern_evidence",
+    "baseline_metrics", "candidate_metrics", "shadow_metrics", "hard_gates",
+    "decision", "reason", "activation_allowed", "decision_hmac"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "experiment_id": {"type": "string", "pattern": "^evo-[0-9]{8}-[0-9a-f]{8}$"},
+    "round": {"type": "integer", "minimum": 1, "maximum": 3},
+    "baseline_meta_skill_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "candidate_meta_skill_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "selected_tasks": {"type": "array", "items": {"type": "string"}, "minItems": 2},
+    "pattern_evidence": {"type": "array", "items": {"type": "object"}},
+    "baseline_metrics": {"type": "object"},
+    "candidate_metrics": {"type": "object"},
+    "shadow_metrics": {"type": "object"},
+    "hard_gates": {"type": "object"},
+    "decision": {"enum": ["PROMOTE", "REJECT", "NO_CHANGE"]},
+    "reason": {"type": "string"},
+    "activation_allowed": {"type": "boolean"},
+    "decision_hmac": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

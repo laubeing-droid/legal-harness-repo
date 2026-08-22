@@ -1,0 +1,65 @@
+{
+  "$id": "document-contract.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "content_contract_ref": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "document_type": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "expression_profile_key": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "qc_rule_ids": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "slot_schema_ref": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "template_id": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "terminal_owner": {
+      "const": "drafting-agent"
+    }
+  },
+  "required": [
+    "schema_version",
+    "document_type",
+    "content_contract_ref",
+    "expression_profile_key",
+    "template_id",
+    "slot_schema_ref",
+    "terminal_owner",
+    "qc_rule_ids"
+  ],
+  "title": "document-contract",
+  "type": "object"
+}

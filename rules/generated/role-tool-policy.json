@@ -1,0 +1,77 @@
+{
+  "roles": {
+    "adversarial-review-agent": {
+      "allowed": [
+        "Read",
+        "Write",
+        "search_manuals",
+        "read_manual_section"
+      ],
+      "denied": [
+        "Agent",
+        "WebFetch",
+        "Bash",
+        "SendMessage"
+      ]
+    },
+    "case-conductor": {
+      "allowed": [
+        "Read",
+        "Write",
+        "search_manuals",
+        "read_manual_section"
+      ],
+      "denied": [
+        "Agent",
+        "WebFetch",
+        "Bash",
+        "SendMessage"
+      ]
+    },
+    "drafting-agent": {
+      "allowed": [
+        "Read",
+        "Write",
+        "search_manuals",
+        "read_manual_section"
+      ],
+      "denied": [
+        "Agent",
+        "WebFetch",
+        "Bash",
+        "SendMessage"
+      ]
+    },
+    "intake-evidence-agent": {
+      "allowed": [
+        "Read",
+        "Write",
+        "Glob",
+        "Grep",
+        "search_manuals",
+        "read_manual_section"
+      ],
+      "denied": [
+        "Agent",
+        "WebFetch",
+        "Bash",
+        "SendMessage"
+      ]
+    },
+    "legal-research-agent": {
+      "allowed": [
+        "Read",
+        "Write",
+        "search_manuals",
+        "read_manual_section"
+      ],
+      "denied": [
+        "Agent",
+        "WebFetch",
+        "Bash",
+        "SendMessage"
+      ]
+    }
+  },
+  "schema_version": "1.0"
+}

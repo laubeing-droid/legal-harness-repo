@@ -1,0 +1,45 @@
+{
+  "$id": "manual-locator.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "document_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "end_byte": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "path": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "section_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "start_byte": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "title": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "path",
+    "document_sha256",
+    "title",
+    "section_sha256",
+    "start_byte",
+    "end_byte"
+  ],
+  "title": "manual-locator",
+  "type": "object"
+}

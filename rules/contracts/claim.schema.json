@@ -1,0 +1,57 @@
+{
+  "$id": "claim.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "claim_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "claim_type": {
+      "enum": [
+        "fact",
+        "legal",
+        "calculation",
+        "deadline"
+      ]
+    },
+    "confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "proposition": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "source_refs": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "status": {
+      "enum": [
+        "OPEN",
+        "VERIFIED",
+        "REJECTED"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "claim_id",
+    "claim_type",
+    "proposition",
+    "source_refs",
+    "confidence",
+    "status"
+  ],
+  "title": "claim",
+  "type": "object"
+}

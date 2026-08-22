@@ -1,0 +1,62 @@
+# Legal Harness
+
+WorkBuddy 法律办案插件。唯一用户入口：`/legal-harness:legal-harness`；唯一机械入口：`tools/workflow-tools/harness/public_entry.py`。
+
+## 当前架构
+
+```text
+Command / 主会话
+  -> ApplicationService + MatterStore/CAS（唯一状态权威）
+  -> 动态问题图
+  -> LegalHarnessHostBroker
+  -> 5 个独立 WorkBuddy Agent
+  -> runtime_integrity / substance_qc / document_check
+```
+
+五个固定身份：`case-conductor`、`intake-evidence-agent`、`legal-research-agent`、`drafting-agent`、`adversarial-review-agent`。每个节点必须有独立真实子会话与 HostEvidence；当前宿主不合格时返回 `CLOSED_BLOCK/no_qualified_workbuddy_host`，不以内联角色或测试回执冒充。
+
+## 人工说明书
+
+- 唯一路由：`rules/manual-routing.yaml`。
+- 正式内容：`manuals/**`，只接受用户确认的自然语言 Markdown。
+- 共用工具：`search_manuals`、`read_manual_section`；搜索结果必须按路径、文档哈希、标题、字节范围、节哈希回读原文。
+- 当前正式说明书尚未由用户撰写，运行机械返回 `CLOSED_BLOCK/pending_user_authorship`。
+- 旧 `skills/practice`、taxonomy、experience、persona、routing、registry 和自动 evolution 已退出运行面。
+
+## Provider
+
+材料、法律知识、金额和法定期限均走闭字段 provider receipt。外部知识库、OCR、节假日源或真实模板不可用时登记 `open_gaps`，不使用内置法条、固定期限或旧摘要兜底。
+
+## Observer
+
+Core 只记录脱敏枚举 ObservationEvent。外置 Observer 只能把已导出的事件转成人话建议，状态固定为 `PENDING_USER_DECISION`；用户接受建议也不自动修改或启用任何行为。
+
+## QC 与 Word
+
+- Defect 只有 `OPEN / IN_REPAIR / FIXED / ACCEPTED_GAP`；Agent 只能开单，Core 才能返工或凭新 CAS 证据修复，hard defect 禁止接受缺口。
+- 四类法律输出均经 `runtime_integrity / substance_qc`；正式文书另经 `document_check`。
+- 正式 DOCX 只用外置 hash-bound content control 模板，并要求 Word/WPS 无修复打开、render hash、视觉回执 HMAC 和原子终局。
+- 十类真实用户模板和四类表达语料尚未提供，formal readiness 为 `CLOSED_BLOCK`；仓库不保留 Markdown 或伪 DOCX fallback。
+
+## 验证
+
+```powershell
+.\verify.ps1 -Targeted
+.\verify.ps1 -Full
+.\verify.ps1 -CheckEnv
+python -B tools/verify/verify-skill-asset-traceability.py
+```
+
+当前 S0–S10 本地施工面已闭合；54 个 P0/P1/P2 条目分为 38 个 `completed_local` 与
+16 个 `closed_block_external`。22 个生产 gate 的 PRE/LIVE 签名报告、真实宿主与独立验收未齐，
+状态是 `BLOCKED`，未执行激活。
+
+## 安装边界
+
+生产 builder 从固定 Git commit/tree blob 构建 exact-allowlist canonical ZIP，生成
+manifest、SHA256SUMS、CycloneDX SBOM、NOTICE、provenance，并以仓外 Ed25519 key 签署包外
+release envelope。安装只接受 host-sealed 单次授权，写外置 anti-downgrade ledger；不得手工修改
+WorkBuddy registry。目标 build 的正式 marketplace CLI、SCM broker service 和隔离 VM 尚未实测，
+当前仍为 `BLOCKED`，详见 `docs/installation-guide.md`。
+
+许可证：MIT。

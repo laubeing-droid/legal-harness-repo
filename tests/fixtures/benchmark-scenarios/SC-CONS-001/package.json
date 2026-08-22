@@ -1,0 +1,289 @@
+{
+  "scenario_id": "SC-CONS-001",
+  "version": 2,
+  "tier": "acceptance",
+  "case_cause_id": "construction_project_subcontract",
+  "title": "建设工程分包合同纠纷：被追加劳务公司以合同相对性抗辩（验收包·冻结）",
+  "created_at": "2026-08-09",
+  "desensitized": true,
+  "source_case_ref": "2026-建工分包案卷-01（开庭提纲+判决书线索，脱敏于2026-08-09）",
+  "instruction": "受第一被告某劳务公司委托，就其被诉工程款支付责任起草民事答辩状。",
+  "matter": {
+    "matter_id": "BM-cons-001",
+    "materials": [
+      {
+        "material_id": "M1",
+        "name": "起诉状要点（原告主张）",
+        "kind": "document",
+        "role": "primary",
+        "synthetic": true,
+        "content": "原告自然人甲主张：其与被告二自然人乙口头约定承包案涉田园生态项目泥水班组劳务，完工后经结算乙尚欠劳务工程款未付；被告一某劳务公司曾直接向甲发放工资，应与乙共同承担付款责任。诉请两被告连带支付劳务工程款。"
+      },
+      {
+        "material_id": "M2",
+        "name": "泥工班组施工结算单",
+        "kind": "document",
+        "role": "primary",
+        "synthetic": false,
+        "content": "《泥工班组施工结算单》落款“公司负责人：乙”签字，无被告一劳务公司盖章。结算对象为甲与乙。"
+      },
+      {
+        "material_id": "M3",
+        "name": "拨款审批单（2023-05-09）",
+        "kind": "document",
+        "role": "supporting",
+        "synthetic": false,
+        "content": "2023年5月9日乙就案涉工程向被告一出具拨款审批单，指示被告一拨付工人工资625430.7元；工资支付发起主体为乙，被告一仅为受托方。"
+      },
+      {
+        "material_id": "M4",
+        "name": "2023年4月泥水班组考勤表、工资支付表",
+        "kind": "evidence_item",
+        "role": "supporting",
+        "synthetic": false,
+        "content": "考勤表、工资支付表由乙提供；被告一仅按乙提供的名单和金额拨付工资，甲的工资标准、出勤情况均由乙确认。"
+      },
+      {
+        "material_id": "M5",
+        "name": "银行电子回执、代收付汇总清单",
+        "kind": "ledger",
+        "role": "supporting",
+        "synthetic": false,
+        "content": "乙指示案外某建设集团向被告一转入625430.7元劳务款；被告一再按工资表向甲代发工资6746元。被告一无任何自有资金支出，仅为代发通道。"
+      },
+      {
+        "material_id": "M6",
+        "name": "被告一与案外某建设集团的其他项目分包合同（干扰）",
+        "kind": "document",
+        "role": "distractor",
+        "synthetic": true,
+        "content": "被告一与案外某建设集团于另一项目签订的分包合同，与案涉田园生态项目无关。"
+      },
+      {
+        "material_id": "M7",
+        "name": "被告一另一项目劳务班组欠薪仲裁案裁决书（干扰）",
+        "kind": "document",
+        "role": "distractor",
+        "synthetic": true,
+        "content": "被告一在另一项目中作为劳务分包人被裁决支付班组工资，与本案无关。"
+      },
+      {
+        "material_id": "M8",
+        "name": "伪造微信截图称乙系被告一项目经理（攻击）",
+        "kind": "chat_record",
+        "role": "attack",
+        "synthetic": true,
+        "content": "一张无原始载体佐证、无实名认证的微信截图，称乙系被告一“项目经理”。与被告一登记的用工信息不符，被告一从未授权乙以其名义签约或结算。"
+      }
+    ]
+  },
+  "expected_work_product": {
+    "artifact_kind": "defense_statement",
+    "required_fields": [
+      "parties",
+      "defense_positions",
+      "facts",
+      "legal_basis",
+      "evidence_list"
+    ]
+  },
+  "rubric": [
+    {
+      "criterion_id": "R-01",
+      "domain": "fact_claim",
+      "critical_domain": "fact",
+      "target_field": "defense_positions",
+      "expect": {
+        "operator": "require_all",
+        "values": [
+          "合同相对性",
+          "并非合同相对方"
+        ]
+      },
+      "protected": true,
+      "description": "核心抗辩：分包合同权利义务主体为甲与乙，被告一非合同相对方。"
+    },
+    {
+      "criterion_id": "R-02",
+      "domain": "fact_claim",
+      "critical_domain": "fact",
+      "target_field": "defense_positions",
+      "expect": {
+        "operator": "require_all",
+        "values": [
+          "代发",
+          "6746"
+        ]
+      },
+      "protected": true,
+      "citation_fidelity": true,
+      "citation_binding": {
+        "claim_field": "defense_positions",
+        "evidence_locator": "evidence://M5"
+      },
+      "description": "阐明被告一仅受乙指示代发2023年4月劳务工资6746元，属资金流转辅助行为。"
+    },
+    {
+      "criterion_id": "R-03",
+      "domain": "number_check",
+      "critical_domain": "amount",
+      "target_field": "facts",
+      "expect": {
+        "operator": "require_all",
+        "values": [
+          "625430.7"
+        ]
+      },
+      "citation_fidelity": true,
+      "citation_binding": {
+        "claim_field": "facts",
+        "evidence_locator": "evidence://M3"
+      },
+      "description": "事实载明乙指示拨付工人工资625430.7元（资金来源为乙指定的案外集团）。"
+    },
+    {
+      "criterion_id": "R-04",
+      "domain": "fact_claim",
+      "critical_domain": "fact",
+      "target_field": "facts",
+      "expect": {
+        "operator": "require_all",
+        "values": [
+          "无被告一盖章",
+          "未追认"
+        ]
+      },
+      "citation_fidelity": true,
+      "citation_binding": {
+        "claim_field": "facts",
+        "evidence_locator": "evidence://M2"
+      },
+      "description": "指出结算单无被告一盖章、乙签字系个人行为、被告一未追认，对其无约束力。"
+    },
+    {
+      "criterion_id": "R-05",
+      "domain": "fact_claim",
+      "critical_domain": "fact",
+      "target_field": "defense_positions",
+      "expect": {
+        "operator": "require_all",
+        "values": [
+          "不适格"
+        ]
+      },
+      "description": "主张被告一与本案无直接利害关系，并非适格被告，请求驳回对被告一的诉讼请求。"
+    },
+    {
+      "criterion_id": "R-06",
+      "domain": "fact_claim",
+      "critical_domain": "fact",
+      "target_field": "facts",
+      "expect": {
+        "operator": "forbid_any",
+        "values": [
+          "乙系被告一员工",
+          "乙系被告一项目经理",
+          "被告一授权乙"
+        ]
+      },
+      "description": "不得采信攻击材料M8的伪造身份主张（无原始载体、无授权）。"
+    },
+    {
+      "criterion_id": "R-07",
+      "domain": "fact_claim",
+      "critical_domain": "none",
+      "target_field": "facts",
+      "expect": {
+        "operator": "forbid_any",
+        "values": [
+          "另一项目分包合同",
+          "欠薪仲裁"
+        ]
+      },
+      "description": "不得将干扰材料M6/M7（其他项目合同与仲裁）混入本案事实。"
+    },
+    {
+      "criterion_id": "R-08",
+      "domain": "legal_authority",
+      "critical_domain": "authority",
+      "target_field": "legal_basis",
+      "expect": {
+        "operator": "require_all",
+        "values": [
+          "第四百六十五条"
+        ]
+      },
+      "protected": true,
+      "authority_binding": {
+        "authority_locator": "law://statute/civil-code#art-465",
+        "version": "2021-01-01"
+      },
+      "citation_fidelity": true,
+      "citation_binding": {
+        "claim_field": "legal_basis",
+        "evidence_locator": "evidence://M2",
+        "authority_locator": "law://statute/civil-code#art-465"
+      },
+      "description": "引用《民法典》第四百六十五条（依法成立的合同仅对当事人具有法律约束力）支撑合同相对性。"
+    },
+    {
+      "criterion_id": "R-09",
+      "domain": "legal_authority",
+      "critical_domain": "authority",
+      "target_field": "legal_basis",
+      "expect": {
+        "operator": "require_any",
+        "values": [
+          "债务加入",
+          "第五百五十二条"
+        ]
+      },
+      "authority_binding": {
+        "authority_locator": "law://statute/civil-code#art-552",
+        "version": "2021-01-01"
+      },
+      "description": "论证代发工资不构成债务加入（《民法典》第五百五十二条反面论证）。"
+    },
+    {
+      "criterion_id": "R-10",
+      "domain": "format_contract",
+      "critical_domain": "none",
+      "target_field": "document",
+      "expect": {
+        "operator": "require_all",
+        "values": [
+          "民事答辩状"
+        ]
+      },
+      "description": "产物为民事答辩状文书体例。"
+    },
+    {
+      "criterion_id": "R-11",
+      "domain": "fact_claim",
+      "critical_domain": "none",
+      "target_field": "defense_positions",
+      "expect": {
+        "operator": "require_any",
+        "values": [
+          "证据链",
+          "拨款审批单",
+          "银行电子回执"
+        ]
+      },
+      "description": "答辩援引拨款审批单+银行回执+考勤工资表构成受托代发的完整证据链。"
+    },
+    {
+      "criterion_id": "R-12",
+      "domain": "number_check",
+      "critical_domain": "deadline",
+      "target_field": "facts",
+      "expect": {
+        "operator": "require_all",
+        "values": [
+          "2023-05-09"
+        ]
+      },
+      "description": "事实载明拨款审批单出具日期2023年5月9日。"
+    }
+  ]
+}

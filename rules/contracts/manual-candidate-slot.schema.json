@@ -1,0 +1,42 @@
+{
+  "$id": "manual-candidate-slot.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "candidate_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "production_active": {
+      "const": false
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "source_hashes": {
+      "items": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "status": {
+      "const": "pending_user_authorship"
+    },
+    "suggested_manual_path": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "candidate_id",
+    "source_hashes",
+    "suggested_manual_path",
+    "status",
+    "production_active"
+  ],
+  "title": "manual-candidate-slot",
+  "type": "object"
+}

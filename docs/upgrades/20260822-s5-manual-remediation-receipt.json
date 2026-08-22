@@ -1,0 +1,17 @@
+{
+  "candidate_count": 896,
+  "candidate_slots_sha256": "6da2df48f259cca393d1e3dcb7cce7960f16518659c31a46bec8a65c9fab201d",
+  "created_at": "2026-08-22T05:28:33.536635+00:00",
+  "delete_obsolete_count": 42,
+  "disposition_sha256": "d2daa7fef9cb110e2b806b92d32cf1a6c79133f634f3bb818ee2b199b0e1b787",
+  "formal_manual_status": "CLOSED_BLOCK/pending_user_authorship",
+  "inventory_hash": "4453170347dbe4cc98eef24a255d183af48f3852a93f5cf14af592d9e6e3a6d2",
+  "practice_source_count": 923,
+  "receipt_id": "manual-remediation-4453170347dbe4cc98ee",
+  "recoverability": "exact bytes retained in external snapshot and source Git commit",
+  "schema_version": "1.0",
+  "snapshot_verified_count": 938,
+  "source_count": 938,
+  "source_head": "723137d74b7fbd4d3dbc5555c71784e651e31eae",
+  "workspace": "<LH_LEGAL_STATE_ROOT>/manual-remediation/legacy-723137d74b7f-4453170347db"
+}

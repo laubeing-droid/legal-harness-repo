@@ -1,0 +1,9 @@
+{
+  "scenario_id": "SC-SALE-001",
+  "tier": "validation",
+  "frozen_sha256": "1654C1F7B0A6A3BF9E247ACA41CB73E8C146822CCDC53251ECDA5460D821C6CC",
+  "signed_at": "2026-08-09",
+  "signer": "harness-build/2026-08-09",
+  "status": "signed",
+  "notes": "构建者签名（Harness build）。冻结对象为 package.json 规范化字节（json.dumps sort_keys+ensure_ascii=False+紧凑分隔符）；signature.json 不入哈希。"
+}

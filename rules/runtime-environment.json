@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "variables": [
+    {
+      "name": "LH_ACTIVATION_PUBLISHER_VERIFY_KEY",
+      "value_kind": "absolute_protected_file_path",
+      "required": true,
+      "consumer": "production-readiness-verifier",
+      "default_behavior": "closed_block"
+    },
+    {
+      "name": "LH_AUTOMATION_RETIREMENT_POLICY",
+      "value_kind": "absolute_file_path",
+      "required": false,
+      "consumer": "automation-retirement-guard",
+      "default_behavior": "bundled_fail_closed_policy"
+    },
+    {
+      "name": "LH_CORE_SEAL_KEY",
+      "value_kind": "absolute_protected_file_path",
+      "required": true,
+      "consumer": "host-event-importer",
+      "default_behavior": "closed_block"
+    },
+    {
+      "name": "LH_HOST_BROKER_VERIFY_KEY",
+      "value_kind": "absolute_protected_file_path",
+      "required": true,
+      "consumer": "workbuddy-host-adapter",
+      "default_behavior": "closed_block"
+    },
+    {
+      "name": "LH_INCIDENT_AUTHORITY_VERIFY_KEY",
+      "value_kind": "absolute_protected_file_path",
+      "required": true,
+      "consumer": "production-incident-controller",
+      "default_behavior": "closed_block"
+    },
+    {
+      "name": "LH_LEGAL_STATE_ROOT",
+      "value_kind": "absolute_directory_path",
+      "required": false,
+      "consumer": "legal-harness-runtime",
+      "default_behavior": "workbuddy_external_state_root"
+    },
+    {
+      "name": "LH_WORD_TEMPLATE_ROOT",
+      "value_kind": "absolute_directory_path",
+      "required": false,
+      "consumer": "formal-document-finalization",
+      "default_behavior": "formal_document_closed_block"
+    },
+    {
+      "name": "LH_WORKBUDDY_DB",
+      "value_kind": "absolute_file_path",
+      "required": false,
+      "consumer": "automation-retirement-guard",
+      "default_behavior": "workbuddy_default_database"
+    },
+    {
+      "name": "WORKBUDDY_PLUGIN_ROOT",
+      "value_kind": "absolute_directory_path",
+      "required": false,
+      "consumer": "legal-harness-wrapper",
+      "default_behavior": "resolved_installed_plugin_root"
+    }
+  ]
+}

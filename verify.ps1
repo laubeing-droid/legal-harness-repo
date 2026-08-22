@@ -1,0 +1,66 @@
+#Requires -Version 5.1
+param([switch]$Targeted,[switch]$Full,[switch]$CheckEnv)
+
+$ErrorActionPreference='Stop'
+$RepoRoot=(Get-Item (Split-Path $PSCommandPath -Parent)).FullName
+$PythonExe=(Get-Command python -ErrorAction Stop).Source
+if (($Targeted -and $Full) -or ($CheckEnv -and ($Targeted -or $Full))) { Write-Host '[FAIL] choose one mode'; exit 2 }
+if ($CheckEnv) { & $PythonExe -B (Join-Path $RepoRoot 'tools\verify\doctor.py'); exit $LASTEXITCODE }
+if ($Targeted) { & $PythonExe -B (Join-Path $RepoRoot 'tools\verify\affected_checks.py'); exit $LASTEXITCODE }
+
+$TempBase=[System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath()).TrimEnd('\')
+$VerifyTemp=Join-Path $TempBase ("legal-harness-verify-"+[guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $VerifyTemp | Out-Null
+$env:PYTHONUTF8='1'; $env:PYTHONIOENCODING='utf-8'; $env:TEMP=$VerifyTemp; $env:TMP=$VerifyTemp
+$env:LH_LEGAL_STATE_ROOT=Join-Path $VerifyTemp 'state'
+$Fail=0
+
+$RequiredPaths=@(
+ 'plugin.json','commands\legal-harness.md','skills\legal-harness\ENTRY_CONTRACT.md','skills\legal-harness\run_harness.py',
+ 'rules\manual-routing.yaml','rules\automation-retirement-policy.json','rules\contracts\contract-catalog.json',
+ 'rules\runtime-environment.json',
+ 'tools\workflow-tools\harness\public_entry.py','tools\workflow-tools\harness\application_service.py',
+ 'tools\workflow-tools\harness\matter_store.py','tools\workflow-tools\harness\manuals.py',
+ 'tools\workflow-tools\automation_retirement_guard.py','tools\observer\build_human_proposals.py',
+ 'docs\upgrades\20260822-s5-manual-remediation-receipt.json','.githooks\pre-commit','.githooks\pre-push','.github\workflows\verify.yml'
+)
+foreach($relative in $RequiredPaths){if(-not(Test-Path -LiteralPath (Join-Path $RepoRoot $relative) -PathType Leaf)){Write-Host "[FAIL] required path: $relative"; $Fail++}}
+
+$Validators=@(
+ 'tools\verify\verify-harness.py','tools\verify\verify-agent-frontmatter.py','tools\verify\verify-connectors.py',
+ 'tools\verify\verify-development-gates.py','tools\verify\verify-publication-sanitization.py',
+ 'tools\verify\verify-runtime-environment.py',
+ 'tools\verify\verify-benchmark-scenarios.py','tools\verify\verify-s0-fact-freeze.py',
+ 'tools\verify\verify-s1-contracts.py','tools\verify\verify-s2-state-core.py',
+ 'tools\verify\verify-s3-host-boundary.py','tools\verify\verify-s4-providers.py',
+ 'tools\verify\verify-s5-manuals-observer.py','tools\verify\verify-s6-qc-finalization.py',
+ 'tools\verify\verify-s7-release.py','tools\verify\verify-s8-isolation.py','tools\verify\verify-s9-acceptance.py',
+ 'tools\verify\verify-s10-activation.py','tools\verify\verify-skill-asset-traceability.py'
+)
+foreach($relative in $Validators){Write-Host "[RUN] $relative"; & $PythonExe -B (Join-Path $RepoRoot $relative); if($LASTEXITCODE -ne 0){$Fail++}}
+
+$Tests=@(
+ 'tests.test_benchmark_scenarios','tests.test_publication_sanitization','tests.test_s1_contracts','tests.test_s2_matter_store','tests.test_s2_public_entry',
+ 'tests.test_s3_host_adapter','tests.test_s4_providers','tests.test_s5_manuals_observer','tests.test_s6_qc_finalization',
+ 'tests.test_word_template','tests.test_s7_release','tests.test_s8_isolation','tests.test_s9_acceptance',
+ 'tests.test_s10_activation','tests.test_runtime_environment','tests.test_workbuddy_yaml'
+)
+& $PythonExe -B -m unittest @Tests -v
+if($LASTEXITCODE -ne 0){$Fail++}
+& git -C $RepoRoot diff --check
+if($LASTEXITCODE -ne 0){$Fail++}
+& git -C $RepoRoot diff --cached --check
+if($LASTEXITCODE -ne 0){$Fail++}
+& git -C $RepoRoot rev-parse --verify 'HEAD^{commit}' *> $null
+if($LASTEXITCODE -eq 0){
+  & git -C $RepoRoot diff-tree --check --root -r -m --no-commit-id HEAD
+  if($LASTEXITCODE -ne 0){$Fail++}
+}
+else{Write-Host '[FAIL] committed HEAD unavailable'; $Fail++}
+
+$Resolved=[System.IO.Path]::GetFullPath($VerifyTemp)
+if($Resolved.StartsWith($TempBase+'\',[System.StringComparison]::OrdinalIgnoreCase) -and (Split-Path $Resolved -Leaf).StartsWith('legal-harness-verify-')){Remove-Item -LiteralPath $Resolved -Recurse -Force}
+else{Write-Host "[FAIL] unsafe cleanup target: $Resolved"; $Fail++}
+Write-Host "[SUMMARY] blocking failures: $Fail"
+if($Fail -eq 0){exit 0}
+exit 1

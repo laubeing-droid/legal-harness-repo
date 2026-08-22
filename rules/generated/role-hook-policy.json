@@ -1,0 +1,62 @@
+{
+  "roles": {
+    "adversarial-review-agent": {
+      "post": [
+        "seal_result",
+        "bind_child_session"
+      ],
+      "pre": [
+        "bind_ticket",
+        "restrict_paths",
+        "restrict_tools"
+      ]
+    },
+    "case-conductor": {
+      "post": [
+        "seal_result",
+        "bind_child_session"
+      ],
+      "pre": [
+        "bind_ticket",
+        "restrict_paths",
+        "restrict_tools"
+      ]
+    },
+    "drafting-agent": {
+      "post": [
+        "seal_result",
+        "bind_child_session"
+      ],
+      "pre": [
+        "bind_ticket",
+        "restrict_paths",
+        "restrict_tools",
+        "bind_document_contract"
+      ]
+    },
+    "intake-evidence-agent": {
+      "post": [
+        "seal_result",
+        "bind_child_session"
+      ],
+      "pre": [
+        "bind_ticket",
+        "restrict_paths",
+        "restrict_tools"
+      ]
+    },
+    "legal-research-agent": {
+      "post": [
+        "seal_result",
+        "bind_child_session"
+      ],
+      "pre": [
+        "bind_ticket",
+        "restrict_paths",
+        "restrict_tools",
+        "bind_knowledge_provider"
+      ]
+    }
+  },
+  "schema_version": "1.0"
+}

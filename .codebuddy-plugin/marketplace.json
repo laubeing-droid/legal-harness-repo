@@ -1,0 +1,6 @@
+{
+  "schemaVersion": "candidate-1",
+  "name": "legal-harness-local",
+  "plugins": [{"name": "legal-harness", "manifest": ".codebuddy-plugin/plugin.json"}],
+  "protocol_status": "CLOSED_BLOCK/exact_target_build_validation_required"
+}

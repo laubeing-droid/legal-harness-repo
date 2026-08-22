@@ -1,0 +1,84 @@
+{
+  "$id": "defect.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "defect_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "defect_type": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "detected_by": {
+      "enum": [
+        "host_tool",
+        "adversarial-review-agent"
+      ]
+    },
+    "evidence_refs": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "fix_artifact_ref": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "owner_capability": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "plane": {
+      "enum": [
+        "runtime_integrity",
+        "substance_qc",
+        "document_check"
+      ]
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "severity": {
+      "enum": [
+        "BLOCKER",
+        "REPAIR",
+        "NOTE"
+      ]
+    },
+    "status": {
+      "enum": [
+        "OPEN",
+        "IN_REPAIR",
+        "FIXED",
+        "ACCEPTED_GAP"
+      ]
+    },
+    "target_ref": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "defect_id",
+    "defect_type",
+    "severity",
+    "plane",
+    "target_ref",
+    "evidence_refs",
+    "owner_capability",
+    "status",
+    "detected_by",
+    "fix_artifact_ref"
+  ],
+  "title": "defect",
+  "type": "object"
+}

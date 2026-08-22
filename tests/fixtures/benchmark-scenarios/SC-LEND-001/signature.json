@@ -1,0 +1,9 @@
+{
+  "scenario_id": "SC-LEND-001",
+  "tier": "development",
+  "frozen_sha256": "60D4AC0ADA68002B458EF117FBE9E6B57EC435DD2EE79046C16786A18394193D",
+  "signed_at": "2026-08-09",
+  "signer": "harness-build/2026-08-09",
+  "status": "signed",
+  "notes": "构建者签名（Harness build）。冻结对象为 package.json 规范化字节（json.dumps sort_keys+ensure_ascii=False+紧凑分隔符）；signature.json 不入哈希。"
+}

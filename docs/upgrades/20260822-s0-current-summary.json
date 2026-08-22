@@ -1,0 +1,22 @@
+{
+  "action_counts": {
+    "delete": 79,
+    "investigate": 6,
+    "keep": 14,
+    "migrate": 31,
+    "rewrite": 205
+  },
+  "asset_entries": 335,
+  "category_counts": {
+    "generated": 83,
+    "ignored": 84,
+    "tracked": 251
+  },
+  "generated_at": "2026-08-22T14:26:41.875977+00:00",
+  "host_status": "CLOSED_BLOCK",
+  "releaseable": false,
+  "schema_version": "1.0",
+  "source_head": "285aeccc260d1ea8cc3a7fdf1eecf43b816d3020",
+  "traceability_rows": 132,
+  "unclassified": 0
+}

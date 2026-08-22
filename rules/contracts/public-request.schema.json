@@ -1,0 +1,201 @@
+{
+  "$id": "public-request.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "base_artifact_ref": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "benchmark_execution_ref": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "deadline_at": {
+      "format": "date-time",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "delivery_reserve_minutes": {
+      "minimum": 1,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "document_contract_ref": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "interaction_mode": {
+      "enum": [
+        "GUIDED",
+        "RUN_TO_COMPLETE",
+        "BENCHMARK"
+      ]
+    },
+    "materials_manifest_ref": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "matter_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "matter_profile_ref": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "objective": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "output_type": {
+      "enum": [
+        "fact_inventory",
+        "legal_research",
+        "material_analysis",
+        "formal_document",
+        "tool_artifact"
+      ]
+    },
+    "parent_output_contract_ref": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "resume_run_id": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "target_scope": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "minLength": 1,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "minLength": 1,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "issue",
+                "amount",
+                "evidence",
+                "document",
+                "paragraph",
+                "claim"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "description"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "task_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "task_type": {
+      "enum": [
+        "legal",
+        "tool"
+      ]
+    },
+    "tool_input_ref": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tool_operation": {
+      "enum": [
+        "MATERIAL_INGEST",
+        "KNOWLEDGE_QUERY",
+        "CALCULATE_AMOUNT",
+        "CALCULATE_STATUTORY_DEADLINE",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "work_mode": {
+      "enum": [
+        "FULL_CASE",
+        "TARGETED_ISSUE",
+        "FAST_DELIVERY",
+        "RECOVER_RUN"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "task_id",
+    "matter_id",
+    "task_type",
+    "work_mode",
+    "output_type",
+    "interaction_mode",
+    "objective",
+    "matter_profile_ref",
+    "materials_manifest_ref",
+    "target_scope",
+    "base_artifact_ref",
+    "resume_run_id",
+    "parent_output_contract_ref",
+    "document_contract_ref",
+    "benchmark_execution_ref",
+    "deadline_at",
+    "delivery_reserve_minutes",
+    "tool_operation",
+    "tool_input_ref"
+  ],
+  "title": "public-request",
+  "type": "object"
+}

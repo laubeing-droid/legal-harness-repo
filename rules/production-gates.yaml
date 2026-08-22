@@ -1,0 +1,24 @@
+schema_version: "1.0"
+gates:
+  - {id: G-1, phase: PRE_LIVE, skip_allowed: false, owner: independent-acceptance}
+  - {id: WB-0, phase: PRE_LIVE, skip_allowed: false, owner: workbuddy-host}
+  - {id: WB-1, phase: PRE_LIVE, skip_allowed: false, owner: release}
+  - {id: WB-2, phase: PRE_LIVE, skip_allowed: false, owner: installer}
+  - {id: WB-3, phase: PRE_LIVE, skip_allowed: false, owner: workbuddy-host}
+  - {id: WB-4, phase: PRE_LIVE, skip_allowed: false, owner: workbuddy-host}
+  - {id: WB-5, phase: PRE_LIVE, skip_allowed: false, owner: workbuddy-host}
+  - {id: WB-6, phase: PRE_LIVE, skip_allowed: false, owner: workbuddy-host}
+  - {id: WB-7, phase: PRE_LIVE, skip_allowed: false, owner: workbuddy-host}
+  - {id: WB-8, phase: PRE_LIVE, skip_allowed: false, owner: workbuddy-host}
+  - {id: WB-9, phase: PRE_LIVE, skip_allowed: false, owner: workbuddy-host}
+  - {id: WB-10, phase: PRE_LIVE, skip_allowed: false, owner: workbuddy-host}
+  - {id: G0, phase: PRE_LIVE, skip_allowed: false, owner: migration}
+  - {id: G1, phase: PRE_LIVE, skip_allowed: false, owner: contracts}
+  - {id: G2, phase: PRE_LIVE, skip_allowed: false, owner: core}
+  - {id: G3, phase: PRE_LIVE, skip_allowed: false, owner: providers}
+  - {id: G4, phase: PRE_LIVE, skip_allowed: false, owner: manuals}
+  - {id: G5, phase: PRE_LIVE, skip_allowed: false, owner: qc}
+  - {id: G6, phase: PRE_LIVE, skip_allowed: false, owner: delivery}
+  - {id: G7, phase: PRE_LIVE, skip_allowed: false, owner: security}
+  - {id: G8, phase: PRE_LIVE, skip_allowed: false, owner: release}
+  - {id: G9, phase: PRE_LIVE, skip_allowed: false, owner: independent-acceptance}

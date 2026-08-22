@@ -1,0 +1,76 @@
+{
+  "$id": "observation-event.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "capability": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "event_code": {
+      "enum": [
+        "NODE_RETRY",
+        "NO_PROGRESS_STOP",
+        "HOST_REJECTION",
+        "PROVIDER_BLOCK",
+        "QC_DEFECT",
+        "USER_FEEDBACK_SIGNAL"
+      ]
+    },
+    "event_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "matter_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "metric_name": {
+      "enum": [
+        "attempt_count",
+        "gap_count",
+        "defect_count",
+        "elapsed_seconds"
+      ]
+    },
+    "metric_value": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "observed_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "PASS",
+        "CLOSED_BLOCK",
+        "FAIL"
+      ]
+    },
+    "run_id": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "schema_version",
+    "event_id",
+    "matter_id",
+    "run_id",
+    "event_code",
+    "capability",
+    "outcome",
+    "metric_name",
+    "metric_value",
+    "observed_at"
+  ],
+  "title": "observation-event",
+  "type": "object"
+}

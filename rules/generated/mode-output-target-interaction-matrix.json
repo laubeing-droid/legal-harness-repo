@@ -1,0 +1,3815 @@
+{
+  "case_count": 288,
+  "cases": [
+    {
+      "case_id": "FULL_CASE:fact_inventory:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "issue",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:fact_inventory:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "issue",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:fact_inventory:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "issue",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:fact_inventory:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "amount",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:fact_inventory:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "amount",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:fact_inventory:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "amount",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:fact_inventory:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "evidence",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:fact_inventory:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "evidence",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:fact_inventory:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:fact_inventory:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "document",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:fact_inventory:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "document",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:fact_inventory:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "document",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:fact_inventory:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "paragraph",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:fact_inventory:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "paragraph",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:fact_inventory:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:fact_inventory:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "claim",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:fact_inventory:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "claim",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:fact_inventory:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "claim",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "issue",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "issue",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "issue",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "amount",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "amount",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "amount",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "evidence",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "evidence",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "document",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "document",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "document",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "paragraph",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "paragraph",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "claim",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "claim",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:legal_research:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "claim",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "issue",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "issue",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "issue",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "amount",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "amount",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "amount",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "evidence",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "evidence",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "document",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "document",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "document",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "paragraph",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "paragraph",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "claim",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "claim",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:material_analysis:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "claim",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "issue",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "issue",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref"
+      ],
+      "target_kind": "issue",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "amount",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "amount",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref"
+      ],
+      "target_kind": "amount",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "document",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "document",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref"
+      ],
+      "target_kind": "document",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "claim",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "claim",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:formal_document:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref"
+      ],
+      "target_kind": "claim",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "issue",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "issue",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "issue",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "amount",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "amount",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "amount",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "document",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "document",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "document",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "claim",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "claim",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:fact_inventory:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "claim",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "issue",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "issue",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "issue",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "amount",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "amount",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "amount",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "document",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "document",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "document",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "claim",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "claim",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:legal_research:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "claim",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "issue",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "issue",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "issue",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "amount",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "amount",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "amount",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "document",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "document",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "document",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "claim",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "claim",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:material_analysis:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "claim",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:issue:GUIDED",
+      "expected_valid": false,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "satisfy_forbidden_combination",
+      "output_type": "formal_document",
+      "reason": "targeted_formal_target_forbidden",
+      "required_refs": [
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "issue",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:issue:RUN_TO_COMPLETE",
+      "expected_valid": false,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "satisfy_forbidden_combination",
+      "output_type": "formal_document",
+      "reason": "targeted_formal_target_forbidden",
+      "required_refs": [
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "issue",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:issue:BENCHMARK",
+      "expected_valid": false,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "satisfy_forbidden_combination",
+      "output_type": "formal_document",
+      "reason": "targeted_formal_target_forbidden",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "issue",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:amount:GUIDED",
+      "expected_valid": false,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "satisfy_forbidden_combination",
+      "output_type": "formal_document",
+      "reason": "targeted_formal_target_forbidden",
+      "required_refs": [
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "amount",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:amount:RUN_TO_COMPLETE",
+      "expected_valid": false,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "satisfy_forbidden_combination",
+      "output_type": "formal_document",
+      "reason": "targeted_formal_target_forbidden",
+      "required_refs": [
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "amount",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:amount:BENCHMARK",
+      "expected_valid": false,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "satisfy_forbidden_combination",
+      "output_type": "formal_document",
+      "reason": "targeted_formal_target_forbidden",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "amount",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:evidence:GUIDED",
+      "expected_valid": false,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "satisfy_forbidden_combination",
+      "output_type": "formal_document",
+      "reason": "targeted_formal_target_forbidden",
+      "required_refs": [
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:evidence:RUN_TO_COMPLETE",
+      "expected_valid": false,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "satisfy_forbidden_combination",
+      "output_type": "formal_document",
+      "reason": "targeted_formal_target_forbidden",
+      "required_refs": [
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:evidence:BENCHMARK",
+      "expected_valid": false,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "satisfy_forbidden_combination",
+      "output_type": "formal_document",
+      "reason": "targeted_formal_target_forbidden",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "base_artifact_ref",
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "document",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "base_artifact_ref",
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "document",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "base_artifact_ref",
+        "benchmark_execution_ref",
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "document",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "base_artifact_ref",
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "base_artifact_ref",
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "base_artifact_ref",
+        "benchmark_execution_ref",
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "base_artifact_ref",
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "claim",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "base_artifact_ref",
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "claim",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:formal_document:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "base_artifact_ref",
+        "benchmark_execution_ref",
+        "document_contract_ref",
+        "target_scope"
+      ],
+      "target_kind": "claim",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "issue",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "issue",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "issue",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "amount",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "amount",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "amount",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "evidence",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "evidence",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "document",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "document",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "document",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "paragraph",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "paragraph",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "claim",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "claim",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:fact_inventory:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "claim",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "issue",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "issue",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "issue",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "amount",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "amount",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "amount",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "evidence",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "evidence",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "document",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "document",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "document",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "paragraph",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "paragraph",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "claim",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "claim",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:legal_research:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "claim",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "issue",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "issue",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "issue",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "amount",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "amount",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "amount",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "evidence",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "evidence",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "document",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "document",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "document",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "paragraph",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "paragraph",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "claim",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "claim",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:material_analysis:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "claim",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "issue",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "issue",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref"
+      ],
+      "target_kind": "issue",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "amount",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "amount",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref"
+      ],
+      "target_kind": "amount",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "document",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "document",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref"
+      ],
+      "target_kind": "document",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "claim",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref"
+      ],
+      "target_kind": "claim",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:formal_document:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref"
+      ],
+      "target_kind": "claim",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "issue",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "issue",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "issue",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "amount",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "amount",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "amount",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "document",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "document",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "document",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "claim",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "claim",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:fact_inventory:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "fact_inventory",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "claim",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "issue",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "issue",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "issue",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "amount",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "amount",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "amount",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "document",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "document",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "document",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "claim",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "claim",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:legal_research:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "legal_research",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "claim",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "issue",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "issue",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "issue",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "amount",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "amount",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "amount",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "document",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "document",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "document",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "claim",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "claim",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:material_analysis:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "material_analysis",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "claim",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "issue",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "issue",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "issue",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "amount",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "amount",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "amount",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "document",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "document",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "document",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "claim",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "claim",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:formal_document:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "formal_document",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "document_contract_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "claim",
+      "work_mode": "RECOVER_RUN"
+    }
+  ],
+  "dimensions": {
+    "interactions": [
+      "GUIDED",
+      "RUN_TO_COMPLETE",
+      "BENCHMARK"
+    ],
+    "modes": [
+      "FULL_CASE",
+      "TARGETED_ISSUE",
+      "FAST_DELIVERY",
+      "RECOVER_RUN"
+    ],
+    "outputs": [
+      "fact_inventory",
+      "legal_research",
+      "material_analysis",
+      "formal_document"
+    ],
+    "targeted_formal_targets": [
+      "document",
+      "paragraph",
+      "claim"
+    ],
+    "targets": [
+      "issue",
+      "amount",
+      "evidence",
+      "document",
+      "paragraph",
+      "claim"
+    ]
+  },
+  "schema_version": "1.0"
+}

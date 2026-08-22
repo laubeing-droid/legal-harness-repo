@@ -1,0 +1,66 @@
+{
+  "$id": "representation-profile.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authority_basis_refs": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "confirmed": {
+      "type": "boolean"
+    },
+    "open_gaps": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "representation_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "represented_party_ids": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "scope": {
+      "oneOf": [
+        {
+          "minLength": 1,
+          "not": {
+            "const": "unknown"
+          },
+          "type": "string"
+        },
+        {
+          "const": "unknown"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "representation_id",
+    "represented_party_ids",
+    "scope",
+    "authority_basis_refs",
+    "confirmed",
+    "open_gaps"
+  ],
+  "title": "representation-profile",
+  "type": "object"
+}

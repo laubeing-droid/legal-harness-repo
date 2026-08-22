@@ -1,0 +1,99 @@
+{
+  "$id": "activation-command.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authorization_consumption_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "authorization_consumption_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "command_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "cutover_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "expected_installed_tree_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "expected_state": {
+      "const": "ACTIVATION_READY"
+    },
+    "idempotency_key": {
+      "pattern": "^[A-Za-z0-9_-]{16,128}$",
+      "type": "string"
+    },
+    "issued_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "manual_bundle_generation": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "manual_bundle_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "profile_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "publisher": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "publisher_signature": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "release_envelope_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "window_expires_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "window_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "window_starts_at": {
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "command_id",
+    "idempotency_key",
+    "cutover_id",
+    "window_id",
+    "window_starts_at",
+    "window_expires_at",
+    "release_envelope_hash",
+    "profile_hash",
+    "manual_bundle_generation",
+    "manual_bundle_hash",
+    "authorization_consumption_ref",
+    "authorization_consumption_hash",
+    "expected_installed_tree_sha256",
+    "publisher",
+    "expected_state",
+    "issued_at",
+    "publisher_signature"
+  ],
+  "title": "activation-command",
+  "type": "object"
+}

@@ -1,0 +1,100 @@
+{
+  "$id": "host-probe-receipt.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "build": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "exact_agent_runtime": {
+      "type": "boolean"
+    },
+    "executable_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "expires_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "hooks_complete": {
+      "type": "boolean"
+    },
+    "hooks_fail_closed": {
+      "type": "boolean"
+    },
+    "host_signature": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "installed_tree_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "observed_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "plugin_root_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "qualified_for_production": {
+      "type": "boolean"
+    },
+    "reasons": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "receipt_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "registry_qualified": {
+      "type": "boolean"
+    },
+    "release_envelope_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "restricted_leaf": {
+      "type": "boolean"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "status": {
+      "enum": [
+        "READY",
+        "CLOSED_BLOCK"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "status",
+    "build",
+    "executable_hash",
+    "plugin_root_hash",
+    "release_envelope_hash",
+    "installed_tree_sha256",
+    "qualified_for_production",
+    "registry_qualified",
+    "hooks_complete",
+    "hooks_fail_closed",
+    "restricted_leaf",
+    "exact_agent_runtime",
+    "reasons",
+    "observed_at",
+    "expires_at",
+    "host_signature"
+  ],
+  "title": "host-probe-receipt",
+  "type": "object"
+}

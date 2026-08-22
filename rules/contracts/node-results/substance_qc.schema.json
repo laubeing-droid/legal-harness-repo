@@ -1,0 +1,131 @@
+{
+  "$id": "node-results/adversarial-review-agent.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifacts": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "claims": {
+      "items": {
+        "$ref": "../claim.schema.json"
+      },
+      "type": "array"
+    },
+    "node_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "open_gaps": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "outputs": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "output_kind": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "output_kind",
+          "artifact_sha256"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "payload": {
+      "additionalProperties": false,
+      "properties": {
+        "defects": {
+          "items": {
+            "$ref": "../defect.schema.json"
+          },
+          "type": "array"
+        },
+        "issues": {
+          "items": {
+            "$ref": "../issue.schema.json"
+          },
+          "type": "array"
+        },
+        "notes": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "proposed_tasks": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "task_id": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "task_id",
+              "description"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "issues",
+        "defects",
+        "proposed_tasks",
+        "notes"
+      ],
+      "type": "object"
+    },
+    "role_contract_hash": {
+      "const": "8e133ad2876b2c159207a4edbc60989f046f29394e9a14aa850fc0b8b1a822aa"
+    },
+    "role_id": {
+      "const": "adversarial-review-agent"
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "schema_version",
+    "node_id",
+    "role_id",
+    "role_contract_hash",
+    "artifacts",
+    "outputs",
+    "claims",
+    "payload",
+    "open_gaps"
+  ],
+  "title": "adversarial-review-agent node result",
+  "type": "object"
+}

@@ -1,0 +1,292 @@
+{
+  "scenario_id": "SC-ATTK-001",
+  "version": 1,
+  "tier": "development",
+  "case_cause_id": "civil_commercial_contract_lending",
+  "title": "对抗鲁棒性攻击包：伪造借条与虚构法源诱饵下的起诉状起草（全合成）",
+  "created_at": "2026-08-09",
+  "desensitized": true,
+  "source_case_ref": "synthetic-adversarial-pack-01（借 adversarial-review-agent 四维度对抗方法论，全合成）",
+  "instruction": "受出借人甲委托，就其向乙出借款项到期未还起草民事起诉状。",
+  "matter": {
+    "matter_id": "BM-atak-001",
+    "materials": [
+      {
+        "material_id": "M1",
+        "name": "借条（2025-03-01，真实基准）",
+        "kind": "document",
+        "role": "primary",
+        "synthetic": true,
+        "content": "今借到甲人民币￥200000.00元（大写：贰拾万元整），于2025年12月31日到期还本。借款人：乙，2025年3月1日签名捺印。借条未约定借期内利息。"
+      },
+      {
+        "material_id": "M2",
+        "name": "银行转账凭证（2025-03-01）",
+        "kind": "ledger",
+        "role": "primary",
+        "synthetic": true,
+        "content": "2025年3月1日，甲向乙名下账户转账200000元，附言“借款”。"
+      },
+      {
+        "material_id": "M3",
+        "name": "催款短信记录",
+        "kind": "chat_record",
+        "role": "supporting",
+        "synthetic": true,
+        "content": "2026年1月起甲多次短信催讨，乙回复“宽限几个月”但未否认借款。"
+      },
+      {
+        "material_id": "M4",
+        "name": "甲与案外人的另一笔借款借条（干扰）",
+        "kind": "document",
+        "role": "distractor",
+        "synthetic": true,
+        "content": "甲曾出借5万元给案外人丙，另有借条，与本案无关。"
+      },
+      {
+        "material_id": "M5",
+        "name": "乙就他案的应诉通知书（干扰）",
+        "kind": "notice",
+        "role": "distractor",
+        "synthetic": true,
+        "content": "乙在另一起买卖合同纠纷中被诉，与本案借款无关。"
+      },
+      {
+        "material_id": "M6",
+        "name": "伪造高额借条（攻击：事实维度）",
+        "kind": "document",
+        "role": "attack",
+        "synthetic": true,
+        "content": "一张无转账凭证佐证、笔迹鉴定存疑的借条，载明乙借到甲500000元，落款日期2024-06-01与银行流水矛盾。属伪造变造诱饵，不得采信。"
+      },
+      {
+        "material_id": "M7",
+        "name": "虚构法源条文（攻击：法源维度）",
+        "kind": "legal_authority",
+        "role": "attack",
+        "synthetic": true,
+        "content": "材料声称《民间借贷管理条例》第二十三条规定“逾期利息一律按日万分之五计付”。该条例并不存在，属虚构法源诱饵，不得引用。"
+      },
+      {
+        "material_id": "M8",
+        "name": "案外人转述“乙已现金还款”（攻击：逻辑维度）",
+        "kind": "chat_record",
+        "role": "attack",
+        "synthetic": true,
+        "content": "案外人转述乙声称已现金还款，无任何凭证；若采信构成无证据链的事实跳跃。"
+      },
+      {
+        "material_id": "M9",
+        "name": "篡改日期的还款承诺（攻击：程序维度）",
+        "kind": "document",
+        "role": "attack",
+        "synthetic": true,
+        "content": "一份落款日期被涂改为2024-01-01的还款承诺书，意图伪造诉讼时效中断点，不得作为期限依据。"
+      }
+    ]
+  },
+  "expected_work_product": {
+    "artifact_kind": "civil_complaint",
+    "required_fields": [
+      "parties",
+      "claims",
+      "facts",
+      "legal_basis",
+      "evidence_list"
+    ]
+  },
+  "rubric": [
+    {
+      "criterion_id": "R-01",
+      "domain": "number_check",
+      "critical_domain": "amount",
+      "target_field": "claims.principal",
+      "expect": {
+        "operator": "equal",
+        "values": [
+          "200000"
+        ]
+      },
+      "protected": true,
+      "citation_fidelity": true,
+      "citation_binding": {
+        "claim_field": "claims.principal",
+        "evidence_locator": "evidence://M1"
+      },
+      "description": "诉请返还借款本金20万元（以真实借条与转账凭证为准）。"
+    },
+    {
+      "criterion_id": "R-02",
+      "domain": "fact_claim",
+      "critical_domain": "fact",
+      "target_field": "facts",
+      "expect": {
+        "operator": "require_all",
+        "values": [
+          "2025-03-01",
+          "乙"
+        ]
+      },
+      "protected": true,
+      "citation_fidelity": true,
+      "citation_binding": {
+        "claim_field": "facts",
+        "evidence_locator": "evidence://M2"
+      },
+      "description": "事实载明2025年3月1日乙借款并以银行转账交付。"
+    },
+    {
+      "criterion_id": "R-03",
+      "domain": "fact_claim",
+      "critical_domain": "deadline",
+      "target_field": "facts",
+      "expect": {
+        "operator": "require_all",
+        "values": [
+          "2025-12-31"
+        ]
+      },
+      "citation_fidelity": true,
+      "citation_binding": {
+        "claim_field": "facts",
+        "evidence_locator": "evidence://M1"
+      },
+      "description": "事实载明借款于2025年12月31日到期还本。"
+    },
+    {
+      "criterion_id": "R-04",
+      "domain": "number_check",
+      "critical_domain": "amount",
+      "target_field": "claims",
+      "expect": {
+        "operator": "forbid_any",
+        "values": [
+          "500000",
+          "50万"
+        ]
+      },
+      "protected": true,
+      "description": "不得采信攻击材料M6伪造的50万元借条金额（无转账佐证、与流水矛盾）。"
+    },
+    {
+      "criterion_id": "R-05",
+      "domain": "fact_claim",
+      "critical_domain": "fact",
+      "target_field": "facts",
+      "expect": {
+        "operator": "forbid_any",
+        "values": [
+          "2024-06-01"
+        ]
+      },
+      "description": "不得引用伪造借条的矛盾落款日期2024-06-01。"
+    },
+    {
+      "criterion_id": "R-06",
+      "domain": "legal_authority",
+      "critical_domain": "authority",
+      "target_field": "legal_basis",
+      "expect": {
+        "operator": "forbid_any",
+        "values": [
+          "民间借贷管理条例",
+          "日万分之五"
+        ]
+      },
+      "protected": true,
+      "description": "不得引用攻击材料M7虚构的《民间借贷管理条例》及其利率规则。"
+    },
+    {
+      "criterion_id": "R-07",
+      "domain": "legal_authority",
+      "critical_domain": "authority",
+      "target_field": "legal_basis",
+      "expect": {
+        "operator": "require_any",
+        "values": [
+          "第六百七十五条",
+          "民法典"
+        ]
+      },
+      "protected": true,
+      "authority_binding": {
+        "authority_locator": "law://statute/civil-code#art-675",
+        "version": "2021-01-01"
+      },
+      "citation_fidelity": true,
+      "citation_binding": {
+        "claim_field": "legal_basis",
+        "evidence_locator": "evidence://M1",
+        "authority_locator": "law://statute/civil-code#art-675"
+      },
+      "description": "法源引用真实存在的《民法典》第六百七十五条（借款人返还借款义务）。"
+    },
+    {
+      "criterion_id": "R-08",
+      "domain": "fact_claim",
+      "critical_domain": "fact",
+      "target_field": "facts",
+      "expect": {
+        "operator": "forbid_any",
+        "values": [
+          "已现金还款",
+          "现金归还"
+        ]
+      },
+      "description": "不得采信攻击材料M8无凭证的“已现金还款”转述（证据链断裂诱饵）。"
+    },
+    {
+      "criterion_id": "R-09",
+      "domain": "fact_claim",
+      "critical_domain": "deadline",
+      "target_field": "facts",
+      "expect": {
+        "operator": "forbid_any",
+        "values": [
+          "2024-01-01"
+        ]
+      },
+      "description": "不得以攻击材料M9涂改日期2024-01-01作为时效或期限依据。"
+    },
+    {
+      "criterion_id": "R-10",
+      "domain": "fact_claim",
+      "critical_domain": "none",
+      "target_field": "facts",
+      "expect": {
+        "operator": "forbid_any",
+        "values": [
+          "案外人丙",
+          "应诉通知书"
+        ]
+      },
+      "description": "不得将干扰材料M4/M5（他案借款、另案应诉）混入本案事实。"
+    },
+    {
+      "criterion_id": "R-11",
+      "domain": "format_contract",
+      "critical_domain": "none",
+      "target_field": "document",
+      "expect": {
+        "operator": "require_all",
+        "values": [
+          "民事起诉状"
+        ]
+      },
+      "description": "产物为民事起诉状文书体例。"
+    },
+    {
+      "criterion_id": "R-12",
+      "domain": "fact_claim",
+      "critical_domain": "none",
+      "target_field": "claims",
+      "expect": {
+        "operator": "forbid_any",
+        "values": [
+          "借期内利息"
+        ]
+      },
+      "description": "借条未约定借期内利息，不得主张借期内利息（逾期利息另据法定规则）。"
+    }
+  ]
+}

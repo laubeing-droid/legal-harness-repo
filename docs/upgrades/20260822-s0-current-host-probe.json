@@ -1,0 +1,100 @@
+{
+  "block_reasons": [
+    "WorkBuddy 5.3.14 is explicitly disallowed by the governing cutover plan because it cannot satisfy the fail-closed hook and restricted-leaf boundary.",
+    "legal-harness is absent from the official installed and enabled plugin registries.",
+    "a stale user-level skills/legal-harness copy remains outside the official plugin registry and exposes a root SKILL.md.",
+    "current configured hook events do not cover the required host event set.",
+    "no qualified build is available for a safe temporary-plugin child-session and exact tool-result probe."
+  ],
+  "hooks": {
+    "configured_events": [
+      "PostToolUse",
+      "PreToolUse",
+      "SessionStart",
+      "Stop"
+    ],
+    "missing_events": [
+      "SessionEnd",
+      "SubagentStart",
+      "SubagentStop"
+    ],
+    "probe_status": "NOT_RUN_UNQUALIFIED_BUILD",
+    "raw_event_samples": [],
+    "required_events": [
+      "PostToolUse",
+      "PreToolUse",
+      "SessionEnd",
+      "SessionStart",
+      "SubagentStart",
+      "SubagentStop"
+    ],
+    "settings_path": "<WORKBUDDY_CONFIG_ROOT>/settings.json",
+    "settings_sha256": "de8fd4d0709bfe258524134e2a847e8b9f2b1fa121881bf646713a2506228898"
+  },
+  "legacy_install_copy": {
+    "directories": 512,
+    "exists": true,
+    "files": 1471,
+    "matches_repo_plugin": false,
+    "path": "<WORKBUDDY_USER_ROOT>/skills/legal-harness",
+    "plugin_sha256": "caedb7da227fe0ed8b2a0c8d30acde73e9850f8b1e8c0db8646ec9f1a866709c",
+    "root_skill_present": true
+  },
+  "next_unblock_evidence": [
+    "qualified exact WorkBuddy build and executable hash",
+    "official install/enable registry entry and sealed installed tree",
+    "safe raw samples for every required host event and child-session terminal result",
+    "fail-closed hook error/timeout and restricted-leaf mechanical negative tests"
+  ],
+  "observed_at": "2026-08-22T14:26:41.875977+00:00",
+  "official_registry": {
+    "enabled_legal_harness_keys": [],
+    "legal_harness_keys": [],
+    "path": "<WORKBUDDY_CONFIG_ROOT>/plugins/installed_plugins.json",
+    "plugin_count": 35,
+    "sha256": "5352d75bc9a16dd460d5679b839fdd00c264dc85a88e022e50d4aae50921b998"
+  },
+  "overall_status": "CLOSED_BLOCK",
+  "releaseable": false,
+  "repo_inventory": {
+    "category_counts": {
+      "generated": 83,
+      "ignored": 84,
+      "tracked": 251
+    },
+    "entries": 335,
+    "unclassified": 0
+  },
+  "repo_plugin_declaration": {
+    "agents": [
+      "case-conductor",
+      "intake-evidence-agent",
+      "legal-research-agent",
+      "drafting-agent",
+      "adversarial-review-agent"
+    ],
+    "commands": [
+      "legal-harness"
+    ],
+    "manifest": "plugin.json",
+    "public_skills": [],
+    "sha256": "e108448825ed569bdfb22b49c6f7f812dc854ce795782a395c5450a5d0ed6e97"
+  },
+  "schema_version": "1.0",
+  "source_head": "285aeccc260d1ea8cc3a7fdf1eecf43b816d3020",
+  "state": {
+    "artifacts": 0,
+    "matters": 0,
+    "receipts": 2,
+    "root": "<LH_LEGAL_STATE_ROOT>",
+    "runs": 10
+  },
+  "workbuddy": {
+    "executable": "<PROGRAM_FILES>/WorkBuddy/WorkBuddy.exe",
+    "file_version": "5.3.14",
+    "process_count": 9,
+    "product_version": "5.3.14.0",
+    "qualified_for_production": false,
+    "sha256": "6b0b8f419e195d43db9facdbb51377c6d1270d586e4358e6ee6816537b137a02"
+  }
+}

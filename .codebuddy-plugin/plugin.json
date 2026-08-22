@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "candidate-1",
+  "name": "legal-harness",
+  "version": "2026.8.22",
+  "commands": ["commands/legal-harness.md"],
+  "agents": [
+    "agents/case-conductor.md",
+    "agents/intake-evidence-agent.md",
+    "agents/legal-research-agent.md",
+    "agents/drafting-agent.md",
+    "agents/adversarial-review-agent.md"
+  ],
+  "skills": []
+}

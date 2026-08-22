@@ -1,0 +1,92 @@
+{
+  "$id": "installation-authorization.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "allowed_operations": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "allowed_paths": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "authorization_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "authorization_kind": {
+      "const": "installation"
+    },
+    "expires_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "issued_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "nonce": {
+      "pattern": "^[A-Za-z0-9_-]{16,128}$",
+      "type": "string"
+    },
+    "revoked_at": {
+      "oneOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "const": "unknown"
+        }
+      ]
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "single_use": {
+      "const": true
+    },
+    "status": {
+      "enum": [
+        "ISSUED",
+        "REVOKED"
+      ]
+    },
+    "subject_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "user_message_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "authorization_id",
+    "authorization_kind",
+    "subject_ref",
+    "user_message_hash",
+    "nonce",
+    "issued_at",
+    "expires_at",
+    "single_use",
+    "allowed_paths",
+    "allowed_operations",
+    "revoked_at",
+    "status"
+  ],
+  "title": "installation-authorization",
+  "type": "object"
+}

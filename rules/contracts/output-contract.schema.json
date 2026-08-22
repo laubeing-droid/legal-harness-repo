@@ -1,0 +1,49 @@
+{
+  "$id": "output-contract.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "document_contract_ref": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "output_type": {
+      "enum": [
+        "fact_inventory",
+        "legal_research",
+        "material_analysis",
+        "formal_document",
+        "tool_artifact"
+      ]
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "terminal_owner": {
+      "enum": [
+        "intake-evidence-agent",
+        "legal-research-agent",
+        "drafting-agent"
+      ]
+    },
+    "tool_whitelist_id": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "output_type",
+    "terminal_owner",
+    "document_contract_ref",
+    "tool_whitelist_id"
+  ],
+  "title": "output-contract",
+  "type": "object"
+}

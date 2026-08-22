@@ -1,0 +1,21 @@
+{
+  "name": "legal-harness",
+  "displayName": "Legal Harness",
+  "description": "Legal Harness - 法律办案框架，5 个独立 Agent、四模式动态最小能力图、三控制面 QC 验证。",
+  "version": "2026.8.22",
+  "author": "Legal Harness Contributors",
+  "root": "legal-harness",
+  "marketplaceName": "legal-harness-local",
+  "marketplaceManifest": ".codebuddy-plugin/marketplace.json",
+  "defaultEnabled": false,
+  "commands": [
+    "legal-harness"
+  ],
+  "agents": [
+    "case-conductor",
+    "intake-evidence-agent",
+    "legal-research-agent",
+    "drafting-agent",
+    "adversarial-review-agent"
+  ]
+}
