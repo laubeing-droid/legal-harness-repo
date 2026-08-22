@@ -214,7 +214,7 @@ class RuntimeFixture:
         nodes = self.store.nodes(run_id)
         states = {str(node["node_id"]): str(node["state"]) for node in nodes}
         accepted_states = {"RESULT_ACCEPTED"}
-        if run["phase"] == "FINALIZATION":
+        if run["phase"] == "FINALIZATION" and run["output_type"] != "formal_document":
             accepted_states.add("CANCELLED")
         return [
             node

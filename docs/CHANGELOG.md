@@ -4,12 +4,20 @@
 
 - 当前事实入口：本文件。
 - 当前生产状态：`BLOCKED / releaseable=false / activation_performed=false`。
-- 当前代码状态：原 S0-S10 “离线门禁闭合”结论已被 2026-08-23 独立审计撤回；R1 已完成，R2-R7 仍待逐波修复，真实宿主、业务验收、安装和激活均未执行。
+- 当前代码状态：原 S0-S10 “离线门禁闭合”结论已被 2026-08-23 独立审计撤回；R1-R2 已完成，R3-R7 仍待逐波修复，真实宿主、业务验收、安装和激活均未执行。
 - 唯一公共入口：`/legal-harness:legal-harness`，机械入口为 `tools/workflow-tools/harness/public_entry.py`。
 - WorkBuddy 暴露面：1 Command / 5 Agents / 0 Skills；内部模块不作为公共路由。
 - 运行模式：`FULL_CASE`、`TARGETED_ISSUE`、`FAST_DELIVERY`、`RECOVER_RUN`。
 - 当前权威：合同目录、五份 RoleContract、MatterStore/CAS、静态生产门禁注册表、外置签封激活 ledger、当前 readiness 和 exact package allowlist。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
+
+## 2026-08-23 — R2 正式文书法律研究硬门禁
+
+- F03：`FULL_CASE`、`FAST_DELIVERY`、`TARGETED_ISSUE` 和 `RECOVER_RUN` 的每条正式文书图均强制包含唯一 `LEGAL_RESEARCH` 节点；编译结束另行验证，避免后续分支遗漏。
+- Core 在 dispatch、advance、prepare 和原子终局四处共用同一事实：正式文书的法律研究必须存在、取得 `RESULT_ACCEPTED` 且结果不含关键 `open_gaps`；缺失、取消或关键法源缺口分别关闭阻断。截止预留取消研究时，run 收敛为 `FINALIZATION/STALLED_RECOVERABLE`，不再错误放行下游或交付带保留正式文书。
+- 回归先行证据：新增/改写的最小回归最初分别暴露“无 RULE 争点正式图缺少研究”“研究取消后仍为 RUNNING 并可继续”“终局不识别缺失研究”；修复后 `python -B -m unittest tests.test_s2_matter_store tests.test_s2_public_entry tests.test_s6_qc_finalization` 退出 0，45 tests 全部通过，并覆盖研究结果自身关键缺口。
+- 门禁证据：`powershell -NoProfile -ExecutionPolicy Bypass -File .\verify.ps1 -Targeted` 退出 0，19 个 verifier 与 155 tests 全部通过，`blocking failures: 0`。
+- 边界：测试使用本地 fixture/CAS，不冒充真实法律研究或真实 KnowledgeProvider；未改变 `rules/current-readiness.json` 的 `BLOCKED`。R3-R7 仍未完成。
 
 ## 2026-08-23 — R1 案件材料隔离与 Claim 证据来源
 

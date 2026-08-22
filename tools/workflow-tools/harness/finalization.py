@@ -494,6 +494,7 @@ class FinalizationService:
         if not nodes or any(node["state"] not in {"RESULT_ACCEPTED", "CANCELLED"} for node in nodes):
             raise FinalizationError("terminal_nodes_incomplete")
         try:
+            self.store.require_formal_legal_research(run_id)
             self.store.authoritative_run_open_gaps(run_id)
         except ValueError as error:
             raise FinalizationError(str(error)) from error

@@ -503,7 +503,7 @@ class S6QCTests(unittest.TestCase):
         with self.assertRaisesRegex(FinalizationError, "terminal_cancelled_node_not_authorized"):
             FinalizationService(blocked_store).finalize_nonformal(blocked_run_id, blocked_artifact)
 
-    def test_deadline_cancelled_research_is_a_non_omittable_reservation(self) -> None:
+    def test_deadline_cancelled_research_blocks_formal_delivery(self) -> None:
         deadline = datetime.now(UTC) + timedelta(minutes=5)
         store, runtime, run_id, artifact = self.make_run(
             "formal_document", "matter-deadline-reservation",
@@ -519,60 +519,69 @@ class S6QCTests(unittest.TestCase):
             runtime.accept_result(run_id, node_result(node, artifact))
         advanced = store.advance_round(run_id, now=datetime.now(UTC))
         self.assertEqual(advanced["phase"], "FINALIZATION")
+        self.assertEqual(advanced["status"], "STALLED_RECOVERABLE")
         research_node = next(node for node in store.nodes(run_id) if node["capability"] == "LEGAL_RESEARCH")
         self.assertEqual(research_node["state"], "CANCELLED")
         runtime.complete_graph(run_id, lambda node, _: node_result(node, artifact))
-        store.advance_round(run_id)
-
-        qc = QCService(store)
-        qc_refs = [
-            f"qc://{qc.evaluate(run_id, plane, [artifact])['receipt_id']}"
-            for plane in qc.required_planes("formal_document")
-        ]
         template_root = self.root / "deadline-word"
         template_root.mkdir()
         build_templates(template_root)
         os.environ["LH_WORD_TEMPLATE_ROOT"] = str(template_root)
         service = FinalizationService(store)
-        prepared = service.prepare_formal(
-            run_id, "complaint", "deadline.docx", artifact,
-            qc_receipt_refs=qc_refs, forbidden_values=["prior-client-marker"],
-        )
-        staging = Path(prepared["staging_path"])
-        visual: dict[str, object] = {
-            "schema_version": "1.0", "receipt_id": "visual-deadline", "run_id": run_id,
-            "preparation_hmac": prepared["preparation_hmac"],
-            "privacy_check_hash": prepared["privacy_check_hash"],
-            "document_contract_hash": prepared["document_contract_hash"],
-            "status": "PASS", "application": "Microsoft Word", "application_version": "16-test",
-            "output_sha256": hashlib.sha256(staging.read_bytes()).hexdigest(),
-            "render_sha256": hashlib.sha256(b"deadline-render").hexdigest(), "page_count": 1,
-            "repair_prompt": False, "receipt_hmac": "", "checked_at": datetime.now(UTC).isoformat(),
-        }
-        visual["receipt_hmac"] = hmac.new(
-            VISUAL_KEY,
-            json.dumps(visual, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode(),
-            hashlib.sha256,
-        ).hexdigest()
-        original_finalize = store.finalize_run_atomic
+        with self.assertRaisesRegex(FinalizationError, "run_not_ready_for_finalization"):
+            service.prepare_formal(
+                run_id, "complaint", "deadline.docx", artifact,
+                qc_receipt_refs=["qc://not-reachable"], forbidden_values=["prior-client-marker"],
+            )
+        self.assertFalse((store.state_root / "deliveries" / run_id / "deadline.docx").exists())
 
-        def reject_omission_then_commit(
-            terminal: dict[str, object], *, document_receipt: dict[str, object] | None = None,
-        ) -> dict[str, object]:
-            with self.assertRaisesRegex(ValueError, "authoritative_open_gaps_omitted"):
-                original_finalize(
-                    terminal | {"release_status": "DRAFT_READY", "open_gaps": []},
-                    document_receipt=document_receipt,
-                )
-            return original_finalize(terminal, document_receipt=document_receipt)
-
-        with patch.object(store, "finalize_run_atomic", side_effect=reject_omission_then_commit):
-            result = service.commit_formal(run_id, visual)
-        self.assertEqual(result["terminal_result"]["release_status"], "DRAFT_READY_WITH_RESERVATIONS")
-        self.assertIn(
-            f"cancelled_node:{research_node['node_id']}:deadline_reserve",
-            result["terminal_result"]["open_gaps"],
+    def test_formal_finalization_rejects_graph_without_accepted_research(self) -> None:
+        store, runtime, run_id, artifact = self.make_run(
+            "formal_document", "matter-missing-research",
         )
+        complete_graph(runtime, run_id, artifact)
+        with store.transaction() as connection:
+            connection.execute(
+                "UPDATE graph_nodes SET capability='MATERIAL_COVERAGE' "
+                "WHERE run_id=? AND capability='LEGAL_RESEARCH'",
+                (run_id,),
+            )
+        template_root = self.root / "missing-research-word"
+        template_root.mkdir()
+        build_templates(template_root)
+        os.environ["LH_WORD_TEMPLATE_ROOT"] = str(template_root)
+        with self.assertRaisesRegex(FinalizationError, "formal_legal_research_not_accepted"):
+            FinalizationService(store).prepare_formal(
+                run_id, "complaint", "missing-research.docx", artifact,
+                qc_receipt_refs=["qc://not-reachable"], forbidden_values=[],
+            )
+
+    def test_formal_finalization_rejects_research_with_open_gap(self) -> None:
+        store, runtime, run_id, artifact = self.make_run(
+            "formal_document", "matter-research-gap",
+        )
+        runtime.complete_graph(
+            run_id,
+            lambda node, _: node_result(
+                node,
+                artifact,
+                open_gaps=(
+                    ["critical-law-source-missing"]
+                    if node["capability"] == "LEGAL_RESEARCH"
+                    else None
+                ),
+            ),
+        )
+        store.advance_round(run_id)
+        template_root = self.root / "research-gap-word"
+        template_root.mkdir()
+        build_templates(template_root)
+        os.environ["LH_WORD_TEMPLATE_ROOT"] = str(template_root)
+        with self.assertRaisesRegex(FinalizationError, "formal_legal_research_critical_gap"):
+            FinalizationService(store).prepare_formal(
+                run_id, "complaint", "research-gap.docx", artifact,
+                qc_receipt_refs=["qc://not-reachable"], forbidden_values=[],
+            )
 
     def test_formal_finalization_binds_visual_hmac_and_commits_atomically(self) -> None:
         store, runtime, run_id, artifact = self.make_run("formal_document", "matter-formal")

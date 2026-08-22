@@ -95,6 +95,10 @@ class GraphCompiler:
             nodes = self._targeted(effective_output, target_kind, issue_ids, rule_ids)
         else:
             nodes = self._full_or_recover(effective_output, issue_ids, rule_ids, recover=work_mode == "RECOVER_RUN")
+        if effective_output == "formal_document" and not any(
+            node.capability == "LEGAL_RESEARCH" for node in nodes
+        ):
+            raise ValueError("formal_graph_legal_research_required")
         self._validate(nodes)
         payload = [node.as_dict() for node in nodes]
         graph_hash = hashlib.sha256(
@@ -186,7 +190,7 @@ class GraphCompiler:
         if output_type in {"fact_inventory", "material_analysis"} or target_kind in {"amount", "evidence"}:
             nodes.append(self._node("target_evidence", "target_evidence", (tail,), issue_ids, (output_type,)))
             tail = "target_evidence"
-        if output_type == "legal_research" or target_kind in {"issue", "claim"}:
+        if output_type in {"legal_research", "formal_document"} or target_kind in {"issue", "claim"}:
             nodes.append(self._node("target_law", "target_law", (tail,), rule_ids or issue_ids, ("legal_research",)))
             tail = "target_law"
         if output_type == "formal_document":
@@ -209,7 +213,7 @@ class GraphCompiler:
         material_output = "material_analysis" if output_type == "material_analysis" else "fact_inventory"
         nodes.append(self._node(material_id, "material_coverage", (frame_id,), issue_ids, (material_output,)))
         tail = material_id
-        if output_type == "legal_research" or (output_type == "formal_document" and rule_ids):
+        if output_type in {"legal_research", "formal_document"}:
             research_type = "recover_law" if recover else "unresolved_law"
             research_id = research_type
             nodes.append(self._node(research_id, research_type, (material_id,), rule_ids or issue_ids, ("legal_research",)))

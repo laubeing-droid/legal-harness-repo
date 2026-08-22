@@ -132,16 +132,26 @@ class S2MatterStoreTests(unittest.TestCase):
                 graph = compiler.compile(work_mode=mode, output_type=output, target_kind=None, open_issues=open_issues)
                 self.assertTrue(graph.nodes)
                 self.assertFalse(any("batch" in node.node_type for node in graph.nodes))
+                if output == "formal_document":
+                    self.assertEqual(sum(node.capability == "LEGAL_RESEARCH" for node in graph.nodes), 1)
                 hashes.add(graph.graph_hash)
         for target in ("issue", "amount", "evidence", "document", "paragraph", "claim"):
             output = "formal_document" if target in {"document", "paragraph", "claim"} else "material_analysis"
             graph = compiler.compile(work_mode="TARGETED_ISSUE", output_type=output, target_kind=target, open_issues=open_issues)
             self.assertTrue(graph.nodes)
+            if output == "formal_document":
+                self.assertEqual(sum(node.capability == "LEGAL_RESEARCH" for node in graph.nodes), 1)
         recovered = compiler.compile(
             work_mode="RECOVER_RUN", output_type="formal_document", target_kind=None,
             open_issues=open_issues, parent_output_type="formal_document",
         )
         self.assertTrue(all(node.node_id.startswith("recover_") for node in recovered.nodes))
+        self.assertEqual(sum(node.capability == "LEGAL_RESEARCH" for node in recovered.nodes), 1)
+
+        no_issue_formal = compiler.compile(
+            work_mode="FULL_CASE", output_type="formal_document", target_kind=None, open_issues=[],
+        )
+        self.assertEqual(sum(node.capability == "LEGAL_RESEARCH" for node in no_issue_formal.nodes), 1)
         self.assertGreater(len(hashes), 3)
 
     def test_node_input_context_carries_request_dependencies_and_approved_task(self) -> None:
@@ -650,9 +660,10 @@ class S2MatterStoreTests(unittest.TestCase):
         self.accept(deadline_store, deadline_run["run_id"], result(material))
         advanced = deadline_store.advance_round(deadline_run["run_id"])
         self.assertEqual(advanced["phase"], "FINALIZATION")
+        self.assertEqual(advanced["status"], "STALLED_RECOVERABLE")
         research = next(node for node in deadline_store.nodes(deadline_run["run_id"]) if node["capability"] == "LEGAL_RESEARCH")
         self.assertEqual(research["state"], "CANCELLED")
-        self.assertEqual(self.ready_root(deadline_store, deadline_run["run_id"])["capability"], "DECISION_STRATEGY")
+        self.assertEqual(self.runtime(deadline_store).ready_nodes(deadline_run["run_id"]), [])
 
     def test_backup_restore_round_trip_and_nonempty_guard(self) -> None:
         store = self.make_store()

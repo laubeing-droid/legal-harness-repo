@@ -1454,6 +1454,30 @@ class MatterStore:
                 raise KeyError(f"run_not_found:{run_id}")
             return self._authoritative_run_open_gaps_tx(connection, run)
 
+    @staticmethod
+    def _require_formal_legal_research_tx(
+        connection: sqlite3.Connection, run: sqlite3.Row,
+    ) -> None:
+        if run["output_type"] != "formal_document":
+            return
+        rows = connection.execute(
+            "SELECT n.state,r.result_json FROM graph_nodes n "
+            "LEFT JOIN node_results r ON r.run_id=n.run_id AND r.node_id=n.node_id "
+            "WHERE n.run_id=? AND n.capability='LEGAL_RESEARCH' ORDER BY n.rowid",
+            (run["run_id"],),
+        ).fetchall()
+        if not rows or any(row["state"] != "RESULT_ACCEPTED" or row["result_json"] is None for row in rows):
+            raise ValueError("formal_legal_research_not_accepted")
+        if any(json.loads(row["result_json"]).get("open_gaps") for row in rows):
+            raise ValueError("formal_legal_research_critical_gap")
+
+    def require_formal_legal_research(self, run_id: str) -> None:
+        with contextlib.closing(self._connect()) as connection:
+            run = connection.execute("SELECT * FROM runs WHERE run_id=?", (run_id,)).fetchone()
+            if run is None:
+                raise KeyError(f"run_not_found:{run_id}")
+            self._require_formal_legal_research_tx(connection, run)
+
     def qc_receipts(self, run_id: str) -> list[dict[str, Any]]:
         with contextlib.closing(self._connect()) as connection:
             if connection.execute("SELECT 1 FROM runs WHERE run_id=?", (run_id,)).fetchone() is None:
@@ -1658,7 +1682,14 @@ class MatterStore:
                         })
             status = run["status"]
             states = [row[0] for row in connection.execute("SELECT state FROM graph_nodes WHERE run_id=?", (run_id,))]
-            if states and all(state in {"RESULT_ACCEPTED", "CANCELLED"} for state in states):
+            formal_research_cancelled = run["output_type"] == "formal_document" and connection.execute(
+                "SELECT 1 FROM graph_nodes WHERE run_id=? AND capability='LEGAL_RESEARCH' AND state='CANCELLED' LIMIT 1",
+                (run_id,),
+            ).fetchone() is not None
+            if formal_research_cancelled:
+                status = "STALLED_RECOVERABLE"
+                phase = "FINALIZATION"
+            elif states and all(state in {"RESULT_ACCEPTED", "CANCELLED"} for state in states):
                 status = "RUNNING"
                 phase = "FINALIZATION"
             elif no_progress >= MAX_NO_PROGRESS_ROUNDS:
@@ -1961,7 +1992,7 @@ class MatterStore:
                 "SELECT node_id,state FROM graph_nodes WHERE run_id=?", (dispatch["run_id"],)
             )}
             accepted_dependency_states = {"RESULT_ACCEPTED"}
-            if run["phase"] == "FINALIZATION":
+            if run["phase"] == "FINALIZATION" and run["output_type"] != "formal_document":
                 accepted_dependency_states.add("CANCELLED")
             if any(states.get(dependency) not in accepted_dependency_states for dependency in json.loads(node["depends_on_json"])):
                 raise ValueError("host_dispatch_dependencies_not_ready")
@@ -2822,6 +2853,7 @@ class MatterStore:
                 raise KeyError(f"run_not_found:{terminal_result['run_id']}")
             if run["phase"] != "FINALIZATION" or run["status"] != "RUNNING":
                 raise ValueError("terminal_run_not_in_finalization")
+            self._require_formal_legal_research_tx(connection, run)
             if connection.execute(
                 "SELECT 1 FROM task_plans WHERE source_run_id=? AND status='PENDING' LIMIT 1",
                 (run["run_id"],),
