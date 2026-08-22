@@ -4,12 +4,20 @@
 
 - 当前事实入口：本文件。
 - 当前生产状态：`BLOCKED / releaseable=false / activation_performed=false`。
-- 当前代码状态：原 S0-S10 “离线门禁闭合”结论已被 2026-08-23 独立审计撤回；R1-R2 已完成，R3 本地实现已完成但真实 provider 验收未完成，R4-R7 仍待逐波修复；真实宿主、业务验收、安装和激活均未执行。
+- 当前代码状态：原 S0-S10 “离线门禁闭合”结论已被 2026-08-23 独立审计撤回；R1-R2、R4 已完成，R3 本地实现已完成但真实 provider 验收未完成，R5-R7 仍待逐波修复；真实宿主、业务验收、安装和激活均未执行。
 - 唯一公共入口：`/legal-harness:legal-harness`，机械入口为 `tools/workflow-tools/harness/public_entry.py`。
 - WorkBuddy 暴露面：1 Command / 5 Agents / 0 Skills；内部模块不作为公共路由。
 - 运行模式：`FULL_CASE`、`TARGETED_ISSUE`、`FAST_DELIVERY`、`RECOVER_RUN`。
 - 当前权威：合同目录、五份 RoleContract、MatterStore/CAS、静态生产门禁注册表、外置签封激活 ledger、当前 readiness 和 exact package allowlist。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
+
+## 2026-08-23 — R4 Host 失败收敛与 MatterStore schema v6
+
+- F05：Host `REJECTED` 原子收敛为 node `FAILED`、run `STALLED_RECOVERABLE`；首次 `CANCELLED/TIMED_OUT` 在 attempt 上限内原子回到 `PENDING/RUNNING`，可由同一 broker 重新派发，第二次失败则进入 `FAILED`。dispatch、event、session、node、run 和 activity 在同一 MatterStore 事务更新，完全相同的终态回执只幂等回读，冲突回放关闭拒绝。
+- schema v6：`graph_nodes` 增加 `FAILED`；移除 `host_dispatches(run_id,node_id)` 唯一约束以保留每次派发历史。v1-v4 先完成既有封存结果/graph revision 迁移，再统一升 v6；v5 的孤儿 `DISPATCHED` node 或 active dispatch/node 冲突拒绝自动迁移。release envelope 的唯一运行 state-schema 上下限同步固定为 6。
+- 回归先行证据：首轮 4 项最小回归退出 1，原始失败分别为 node 仍为 `DISPATCHED`、TIMEOUT 后仍为 `DISPATCHED`、metadata 仍为 `5`；实现后 S2/S3/S7 相关 65 tests 退出 0。首次 Targeted 另暴露三处旧 v5 静态门禁/测试断言，均同步到 v6 后重跑。
+- 门禁证据：`powershell -NoProfile -ExecutionPolicy Bypass -File .\verify.ps1 -Targeted` 最终退出 0，19 个 verifier 与 161 tests 全部通过，`blocking failures: 0`。
+- 边界：迁移与安装测试只使用临时 SQLite/目录；未触碰外置状态、真实安装或 WorkBuddy/SCM，未修改 `rules/current-readiness.json` 的 `BLOCKED`。R3 的真实 provider 阻断仍未解除；R5-R7 尚未完成。
 
 ## 2026-08-23 — R3 本地 KnowledgeProvider 与法定期限规则绑定（PARTIAL）
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import hmac
 import json
@@ -379,6 +380,8 @@ class S3HostAdapterTests(unittest.TestCase):
         rejected = self.importer.accept(pre_reject, result(self.store, self.node))
         self.assertEqual(rejected["status"], "REJECTED")
         self.assertEqual(self.store.host_dispatch(dispatch["dispatch_id"])["state"], "REJECTED")
+        self.assertEqual(self.store.nodes(self.run["run_id"])[0]["state"], "FAILED")
+        self.assertEqual(self.store.run(self.run["run_id"])["status"], "STALLED_RECOVERABLE")
 
         sequences = (
             ((("PreToolUse", "PASS", None), ("SubagentStart", "FAIL", None)), "REJECTED"),
@@ -409,6 +412,67 @@ class S3HostAdapterTests(unittest.TestCase):
                     result(self.store, node),
                 )
                 self.assertEqual(terminal["status"], expected)
+                expected_node = "PENDING" if expected in {"CANCELLED", "TIMED_OUT"} else "FAILED"
+                self.assertEqual(self.store.nodes(run["run_id"])[0]["state"], expected_node)
+                self.assertEqual(
+                    self.store.run(run["run_id"])["status"],
+                    "RUNNING" if expected_node == "PENDING" else "STALLED_RECOVERABLE",
+                )
+
+    def test_transient_terminal_can_redispatch_and_preserves_dispatch_history(self) -> None:
+        first = self.prepare()
+        opened_at = datetime.fromisoformat(self.store.host_dispatch(str(first["dispatch_id"]))["created_at"])
+        timeout = {
+            "schema_version": "1.0", "dispatch_id": first["dispatch_id"],
+            "capability_lease": first["capability_lease"],
+            "events": [signed_event(
+                first, 0, "PreToolUse", "TIMEOUT", child_session_id=None, observed_at=opened_at,
+            )],
+        }
+        terminal = self.importer.accept(timeout, result(self.store, self.node))
+        self.assertEqual(terminal["status"], "TIMED_OUT")
+        self.assertEqual(self.store.nodes(self.run["run_id"])[0]["state"], "PENDING")
+
+        replay = self.importer.accept(timeout, result(self.store, self.node))
+        self.assertEqual(replay, terminal)
+
+        second = self.prepare()
+        accepted = self.importer.accept(
+            success_bundle(self.store, second, result(self.store, self.node), "retry-child"),
+            result(self.store, self.node),
+        )
+        self.assertTrue(accepted["accepted"])
+        with contextlib.closing(self.store._connect()) as connection:  # noqa: SLF001 - state-history contract assertion
+            history = connection.execute(
+                "SELECT dispatch_id,state FROM host_dispatches WHERE run_id=? AND node_id=? ORDER BY created_at",
+                (self.run["run_id"], self.node["node_id"]),
+            ).fetchall()
+        self.assertEqual([(row["dispatch_id"], row["state"]) for row in history], [
+            (first["dispatch_id"], "TIMED_OUT"), (second["dispatch_id"], "ACCEPTED"),
+        ])
+
+        matter_id = "matter-retry-cap"
+        self.store.create_matter(matter_id, "cas://profile")
+        capped_run = self.runtime.start(request(matter_id, "task-retry-cap"))
+        capped_node = self.store.nodes(capped_run["run_id"])[0]
+        for attempt in range(2):
+            capped_dispatch = self.broker.prepare(capped_run["run_id"], capped_node["node_id"], input_refs=[])
+            capped_opened = datetime.fromisoformat(
+                self.store.host_dispatch(str(capped_dispatch["dispatch_id"]))["created_at"],
+            )
+            self.importer.accept({
+                "schema_version": "1.0", "dispatch_id": capped_dispatch["dispatch_id"],
+                "capability_lease": capped_dispatch["capability_lease"],
+                "events": [signed_event(
+                    capped_dispatch, 0, "PreToolUse", "TIMEOUT",
+                    child_session_id=None, observed_at=capped_opened,
+                )],
+            }, result(self.store, capped_node))
+            self.assertEqual(
+                self.store.nodes(capped_run["run_id"])[0]["state"],
+                "PENDING" if attempt == 0 else "FAILED",
+            )
+        self.assertEqual(self.store.run(capped_run["run_id"])["status"], "STALLED_RECOVERABLE")
 
     def test_late_result_replay_and_child_session_reuse_are_rejected(self) -> None:
         dispatch = self.prepare()

@@ -303,6 +303,42 @@ class S2MatterStoreTests(unittest.TestCase):
                 "SELECT MAX(revision) FROM graph_revisions WHERE run_id=?", (run["run_id"],),
             ).fetchone()[0], 2)
 
+    def test_v5_migration_preserves_dispatch_history_and_rejects_orphan_dispatch(self) -> None:
+        store = self.make_store()
+        run = self.start(store, request("matter-1", task_id="v5-history"))
+        node = self.ready_root(store, run["run_id"])
+        dispatch = self.runtime(store).broker.prepare(run["run_id"], node["node_id"], input_refs=[])
+        with contextlib.closing(sqlite3.connect(store.database_path)) as connection:
+            connection.execute("UPDATE metadata SET value='5' WHERE key='schema_version'")
+            connection.commit()
+        migrated = MatterStore(store.state_root)
+        self.assertEqual(migrated.host_dispatch(str(dispatch["dispatch_id"]))["state"], "DISPATCHED")
+        with contextlib.closing(sqlite3.connect(migrated.database_path)) as connection:
+            self.assertEqual(connection.execute(
+                "SELECT value FROM metadata WHERE key='schema_version'",
+            ).fetchone()[0], "6")
+            graph_sql = connection.execute(
+                "SELECT sql FROM sqlite_master WHERE type='table' AND name='graph_nodes'",
+            ).fetchone()[0]
+            dispatch_sql = connection.execute(
+                "SELECT sql FROM sqlite_master WHERE type='table' AND name='host_dispatches'",
+            ).fetchone()[0]
+        self.assertIn("'FAILED'", graph_sql)
+        self.assertNotIn("UNIQUE(run_id,node_id)", dispatch_sql.replace(" ", ""))
+
+        broken = self.make_store("broken-v5", matter_id="broken-matter")
+        broken_run = self.start(broken, request("broken-matter", task_id="broken-v5"))
+        broken_node = self.ready_root(broken, broken_run["run_id"])
+        with contextlib.closing(sqlite3.connect(broken.database_path)) as connection:
+            connection.execute(
+                "UPDATE graph_nodes SET state='DISPATCHED' WHERE run_id=? AND node_id=?",
+                (broken_run["run_id"], broken_node["node_id"]),
+            )
+            connection.execute("UPDATE metadata SET value='5' WHERE key='schema_version'")
+            connection.commit()
+        with self.assertRaisesRegex(StoreCorruptionError, "orphan_dispatched_node"):
+            MatterStore(broken.state_root)
+
     def test_transactional_apply_and_authority_boundaries(self) -> None:
         store = self.make_store()
         run = self.start(store, request("matter-1"))

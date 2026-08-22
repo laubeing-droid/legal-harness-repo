@@ -316,7 +316,9 @@ class HostEventImporter:
         if not isinstance(bundle, dict) or set(bundle) != BUNDLE_FIELDS or bundle.get("schema_version") != "1.0":
             raise HostEvidenceRejected("host_bundle_fields_not_closed")
         dispatch = self.store.host_dispatch(str(bundle["dispatch_id"]))
-        if dispatch["state"] not in {"DISPATCHED", "EVIDENCE_READY"}:
+        if dispatch["state"] not in {
+            "DISPATCHED", "EVIDENCE_READY", "REJECTED", "CANCELLED", "TIMED_OUT",
+        }:
             raise HostEvidenceRejected(f"host_dispatch_not_open:{dispatch['state']}")
         expires_at = datetime.fromisoformat(dispatch["expires_at"])
         if dispatch["state"] == "DISPATCHED" and self.clock() > expires_at:
@@ -337,6 +339,8 @@ class HostEventImporter:
                 dispatch["dispatch_id"], events, terminal_state=terminal, child_session_id=child_session_id,
             )
             return {"status": terminal, "accepted": False, "dispatch_id": dispatch["dispatch_id"]}
+        if dispatch["state"] not in {"DISPATCHED", "EVIDENCE_READY"}:
+            raise HostEvidenceRejected(f"host_dispatch_not_open:{dispatch['state']}")
         child_session_id = self._success_child_session(events)
         result_hash = _hash(result)
         final_event = events[-1][1]

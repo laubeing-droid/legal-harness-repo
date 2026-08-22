@@ -19,8 +19,8 @@ from harness.qc import load_qc_policy  # noqa: E402
 
 def main() -> int:
     errors: list[str] = []
-    if SCHEMA_VERSION != 5:
-        errors.append(f"matter_store_schema_not_v5:{SCHEMA_VERSION}")
+    if SCHEMA_VERSION != 6:
+        errors.append(f"matter_store_schema_not_v6:{SCHEMA_VERSION}")
     policy = load_qc_policy()
     if policy["formal_required_planes"] != ["runtime_integrity", "substance_qc", "document_check"]:
         errors.append("formal_three_qc_planes_not_exact")

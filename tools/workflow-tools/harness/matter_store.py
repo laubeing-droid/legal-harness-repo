@@ -24,7 +24,7 @@ from .generated_contracts import ROLE_CONTRACT_HASHES
 from .graph_compiler import CompiledGraph, GraphCompiler
 
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 MAX_ATTEMPTS = 2
 MAX_NO_PROGRESS_ROUNDS = 1
 NODE_RESULT_FIELDS = frozenset({
@@ -162,8 +162,10 @@ class MatterStore:
                     existing_version = connection.execute(
                         "SELECT value FROM metadata WHERE key='schema_version'"
                     ).fetchone()
-                    if existing_version is None or not str(existing_version[0]).isdigit() or int(existing_version[0]) not in {1, 2, 3, 4, SCHEMA_VERSION}:
+                    if existing_version is None or not str(existing_version[0]).isdigit() or int(existing_version[0]) not in {1, 2, 3, 4, 5, SCHEMA_VERSION}:
                         raise StoreCorruptionError(f"matter_store_schema_unsupported:{existing_version}")
+                    if int(existing_version[0]) < SCHEMA_VERSION:
+                        connection.execute("PRAGMA foreign_keys=OFF")
                 elif existing_tables:
                     raise StoreCorruptionError("matter_store_metadata_missing")
                 connection.executescript(
@@ -213,7 +215,7 @@ class MatterStore:
                     depends_on_json TEXT NOT NULL,
                     issue_ids_json TEXT NOT NULL,
                     required_outputs_json TEXT NOT NULL,
-                    state TEXT NOT NULL CHECK(state IN ('PENDING','DISPATCHED','RESULT_ACCEPTED','CANCELLED')),
+                    state TEXT NOT NULL CHECK(state IN ('PENDING','DISPATCHED','RESULT_ACCEPTED','CANCELLED','FAILED')),
                     accepted_result_hash TEXT,
                     PRIMARY KEY(run_id,node_id)
                 ) STRICT;
@@ -243,7 +245,6 @@ class MatterStore:
                     expires_at TEXT NOT NULL,
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL,
-                    UNIQUE(run_id,node_id),
                     FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
                 ) STRICT;
                 CREATE TABLE IF NOT EXISTS host_sessions (
@@ -531,8 +532,12 @@ class MatterStore:
                                 "migration://sealed-existing-graph", legacy_run["created_at"],
                             ),
                         )
-                    connection.execute("UPDATE metadata SET value=? WHERE key='schema_version'", (str(SCHEMA_VERSION),))
-                elif int(current[0]) != SCHEMA_VERSION:
+                    connection.execute("UPDATE metadata SET value='5' WHERE key='schema_version'")
+                if current is not None and int(connection.execute(
+                    "SELECT value FROM metadata WHERE key='schema_version'",
+                ).fetchone()[0]) == 5:
+                    self._migrate_v5_to_v6(connection)
+                elif current is not None and int(current[0]) not in {1, 2, 3, 4, SCHEMA_VERSION}:
                     raise StoreCorruptionError(f"matter_store_schema_unsupported:{current[0]}")
                 missing_revision = connection.execute(
                     "SELECT run_id FROM runs WHERE NOT EXISTS "
@@ -546,7 +551,80 @@ class MatterStore:
                     connection.execute("ROLLBACK")
                 raise
             finally:
+                connection.execute("PRAGMA legacy_alter_table=OFF")
+                connection.execute("PRAGMA foreign_keys=ON")
                 connection.close()
+
+    @staticmethod
+    def _migrate_v5_to_v6(connection: sqlite3.Connection) -> None:
+        orphan = connection.execute(
+            "SELECT graph_nodes.run_id,graph_nodes.node_id FROM graph_nodes "
+            "LEFT JOIN host_dispatches ON host_dispatches.run_id=graph_nodes.run_id "
+            "AND host_dispatches.node_id=graph_nodes.node_id "
+            "AND host_dispatches.state IN ('DISPATCHED','EVIDENCE_READY') "
+            "WHERE graph_nodes.state='DISPATCHED' "
+            "GROUP BY graph_nodes.run_id,graph_nodes.node_id HAVING COUNT(host_dispatches.dispatch_id) != 1 LIMIT 1",
+        ).fetchone()
+        if orphan is not None:
+            raise StoreCorruptionError(f"orphan_dispatched_node:{orphan['run_id']}:{orphan['node_id']}")
+        conflict = connection.execute(
+            "SELECT host_dispatches.dispatch_id FROM host_dispatches JOIN graph_nodes "
+            "ON graph_nodes.run_id=host_dispatches.run_id AND graph_nodes.node_id=host_dispatches.node_id "
+            "WHERE host_dispatches.state IN ('DISPATCHED','EVIDENCE_READY') "
+            "AND graph_nodes.state != 'DISPATCHED' LIMIT 1",
+        ).fetchone()
+        if conflict is not None:
+            raise StoreCorruptionError(f"active_dispatch_node_conflict:{conflict['dispatch_id']}")
+        connection.execute("PRAGMA legacy_alter_table=ON")
+        connection.execute("ALTER TABLE graph_nodes RENAME TO graph_nodes_v5")
+        connection.execute(
+            """
+            CREATE TABLE graph_nodes (
+                run_id TEXT NOT NULL REFERENCES runs(run_id) ON DELETE CASCADE,
+                node_id TEXT NOT NULL,
+                node_type TEXT NOT NULL,
+                capability TEXT NOT NULL,
+                role_id TEXT NOT NULL,
+                role_contract_hash TEXT NOT NULL,
+                depends_on_json TEXT NOT NULL,
+                issue_ids_json TEXT NOT NULL,
+                required_outputs_json TEXT NOT NULL,
+                state TEXT NOT NULL CHECK(state IN ('PENDING','DISPATCHED','RESULT_ACCEPTED','CANCELLED','FAILED')),
+                accepted_result_hash TEXT,
+                PRIMARY KEY(run_id,node_id)
+            ) STRICT
+            """
+        )
+        connection.execute("INSERT INTO graph_nodes SELECT * FROM graph_nodes_v5")
+        connection.execute("DROP TABLE graph_nodes_v5")
+        connection.execute("ALTER TABLE host_dispatches RENAME TO host_dispatches_v5")
+        connection.execute(
+            """
+            CREATE TABLE host_dispatches (
+                dispatch_id TEXT PRIMARY KEY,
+                run_id TEXT NOT NULL,
+                node_id TEXT NOT NULL,
+                role_id TEXT NOT NULL,
+                role_contract_hash TEXT NOT NULL,
+                ticket_hash TEXT NOT NULL,
+                leaf_policy_hash TEXT NOT NULL,
+                capability_lease_hash TEXT NOT NULL,
+                ticket_json TEXT NOT NULL,
+                state TEXT NOT NULL CHECK(state IN ('DISPATCHED','EVIDENCE_READY','ACCEPTED','REJECTED','CANCELLED','TIMED_OUT')),
+                expires_at TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
+            ) STRICT
+            """
+        )
+        connection.execute("INSERT INTO host_dispatches SELECT * FROM host_dispatches_v5")
+        connection.execute("DROP TABLE host_dispatches_v5")
+        connection.execute("PRAGMA legacy_alter_table=OFF")
+        connection.execute("UPDATE metadata SET value='6' WHERE key='schema_version'")
+        foreign_key_error = connection.execute("PRAGMA foreign_key_check").fetchone()
+        if foreign_key_error is not None:
+            raise StoreCorruptionError(f"schema_v6_foreign_key_conflict:{foreign_key_error[0]}")
 
     def create_matter(self, matter_id: str, profile_ref: str) -> dict[str, Any]:
         if not matter_id or not profile_ref:
@@ -2057,12 +2135,30 @@ class MatterStore:
     def record_host_terminal(
         self, dispatch_id: str, events: list[tuple[str, dict[str, Any]]], *,
         terminal_state: str, child_session_id: str | None,
-    ) -> None:
+    ) -> dict[str, Any]:
         if terminal_state not in {"REJECTED", "CANCELLED", "TIMED_OUT"}:
             raise ValueError("host_terminal_state_invalid")
         with self.transaction() as connection:
             dispatch = connection.execute("SELECT * FROM host_dispatches WHERE dispatch_id=?", (dispatch_id,)).fetchone()
-            if dispatch is None or dispatch["state"] != "DISPATCHED":
+            if dispatch is None:
+                raise ValueError("host_dispatch_terminal_state_invalid")
+            if dispatch["state"] in {"REJECTED", "CANCELLED", "TIMED_OUT"}:
+                if dispatch["state"] != terminal_state:
+                    raise ValueError("host_dispatch_terminal_replay_conflict")
+                recorded = connection.execute(
+                    "SELECT event_hash FROM host_events WHERE dispatch_id=? ORDER BY sequence", (dispatch_id,),
+                ).fetchall()
+                if [row["event_hash"] for row in recorded] != [event_hash for event_hash, _ in events]:
+                    raise ValueError("host_dispatch_terminal_replay_conflict")
+                session = connection.execute(
+                    "SELECT child_session_id,terminal_state FROM host_sessions WHERE dispatch_id=?", (dispatch_id,),
+                ).fetchone()
+                expected_session = (child_session_id, terminal_state) if child_session_id else None
+                actual_session = (session["child_session_id"], session["terminal_state"]) if session else None
+                if actual_session != expected_session:
+                    raise ValueError("host_dispatch_terminal_replay_conflict")
+                return {"node_state": "PENDING" if terminal_state in {"CANCELLED", "TIMED_OUT"} else "FAILED"}
+            if dispatch["state"] != "DISPATCHED":
                 raise ValueError("host_dispatch_terminal_state_invalid")
             self._insert_host_events(connection, dispatch_id, events)
             if child_session_id:
@@ -2074,6 +2170,29 @@ class MatterStore:
                 "UPDATE host_dispatches SET state=?,updated_at=? WHERE dispatch_id=?",
                 (terminal_state, _now(), dispatch_id),
             )
+            attempts = int(connection.execute(
+                "SELECT COUNT(*) FROM host_dispatches WHERE run_id=? AND node_id=?",
+                (dispatch["run_id"], dispatch["node_id"]),
+            ).fetchone()[0])
+            retryable = terminal_state in {"CANCELLED", "TIMED_OUT"} and attempts < MAX_ATTEMPTS
+            node_state = "PENDING" if retryable else "FAILED"
+            run_status = "RUNNING" if retryable else "STALLED_RECOVERABLE"
+            updated = connection.execute(
+                "UPDATE graph_nodes SET state=? WHERE run_id=? AND node_id=? AND state='DISPATCHED'",
+                (node_state, dispatch["run_id"], dispatch["node_id"]),
+            )
+            if updated.rowcount != 1:
+                raise StoreCorruptionError("host_terminal_node_transition_conflict")
+            connection.execute(
+                "UPDATE runs SET status=?,updated_at=? WHERE run_id=?",
+                (run_status, _now(), dispatch["run_id"]),
+            )
+            run = connection.execute("SELECT matter_id FROM runs WHERE run_id=?", (dispatch["run_id"],)).fetchone()
+            self._activity(connection, run["matter_id"], dispatch["run_id"], "host_dispatch_terminal", {
+                "dispatch_id": dispatch_id, "node_id": dispatch["node_id"], "terminal_state": terminal_state,
+                "node_state": node_state, "attempt": attempts,
+            })
+            return {"node_state": node_state, "run_status": run_status, "attempt": attempts}
 
     def seal_host_evidence(
         self, dispatch_id: str, events: list[tuple[str, dict[str, Any]]], receipt: dict[str, Any],

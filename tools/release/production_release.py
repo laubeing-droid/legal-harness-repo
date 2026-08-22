@@ -32,7 +32,7 @@ LOCK_PIN_PATTERN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s;\\]+)(?:\s+
 LOCK_HASH_PATTERN = re.compile(r"^--hash=sha256:([0-9a-f]{64})$")
 WINDOWS_DEVICE_NAME = re.compile(r"^(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])$", re.IGNORECASE)
 WINDOWS_FORBIDDEN_PATH_CHARS = frozenset('<>:"|?*')
-RUNTIME_STATE_SCHEMA = 5
+RUNTIME_STATE_SCHEMA = 6
 ENVELOPE_FIELDS = frozenset({
     "schema_version", "release_identity", "release_epoch", "previous_release_envelope_hash",
     "package_file", "package_sha256", "source_commit", "source_tree", "key_id",
