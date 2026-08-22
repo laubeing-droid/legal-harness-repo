@@ -28,7 +28,7 @@ from harness.host_adapter import (  # noqa: E402
     HostProbe,
     WorkBuddyHostAdapter,
 )
-from harness.matter_store import MatterConflictError  # noqa: E402
+from harness.matter_store import MatterConflictError, _hash  # noqa: E402
 from tests.helpers.runtime_fixture import RuntimeFixture  # noqa: E402
 from activation_controller import (  # noqa: E402
     ActivationController,
@@ -54,6 +54,29 @@ def request(**changes: object) -> dict[str, object]:
     }
     value.update(changes)
     return value
+
+
+def accepted_manifest(service: ApplicationService, matter_id: str, segments: list[dict[str, object]]) -> str:
+    source_hashes = sorted({
+        str(segment["artifact_ref"])[6:] for segment in segments
+        if str(segment.get("artifact_ref", "")).startswith("cas://")
+    })
+    seed = {
+        "schema_version": "1.0", "manifest_id": f"manifest-{matter_id}", "matter_id": matter_id,
+        "source_hashes": source_hashes, "segments": segments, "expected_count": len(segments),
+        "accounted_count": len(segments), "usable_count": len(segments), "unusable_count": 0,
+        "coverage_complete": True, "open_gaps": [],
+    }
+    manifest = seed | {"manifest_hash": _hash(seed)}
+    artifact_hash = str(service.store.cas.put_bytes(json.dumps(
+        manifest, sort_keys=True, separators=(",", ":"),
+    ).encode("utf-8"))["sha256"])
+    service.store.record_provider_receipt(
+        task_id=f"material-{matter_id}", matter_id=matter_id, operation="MATERIAL_INGEST",
+        input_hash=_hash({"matter_id": matter_id}), artifact_hash=artifact_hash,
+        outcome="PASS", receipt=manifest,
+    )
+    return f"cas://{artifact_hash}"
 
 
 class ReadyAdapter(WorkBuddyHostAdapter):
@@ -374,16 +397,19 @@ class S2PublicEntryTests(unittest.TestCase):
 
     def test_benchmark_legal_run_can_dispatch_before_activation_but_is_not_production_ready(self) -> None:
         state_root = Path(self.temporary.name) / "benchmark-state"
-        service = ApplicationService(state_root, host_adapter=ReadyAdapter())
+        materials_root = Path(self.temporary.name) / "benchmark-materials"
+        service = ApplicationService(
+            state_root, host_adapter=ReadyAdapter(), material_root=materials_root,
+        )
         service.manuals.readiness = lambda: {"status": "PASS"}  # type: ignore[method-assign]
-        materials = Path(self.temporary.name) / "benchmark-materials"
-        materials.mkdir()
+        materials = materials_root / "benchmark-matter"
+        materials.mkdir(parents=True)
         (materials / "record.txt").write_text("benchmark material", encoding="utf-8")
         material = service.providers.execute(
             task_id="benchmark-material-input", matter_id="benchmark-matter",
             operation="MATERIAL_INGEST",
             input_value={
-                "schema_version": "1.0", "allowed_root": str(materials),
+                "schema_version": "1.0",
                 "sources": [{
                     "source_path": "record.txt", "media_type": "text/plain", "expected_pages": 1,
                 }],
@@ -536,7 +562,7 @@ class S2PublicEntryTests(unittest.TestCase):
         service = ApplicationService(Path(self.temporary.name) / "control", host_adapter=ReadyAdapter())
         service.manuals.readiness = lambda: {"status": "PASS"}  # type: ignore[method-assign]
         service.store.create_matter("control", "cas://matter")
-        manifest_ref = "cas://" + service.store.cas.put_bytes(b'{"segments":[]}')["sha256"]
+        manifest_ref = accepted_manifest(service, "control", [])
         benchmark = {
             "schema_version": "1.0", "execution_id": "control-benchmark",
             "materials_manifest_ref": manifest_ref, "materials_manifest_hash": manifest_ref[6:],

@@ -8,7 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools/workflow-tools"))
-from harness.contract_validation import validate_target_public_request  # noqa: E402
+from harness.contract_validation import validate_node_result, validate_target_public_request  # noqa: E402
+from harness.generated_contracts import ROLE_CONTRACT_HASHES  # noqa: E402
 
 
 def request(**changes: object) -> dict[str, object]:
@@ -51,6 +52,25 @@ class TargetRequestTests(unittest.TestCase):
             value[field] = True
             with self.subTest(field=field), self.assertRaises(ValueError):
                 validate_target_public_request(value)
+
+    def test_agent_claim_status_is_open_only(self) -> None:
+        claim = {
+            "schema_version": "1.0", "claim_id": "claim-fake", "claim_type": "legal",
+            "proposition": "未核实规则", "source_refs": ["cas://source"],
+            "confidence": 1.0, "status": "VERIFIED",
+        }
+        result = {
+            "schema_version": "1.0", "node_id": "unresolved_law",
+            "role_id": "legal-research-agent",
+            "role_contract_hash": ROLE_CONTRACT_HASHES["legal-research-agent"],
+            "artifacts": [],
+            "outputs": [{"output_kind": "legal_research", "artifact_sha256": "0" * 64}],
+            "claims": [claim],
+            "payload": {"issues": [], "defects": [], "proposed_tasks": [], "notes": []},
+            "open_gaps": [],
+        }
+        with self.assertRaisesRegex(ValueError, "node_result_contract_invalid"):
+            validate_node_result("unresolved_law", result)
 
     def test_tool_artifact_is_outside_legal_dag(self) -> None:
         with self.assertRaisesRegex(ValueError, "legal_output_type_invalid"):

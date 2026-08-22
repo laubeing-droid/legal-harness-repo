@@ -40,11 +40,14 @@ from activation_controller import (  # noqa: E402
 
 
 class ApplicationService:
-    def __init__(self, state_root: Path, *, host_adapter: WorkBuddyHostAdapter | None = None) -> None:
+    def __init__(
+        self, state_root: Path, *, host_adapter: WorkBuddyHostAdapter | None = None,
+        material_root: Path | None = None,
+    ) -> None:
         self.store = MatterStore(state_root)
         self.host_adapter = host_adapter or WorkBuddyHostAdapter(state_root)
         self.host_broker = HostDispatchBroker(self.store, self.host_adapter)
-        self.providers = ProviderHub(self.store)
+        self.providers = ProviderHub(self.store, material_root=material_root)
         self.manuals = ManualService(state_root)
         self.defects = DefectRegistry(self.store)
         self.qc = QCService(self.store)
@@ -66,7 +69,7 @@ class ApplicationService:
                 input_value=load_cas_json(self.store, request["tool_input_ref"]),
             )
             return {"schema_version": "1.0", "entrypoint": "legal-harness"} | provider_result
-        self._verify_material_manifest_ref(request["materials_manifest_ref"])
+        self._verify_material_manifest_ref(request["materials_manifest_ref"], request["matter_id"])
         self.store.validate_request_business_refs(request)
         blocked = self._incident_new_task_gate(request, "start")
         if blocked is not None:
@@ -543,18 +546,5 @@ class ApplicationService:
             "status": "ACCEPTED", "defect": defect,
         }
 
-    def _verify_material_manifest_ref(self, reference: str | None) -> None:
-        if reference is None:
-            return
-        if not isinstance(reference, str) or not reference.startswith("cas://"):
-            raise ValueError("materials_manifest_ref_not_cas")
-        try:
-            accepted = self.store.provider_receipt_by_artifact(reference[6:])
-        except KeyError as error:
-            raise ValueError("materials_manifest_ref_not_accepted_by_core") from error
-        receipt = accepted["receipt"]
-        if (
-            accepted["operation"] != "MATERIAL_INGEST" or accepted["outcome"] != "PASS"
-            or receipt.get("coverage_complete") is not True
-        ):
-            raise ValueError("materials_manifest_not_complete")
+    def _verify_material_manifest_ref(self, reference: str | None, matter_id: str) -> None:
+        self.store.verify_material_manifest_ref(reference, matter_id)

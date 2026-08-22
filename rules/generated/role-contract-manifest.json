@@ -14,7 +14,7 @@
     "rules/contracts/benchmark-execution.schema.json": "9b1c079e4097d6966f4fc7e56ee9070f1bf7e5c63f3426eb9bf168ec3464bbcd",
     "rules/contracts/benchmark-gold.schema.json": "ac186c15e399065c43817ec8b5e389b2d6d36fc57dbb918b27e3687e69252580",
     "rules/contracts/calculation-receipt.schema.json": "1b13e75eaeaae7ffc6f8093996df9e40c9807e1b29af4bd611e8a5faa8b92112",
-    "rules/contracts/claim.schema.json": "497b14e0e5a1c9bb8ded80263820c3bc85a62887076b973f6936a6c6c90c9333",
+    "rules/contracts/claim.schema.json": "7ab8528e7728e1426e914c490346816509fe7b1d3dd5684b8ade59897d64b878",
     "rules/contracts/defect.schema.json": "0b4e3a3494a95bf80632a40d3ccb0ce545cafaf1438a941a3d633cfadb2f95ed",
     "rules/contracts/document-contract.schema.json": "2f8db3714a359394e8613394dd1d3172efa4c7791c901e4725571417f1f31eba",
     "rules/contracts/document-receipt.schema.json": "f74dfa6c05525212bc1ee181a75d5912ea0e1e447bb3670ecb4af1966c6667fe",
@@ -106,5 +106,5 @@
     }
   },
   "schema_version": "1.0",
-  "source_catalog_sha256": "45330065e78f3ec5dd9146ca7f16d8376449a43ac337a2c250e6b4aa520f01c2"
+  "source_catalog_sha256": "33ee97513c816384e73bf3fe35f07453c735516d8a89b6d0f1b9ead98283c7a4"
 }

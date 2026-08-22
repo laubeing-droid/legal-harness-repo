@@ -78,18 +78,20 @@ class UnavailableHolidayCalendar:
 
 
 class MaterialManifestBuilder:
-    def __init__(self, store: MatterStore, extractor: MaterialExtractionProvider | None = None) -> None:
+    def __init__(
+        self, store: MatterStore, extractor: MaterialExtractionProvider | None = None,
+        *, material_root: Path | None = None,
+    ) -> None:
         self.store = store
         self.extractor = extractor or UnavailableExtractionProvider()
+        self.material_root = material_root
 
     def build(self, matter_id: str, value: dict[str, Any]) -> dict[str, Any]:
-        if not isinstance(value, dict) or set(value) != {"schema_version", "allowed_root", "sources"}:
+        if not isinstance(value, dict) or set(value) != {"schema_version", "sources"}:
             raise ValueError("material_input_fields_not_closed")
         if value["schema_version"] != "1.0" or not isinstance(value["sources"], list) or not value["sources"]:
             raise ValueError("material_input_invalid")
-        allowed_root = Path(str(value["allowed_root"])).resolve(strict=True)
-        if not allowed_root.is_dir():
-            raise ValueError("material_allowed_root_not_directory")
+        allowed_root = self._matter_root(matter_id)
         segments: list[dict[str, Any]] = []
         source_hashes: list[str] = []
         open_gaps: set[str] = set()
@@ -174,7 +176,9 @@ class MaterialManifestBuilder:
         if not isinstance(supplied, str) or not supplied:
             raise ValueError("material_source_path_invalid")
         raw = Path(supplied)
-        unresolved = allowed_root / raw if not raw.is_absolute() else raw
+        if raw.is_absolute():
+            raise ValueError("material_source_outside_allowed_root")
+        unresolved = allowed_root / raw
         try:
             lexical_relative = unresolved.relative_to(allowed_root)
         except ValueError as error:
@@ -197,6 +201,36 @@ class MaterialManifestBuilder:
         if candidate.is_symlink() or not candidate.is_file():
             raise ValueError("material_source_not_regular_file")
         return candidate
+
+    def _matter_root(self, matter_id: str) -> Path:
+        if self.material_root is None:
+            raise ProviderClosedBlock("legal_material_root_unavailable")
+        if not isinstance(matter_id, str) or not matter_id or Path(matter_id).name != matter_id:
+            raise ValueError("material_matter_id_path_invalid")
+        try:
+            root = self.material_root.resolve(strict=True)
+        except OSError as error:
+            raise ProviderClosedBlock("legal_material_root_unavailable") from error
+        if not root.is_dir():
+            raise ProviderClosedBlock("legal_material_root_unavailable")
+        is_junction = getattr(os.path, "isjunction", lambda path: False)
+        cursor = root
+        while True:
+            if cursor.is_symlink() or is_junction(cursor):
+                raise ValueError("legal_material_root_reparse_forbidden")
+            if cursor.parent == cursor:
+                break
+            cursor = cursor.parent
+        matter_root = root / matter_id
+        if matter_root.is_symlink() or is_junction(matter_root):
+            raise ValueError("material_matter_root_reparse_forbidden")
+        try:
+            resolved = matter_root.resolve(strict=True)
+        except OSError as error:
+            raise ProviderClosedBlock("matter_material_root_unavailable") from error
+        if not resolved.is_dir() or resolved.parent != root:
+            raise ValueError("material_matter_root_invalid")
+        return resolved
 
     @staticmethod
     def _digital_text_page(source: bytes) -> dict[str, Any]:
@@ -518,10 +552,10 @@ class ProviderHub:
     def __init__(
         self, store: MatterStore, *, extraction_provider: MaterialExtractionProvider | None = None,
         knowledge_provider: KnowledgeProviderPort | None = None,
-        holiday_calendar: HolidayCalendarPort | None = None,
+        holiday_calendar: HolidayCalendarPort | None = None, material_root: Path | None = None,
     ) -> None:
         self.store = store
-        self.materials = MaterialManifestBuilder(store, extraction_provider)
+        self.materials = MaterialManifestBuilder(store, extraction_provider, material_root=material_root)
         self.knowledge = KnowledgeSnapshotService(knowledge_provider)
         self.calculations = CalculationProvider()
         self.deadlines = StatutoryDeadlineService(store, holiday_calendar)

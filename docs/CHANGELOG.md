@@ -4,12 +4,20 @@
 
 - 当前事实入口：本文件。
 - 当前生产状态：`BLOCKED / releaseable=false / activation_performed=false`。
-- 当前代码状态：S0-S10 仓库实现与离线门禁闭合；真实宿主、业务验收、安装和激活均未执行。
+- 当前代码状态：原 S0-S10 “离线门禁闭合”结论已被 2026-08-23 独立审计撤回；R1 已完成，R2-R7 仍待逐波修复，真实宿主、业务验收、安装和激活均未执行。
 - 唯一公共入口：`/legal-harness:legal-harness`，机械入口为 `tools/workflow-tools/harness/public_entry.py`。
 - WorkBuddy 暴露面：1 Command / 5 Agents / 0 Skills；内部模块不作为公共路由。
 - 运行模式：`FULL_CASE`、`TARGETED_ISSUE`、`FAST_DELIVERY`、`RECOVER_RUN`。
 - 当前权威：合同目录、五份 RoleContract、MatterStore/CAS、静态生产门禁注册表、外置签封激活 ledger、当前 readiness 和 exact package allowlist。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
+
+## 2026-08-23 — R1 案件材料隔离与 Claim 证据来源
+
+- F01：`MATERIAL_INGEST` 删除调用方 `allowed_root`，只从外置 `LH_LEGAL_MATERIAL_ROOT/<matter_id>` 读取相对路径；绝对路径、越界、symlink/junction 和跨 matter manifest 均关闭拒绝。入口建图前与 NodeTicket 取用前复验同一 Core-accepted manifest 的 `provider_receipts.matter_id` 和正文 `matter_id`。
+- F02：Agent Claim 合同只允许 `OPEN` 且 `source_refs` 非空；NodeResult 接受事务只允许 NodeTicket 明示可读的 CAS 引用或当前结果实际产生的 CAS，并在任一无根/不可读引用时整体回滚。
+- 回归先行证据：新增三条最小回归最初分别以 “VERIFIED 未拒绝”“不可读 Claim 未拒绝”“ApplicationService 无 material_root 装配”失败；修复后 `python -B -m unittest tests.test_s1_contracts tests.test_s2_matter_store tests.test_s2_public_entry tests.test_s4_providers tests.test_runtime_environment -v` 退出 0，52 tests 全部通过。
+- 门禁证据：`python -B tools/verify/verify-runtime-environment.py` 退出 0，10 个运行环境变量闭合；`powershell -NoProfile -ExecutionPolicy Bypass -File .\verify.ps1 -Targeted` 退出 0，19 个 verifier 与 153 tests 全部通过，`blocking failures: 0`。
+- 边界：未读取真实客户材料；未调用外部服务；未改变 `rules/current-readiness.json` 的 `BLOCKED`。后续 R2-R7 未完成，不再沿用历史“全量已关闭”口径。
 
 ## 2026-08-22 — 发布前 L1-L4 审计与修复固定点
 

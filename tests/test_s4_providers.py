@@ -75,12 +75,15 @@ class S4ProviderTests(unittest.TestCase):
         self.temporary.cleanup()
 
     def test_material_manifest_accounts_pages_and_marks_low_ocr_unusable(self) -> None:
-        materials = self.root / "materials"
-        materials.mkdir()
+        materials_root = self.root / "materials"
+        materials = materials_root / "matter-1"
+        materials.mkdir(parents=True)
         (materials / "note.txt").write_text("确定文本", encoding="utf-8")
         (materials / "scan.pdf").write_bytes(b"%PDF-synthetic")
-        manifest = MaterialManifestBuilder(self.store, SyntheticExtractor()).build("matter-1", {
-            "schema_version": "1.0", "allowed_root": str(materials),
+        manifest = MaterialManifestBuilder(
+            self.store, SyntheticExtractor(), material_root=materials_root,
+        ).build("matter-1", {
+            "schema_version": "1.0",
             "sources": [
                 {"source_path": "note.txt", "media_type": "text/plain", "expected_pages": 1},
                 {"source_path": "scan.pdf", "media_type": "application/pdf", "expected_pages": 2},
@@ -94,35 +97,81 @@ class S4ProviderTests(unittest.TestCase):
             key: value for key, value in manifest.items() if key != "manifest_hash"
         }))
 
+    def test_material_root_is_host_bound_and_manifest_is_matter_bound(self) -> None:
+        materials_root = self.root / "materials"
+        matter_a = materials_root / "matter-A"
+        matter_a.mkdir(parents=True)
+        (matter_a / "private.txt").write_text("CLIENT-SECRET-123", encoding="utf-8")
+        service = ApplicationService(self.root / "state-bound", material_root=materials_root)
+
+        caller_root = self.root / "caller-selected"
+        caller_root.mkdir()
+        (caller_root / "private.txt").write_text("WRONG-ROOT", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "material_input_fields_not_closed"):
+            service.providers.execute(
+                task_id="ingest-caller-root", matter_id="matter-A", operation="MATERIAL_INGEST",
+                input_value={
+                    "schema_version": "1.0", "allowed_root": str(caller_root),
+                    "sources": [{"source_path": "private.txt", "media_type": "text/plain", "expected_pages": 1}],
+                },
+            )
+        with self.assertRaises(KeyError):
+            service.store.provider_receipt("ingest-caller-root")
+
+        material = service.providers.execute(
+            task_id="ingest-A", matter_id="matter-A", operation="MATERIAL_INGEST",
+            input_value={
+                "schema_version": "1.0",
+                "sources": [{"source_path": "private.txt", "media_type": "text/plain", "expected_pages": 1}],
+            },
+        )
+        legal_request = {
+            "schema_version": "1.0", "task_id": "legal-B", "matter_id": "matter-B", "task_type": "legal",
+            "work_mode": "FULL_CASE", "output_type": "fact_inventory", "interaction_mode": "GUIDED",
+            "objective": "inventory", "matter_profile_ref": "cas://profile",
+            "materials_manifest_ref": material["artifact_ref"], "target_scope": None, "base_artifact_ref": None,
+            "resume_run_id": None, "parent_output_contract_ref": None, "document_contract_ref": None,
+            "benchmark_execution_ref": None, "deadline_at": None, "delivery_reserve_minutes": None,
+            "tool_operation": None, "tool_input_ref": None,
+        }
+        with self.assertRaisesRegex(ValueError, "materials_manifest_matter_mismatch"):
+            service.start(legal_request)
+        with self.assertRaises(KeyError):
+            service.store.matter("matter-B")
+
     def test_material_boundary_rejects_escape_media_spoof_and_malicious_extractor_pages(self) -> None:
-        materials = self.root / "materials"
-        materials.mkdir()
+        materials_root = self.root / "materials"
+        materials = materials_root / "matter-1"
+        materials.mkdir(parents=True)
         outside = self.root / "outside.txt"
         outside.write_text("outside", encoding="utf-8")
-        builder = MaterialManifestBuilder(self.store, SyntheticExtractor())
+        builder = MaterialManifestBuilder(
+            self.store, SyntheticExtractor(), material_root=materials_root,
+        )
         with self.assertRaisesRegex(ValueError, "outside_allowed_root"):
             builder.build("matter-1", {
-                "schema_version": "1.0", "allowed_root": str(materials),
+                "schema_version": "1.0",
                 "sources": [{"source_path": str(outside), "media_type": "text/plain", "expected_pages": 1}],
             })
         (materials / "fake.pdf").write_bytes(b"fake")
         with self.assertRaisesRegex(ValueError, "media_type_extension_mismatch"):
             builder.build("matter-1", {
-                "schema_version": "1.0", "allowed_root": str(materials),
+                "schema_version": "1.0",
                 "sources": [{"source_path": "fake.pdf", "media_type": "text/plain", "expected_pages": 1}],
             })
         with self.assertRaisesRegex(ValueError, "outside_expected_range"):
             builder.build("matter-1", {
-                "schema_version": "1.0", "allowed_root": str(materials),
+                "schema_version": "1.0",
                 "sources": [{"source_path": "fake.pdf", "media_type": "application/pdf", "expected_pages": 1}],
             })
 
     def test_unavailable_ocr_is_accounted_as_gap_not_silently_dropped(self) -> None:
-        materials = self.root / "materials"
-        materials.mkdir()
+        materials_root = self.root / "materials"
+        materials = materials_root / "matter-1"
+        materials.mkdir(parents=True)
         (materials / "scan.pdf").write_bytes(b"%PDF-synthetic")
-        manifest = MaterialManifestBuilder(self.store).build("matter-1", {
-            "schema_version": "1.0", "allowed_root": str(materials),
+        manifest = MaterialManifestBuilder(self.store, material_root=materials_root).build("matter-1", {
+            "schema_version": "1.0",
             "sources": [{"source_path": "scan.pdf", "media_type": "application/pdf", "expected_pages": 2}],
         })
         self.assertEqual((manifest["expected_count"], manifest["accounted_count"], manifest["usable_count"]), (2, 2, 0))
@@ -208,12 +257,13 @@ class S4ProviderTests(unittest.TestCase):
             StatutoryDeadlineService(self.store).calculate(base | {"knowledge_snapshot_ref": f"cas://{fake_hash}"})
 
     def test_legal_request_only_consumes_complete_core_accepted_material_manifest(self) -> None:
-        materials = self.root / "legal-materials"
-        materials.mkdir()
+        materials_root = self.root / "legal-materials"
+        materials = materials_root / "legal-matter"
+        materials.mkdir(parents=True)
         (materials / "record.txt").write_text("完整材料", encoding="utf-8")
-        service = ApplicationService(self.root / "legal-state")
+        service = ApplicationService(self.root / "legal-state", material_root=materials_root)
         material_input = {
-            "schema_version": "1.0", "allowed_root": str(materials),
+            "schema_version": "1.0",
             "sources": [{"source_path": "record.txt", "media_type": "text/plain", "expected_pages": 1}],
         }
         material = service.providers.execute(

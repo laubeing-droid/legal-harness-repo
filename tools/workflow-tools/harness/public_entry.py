@@ -52,9 +52,19 @@ def state_root() -> Path:
     return resolved
 
 
+def material_root() -> Path | None:
+    configured = os.environ.get("LH_LEGAL_MATERIAL_ROOT")
+    if not configured:
+        return None
+    candidate = Path(configured)
+    if not candidate.is_absolute() or _has_link_component(candidate):
+        raise ValueError("lh_legal_material_root_not_absolute_regular_directory")
+    return candidate.resolve()
+
+
 def service() -> ApplicationService:
     root = state_root()
-    application = ApplicationService(root)
+    application = ApplicationService(root, material_root=material_root())
     try:
         receipt = enforce_retirement()
     except AutomationRetirementRejected as error:

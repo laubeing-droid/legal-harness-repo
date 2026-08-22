@@ -28,6 +28,7 @@ EXPECTED_NAMES = {
     "LH_CORE_SEAL_KEY",
     "LH_HOST_BROKER_VERIFY_KEY",
     "LH_INCIDENT_AUTHORITY_VERIFY_KEY",
+    "LH_LEGAL_MATERIAL_ROOT",
     "LH_LEGAL_STATE_ROOT",
     "LH_WORD_TEMPLATE_ROOT",
     "LH_WORKBUDDY_DB",
@@ -39,6 +40,7 @@ EXPECTED_KINDS = {
     "LH_CORE_SEAL_KEY": "absolute_protected_file_path",
     "LH_HOST_BROKER_VERIFY_KEY": "absolute_protected_file_path",
     "LH_INCIDENT_AUTHORITY_VERIFY_KEY": "absolute_protected_file_path",
+    "LH_LEGAL_MATERIAL_ROOT": "absolute_directory_path",
     "LH_LEGAL_STATE_ROOT": "absolute_directory_path",
     "LH_WORD_TEMPLATE_ROOT": "absolute_directory_path",
     "LH_WORKBUDDY_DB": "absolute_file_path",
@@ -131,7 +133,7 @@ def dynamic_path_semantics() -> None:
             enforce_retirement,
         )
         from harness.host_adapter import HostAdapterUnavailable, load_protected_key  # noqa: PLC0415
-        from harness.public_entry import state_root  # noqa: PLC0415
+        from harness.public_entry import material_root, state_root  # noqa: PLC0415
         from harness.word_template import WordTemplateError, template_root_from_env  # noqa: PLC0415
     except ImportError as error:
         fail(f"runtime_environment_consumer_import_failed:{type(error).__name__}")
@@ -160,6 +162,14 @@ def dynamic_path_semantics() -> None:
             pass
         else:
             fail("runtime_environment_relative_state_root_accepted")
+
+    with patch.dict(os.environ, {"LH_LEGAL_MATERIAL_ROOT": "relative/materials"}, clear=False):
+        try:
+            material_root()
+        except ValueError:
+            pass
+        else:
+            fail("runtime_environment_relative_material_root_accepted")
 
     with patch.dict(
         os.environ,

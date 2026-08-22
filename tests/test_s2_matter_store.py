@@ -23,6 +23,7 @@ from harness.matter_store import (  # noqa: E402
     MatterConflictError,
     MatterStore,
     StoreCorruptionError,
+    _hash,
 )
 from tests.helpers.runtime_fixture import RuntimeFixture  # noqa: E402
 
@@ -32,7 +33,7 @@ def request(matter_id: str, **changes: object) -> dict[str, object]:
         "schema_version": "1.0", "task_id": "task-1", "matter_id": matter_id,
         "task_type": "legal", "work_mode": "FULL_CASE", "output_type": "fact_inventory",
         "interaction_mode": "GUIDED", "objective": "test", "matter_profile_ref": "cas://matter",
-        "materials_manifest_ref": "cas://materials", "target_scope": None,
+        "materials_manifest_ref": None, "target_scope": None,
         "base_artifact_ref": None, "resume_run_id": None, "parent_output_contract_ref": None,
         "document_contract_ref": None, "benchmark_execution_ref": None,
         "deadline_at": None, "delivery_reserve_minutes": None,
@@ -49,10 +50,12 @@ def issue(issue_id: str = "issue-1", impact_axis: str = "FACT") -> dict[str, obj
     }
 
 
-def claim(claim_id: str, proposition: str = "命题") -> dict[str, object]:
+def claim(
+    claim_id: str, proposition: str = "命题", *, source_refs: list[str] | None = None,
+) -> dict[str, object]:
     return {
         "schema_version": "1.0", "claim_id": claim_id, "claim_type": "fact",
-        "proposition": proposition, "source_refs": ["cas://source"], "confidence": 0.8,
+        "proposition": proposition, "source_refs": source_refs or ["cas://source"], "confidence": 0.8,
         "status": "OPEN",
     }
 
@@ -147,7 +150,6 @@ class S2MatterStoreTests(unittest.TestCase):
         root = self.ready_root(store, run["run_id"])
         root_refs = store.node_input_refs(run["run_id"], root["node_id"])
         self.assertIn("cas://profile", root_refs)
-        self.assertIn("cas://materials", root_refs)
         root_context = json.loads(store.cas.read_bytes(root_refs[0][6:]))
         self.assertEqual(root_context["run"]["request"]["objective"], "核对施工价款")
         self.assertEqual(root_context["matter"]["profile_ref"], "cas://profile")
@@ -191,8 +193,23 @@ class S2MatterStoreTests(unittest.TestCase):
         document_ref = f"cas://{store.cas.put_bytes(json.dumps(
             document_contract, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
         ).encode("utf-8"))['sha256']}"
-        manifest = {"segments": [{"artifact_ref": base_ref}]}
-        manifest_ref = f"cas://{store.cas.put_bytes(json.dumps(manifest).encode('utf-8'))['sha256']}"
+        manifest_seed = {
+            "schema_version": "1.0", "manifest_id": "business-manifest",
+            "matter_id": "business-refs", "source_hashes": [base_ref[6:]],
+            "segments": [{"artifact_ref": base_ref}], "expected_count": 1,
+            "accounted_count": 1, "usable_count": 1, "unusable_count": 0,
+            "coverage_complete": True, "open_gaps": [],
+        }
+        manifest = manifest_seed | {"manifest_hash": _hash(manifest_seed)}
+        manifest_hash = str(store.cas.put_bytes(json.dumps(
+            manifest, sort_keys=True, separators=(",", ":"),
+        ).encode("utf-8"))["sha256"])
+        manifest_ref = f"cas://{manifest_hash}"
+        store.record_provider_receipt(
+            task_id="business-materials", matter_id="business-refs", operation="MATERIAL_INGEST",
+            input_hash=_hash({"business": "materials"}), artifact_hash=manifest_hash,
+            outcome="PASS", receipt=manifest,
+        )
         benchmark = {
             "schema_version": "1.0", "execution_id": "benchmark-1",
             "materials_manifest_ref": manifest_ref,
@@ -284,7 +301,11 @@ class S2MatterStoreTests(unittest.TestCase):
         accepted = self.accept(
             store,
             run["run_id"],
-            result(node, claims=[claim("claim-1")], artifacts=[str(artifact["sha256"])], proposed=True),
+            result(
+                node,
+                claims=[claim("claim-1", source_refs=[f"cas://{artifact['sha256']}"])],
+                artifacts=[str(artifact["sha256"])], proposed=True,
+            ),
         )
         self.assertTrue(accepted["accepted"])
         self.assertEqual(store.nodes(run["run_id"])[0]["state"], "RESULT_ACCEPTED")
@@ -308,6 +329,50 @@ class S2MatterStoreTests(unittest.TestCase):
             authority_store.apply_node_result_to_matter(
                 third["run_id"], unauthorized_result, host_evidence_id="missing-evidence",
             )
+
+    def test_claim_sources_must_be_ticket_readable_or_current_result_cas(self) -> None:
+        store = self.make_store("claim-provenance", matter_id="claim-provenance", add_issue=False)
+        readable = f"cas://{store.cas.put_bytes(b'readable evidence')['sha256']}"
+        unreadable = f"cas://{store.cas.put_bytes(b'other matter evidence')['sha256']}"
+
+        accepted_run = self.start(store, request("claim-provenance", task_id="claim-readable"))
+        accepted_node = self.ready_root(store, accepted_run["run_id"])
+        accepted = self.accept(
+            store, accepted_run["run_id"],
+            result(accepted_node, claims=[claim("claim-readable", source_refs=[readable])]),
+            input_refs=[readable],
+        )
+        self.assertTrue(accepted["accepted"])
+
+        output_run = self.start(store, request("claim-provenance", task_id="claim-current-output"))
+        output_node = self.ready_root(store, output_run["run_id"])
+        output = store.cas.put_bytes(b"current result evidence")
+        accepted = self.accept(
+            store, output_run["run_id"],
+            result(
+                output_node,
+                claims=[claim("claim-current-output", source_refs=[f"cas://{output['sha256']}"])],
+                artifacts=[str(output["sha256"])],
+            ),
+        )
+        self.assertTrue(accepted["accepted"])
+
+        rejected_run = self.start(store, request("claim-provenance", task_id="claim-unreadable"))
+        rejected_node = self.ready_root(store, rejected_run["run_id"])
+        with self.assertRaisesRegex(ValueError, "claim_source_ref_not_readable"):
+            self.accept(
+                store, rejected_run["run_id"],
+                result(rejected_node, claims=[claim("claim-unreadable", source_refs=[unreadable])]),
+                input_refs=[readable],
+            )
+        self.assertEqual(store.nodes(rejected_run["run_id"])[0]["state"], "DISPATCHED")
+        with contextlib.closing(sqlite3.connect(store.database_path)) as connection:
+            self.assertEqual(connection.execute(
+                "SELECT COUNT(*) FROM claims WHERE claim_id='claim-unreadable'",
+            ).fetchone()[0], 0)
+            self.assertEqual(connection.execute(
+                "SELECT COUNT(*) FROM node_results WHERE run_id=?", (rejected_run["run_id"],),
+            ).fetchone()[0], 0)
 
     def test_node_result_contract_rejects_nested_shape_drift(self) -> None:
         def missing_payload_field(value: dict[str, object]) -> None:
@@ -455,6 +520,7 @@ class S2MatterStoreTests(unittest.TestCase):
 
         fault_run = self.start(store, request("matter-1", task_id="task-disk-full"))
         fault_node = self.ready_root(store, fault_run["run_id"])
+        fault_source = store.cas.put_bytes(b"rolled back claim evidence")
 
         def disk_full(point: str) -> None:
             if point == "before_commit":
@@ -464,7 +530,11 @@ class S2MatterStoreTests(unittest.TestCase):
             self.accept(
                 store,
                 fault_run["run_id"],
-                result(fault_node, claims=[claim("rolled-back")]),
+                result(
+                    fault_node,
+                    claims=[claim("rolled-back", source_refs=[f"cas://{fault_source['sha256']}"])],
+                    artifacts=[str(fault_source["sha256"])],
+                ),
                 fault_injector=disk_full,
             )
         self.assertEqual(store.nodes(fault_run["run_id"])[0]["state"], "DISPATCHED")
@@ -490,12 +560,14 @@ class S2MatterStoreTests(unittest.TestCase):
         store = self.make_store(add_issue=False)
         runs = [self.start(store, request("matter-1", task_id=f"task-{index}")) for index in range(4)]
         nodes = [self.ready_root(store, run["run_id"]) for run in runs]
+        source_ref = f"cas://{store.cas.put_bytes(b'concurrent claim evidence')['sha256']}"
 
         def apply(index: int) -> object:
             return self.accept(
                 store,
                 runs[index]["run_id"],
-                result(nodes[index], claims=[claim(f"claim-{index}")]),
+                result(nodes[index], claims=[claim(f"claim-{index}", source_refs=[source_ref])]),
+                input_refs=[source_ref],
             )
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
@@ -512,7 +584,11 @@ class S2MatterStoreTests(unittest.TestCase):
                 self.accept(
                     store,
                     conflict_runs[index]["run_id"],
-                    result(conflict_nodes[index], claims=[claim("same-claim", f"value-{index}")]),
+                    result(
+                        conflict_nodes[index],
+                        claims=[claim("same-claim", f"value-{index}", source_refs=[source_ref])],
+                    ),
+                    input_refs=[source_ref],
                 )
                 return "accepted"
             except MatterConflictError:

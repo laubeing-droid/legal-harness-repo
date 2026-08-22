@@ -37,6 +37,13 @@
       "default_behavior": "closed_block"
     },
     {
+      "name": "LH_LEGAL_MATERIAL_ROOT",
+      "value_kind": "absolute_directory_path",
+      "required": false,
+      "consumer": "material-ingest-provider",
+      "default_behavior": "material_ingest_closed_block"
+    },
+    {
       "name": "LH_LEGAL_STATE_ROOT",
       "value_kind": "absolute_directory_path",
       "required": false,

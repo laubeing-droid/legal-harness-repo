@@ -1216,6 +1216,7 @@ class MatterStore:
             self.cas.verify(reference[6:])
         request = json.loads(node["request_json"])
         self.validate_request_business_refs(request)
+        self.verify_material_manifest_ref(request.get("materials_manifest_ref"), str(node["matter_id"]))
         context = {
             "schema_version": "1.0", "kind": "node_input_context",
             "run_id": run_id, "node_id": node_id,
@@ -1526,7 +1527,9 @@ class MatterStore:
             for sha256 in output_hashes:
                 self.cas.verify(sha256)
             evidence = connection.execute(
-                "SELECT * FROM host_evidence WHERE receipt_id=? AND state='EVIDENCE_READY'",
+                "SELECT e.*,d.ticket_json FROM host_evidence e "
+                "JOIN host_dispatches d ON d.dispatch_id=e.dispatch_id "
+                "WHERE e.receipt_id=? AND e.state='EVIDENCE_READY'",
                 (host_evidence_id,),
             ).fetchone()
             if evidence is None:
@@ -1540,6 +1543,20 @@ class MatterStore:
             )
             if actual != expected:
                 raise ValueError("host_evidence_binding_mismatch")
+            ticket = json.loads(evidence["ticket_json"])
+            readable_refs = set(ticket["input_refs"])
+            current_result_refs = {
+                f"cas://{sha256}" for sha256 in dict.fromkeys([*result["artifacts"], *output_hashes])
+            }
+            for claim in result["claims"]:
+                for reference in claim["source_refs"]:
+                    if (
+                        not isinstance(reference, str)
+                        or not re.fullmatch(r"cas://[0-9a-f]{64}", reference)
+                        or reference not in readable_refs | current_result_refs
+                    ):
+                        raise ValueError("claim_source_ref_not_readable")
+                    self.cas.verify(reference[6:])
             if fault_injector:
                 fault_injector("after_begin")
             matter_id = node["matter_id"]
@@ -1899,7 +1916,25 @@ class MatterStore:
             ).fetchone()
             if row is None:
                 raise KeyError(f"provider_artifact_not_accepted:{artifact_hash}")
-            return dict(row) | {"receipt": json.loads(row["receipt_json"])}
+        return dict(row) | {"receipt": json.loads(row["receipt_json"])}
+
+    def verify_material_manifest_ref(self, reference: str | None, matter_id: str) -> None:
+        if reference is None:
+            return
+        if not isinstance(reference, str) or not re.fullmatch(r"cas://[0-9a-f]{64}", reference):
+            raise ValueError("materials_manifest_ref_not_cas")
+        try:
+            accepted = self.provider_receipt_by_artifact(reference[6:])
+        except KeyError as error:
+            raise ValueError("materials_manifest_ref_not_accepted_by_core") from error
+        receipt = accepted["receipt"]
+        if (
+            accepted["operation"] != "MATERIAL_INGEST" or accepted["outcome"] != "PASS"
+            or receipt.get("coverage_complete") is not True
+        ):
+            raise ValueError("materials_manifest_not_complete")
+        if accepted["matter_id"] != matter_id or receipt.get("matter_id") != matter_id:
+            raise ValueError("materials_manifest_matter_mismatch")
 
     def register_host_dispatch(self, dispatch: dict[str, Any]) -> None:
         required = {

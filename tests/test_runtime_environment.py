@@ -18,7 +18,7 @@ from automation_retirement_guard import (  # noqa: E402
     enforce_retirement,
 )
 from harness.host_adapter import HostAdapterUnavailable, load_protected_key  # noqa: E402
-from harness.public_entry import state_root  # noqa: E402
+from harness.public_entry import material_root, state_root  # noqa: E402
 from harness.word_template import WordTemplateError, template_root_from_env  # noqa: E402
 
 WRAPPER_PATH = ROOT / "skills/legal-harness/run_harness.py"
@@ -57,6 +57,15 @@ class RuntimeEnvironmentPathTests(unittest.TestCase):
                 "LH_LEGAL_STATE_ROOT": str(state), "LH_HOST_BROKER_VERIFY_KEY": str(key),
             }, clear=False):
                 self.assertEqual(load_protected_key("LH_HOST_BROKER_VERIFY_KEY"), b"k" * 32)
+
+    def test_public_material_root_is_optional_and_absolute(self) -> None:
+        with patch.dict(os.environ, {"LH_LEGAL_MATERIAL_ROOT": "relative/materials"}, clear=False):
+            with self.assertRaisesRegex(ValueError, "absolute"):
+                material_root()
+        with tempfile.TemporaryDirectory() as temporary:
+            expected = Path(temporary).resolve()
+            with patch.dict(os.environ, {"LH_LEGAL_MATERIAL_ROOT": str(expected)}, clear=False):
+                self.assertEqual(material_root(), expected)
 
     def test_plugin_root_rejects_relative_file_symlink_and_state_overlap(self) -> None:
         with patch.dict(os.environ, {"WORKBUDDY_PLUGIN_ROOT": "relative/plugin"}, clear=False):
