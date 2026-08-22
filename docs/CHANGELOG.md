@@ -4,12 +4,20 @@
 
 - 当前事实入口：本文件。
 - 当前生产状态：`BLOCKED / releaseable=false / activation_performed=false`。
-- 当前代码状态：原 S0-S10 “离线门禁闭合”结论已被 2026-08-23 独立审计撤回；R1-R2、R4-R6 已完成，R3 本地实现已完成但真实 provider 验收未完成，R7 仍待修复；真实宿主、业务验收、安装和激活均未执行。
+- 当前代码状态：原 S0-S10 “离线门禁闭合”结论已被 2026-08-23 独立审计撤回；R1-R2、R4-R7 已完成，R3 本地实现已完成但真实 provider 验收未完成；真实宿主、业务验收、安装和激活均未执行。
 - 唯一公共入口：`/legal-harness:legal-harness`，机械入口为 `tools/workflow-tools/harness/public_entry.py`。
 - WorkBuddy 暴露面：1 Command / 5 Agents / 0 Skills；内部模块不作为公共路由。
 - 运行模式：`FULL_CASE`、`TARGETED_ISSUE`、`FAST_DELIVERY`、`RECOVER_RUN`。
 - 当前权威：合同目录、五份 RoleContract、MatterStore/CAS、静态生产门禁注册表、外置签封激活 ledger、当前 readiness 和 exact package allowlist。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
+
+## 2026-08-23 — R7 依赖锁环境门禁与用户文档
+
+- F10：`doctor.py` 现解析 `requirements.lock` 全部 7 个规范化 project name 与精确 pin，拒绝非精确、重复、缺失和版本漂移，只忽略 lock 外无关包；`verify.ps1 -Full` 在 disposable temp/state 准备后把同一 doctor 作为 blocking gate。启动时全局 Python 3.12.5 的 4 个版本漂移由新门禁退出 1；本机 bundled Python 3.12.13 的 7 个版本逐项匹配，doctor 退出 0。
+- F11：用户手册改为版本 `2026.8.22`、唯一 `/legal-harness:legal-harness`、`1 Command / 5 Agents / 0 Skills` 与当前 `BLOCKED` 边界；删除退役双核心/loopguard 说明和断链。development gate 现在固定核对 manifest、surface、手册标记、退役命令，并检查仓库 Markdown 相对链接存在。
+- 回归先行证据：首轮 `tests.test_runtime_environment` 退出 1，缺失 lock API 产生 2 个 error，旧手册版本断言失败；修复后 10 tests 全部通过，并覆盖版本漂移、缺包、无关额外包、非精确/重复 lock、退役命令与断链。
+- 门禁证据：`doctor.py`、`verify-development-gates.py`、`verify-publication-sanitization.py` 均退出 0；受影响路径检查及 `powershell -NoProfile -ExecutionPolicy Bypass -File .\verify.ps1 -Targeted` 均因验证系统级变更 fail-safe 升级 Full，19 个 verifier 与 171 tests 全部通过，`blocking failures: 0`。
+- 边界：`requirements.lock` SHA-256 仍为 `f252acba50eade4b445fa38b44a5a604d28f09d740ed06acf261957060192c62`；未安装依赖、未联网、未修改 lock/.env，`rules/current-readiness.json` 继续为 `BLOCKED`。R3/F06 仍缺真实本地权威 provider 快照与验收证据。
 
 ## 2026-08-23 — R6 DOCX 语义级隐私、外链与占位符检查
 

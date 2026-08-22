@@ -6,6 +6,7 @@ from __future__ import annotations
 import importlib.metadata
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -13,6 +14,55 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
+NAME_SEPARATOR = re.compile(r"[-_.]+")
+EXACT_PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s\\]+)(?:\s+\\)?$")
+
+
+def normalize_project_name(name: str) -> str:
+    return NAME_SEPARATOR.sub("-", name).lower()
+
+
+def parse_lock(path: Path) -> dict[str, str]:
+    pins: dict[str, str] = {}
+    for line_number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not raw or raw.startswith(("#", " ", "\t")):
+            continue
+        match = EXACT_PIN.fullmatch(raw)
+        if match is None:
+            raise ValueError(f"non_exact_lock_entry:{line_number}")
+        name = normalize_project_name(match.group(1))
+        if name in pins:
+            raise ValueError(f"duplicate_lock_entry:{name}")
+        pins[name] = match.group(2)
+    if not pins:
+        raise ValueError("empty_lock")
+    return pins
+
+
+def locked_dependency_failures(
+    pins: dict[str, str], installed: dict[str, str | None]
+) -> list[str]:
+    failures: list[str] = []
+    normalized = {normalize_project_name(name): version for name, version in installed.items()}
+    for name, expected in sorted(pins.items()):
+        current = normalized.get(name)
+        if current is None:
+            failures.append(f"missing dependency: {name}=={expected}")
+        elif current != expected:
+            failures.append(
+                f"dependency version drift: {name} locked={expected} installed={current}"
+            )
+    return failures
+
+
+def installed_locked_versions(pins: dict[str, str]) -> dict[str, str | None]:
+    versions: dict[str, str | None] = {}
+    for name in pins:
+        try:
+            versions[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            versions[name] = None
+    return versions
 
 def probe_writable(directory: Path) -> bool:
     try:
@@ -34,14 +84,14 @@ def main() -> int:
     if sys.version_info[:2] != (3, 12):
         failures.append(f"Python 3.12 required; found {python_version}")
 
-    dependencies: dict[str, str | None] = {}
-    for package in ("python-docx", "lxml", "cryptography", "tzdata"):
-        try:
-            dependencies[package] = importlib.metadata.version(package)
-        except importlib.metadata.PackageNotFoundError:
-            dependencies[package] = None
-            failures.append(f"missing dependency: {package}")
-    checks["dependencies"] = dependencies
+    try:
+        pins = parse_lock(ROOT / "requirements.lock")
+    except (OSError, ValueError) as exc:
+        pins = {}
+        failures.append(f"invalid requirements.lock: {exc}")
+    dependencies = installed_locked_versions(pins)
+    failures.extend(locked_dependency_failures(pins, dependencies))
+    checks["dependencies"] = {"locked": pins, "installed": dependencies}
 
     temp_root = Path(tempfile.gettempdir()).resolve()
     temp_writable = probe_writable(temp_root)
@@ -57,7 +107,7 @@ def main() -> int:
     if not state_writable:
         failures.append(f"state root is not writable: {state_root}")
 
-    checks["state_schema"] = {"required": 5, "current_readiness": "BLOCKED"}
+    checks["state_schema"] = {"required": 6, "current_readiness": "BLOCKED"}
 
     git = subprocess.run(
         ["git", "-C", str(ROOT), "rev-parse", "--show-toplevel"],

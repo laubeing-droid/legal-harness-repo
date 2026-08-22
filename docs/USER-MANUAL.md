@@ -1,92 +1,35 @@
 # 用户手册
 
-> 版本：v5.0.0
-> 主题：双核心入口、总控优先、工具白名单直达
+> 版本：2026.8.22
+> 状态：BLOCKED（未安装、未发布、未启用）
+> 公共面：1 Command / 5 Agents / 0 Skills
 
-## 1. 系统现在怎么工作
+## 唯一入口
 
-这套库不再把几十个子技能暴露给 Qoder 直接选择。
+用户只调用：`/legal-harness:legal-harness`。
 
-现在只有两个公共核心：
+主会话启动 Harness、转交票据并接收结果；法律节点由 Host broker 分派给五个独立 Agent。正式运行要求真实 child session、NodeTicket、RoleContract、结果和 transcript，缺少合格宿主时关闭阻断。
 
-- `legal-harness`
-- `loopguard`
+具体入口合同见[公共命令说明](../commands/legal-harness.md)。
 
-其余能力继续默认安装，但作为内部模块存在，由 `loopguard` 统一路由。
+## 五个生产 Agent
 
-## 2. 默认链路
+- `case-conductor`
+- `intake-evidence-agent`
+- `legal-research-agent`
+- `drafting-agent`
+- `adversarial-review-agent`
 
-绝大多数法律任务都按下面的顺序进入：
+初始任务和运行中新发现的任务都保持 `proposed_task`，直到用户决定。Agent 只能提交 `OPEN` Claim；Core 负责状态、缺陷和终局。
 
-```text
-legal-harness -> loopguard -> internal modules / workflow
-```
+## 使用边界
 
-在真正执行前，`loopguard` 必须先展示：
+材料、法源、期限规则、真实模板和授权都来自外置 provider 或外置权威根。缺失、未确认或 hash 漂移时返回对应 `CLOSED_BLOCK`，不使用 fixture、旧摘要或内置法律正文兜底。
 
-- `本案专业编组名单`
-- `核心 agent 承接关系`
-- `当前进入 workflow`
+费用/期限计算、OCR、格式转换、结构检查、清单整理和基础 PDF/DOCX 解析可走工具面，但不得直接作出事实判断、法律取舍或风险结论；这些任务必须回到 Harness 主链。
 
-如果你没看到这三项，而系统已经直接开始写起诉状、审合同、做风险结论，那不是新设计下的正常行为。
+正式文书必须具有已接受的法律研究、全部适用 QC PASS、无未决 hard defect，并通过真实 DOCX 模板的结构、隐私、外链、占位符及 Word/WPS 视觉检查。
 
-## 3. 什么时候允许绕过总控
+## 当前状态
 
-只有纯工具型简单任务允许直达，不强制展示总控：
-
-- 费用计算
-- 期限计算
-- 纯 OCR
-- 纯格式转换
-- 纯结构核验
-- 文件完整性检查
-- 引用格式检查
-- 文档脱敏检查
-- 证据清单格式整理
-- 材料清单盘点
-- PDF / DOCX 基础解析
-- 模板套版
-- 章节骨架生成
-- 路径/依赖/安装校验
-- 重复内容检测
-- 编码/格式修复
-- 表格字段映射
-
-硬边界：
-
-- 不直接输出法律结论
-- 不判断法条适用
-- 不判断证据充分性
-- 不进入 drafting / risk / research 主链
-- 一旦涉及事实判断或法律取舍，立即回退到总控链
-
-## 4. 你应该怎么用
-
-### 4.1 法律任务
-
-直接说人话即可：
-
-- `我有个新案子`
-- `帮我写起诉状`
-- `收到起诉状了，要答辩`
-- `帮我做庭审提纲`
-- `帮我审这份合同`
-
-### 4.2 工具任务
-
-直接说工具目标：
-
-- `算一下诉讼费`
-- `OCR 这份扫描件`
-- `检查附件编号是否连续`
-- `盘点一下材料清单`
-
-## 5. 迁移说明
-
-旧的“子 skill 可被直接公共命中”的用法已失效。
-
-- 旧路径不保留兼容层
-- 旧公共直达行为应被视为异常
-- 相关断链通过校验脚本与真实调用暴露
-
-详见 [surface-migration.md](surface-migration.md)。
+仓库当前权威状态见 [rules/current-readiness.json](../rules/current-readiness.json)。`BLOCKED` 不因本地测试通过而自动变为可发布或可启用；安装、发布和启用均需另行授权与外部签封证据。

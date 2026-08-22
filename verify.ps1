@@ -15,6 +15,10 @@ $env:PYTHONUTF8='1'; $env:PYTHONIOENCODING='utf-8'; $env:TEMP=$VerifyTemp; $env:
 $env:LH_LEGAL_STATE_ROOT=Join-Path $VerifyTemp 'state'
 $Fail=0
 
+Write-Host '[RUN] tools\verify\doctor.py'
+& $PythonExe -B (Join-Path $RepoRoot 'tools\verify\doctor.py')
+if($LASTEXITCODE -ne 0){$Fail++}
+
 $RequiredPaths=@(
  'plugin.json','commands\legal-harness.md','skills\legal-harness\ENTRY_CONTRACT.md','skills\legal-harness\run_harness.py',
  'rules\manual-routing.yaml','rules\automation-retirement-policy.json','rules\contracts\contract-catalog.json',

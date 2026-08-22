@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -28,8 +30,87 @@ runtime_wrapper = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = runtime_wrapper
 SPEC.loader.exec_module(runtime_wrapper)
 
+DOCTOR_PATH = ROOT / "tools/verify/doctor.py"
+DOCTOR_SPEC = importlib.util.spec_from_file_location("legal_harness_doctor", DOCTOR_PATH)
+assert DOCTOR_SPEC and DOCTOR_SPEC.loader
+doctor = importlib.util.module_from_spec(DOCTOR_SPEC)
+sys.modules[DOCTOR_SPEC.name] = doctor
+DOCTOR_SPEC.loader.exec_module(doctor)
+
 
 class RuntimeEnvironmentPathTests(unittest.TestCase):
+    def test_lock_requires_exact_versions_and_ignores_unrelated_packages(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            lock = Path(temporary) / "requirements.lock"
+            lock.write_text(
+                "Alpha_Pkg==1.2.3 \\\n    --hash=sha256:" + "0" * 64 + "\nsecond.pkg==4.5.6\n",
+                encoding="utf-8",
+            )
+            pins = doctor.parse_lock(lock)
+        self.assertEqual(pins, {"alpha-pkg": "1.2.3", "second-pkg": "4.5.6"})
+        self.assertEqual(
+            doctor.locked_dependency_failures(
+                pins, {"alpha-pkg": "1.2.0", "unrelated": "99"}
+            ),
+            ["dependency version drift: alpha-pkg locked=1.2.3 installed=1.2.0", "missing dependency: second-pkg==4.5.6"],
+        )
+        self.assertEqual(
+            doctor.locked_dependency_failures(
+                pins, {"alpha-pkg": "1.2.3", "second-pkg": "4.5.6", "unrelated": "99"}
+            ),
+            [],
+        )
+
+    def test_lock_rejects_duplicate_and_non_exact_requirements(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            lock = Path(temporary) / "requirements.lock"
+            lock.write_text("one>=1\none==1\none==1\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "non_exact_lock_entry"):
+                doctor.parse_lock(lock)
+            lock.write_text("one==1\nONE==1\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate_lock_entry:one"):
+                doctor.parse_lock(lock)
+
+    def test_development_gate_rejects_retired_command_and_broken_link(self) -> None:
+        gate_path = ROOT / "tools/verify/verify-development-gates.py"
+        spec = importlib.util.spec_from_file_location("legal_harness_development_gate", gate_path)
+        assert spec and spec.loader
+        gate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(gate)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "docs").mkdir()
+            (root / "skills/system").mkdir(parents=True)
+            (root / "plugin.json").write_text(json.dumps({
+                "version": "2026.8.22", "commands": ["legal-harness"],
+                "agents": ["a", "b", "c", "d", "e"],
+            }), encoding="utf-8")
+            (root / "docs/USER-MANUAL.md").write_text(
+                "> 版本：old\n1 Command / 5 Agents / 0 Skills\n"
+                "`/legal-harness:legal-harness` -> loopguard\n[missing](missing.md)\n",
+                encoding="utf-8",
+            )
+            (root / "skills/system/README.md").write_text("internal", encoding="utf-8")
+            failures = gate.document_contract_errors(root)
+        self.assertIn("retired_loopguard_documented", failures)
+        self.assertTrue(any(item.startswith("broken_markdown_link:") for item in failures))
+
+    def test_user_manual_matches_manifest_surface_and_local_links(self) -> None:
+        manifest = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8"))
+        manual_path = ROOT / "docs/USER-MANUAL.md"
+        manual = manual_path.read_text(encoding="utf-8")
+        system_readme = (ROOT / "skills/system/README.md").read_text(encoding="utf-8")
+        self.assertIn(f"> 版本：{manifest['version']}", manual)
+        self.assertIn("1 Command / 5 Agents / 0 Skills", manual)
+        self.assertEqual(manifest["commands"], ["legal-harness"])
+        self.assertEqual(len(manifest["agents"]), 5)
+        self.assertIn("/legal-harness:legal-harness", manual)
+        self.assertNotIn("loopguard", manual)
+        self.assertNotIn("loopguard", system_readme)
+        for target in re.findall(r"\[[^]]+\]\(([^)]+)\)", manual):
+            if "://" not in target and not target.startswith("#"):
+                self.assertTrue((manual_path.parent / target.split("#", 1)[0]).is_file(), target)
+
     def test_public_state_and_protected_keys_enforce_absolute_separated_paths(self) -> None:
         with patch.dict(os.environ, {"LH_LEGAL_STATE_ROOT": "relative/state"}, clear=False):
             with self.assertRaisesRegex(ValueError, "absolute"):

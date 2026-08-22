@@ -12,11 +12,11 @@
     "ignored": 85,
     "tracked": 251
   },
-  "generated_at": "2026-08-22T18:38:29.959681+00:00",
+  "generated_at": "2026-08-22T18:54:34.771712+00:00",
   "host_status": "CLOSED_BLOCK",
   "releaseable": false,
   "schema_version": "1.0",
-  "source_head": "b1ef9e513b8bce15aa6e6e761d919a0aba73f3c6",
+  "source_head": "42b7b28157b44b5a0aa0bf728673947af7a9b025",
   "traceability_rows": 132,
   "unclassified": 0
 }

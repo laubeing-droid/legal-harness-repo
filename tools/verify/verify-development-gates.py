@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import importlib.metadata
 import importlib.util
+import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -17,6 +19,41 @@ errors: list[str] = []
 def require(condition: bool, message: str) -> None:
     if not condition:
         errors.append(message)
+
+
+def document_contract_errors(root: Path) -> list[str]:
+    found: list[str] = []
+    manifest = json.loads((root / "plugin.json").read_text(encoding="utf-8"))
+    manual_path = root / "docs/USER-MANUAL.md"
+    manual = manual_path.read_text(encoding="utf-8")
+    system_readme = (root / "skills/system/README.md").read_text(encoding="utf-8")
+    if manifest.get("commands") != ["legal-harness"]:
+        found.append("public_command_manifest_drift")
+    if len(manifest.get("agents", [])) != 5 or manifest.get("skills"):
+        found.append("public_surface_count_drift")
+    for marker in (
+        f"> 版本：{manifest.get('version')}",
+        "1 Command / 5 Agents / 0 Skills",
+        "/legal-harness:legal-harness",
+    ):
+        if marker not in manual:
+            found.append(f"user_manual_marker_missing:{marker}")
+    if "loopguard" in manual or "loopguard" in system_readme:
+        found.append("retired_loopguard_documented")
+    link_pattern = re.compile(r"!?\[[^]]*\]\(([^)]+)\)")
+    for path in sorted(root.rglob("*.md")):
+        if ".git" in path.parts:
+            continue
+        for raw_target in link_pattern.findall(path.read_text(encoding="utf-8")):
+            target = raw_target.strip()
+            if target.startswith("<") and target.endswith(">"):
+                target = target[1:-1]
+            target = target.split("#", 1)[0]
+            if not target or "://" in target or target.startswith(("#", "mailto:", "/")):
+                continue
+            if not (path.parent / target).resolve().exists():
+                found.append(f"broken_markdown_link:{path.relative_to(root)}:{target}")
+    return found
 
 
 requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()
@@ -51,6 +88,12 @@ require("push:" in workflow and "pull_request:" in workflow and ".\\verify.ps1" 
 require("offline-full:" in workflow and "supply-chain:" in workflow, "ci_required_jobs_missing")
 require("[switch]$Targeted" in verify_text and "affected_checks.py" in verify_text, "targeted_entry_missing")
 require("[switch]$CheckEnv" in verify_text and "doctor.py" in verify_text, "doctor_entry_missing")
+require(
+    verify_text.count("doctor.py") >= 2
+    and verify_text.index("Write-Host '[RUN] tools") < verify_text.index("$RequiredPaths"),
+    "full_doctor_gate_missing",
+)
+errors.extend(document_contract_errors(ROOT))
 
 spec = importlib.util.spec_from_file_location("affected", affected_path)
 assert spec and spec.loader
