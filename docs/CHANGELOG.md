@@ -4,12 +4,20 @@
 
 - 当前事实入口：本文件。
 - 当前生产状态：`BLOCKED / releaseable=false / activation_performed=false`。
-- 当前代码状态：原 S0-S10 “离线门禁闭合”结论已被 2026-08-23 独立审计撤回；R1-R2、R4-R5 已完成，R3 本地实现已完成但真实 provider 验收未完成，R6-R7 仍待逐波修复；真实宿主、业务验收、安装和激活均未执行。
+- 当前代码状态：原 S0-S10 “离线门禁闭合”结论已被 2026-08-23 独立审计撤回；R1-R2、R4-R6 已完成，R3 本地实现已完成但真实 provider 验收未完成，R7 仍待修复；真实宿主、业务验收、安装和激活均未执行。
 - 唯一公共入口：`/legal-harness:legal-harness`，机械入口为 `tools/workflow-tools/harness/public_entry.py`。
 - WorkBuddy 暴露面：1 Command / 5 Agents / 0 Skills；内部模块不作为公共路由。
 - 运行模式：`FULL_CASE`、`TARGETED_ISSUE`、`FAST_DELIVERY`、`RECOVER_RUN`。
 - 当前权威：合同目录、五份 RoleContract、MatterStore/CAS、静态生产门禁注册表、外置签封激活 ledger、当前 readiness 和 exact package allowlist。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
+
+## 2026-08-23 — R6 DOCX 语义级隐私、外链与占位符检查
+
+- F09：临时 DOCX 内每个 `.xml/.rels` 现由标准库 `xml.etree.ElementTree` 解析；坏 XML 关闭阻断。relationship 的 `TargetMode` 按属性局部名和大小写无关值识别，不再依赖引号、命名空间前缀或属性顺序。
+- 文本检查按 XML 文档顺序聚合 `itertext()` 并统一 Unicode NFC，再检查 forbidden values 与 `{{...}}`/`【...】` placeholder；敏感值、placeholder 跨多个 run/text element 或使用 NFC/NFD 等价编码均无法绕过。
+- 回归先行证据：最初 3 个测试方法产生 8 个失败，单引号 External、拆分 `SECRET-LEAK`、NFD 敏感值、拆分 placeholder 和 malformed XML 均未阻断；修复后 `python -B -m unittest tests.test_word_template tests.test_s6_qc_finalization` 退出 0，25 tests 全部通过，合法 Internal relationship 与合法拆分文本仍可生成且既有 fingerprint 门禁不变。
+- 门禁证据：`verify-s6-qc-finalization.py` 退出 0；`affected_checks.py` 与 `powershell -NoProfile -ExecutionPolicy Bypass -File .\verify.ps1 -Targeted` 均退出 0，19 个 verifier 与 167 tests 全部通过，`blocking failures: 0`。
+- 边界：所有 DOCX 均为临时 synthetic fixture；未读取真实模板、未调用 Word/WPS、未宣称视觉或正式文书验收；`rules/current-readiness.json` 继续为 `BLOCKED`。R3 真实 provider 阻断仍在，R7 未完成。
 
 ## 2026-08-23 — R5 安装防降级与原子恢复
 

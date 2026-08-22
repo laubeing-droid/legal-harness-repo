@@ -49,7 +49,11 @@ def main() -> int:
         if (ROOT / relative).exists():
             errors.append(f"legacy_surface_present:{relative}")
     word = (ROOT / "tools/workflow-tools/harness/word_template.py").read_text(encoding="utf-8")
-    for marker in ("CONTENT_KINDS", "protected_fingerprint", "template_hash_drift", "privacy_violation", "output_exists_refused"):
+    for marker in (
+        "CONTENT_KINDS", "protected_fingerprint", "template_hash_drift", "privacy_violation",
+        "output_exists_refused", "ElementTree.fromstring", "unicodedata.normalize", "root.itertext",
+        "external_relationship_forbidden", "template_ooxml_invalid",
+    ):
         if marker not in word:
             errors.append(f"word_contract_marker_missing:{marker}")
     if "unique_text_placeholder" in word or "_fill_bookmark" in word:

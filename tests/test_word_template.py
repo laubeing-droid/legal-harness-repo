@@ -147,6 +147,53 @@ document_types:
         with self.assertRaisesRegex(WordTemplateError, "output_exists_refused"):
             apply_external_template(self.root, "complaint", self.target, self.fills)
 
+    def test_semantic_xml_blocks_external_relationship_variants(self) -> None:
+        variants = (
+            "<Relationships><Relationship TargetMode='External' Target='https://example.invalid/a'/></Relationships>",
+            "<p:Relationships xmlns:p='urn:rels'><p:Relationship p:Target='https://example.invalid/b' p:TargetMode='External'/></p:Relationships>",
+            "<Relationships><Relationship Target='https://example.invalid/c' Id='rId1' TargetMode='External'/></Relationships>",
+        )
+        for index, rels in enumerate(variants):
+            with self.subTest(index=index):
+                _build_docx(self.template, rels=rels)
+                self._write_map(_hash(self.template))
+                with self.assertRaisesRegex(WordTemplateError, "external_relationship_forbidden"):
+                    apply_external_template(self.root, "complaint", self.target, self.fills)
+                self.assertFalse(self.target.exists())
+
+    def test_semantic_xml_blocks_split_normalized_privacy_and_placeholders(self) -> None:
+        cases = (
+            ("<core><a>SECRET-</a><b>LEAK</b></core>", ["SECRET-LEAK"], "privacy_violation"),
+            ("<core><a>Cafe\u0301</a></core>", ["Café"], "privacy_violation"),
+            ("<core><a>{{CUS</a><b>TOMER}}</b></core>", [], "template_placeholder_unclosed"),
+            ("<core><a>【待</a><b>填写】</b></core>", [], "template_placeholder_unclosed"),
+        )
+        for index, (core, forbidden, error) in enumerate(cases):
+            with self.subTest(index=index):
+                _build_docx(self.template, core=core)
+                self._write_map(_hash(self.template))
+                with self.assertRaisesRegex(WordTemplateError, error):
+                    apply_external_template(
+                        self.root, "complaint", self.target, self.fills, forbidden_values=forbidden,
+                    )
+                self.assertFalse(self.target.exists())
+
+    def test_malformed_xml_closes_while_internal_relationship_remains_valid(self) -> None:
+        _build_docx(self.template, core="<core><broken></core>")
+        self._write_map(_hash(self.template))
+        with self.assertRaisesRegex(WordTemplateError, "template_ooxml_invalid"):
+            apply_external_template(self.root, "complaint", self.target, self.fills)
+        self.assertFalse(self.target.exists())
+
+        _build_docx(
+            self.template,
+            core="<core><a>合法</a><b>拆分正文</b></core>",
+            rels="<Relationships><Relationship TargetMode='Internal' Target='styles.xml'/></Relationships>",
+        )
+        self._write_map(_hash(self.template))
+        result = apply_external_template(self.root, "complaint", self.target, self.fills)
+        self.assertEqual(result["status"], "APPLIED")
+
     def test_root_absence_unknown_type_and_temp_cleanup(self) -> None:
         os.environ.pop("LH_WORD_TEMPLATE_ROOT", None)
         self.assertIsNone(template_root_from_env())

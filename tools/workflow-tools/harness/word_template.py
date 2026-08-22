@@ -6,7 +6,9 @@ import hashlib
 import html
 import os
 import re
+import unicodedata
 import zipfile
+from xml.etree import ElementTree
 from pathlib import Path
 from typing import Any
 
@@ -196,14 +198,25 @@ def protected_fingerprint(path: Path, slot_names: set[str]) -> str:
 def _privacy_and_placeholder_check(path: Path, forbidden_values: list[str]) -> None:
     with zipfile.ZipFile(path, "r") as archive:
         for name in archive.namelist():
-            data = archive.read(name)
             if name.endswith((".xml", ".rels")):
-                text = data.decode("utf-8", errors="replace")
+                try:
+                    root = ElementTree.fromstring(archive.read(name))
+                except (ElementTree.ParseError, UnicodeError) as exc:
+                    raise WordTemplateError(f"open_gap/template_ooxml_invalid:{name}") from exc
+                if name.endswith(".rels") and any(
+                    attribute.rsplit("}", 1)[-1].rsplit(":", 1)[-1] == "TargetMode"
+                    and value.strip().casefold() == "external"
+                    for element in root.iter()
+                    for attribute, value in element.attrib.items()
+                ):
+                    raise WordTemplateError(f"open_gap/external_relationship_forbidden:{name}")
+                text = unicodedata.normalize("NFC", "".join(root.itertext()))
                 if UNRESOLVED.search(text):
                     raise WordTemplateError(f"open_gap/template_placeholder_unclosed:{name}")
-                if 'TargetMode="External"' in text:
-                    raise WordTemplateError(f"open_gap/external_relationship_forbidden:{name}")
-                if any(value and value in text for value in forbidden_values):
+                if any(
+                    value and unicodedata.normalize("NFC", value) in text
+                    for value in forbidden_values
+                ):
                     raise WordTemplateError(f"open_gap/privacy_violation:{name}")
 
 
