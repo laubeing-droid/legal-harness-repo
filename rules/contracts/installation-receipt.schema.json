@@ -7,6 +7,9 @@
       "minLength": 1,
       "type": "string"
     },
+    "cleanup_pending": {
+      "type": "boolean"
+    },
     "envelope_sha256": {
       "pattern": "^[0-9a-f]{64}$",
       "type": "string"
@@ -44,6 +47,7 @@
   "required": [
     "schema_version",
     "status",
+    "cleanup_pending",
     "operation",
     "release_epoch",
     "envelope_sha256",

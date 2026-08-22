@@ -29,7 +29,7 @@
     "rules/contracts/incident-signal.schema.json": "42649023e8e44b13409872ff88779a1eac2d5ddc7d9d3dd1c421e1da9122986d",
     "rules/contracts/incident-state-receipt.schema.json": "d97e9a85e0021d8c0b5cc3c6753c787342024d6437a56c5284e4f1f7c5b8ddc5",
     "rules/contracts/installation-authorization.schema.json": "61454868741ed2d444c2248aa4308e23ab9dac3352df7968619cc7ccfa1f9421",
-    "rules/contracts/installation-receipt.schema.json": "2ad727360e9357ce5819051a342b24bfb11d5dd268148504235297f379fdc4d8",
+    "rules/contracts/installation-receipt.schema.json": "625a00042089fb1522bc5f106f2f9c3dccd9d18bc141bddd8f30ee80f67ae1b9",
     "rules/contracts/issue.schema.json": "e7a547ab1b43a46dc00b9ef549d1f77a306a07cc36992eeb5f4fa9c31e1748c2",
     "rules/contracts/knowledge-snapshot.schema.json": "8334d4c000b9a9611d42707a1ee19d1678e4026b24e03e5ad6553a097d3e338f",
     "rules/contracts/leaf-policy.schema.json": "e8981389889d4375f7077ee35cf060935c7543e493d39b5ce8256d4d3cc8ba06",
@@ -106,5 +106,5 @@
     }
   },
   "schema_version": "1.0",
-  "source_catalog_sha256": "818bb5c2780cfb41564f9e7fe341f97ac180ba078df5a330056838688a49ba15"
+  "source_catalog_sha256": "3938726d8e45a334887cf231a4bb987eadf4ca644c8cba8184b6706f66db7888"
 }

@@ -173,6 +173,8 @@ for marker in [
     "install ledger must remain outside install transaction paths",
     "explicit host bootstrap required", "_exclusive_operation_lock", ".broker-lock",
     "case-insensitive archive member collision", "archive member escapes install target",
+    "legal-harness-install-anchor-v1", "install anchor and ledger state disagree",
+    "install target and anchor tree disagree", "previous_anchor_sha256", "cleanup_pending",
 ]:
     require(marker in installer_text, f"installer_marker_missing:{marker}")
 for marker in [

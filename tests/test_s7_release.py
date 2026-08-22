@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import base64
+import contextlib
 import json
 import os
 import shutil
@@ -392,6 +393,70 @@ class S7ReleaseTests(unittest.TestCase):
                 seal_authorization(auth, host_key), host_key,
             )
 
+    def test_install_anchor_rejects_rolled_back_valid_ledger_without_touching_target(self) -> None:
+        host_key = b"host-key-for-tests-only-32-bytes!!"
+        target = self.root / "profile/plugins/legal-harness"
+        ledger = self.root / "state/install-ledger.json"
+        paths = [str(target.resolve()), str(ledger.resolve())]
+        epoch_2 = self.build_release("anchor-epoch-2", 2)
+        initialize_ledger(target, ledger, host_key)
+        auth_2 = self.authorization("install", epoch_2.package_sha256, "nonce_anchor_epoch_0002", paths)
+        install(epoch_2.envelope, self.public_path, target, ledger, auth_2, seal_authorization(auth_2, host_key), host_key)
+        old_ledger = ledger.read_bytes()
+
+        epoch_4 = self.build_release("anchor-epoch-4", 4, epoch_2.envelope_sha256)
+        auth_4 = self.authorization("install", epoch_4.package_sha256, "nonce_anchor_epoch_0004", paths)
+        install(epoch_4.envelope, self.public_path, target, ledger, auth_4, seal_authorization(auth_4, host_key), host_key)
+        current_target = (target / "BUILD-MANIFEST.json").read_bytes()
+
+        ledger.write_bytes(old_ledger)
+        epoch_3 = self.build_release("anchor-epoch-3", 3, epoch_2.envelope_sha256)
+        auth_3 = self.authorization("install", epoch_3.package_sha256, "nonce_anchor_epoch_0003", paths)
+        with self.assertRaisesRegex(InstallationError, "anchor.*ledger|ledger.*anchor"):
+            install(
+                epoch_3.envelope, self.public_path, target, ledger, auth_3,
+                seal_authorization(auth_3, host_key), host_key,
+            )
+        self.assertEqual((target / "BUILD-MANIFEST.json").read_bytes(), current_target)
+
+    def test_install_anchor_deletion_relocation_and_old_chain_are_rejected(self) -> None:
+        host_key = b"host-key-for-tests-only-32-bytes!!"
+        target = self.root / "profile/plugins/legal-harness"
+        ledger = self.root / "state/install-ledger.json"
+        anchor = ledger.with_name(ledger.name + ".anchor")
+        paths = [str(target.resolve()), str(ledger.resolve())]
+        first = self.build_release("anchor-integrity-first", 2)
+        initialize_ledger(target, ledger, host_key)
+        first_auth = self.authorization("install", first.package_sha256, "nonce_anchor_integrity_02", paths)
+        install(first.envelope, self.public_path, target, ledger, first_auth, seal_authorization(first_auth, host_key), host_key)
+        first_anchor = anchor.read_bytes()
+        current_target = (target / "BUILD-MANIFEST.json").read_bytes()
+        second = self.build_release("anchor-integrity-second", 3, first.envelope_sha256)
+
+        anchor.unlink()
+        missing_auth = self.authorization("install", second.package_sha256, "nonce_anchor_missing_003", paths)
+        with self.assertRaisesRegex(InstallationError, "anchor missing"):
+            install(second.envelope, self.public_path, target, ledger, missing_auth, seal_authorization(missing_auth, host_key), host_key)
+        self.assertEqual((target / "BUILD-MANIFEST.json").read_bytes(), current_target)
+        anchor.write_bytes(first_anchor)
+
+        moved_ledger = self.root / "other-state/install-ledger.json"
+        moved_anchor = moved_ledger.with_name(moved_ledger.name + ".anchor")
+        moved_ledger.parent.mkdir(parents=True)
+        shutil.copyfile(ledger, moved_ledger); shutil.copyfile(anchor, moved_anchor)
+        moved_paths = [str(target.resolve()), str(moved_ledger.resolve())]
+        moved_auth = self.authorization("install", second.package_sha256, "nonce_anchor_relocated_3", moved_paths)
+        with self.assertRaisesRegex(InstallationError, "anchor and ledger state disagree"):
+            install(second.envelope, self.public_path, target, moved_ledger, moved_auth, seal_authorization(moved_auth, host_key), host_key)
+
+        second_auth = self.authorization("install", second.package_sha256, "nonce_anchor_integrity_03", paths)
+        install(second.envelope, self.public_path, target, ledger, second_auth, seal_authorization(second_auth, host_key), host_key)
+        anchor.write_bytes(first_anchor)
+        third = self.build_release("anchor-integrity-third", 4, second.envelope_sha256)
+        third_auth = self.authorization("install", third.package_sha256, "nonce_anchor_old_chain_04", paths)
+        with self.assertRaisesRegex(InstallationError, "anchor and ledger state disagree"):
+            install(third.envelope, self.public_path, target, ledger, third_auth, seal_authorization(third_auth, host_key), host_key)
+
     def test_install_authorization_is_closed_and_uninstall_failure_is_non_mutating(self) -> None:
         release = self.build_release("authorization-contract", 2)
         host_key = b"host-key-for-tests-only-32-bytes!!"
@@ -536,7 +601,7 @@ class S7ReleaseTests(unittest.TestCase):
                 self.assertFalse(target.exists())
                 self.assertFalse(ledger.exists())
 
-    def test_install_post_promotion_failure_restores_target_and_ledger(self) -> None:
+    def test_install_post_commit_partial_backup_cleanup_keeps_new_state(self) -> None:
         host_key = b"host-key-for-tests-only-32-bytes!!"
         target = self.root / "profile/plugins/legal-harness"
         ledger = self.root / "state/install-ledger.json"
@@ -545,9 +610,6 @@ class S7ReleaseTests(unittest.TestCase):
         first_auth = self.authorization("install", first.package_sha256, "nonce_install_rollback_01", paths)
         initialize_ledger(target, ledger, host_key)
         install(first.envelope, self.public_path, target, ledger, first_auth, seal_authorization(first_auth, host_key), host_key)
-        write(target / "local-marker.txt", "preserve previous installation")
-        ledger_before = ledger.read_bytes()
-
         second = self.build_release("rollback-second", 3, first.envelope_sha256)
         second_auth = self.authorization("install", second.package_sha256, "nonce_install_rollback_02", paths)
         backup = target.resolve().with_name(target.name + ".previous")
@@ -555,15 +617,82 @@ class S7ReleaseTests(unittest.TestCase):
 
         def fail_backup_cleanup(path, *args, **kwargs):
             if Path(path).resolve() == backup:
+                victim = next(candidate for candidate in backup.rglob("*") if candidate.is_file())
+                victim.unlink()
                 raise OSError("injected backup cleanup failure")
             return real_rmtree(path, *args, **kwargs)
 
         with patch("installer_service.shutil.rmtree", side_effect=fail_backup_cleanup):
-            with self.assertRaisesRegex(OSError, "injected backup cleanup failure"):
-                install(second.envelope, self.public_path, target, ledger, second_auth, seal_authorization(second_auth, host_key), host_key)
-        self.assertEqual((target / "local-marker.txt").read_text(encoding="utf-8"), "preserve previous installation")
-        self.assertEqual(ledger.read_bytes(), ledger_before)
+            receipt = install(
+                second.envelope, self.public_path, target, ledger, second_auth,
+                seal_authorization(second_auth, host_key), host_key,
+            )
+        self.assertTrue(receipt["cleanup_pending"])
+        self.assertEqual(json.loads((target / "BUILD-MANIFEST.json").read_bytes())["release_epoch"], 3)
+        self.assertEqual(json.loads(ledger.read_bytes())["minimum_runtime_epoch"], 3)
+        self.assertTrue(backup.exists())
+
+        third = self.build_release("rollback-third", 4, second.envelope_sha256)
+        third_auth = self.authorization("install", third.package_sha256, "nonce_install_rollback_03", paths)
+        completed = install(
+            third.envelope, self.public_path, target, ledger, third_auth,
+            seal_authorization(third_auth, host_key), host_key,
+        )
+        self.assertFalse(completed["cleanup_pending"])
         self.assertFalse(backup.exists())
+
+    def test_install_precommit_faults_restore_target_ledger_and_anchor(self) -> None:
+        host_key = b"host-key-for-tests-only-32-bytes!!"
+        first = self.build_release("fault-first", 2)
+        second = self.build_release("fault-second", 3, first.envelope_sha256)
+        for phase in ("extract", "promote", "ledger", "anchor"):
+            with self.subTest(phase=phase):
+                target = self.root / phase / "plugins/legal-harness"
+                ledger = self.root / phase / "state/install-ledger.json"
+                anchor = ledger.with_name(ledger.name + ".anchor")
+                paths = [str(target.resolve()), str(ledger.resolve())]
+                initialize_ledger(target, ledger, host_key)
+                first_auth = self.authorization("install", first.package_sha256, f"nonce_fault_{phase}_first", paths)
+                install(first.envelope, self.public_path, target, ledger, first_auth, seal_authorization(first_auth, host_key), host_key)
+                target_before = (target / "BUILD-MANIFEST.json").read_bytes()
+                ledger_before, anchor_before = ledger.read_bytes(), anchor.read_bytes()
+                second_auth = self.authorization("install", second.package_sha256, f"nonce_fault_{phase}_second", paths)
+                failed = False
+
+                def fail_once(function):
+                    def wrapped(*args, **kwargs):
+                        nonlocal failed
+                        if not failed:
+                            failed = True
+                            raise OSError(f"injected {phase} failure")
+                        return function(*args, **kwargs)
+                    return wrapped
+
+                real_replace = os.replace
+
+                def fail_promotion(source, destination):
+                    if Path(destination).resolve() == target.resolve() and ".install-" in Path(source).name:
+                        raise OSError("injected promote failure")
+                    return real_replace(source, destination)
+
+                with contextlib.ExitStack() as stack:
+                    if phase == "extract":
+                        stack.enter_context(patch("installer_service._safe_extract", side_effect=OSError("injected extract failure")))
+                    elif phase == "promote":
+                        stack.enter_context(patch("installer_service.os.replace", side_effect=fail_promotion))
+                    elif phase == "ledger":
+                        stack.enter_context(patch("installer_service._write_ledger", side_effect=fail_once(__import__("installer_service")._write_ledger)))
+                    else:
+                        stack.enter_context(patch("installer_service._write_anchor", side_effect=fail_once(__import__("installer_service")._write_anchor)))
+                    with self.assertRaisesRegex(OSError, f"injected {phase} failure"):
+                        install(
+                            second.envelope, self.public_path, target, ledger, second_auth,
+                            seal_authorization(second_auth, host_key), host_key,
+                        )
+                self.assertEqual((target / "BUILD-MANIFEST.json").read_bytes(), target_before)
+                self.assertEqual(ledger.read_bytes(), ledger_before)
+                self.assertEqual(anchor.read_bytes(), anchor_before)
+                self.assertFalse(target.with_name(target.name + ".previous").exists())
 
     def test_install_requires_intact_ledger_strict_epoch_and_previous_chain(self) -> None:
         host_key = b"host-key-for-tests-only-32-bytes!!"

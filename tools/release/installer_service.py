@@ -33,6 +33,11 @@ INSTALL_EVENT_FIELDS = {
 UNINSTALL_EVENT_FIELDS = {
     "operation", "target", "state_preserved", "authorization_id", "nonce", "recorded_at",
 }
+ANCHOR_PAYLOAD_FIELDS = {
+    "schema_version", "target_path_sha256", "ledger_path_sha256", "sequence",
+    "highest_release_epoch", "envelope_sha256", "installed_tree_sha256", "previous_anchor_sha256",
+}
+ANCHOR_FIELDS = {*ANCHOR_PAYLOAD_FIELDS, "anchor_hmac"}
 
 
 class InstallationError(RuntimeError):
@@ -99,6 +104,12 @@ def _seal_ledger(payload: dict[str, Any], host_key: bytes) -> str:
     if len(host_key) < 32:
         raise InstallationError("host authorization key too short")
     return hmac.new(host_key, canonical(payload), hashlib.sha256).hexdigest()
+
+
+def _seal_anchor(payload: dict[str, Any], host_key: bytes) -> str:
+    if len(host_key) < 32:
+        raise InstallationError("host authorization key too short")
+    return hmac.new(host_key, b"legal-harness-install-anchor-v1\0" + canonical(payload), hashlib.sha256).hexdigest()
 
 
 def _validate_ledger_payload(value: object) -> dict[str, Any]:
@@ -208,7 +219,15 @@ def _read_ledger(path: Path, host_key: bytes) -> dict[str, Any]:
 def initialize_ledger(target: Path, path: Path, host_key: bytes) -> None:
     target, path = _resolved_install_paths(target, path)
     with _exclusive_operation_lock(target, path):
+        anchor_path = _anchor_path(path)
+        if anchor_path.exists():
+            raise InstallationError("install anchor bootstrap already exists")
         _initialize_ledger_locked(path, host_key)
+        try:
+            _initialize_anchor_locked(target, path, anchor_path, host_key)
+        except BaseException:
+            path.unlink(missing_ok=True)
+            raise
 
 
 def _initialize_ledger_locked(path: Path, host_key: bytes) -> None:
@@ -228,6 +247,93 @@ def _initialize_ledger_locked(path: Path, host_key: bytes) -> None:
             os.fsync(stream.fileno())
     except FileExistsError as exc:
         raise InstallationError("install ledger bootstrap already exists") from exc
+
+
+def _anchor_path(ledger_path: Path) -> Path:
+    return ledger_path.resolve().with_name(ledger_path.name + ".anchor")
+
+
+def _anchor_payload(
+    target: Path, ledger_path: Path, ledger: dict[str, Any], previous_anchor_sha256: str,
+) -> dict[str, Any]:
+    latest = _latest_install_event(ledger)
+    installed = _ledger_installed(ledger)
+    return {
+        "schema_version": "1.0",
+        "target_path_sha256": sha256(str(target.resolve()).encode("utf-8")),
+        "ledger_path_sha256": sha256(str(ledger_path.resolve()).encode("utf-8")),
+        "sequence": len(ledger["events"]),
+        "highest_release_epoch": int(ledger["minimum_runtime_epoch"]),
+        "envelope_sha256": latest["envelope_sha256"] if latest else GENESIS_ENVELOPE_HASH,
+        "installed_tree_sha256": latest["installed_tree_sha256"] if latest and installed else GENESIS_ENVELOPE_HASH,
+        "previous_anchor_sha256": previous_anchor_sha256,
+    }
+
+
+def _validate_anchor_payload(value: object) -> dict[str, Any]:
+    if (
+        not isinstance(value, dict) or set(value) != ANCHOR_PAYLOAD_FIELDS
+        or value.get("schema_version") != "1.0"
+        or any(re.fullmatch(r"[0-9a-f]{64}", str(value.get(field, ""))) is None for field in (
+            "target_path_sha256", "ledger_path_sha256", "envelope_sha256",
+            "installed_tree_sha256", "previous_anchor_sha256",
+        ))
+        or isinstance(value.get("sequence"), bool) or not isinstance(value.get("sequence"), int)
+        or value["sequence"] < 0
+        or isinstance(value.get("highest_release_epoch"), bool)
+        or not isinstance(value.get("highest_release_epoch"), int)
+        or value["highest_release_epoch"] < 0
+    ):
+        raise InstallationError("install anchor payload invalid")
+    return value
+
+
+def _initialize_anchor_locked(
+    target: Path, ledger_path: Path, anchor_path: Path, host_key: bytes,
+) -> None:
+    payload = _anchor_payload(target, ledger_path, {
+        "minimum_runtime_epoch": 0, "events": [],
+    }, GENESIS_ENVELOPE_HASH)
+    signed = {**payload, "anchor_hmac": _seal_anchor(payload, host_key)}
+    anchor_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with anchor_path.open("xb") as stream:
+            stream.write(canonical(signed)); stream.flush(); os.fsync(stream.fileno())
+    except FileExistsError as exc:
+        raise InstallationError("install anchor bootstrap already exists") from exc
+
+
+def _read_anchor(path: Path, host_key: bytes) -> tuple[dict[str, Any], str]:
+    if not path.is_file():
+        raise InstallationError("install anchor missing; explicit host recovery required")
+    try:
+        raw = path.read_bytes()
+        signed = json.loads(raw)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise InstallationError("install anchor invalid") from exc
+    if not isinstance(signed, dict) or set(signed) != ANCHOR_FIELDS or raw != canonical(signed):
+        raise InstallationError("install anchor invalid or non-canonical")
+    signature = signed["anchor_hmac"]
+    payload = {key: value for key, value in signed.items() if key != "anchor_hmac"}
+    if (
+        not isinstance(signature, str) or re.fullmatch(r"[0-9a-f]{64}", signature) is None
+        or not hmac.compare_digest(_seal_anchor(payload, host_key), signature)
+    ):
+        raise InstallationError("install anchor signature invalid")
+    return _validate_anchor_payload(payload), sha256(raw)
+
+
+def _write_anchor(path: Path, value: dict[str, Any], host_key: bytes) -> None:
+    payload = _validate_anchor_payload(value)
+    signed = {**payload, "anchor_hmac": _seal_anchor(payload, host_key)}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(canonical(signed)); stream.flush(); os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
 
 
 @contextmanager
@@ -284,6 +390,25 @@ def _write_ledger(path: Path, value: dict[str, Any], host_key: bytes) -> None:
         Path(temporary).unlink(missing_ok=True)
 
 
+def _installed_tree_hash(target: Path) -> str:
+    rows = [
+        {"path": path.relative_to(target).as_posix(), "sha256": sha256(path.read_bytes())}
+        for path in sorted(target.rglob("*")) if path.is_file()
+    ]
+    return sha256(canonical(rows))
+
+
+def _verify_install_state(
+    target: Path, ledger_path: Path, ledger: dict[str, Any], anchor: dict[str, Any],
+) -> None:
+    expected = _anchor_payload(target, ledger_path, ledger, anchor["previous_anchor_sha256"])
+    for field in ANCHOR_PAYLOAD_FIELDS - {"previous_anchor_sha256"}:
+        if anchor[field] != expected[field]:
+            raise InstallationError("install anchor and ledger state disagree")
+    if _ledger_installed(ledger) and _installed_tree_hash(target) != anchor["installed_tree_sha256"]:
+        raise InstallationError("install target and anchor tree disagree")
+
+
 def _safe_extract(package: bytes, target: Path) -> str:
     total = 0
     seen_paths: set[str] = set()
@@ -320,9 +445,7 @@ def _safe_extract(package: bytes, target: Path) -> str:
             raise InstallationError(f"installed tree path escapes target: {row['path']}")
         if not path.is_file() or sha256(path.read_bytes()) != row["sha256"]:
             raise InstallationError(f"installed tree digest mismatch: {row['path']}")
-    tree_rows = [{"path": path.relative_to(target).as_posix(), "sha256": sha256(path.read_bytes())}
-                 for path in sorted(target.rglob("*")) if path.is_file()]
-    return sha256(canonical(tree_rows))
+    return _installed_tree_hash(target)
 
 
 def install(envelope_path: Path, trust_key_path: Path, target: Path, ledger_path: Path,
@@ -354,7 +477,11 @@ def _install_locked(
     ledger = _read_ledger(ledger_path, host_key)
     if target_exists != _ledger_installed(ledger):
         raise InstallationError("install target and ledger state disagree")
+    anchor_path = _anchor_path(ledger_path)
+    anchor, anchor_hash = _read_anchor(anchor_path, host_key)
+    _verify_install_state(target, ledger_path, ledger, anchor)
     ledger_before = json.loads(canonical(ledger))
+    anchor_before = json.loads(canonical(anchor))
     nonce = authorization["nonce"]
     if nonce in ledger["consumed_nonces"]:
         raise InstallationError("authorization replay")
@@ -371,9 +498,10 @@ def _install_locked(
     target.parent.mkdir(parents=True, exist_ok=True)
     backup = target.with_name(target.name + ".previous")
     if backup.exists():
-        raise InstallationError(f"stale install backup exists: {backup}")
+        shutil.rmtree(backup)
     staging = Path(tempfile.mkdtemp(prefix=target.name + ".install-", dir=target.parent))
     promoted = False
+    committed = False
     try:
         package = (envelope_path.parent / envelope["package_file"]).read_bytes()
         if sha256(package) != envelope["package_sha256"]:
@@ -390,19 +518,27 @@ def _install_locked(
                  "authorization_id": authorization["authorization_id"], "nonce": nonce,
                  "recorded_at": datetime.now(timezone.utc).isoformat()}
         ledger["events"].append(event); _write_ledger(ledger_path, ledger, host_key)
-        if backup.exists():
-            shutil.rmtree(backup)
-        return {"schema_version": "1.0", "status": "INSTALLED", **event}
+        _write_anchor(anchor_path, _anchor_payload(target, ledger_path, ledger, anchor_hash), host_key)
+        committed = True
     except BaseException:
-        if promoted and target.exists():
-            shutil.rmtree(target)
-        if backup.exists():
-            os.replace(backup, target)
-        _write_ledger(ledger_path, ledger_before, host_key)
+        if not committed:
+            if promoted and target.exists():
+                shutil.rmtree(target)
+            if backup.exists():
+                os.replace(backup, target)
+            _write_ledger(ledger_path, ledger_before, host_key)
+            _write_anchor(anchor_path, anchor_before, host_key)
         raise
     finally:
         if staging.exists():
             shutil.rmtree(staging)
+    cleanup_pending = False
+    if backup.exists():
+        try:
+            shutil.rmtree(backup)
+        except OSError:
+            cleanup_pending = True
+    return {"schema_version": "1.0", "status": "INSTALLED", "cleanup_pending": cleanup_pending, **event}
 
 
 def uninstall(target: Path, state_root: Path, ledger_path: Path, authorization: dict[str, Any], signature: str, host_key: bytes) -> dict[str, Any]:
@@ -434,7 +570,11 @@ def _uninstall_locked(
     ledger = _read_ledger(ledger_path, host_key)
     if not _ledger_installed(ledger):
         raise InstallationError("install target and ledger state disagree")
+    anchor_path = _anchor_path(ledger_path)
+    anchor, anchor_hash = _read_anchor(anchor_path, host_key)
+    _verify_install_state(target, ledger_path, ledger, anchor)
     ledger_before = json.loads(canonical(ledger))
+    anchor_before = json.loads(canonical(anchor))
     if authorization["nonce"] in ledger["consumed_nonces"]:
         raise InstallationError("authorization replay")
     if not state_root.is_dir():
@@ -449,18 +589,27 @@ def _uninstall_locked(
     event = {"operation": "uninstall", "target": str(target), "state_preserved": True,
              "authorization_id": authorization["authorization_id"], "nonce": authorization["nonce"],
              "recorded_at": datetime.now(timezone.utc).isoformat()}
+    committed = False
     try:
         ledger["events"].append(event); _write_ledger(ledger_path, ledger, host_key)
+        _write_anchor(anchor_path, _anchor_payload(target, ledger_path, ledger, anchor_hash), host_key)
+        committed = True
         if not state_root.is_dir():
             raise InstallationError("persistent state disappeared during uninstall")
-        if removal.exists():
-            shutil.rmtree(removal)
     except BaseException:
-        if moved and removal.exists() and not target.exists():
-            os.replace(removal, target)
-        _write_ledger(ledger_path, ledger_before, host_key)
+        if not committed:
+            if moved and removal.exists() and not target.exists():
+                os.replace(removal, target)
+            _write_ledger(ledger_path, ledger_before, host_key)
+            _write_anchor(anchor_path, anchor_before, host_key)
         raise
-    return {"schema_version": "1.0", "status": "UNINSTALLED", **event}
+    cleanup_pending = False
+    if removal.exists():
+        try:
+            shutil.rmtree(removal)
+        except OSError:
+            cleanup_pending = True
+    return {"schema_version": "1.0", "status": "UNINSTALLED", "cleanup_pending": cleanup_pending, **event}
 
 
 def main() -> int:

@@ -4,12 +4,21 @@
 
 - 当前事实入口：本文件。
 - 当前生产状态：`BLOCKED / releaseable=false / activation_performed=false`。
-- 当前代码状态：原 S0-S10 “离线门禁闭合”结论已被 2026-08-23 独立审计撤回；R1-R2、R4 已完成，R3 本地实现已完成但真实 provider 验收未完成，R5-R7 仍待逐波修复；真实宿主、业务验收、安装和激活均未执行。
+- 当前代码状态：原 S0-S10 “离线门禁闭合”结论已被 2026-08-23 独立审计撤回；R1-R2、R4-R5 已完成，R3 本地实现已完成但真实 provider 验收未完成，R6-R7 仍待逐波修复；真实宿主、业务验收、安装和激活均未执行。
 - 唯一公共入口：`/legal-harness:legal-harness`，机械入口为 `tools/workflow-tools/harness/public_entry.py`。
 - WorkBuddy 暴露面：1 Command / 5 Agents / 0 Skills；内部模块不作为公共路由。
 - 运行模式：`FULL_CASE`、`TARGETED_ISSUE`、`FAST_DELIVERY`、`RECOVER_RUN`。
 - 当前权威：合同目录、五份 RoleContract、MatterStore/CAS、静态生产门禁注册表、外置签封激活 ledger、当前 readiness 和 exact package allowlist。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
+
+## 2026-08-23 — R5 安装防降级与原子恢复
+
+- F07：bootstrap 同时建立独立于 target/ledger 的 host-HMAC 单调 anchor sidecar；anchor 固定绑定 target/ledger 绝对路径 hash、事件 sequence、最高 epoch、当前 envelope、已安装 tree 和前一 anchor hash。安装写入前同时复验 target、ledger、anchor；旧合法 ledger 回滚、anchor 删除/旧链回滚、ledger+anchor 搬到另一绝对路径均关闭拒绝且 target bytes 不变。
+- F08：提交点明确为新 target、ledger 与 anchor 全部持久化成功。extract、promotion、ledger write、anchor write 的提交前 fault injection 均恢复旧三者；提交点后的 backup 部分删除异常只返回 `cleanup_pending=true` 并保留剩余 backup，不再用残缺目录覆盖完整新 target。下一次安装先复验三者，再清理限定的 `.previous` 路径。
+- 合同：installation receipt 增加必填布尔 `cleanup_pending`，合同目录、生成 schema/hash manifest 与 S7 verifier 同步；未增加第二安装器或通用事务框架。
+- 回归先行证据：最初两项回归退出 1，旧合法 ledger 实际完成降级路径、partial cleanup 抛出 `OSError` 并进入错误回滚；修复后 `python -B -m unittest tests.test_s7_release` 退出 0，26 tests 全部通过，其中所有安装均位于 `TemporaryDirectory` 且使用 synthetic release/fault injection。
+- 门禁证据：`verify-s1-contracts.py`、`verify-s7-release.py` 均退出 0；`affected_checks.py` 与 `powershell -NoProfile -ExecutionPolicy Bypass -File .\verify.ps1 -Targeted` 均退出 0，19 个 verifier 与 164 tests 全部通过，`blocking failures: 0`。
+- 边界：未调用 `install.ps1`，未写真实 target、ledger、anchor、WorkBuddy registry 或 SCM，未安装/卸载/启用；`rules/current-readiness.json` 继续为 `BLOCKED`。R3 真实 provider 阻断仍在，R6-R7 未完成。
 
 ## 2026-08-23 — R4 Host 失败收敛与 MatterStore schema v6
 
