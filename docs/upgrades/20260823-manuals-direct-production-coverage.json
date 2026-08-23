@@ -81,7 +81,7 @@
     {
       "content_units_considered": 29,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "7b6585a8f4f291bd861ef7720512388aed50e18c",
       "source_path": "skills/practice/00-core-workflows/contract-review/_SKILL.md",
@@ -90,7 +90,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "5c5be0d50c76f42f08f750ab0cf1dfe4e28b179c",
       "source_path": "skills/practice/00-core-workflows/contract-review/playbooks/contract-review-playbook.md",
@@ -99,7 +99,7 @@
     {
       "content_units_considered": 1,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "c95215a5b7e6da123626b8a9eb0987d144b83d52",
       "source_path": "skills/practice/00-core-workflows/contract-review/playbooks/contract-review-ticket-template.md",
@@ -108,7 +108,7 @@
     {
       "content_units_considered": 46,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "ac9eed5dc3454b10c16affe4bf962d0be40c9698",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/02-lease-租赁合同.md",
@@ -117,7 +117,7 @@
     {
       "content_units_considered": 112,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "94a643fef8a266c684b87bbd6dfd6f2b4650445c",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/04-ip-知识产权合同.md",
@@ -126,7 +126,7 @@
     {
       "content_units_considered": 61,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "a14f5564172bbcefb3c38bb6532f93264fa9a36d",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/05-guarantee-担保合同.md",
@@ -135,7 +135,7 @@
     {
       "content_units_considered": 44,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "4ecda4849ec03813c81c54ee3cc8edef10c5dd45",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/07-internet-互联网合同.md",
@@ -144,7 +144,7 @@
     {
       "content_units_considered": 55,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "074a98402a840dc40c31581597b08de85bf1cf63",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/08-marriage-family-婚姻家庭合同.md",
@@ -153,7 +153,7 @@
     {
       "content_units_considered": 43,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "f2b67332e2aefe2396e2faf87289b0e991e2a80c",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/11-construction-建设工程合同.md",
@@ -162,7 +162,7 @@
     {
       "content_units_considered": 10,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "c2305e00724639b8aa12630300d9fcdba4ddcafb",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/argument-patterns.md",
@@ -171,7 +171,7 @@
     {
       "content_units_considered": 202,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "be9961e41914859fa87db525867ca63cc4ad2d4c",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/business-contracting.md",
@@ -180,7 +180,7 @@
     {
       "content_units_considered": 80,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "51f7cf8a056172abe3e85833838abc5ea6be7358",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/business-finance/company-valuation-methods.md",
@@ -189,7 +189,7 @@
     {
       "content_units_considered": 105,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "b793b3ca91c77b67451887dc22f5c76442ba7c28",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/business-finance/market-risk-securities-evidence.md",
@@ -198,7 +198,7 @@
     {
       "content_units_considered": 72,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "1f4c99c7d80c4319d191cea3e28fd8c306453011",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/business-finance/time-value-damages-discounting.md",
@@ -207,7 +207,7 @@
     {
       "content_units_considered": 182,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "84f8fc052ed087df855544d5eb29f41a1ebfdc3f",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/business-game-theory.md",
@@ -216,7 +216,7 @@
     {
       "content_units_considered": 248,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "9039057a8f70abf5e7969fc87c02ced1b688b6fd",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/business-statistics.md",
@@ -225,7 +225,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "0cf17266733b36db5fb6834b364708b10b3026e0",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/buy-sale/commercial-housing-sale-checklist.md",
@@ -234,7 +234,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "6e6860f1e8f21d3ec4b5a3c0f406f8f5f00528b7",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/buy-sale/distribution-sale-contract-checklist.md",
@@ -243,7 +243,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "7407bb9e0134b84d8a3e1fef1c2f3fb566ace390",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/buy-sale/movables-sale-contract-checklist.md",
@@ -252,7 +252,7 @@
     {
       "content_units_considered": 30,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "2ab247d877ba8e5d6f040457a75760f657b22c5e",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/buy-sale/sale-contract-clause-review-matrix-book-026.md",
@@ -261,7 +261,7 @@
     {
       "content_units_considered": 134,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "c82255470ff0624f864116528a875f06911b19f3",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/buy-sale/sale-contract-dispute-issue-map.md",
@@ -270,7 +270,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "eabe46deae22f80091e23386374c082eeddfedc0",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/buy-sale/sale-contract-spc-and-unjust-enrichment-notes.md",
@@ -279,7 +279,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "47711e93992d58b2292fb1ade4ea3b9068ca6484",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/buy-sale/secondhand-housing-sale-checklist.md",
@@ -288,7 +288,7 @@
     {
       "content_units_considered": 31,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "e0a11b20639db9a66d03765d598cdb279c927e3a",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/buy-sale/special-sale-types-review-book-026.md",
@@ -297,7 +297,7 @@
     {
       "content_units_considered": 44,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "70f6aebbd516a459ce9699eadefff93ed64d99a6",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/calculation-formulas.md",
@@ -306,7 +306,7 @@
     {
       "content_units_considered": 64,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "c239d7324f759e315ce330f5f4ecd0333dee2fae",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/case-03-tech-service-contract.md",
@@ -315,7 +315,7 @@
     {
       "content_units_considered": 57,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "2c2399de7702f10154144c36b83236ecfa960527",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/case-database-10types/internet-service-contract-dispute-case-note.md",
@@ -324,7 +324,7 @@
     {
       "content_units_considered": 27,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "6a8bfd29d022503e74131c82fb6d4dfc42ffd2b6",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/case-database-10types/investment-contract-dispute-case-note.md",
@@ -333,7 +333,7 @@
     {
       "content_units_considered": 59,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "4657ce1338ee611b7f2b80464074ae2be9b494c3",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/case-database-10types/ip-contract-dispute-case-note.md",
@@ -342,7 +342,7 @@
     {
       "content_units_considered": 47,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "ac8e350e422afcfcd6a88b70b3c64d14da37a8c0",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/case-database-10types/labor-dispute-case-note.md",
@@ -351,7 +351,7 @@
     {
       "content_units_considered": 56,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "b3d10e940abef289d7d1d1a29a5d6110aab4a23d",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/case-database-10types/partnership-contract-dispute-case-note.md",
@@ -360,7 +360,7 @@
     {
       "content_units_considered": 44,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "b2797e207378fbc4e3e8ee9ff2c1ed3415762926",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/case-database-10types/private-lending-dispute-case-note.md",
@@ -369,7 +369,7 @@
     {
       "content_units_considered": 119,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "aa4ccfd5c3c917e2207e00102cf70ddd5aa5cc3d",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/case-database-10types/sale-contract-dispute-case-note.md",
@@ -378,7 +378,7 @@
     {
       "content_units_considered": 58,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "3169e9343aeb398215e9a08d6ed58d4a9b3ce80e",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/case-database-10types/shareholder-dispute-case-note.md",
@@ -387,7 +387,7 @@
     {
       "content_units_considered": 64,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "686090d4011dc779d60afde6279a2e4a2dfeec66",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/case-database-10types/technical-service-contract-dispute-case-note.md",
@@ -396,7 +396,7 @@
     {
       "content_units_considered": 45,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "ecb8b67ac23450c6eaa87c3110d311253309c24b",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/case-database-10types/unjust-enrichment-dispute-case-note.md",
@@ -405,7 +405,7 @@
     {
       "content_units_considered": 79,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "1615bd02065ad313bc3ae9f6eeab34a83c65108b",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/construction-defect-advisor.md",
@@ -414,7 +414,7 @@
     {
       "content_units_considered": 77,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "3d2be067ae7221f1fe4d7f2c8a4297261525b60b",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/contract-dispute-strategy.md",
@@ -423,7 +423,7 @@
     {
       "content_units_considered": 37,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "b090a0d10ddb9e1c99fd8d332cc99e8fe0b08397",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/contract-rules/breach-damages-termination-delay-rules.md",
@@ -432,7 +432,7 @@
     {
       "content_units_considered": 34,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "9f257bbef63a468101173f0d89cfbada5fdf2ac2",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/contract-rules/commercial-housing-transfer-delay-rules.md",
@@ -441,7 +441,7 @@
     {
       "content_units_considered": 35,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "b53868aed9d7d517d3d3153688a2157dfb0cf41c",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/contract-rules/consumer-food-punitive-damages-rules.md",
@@ -450,7 +450,7 @@
     {
       "content_units_considered": 35,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "f4a0bf845ee280d8dfc8f9c132e417b16ee9335d",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/contract-rules/deposit-penalty-rules.md",
@@ -459,7 +459,7 @@
     {
       "content_units_considered": 34,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "1b887113d5cdd8b374efec1130f21d90b2343285",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/contract-rules/employment-contract-factual-relationship-rules.md",
@@ -468,7 +468,7 @@
     {
       "content_units_considered": 34,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "324ee2b76492ac83d8eb915368c0bf55943910b7",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/contract-rules/guarantee-liability-rules.md",
@@ -477,7 +477,7 @@
     {
       "content_units_considered": 34,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "124caa2e73fa041730985704174b11b62905f967",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/contract-rules/standard-terms-rules.md",
@@ -486,7 +486,7 @@
     {
       "content_units_considered": 36,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "105186a2085e89eb44c5735df6c9eed2285f0327",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/contract-rules/validity-capacity-misrepresentation-rules.md",
@@ -495,7 +495,7 @@
     {
       "content_units_considered": 26,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "c8697735e541c8838d5974db52060ec97e854005",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/corporate-investment/asset-acquisition-contract-checklist.md",
@@ -504,7 +504,7 @@
     {
       "content_units_considered": 27,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "280664d5bc0c25ea6334667df6139b6c0e73d81c",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/corporate-investment/capital-contribution-contract-checklist.md",
@@ -513,7 +513,7 @@
     {
       "content_units_considered": 27,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "2170e98f57a62a56b9cf78a3f949ddee0f4b9116",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/corporate-investment/capital-increase-contract-checklist.md",
@@ -522,7 +522,7 @@
     {
       "content_units_considered": 22,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "900a45ee77b2795a50dc7aa75802a9f3b4d86107",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/corporate-investment/equity-debt-investment-issue-map.md",
@@ -531,7 +531,7 @@
     {
       "content_units_considered": 28,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "64b66f16946f62986157fe22fa11b2c1c6f4627d",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/corporate-investment/equity-incentive-contract-checklist.md",
@@ -540,7 +540,7 @@
     {
       "content_units_considered": 49,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "d82d9c6227602f5f1167c170a7b1b3e6b9572f23",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/corporate-investment/equity-transfer-closing-gate-cleanroom.md",
@@ -549,7 +549,7 @@
     {
       "content_units_considered": 26,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "0d8324efffdc3144c3191b10d899d1207fd37925",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/corporate-investment/equity-transfer-contract-checklist.md",
@@ -558,7 +558,7 @@
     {
       "content_units_considered": 32,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "81d14cb09f03c086712d84b12f3d586311c9d513",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/corporate-investment/investment-agreement-risk-checklist.md",
@@ -567,7 +567,7 @@
     {
       "content_units_considered": 27,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "c498ae5cc8639ff7e6824aec556d811089ce2965",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/corporate-investment/investment-contract-composite-case-note.md",
@@ -576,7 +576,7 @@
     {
       "content_units_considered": 28,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "b83aab05d6241b26e4b646a2bf463d30b564c5b4",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/corporate-investment/merger-division-contract-checklist.md",
@@ -585,7 +585,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "c7bba6b9be36b3e1ffc8e580bc6a533856fe359f",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/corporate-investment/private-enterprise-contract-finance-risk-map.md",
@@ -594,7 +594,7 @@
     {
       "content_units_considered": 26,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "0d821c0bc4f929f22d00eeac2fa8fdc3fb1bf034",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/corporate-investment/shareholders-agreement-checklist.md",
@@ -603,7 +603,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "072a3738263d325bfd45331afa238901b5f60e98",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/corporate-investment/vam-agreement-risk-rules.md",
@@ -612,7 +612,7 @@
     {
       "content_units_considered": 35,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "c672d853118430332908ce8cbc723a6f84a9ad37",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/court-sms-parsing.md",
@@ -621,7 +621,7 @@
     {
       "content_units_considered": 33,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "36818f0e5dc688bac1e8dd3e6e8afa9ed56351b0",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/debt-restructuring-planner.md",
@@ -630,7 +630,7 @@
     {
       "content_units_considered": 93,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "852886acc1685b7c6672eb941e326e0dbcaf9cd0",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/diligence-report.md",
@@ -639,7 +639,7 @@
     {
       "content_units_considered": 31,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "3a5f73dfcaec0814ae80979471d2ba6a81426c22",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/docx-review-method.md",
@@ -648,7 +648,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "9920b43f5d349029d570100638f05fbcd557705f",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/employment/business-outsourcing-contract-checklist.md",
@@ -657,7 +657,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "4a81a1cda7cd953b48166b56e202018420fde33c",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/employment/confidentiality-agreement-checklist.md",
@@ -666,7 +666,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "4e759fc49848d0155dc97fc74a50f4420d43d979",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/employment/employment-contract-checklist.md",
@@ -675,7 +675,7 @@
     {
       "content_units_considered": 14,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "67ef2faca16aa1a5bbd308a0b1e74847b3e524d2",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/employment/hr-compliance-contract-review-interface-book-022.md",
@@ -684,7 +684,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "2896cd0053ee1e08c4499d5375596bab04f12cae",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/employment/internship-agreement-checklist.md",
@@ -693,7 +693,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "61d6fab0cebcb360c2f10baf7f5c786d689d5603",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/employment/labor-dispatch-agreement-checklist.md",
@@ -702,7 +702,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "55ae15ddd0b1ab7c530fa41a8487469d134f278e",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/employment/non-compete-agreement-checklist.md",
@@ -711,7 +711,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "d27b8fe78a4b2365a5f8882c49c0da8caaf2fc75",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/employment/part-time-employment-agreement-checklist.md",
@@ -720,7 +720,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "8375b5b7147a5b0afd5aabb015ea1ceeb053fbc3",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/employment/personal-service-contract-checklist.md",
@@ -729,7 +729,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "907d7fffdd4e9cb8b963a88f47e543aed5216be6",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/employment/reemployment-agreement-checklist.md",
@@ -738,7 +738,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "1e475a7f4a5c1cf6199404e28cd0d13cfd3df598",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/employment/training-service-agreement-checklist.md",
@@ -747,7 +747,7 @@
     {
       "content_units_considered": 26,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "163cda516335c09ff26d9f0ec24b88b71bac0fec",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/energy/photovoltaic-epc-equipment-operation-contract-review-book-019.md",
@@ -756,7 +756,7 @@
     {
       "content_units_considered": 38,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "00d6dbbab3d223df63324908d5a16a1c0396c269",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/evidence-catalog-generator.md",
@@ -765,7 +765,7 @@
     {
       "content_units_considered": 30,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "0701456ffb1d4e8ef6a3264e705b5af65c48c718",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/file-index.md",
@@ -774,7 +774,7 @@
     {
       "content_units_considered": 31,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "0b02d25bd7802abbfe75893cb7effd45fbc2d1f1",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/industry-agency-outsourcing.md",
@@ -783,7 +783,7 @@
     {
       "content_units_considered": 28,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "6fdbb47ae9941b43afcdd88d54d1f238ced29366",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/industry-ai-saas.md",
@@ -792,7 +792,7 @@
     {
       "content_units_considered": 28,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "e9a7248a5a62524e230c2aea520aced29351ff6e",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/industry-ecommerce.md",
@@ -801,7 +801,7 @@
     {
       "content_units_considered": 21,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "06e08f39a179c451ad9d69b3b201fe3d2e14a03a",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/ip-contracts/patent-license-checklist-cleanroom.md",
@@ -810,7 +810,7 @@
     {
       "content_units_considered": 21,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "358b9c80881fc06f77a092d61e8b1ff809e3db14",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/ip-contracts/patent-transfer-checklist-cleanroom.md",
@@ -819,7 +819,7 @@
     {
       "content_units_considered": 21,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "d55801f79e8c8f53bd86b2112d6a632679c10fef",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/ip-contracts/technology-development-patent-output-checklist-cleanroom.md",
@@ -828,7 +828,7 @@
     {
       "content_units_considered": 54,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "9350a17d29af142f871a0f21a616958f666ea80c",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/labor-misconceptions.md",
@@ -837,7 +837,7 @@
     {
       "content_units_considered": 93,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "111d50c9f88b7f0d4735d9f4310f4d5532a7d897",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/labor-objective-change-qa.md",
@@ -846,7 +846,7 @@
     {
       "content_units_considered": 81,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "a0219abf28b383b0033eac6c899a90b392da3ab3",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/lawyer-retainer-contract-review-cleanroom.md",
@@ -855,7 +855,7 @@
     {
       "content_units_considered": 13,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "4541c9fc20cde76f94d0537ffcd098d3f1c7b609",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/mentor-intake-wisdom.md",
@@ -864,7 +864,7 @@
     {
       "content_units_considered": 20,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "54b3cdba94a127acf56efa647b13f2826db47e33",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/methodology/contract-review-clause-risk-matrix-book-029.md",
@@ -873,7 +873,7 @@
     {
       "content_units_considered": 17,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "fbb1b0dde51cb01f4ea3e34add5b3ce6b9c67dbf",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/methodology/contract-review-cross-domain-allocation-book-029.md",
@@ -882,7 +882,7 @@
     {
       "content_units_considered": 19,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "4c823fcd413e303ac44c6493ad1714a65b9f1d06",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/methodology/contract-review-current-law-requery-map-book-029.md",
@@ -891,7 +891,7 @@
     {
       "content_units_considered": 28,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "30b2835201e129a113e22f6a5a410456bb1917fc",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/methodology/contract-review-dual-track-review-gate-cleanroom.md",
@@ -900,7 +900,7 @@
     {
       "content_units_considered": 17,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "e5dd76fbdef5f7f6d50f01d0da5ad3e19f9c1289",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/methodology/contract-review-evidence-performance-interface-book-029.md",
@@ -909,7 +909,7 @@
     {
       "content_units_considered": 21,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "71a502f6ec60bc2d7d0b17b520c5a4ee5718a9b4",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/methodology/contract-review-intake-scope-map-book-029.md",
@@ -918,7 +918,7 @@
     {
       "content_units_considered": 29,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "7b5d855c6a8a158552b1880e22f5a07116be682a",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/methodology/contract-review-law-verification-gate-cleanroom.md",
@@ -927,7 +927,7 @@
     {
       "content_units_considered": 31,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "9357662862bb3feac9fa1c6c5607ab7f9a6e895f",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/methodology/contract-review-long-document-chunking-cleanroom.md",
@@ -936,7 +936,7 @@
     {
       "content_units_considered": 19,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "3f45ab3c217c0f75f702f28c204774497a7c1c92",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/methodology/contract-review-negotiation-revision-loop-book-029.md",
@@ -945,7 +945,7 @@
     {
       "content_units_considered": 19,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "d5e242f258999351d037edad1e372b55d4772ae7",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/methodology/contract-review-report-output-spec-book-029.md",
@@ -954,7 +954,7 @@
     {
       "content_units_considered": 30,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "e295f61fe3cf8ba2fb7e8687b9cdc4e9c3e1680f",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/methodology/contract-review-report-structure-cleanroom.md",
@@ -963,7 +963,7 @@
     {
       "content_units_considered": 28,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "a70f0594e6c5eb455e3fc1d34de7299482343dcf",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/methodology/contract-review-text-executable-rule-routing-cleanroom.md",
@@ -972,7 +972,7 @@
     {
       "content_units_considered": 17,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "6dc6b159ac5495496677ec055b4d5f8940b8d2b3",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/methodology/contract-review-workflow-stage-gates-book-029.md",
@@ -981,7 +981,7 @@
     {
       "content_units_considered": 96,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "3121ae89f2dfd221ca57042b01c501ba661705cd",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/nda-review.md",
@@ -990,7 +990,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "1f1291b6af0a4147af552e9783918f3e1ff1a2f1",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/real-estate/entrusted-construction-contract-checklist.md",
@@ -999,7 +999,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "0ec1ebc5a2b5040e8797cf7392079d0f2fa565ac",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/real-estate/joint-construction-contract-checklist.md",
@@ -1008,7 +1008,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "172c72a239c6d1cff3bdd6a9750d55e47fa73ee6",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/real-estate/land-exchange-contract-checklist.md",
@@ -1017,7 +1017,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "0b025c18d5530335ef5032e2dce0aebc481fa2b5",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/real-estate/land-grant-contract-checklist.md",
@@ -1026,7 +1026,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "3474d122e116c49a5eb0009006b27d4868a314ba",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/real-estate/land-option-contract-checklist.md",
@@ -1035,7 +1035,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "4f3324c2ea9b29177eda415f9b3552daeea0f9dc",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/real-estate/land-transfer-contract-checklist.md",
@@ -1044,7 +1044,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "a925ce7f09daa80f2df4e054eb078473703564b9",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/real-estate/relocation-compensation-contract-checklist.md",
@@ -1053,7 +1053,7 @@
     {
       "content_units_considered": 52,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "734eb825e2a2b3ec57bd1bcc70c6f37ee70b67de",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/renewal-tracker.md",
@@ -1062,7 +1062,7 @@
     {
       "content_units_considered": 92,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "46640655bd4a7996ff58d5fca62e1f2fea80c4fb",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/saas-msa-review.md",
@@ -1071,7 +1071,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "ab021df1f854efa3d90b735d208ec69c08cf620b",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/service/advertising-service-contract-checklist.md",
@@ -1080,7 +1080,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "c669fd73f15f103f1e0f098dfff82801c27a6e4e",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/service/brokerage-contract-checklist.md",
@@ -1089,7 +1089,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "bb7c3a34ecb2726fcddac9f80dd76b8f7fe75e62",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/service/commission-agency-contract-checklist.md",
@@ -1098,7 +1098,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "e8589eef4269238773e325dbdfd8d98e3e61ab77",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/service/contract-for-work-checklist.md",
@@ -1107,7 +1107,7 @@
     {
       "content_units_considered": 15,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "eba5347ae70a3d89099c9eac51af6f172db1685f",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/service/counsel-service-scope-change-and-fee-risk-book-017.md",
@@ -1116,7 +1116,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "4bad15b517f9b6f3a1ccca41f154cc845ef7179c",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/service/general-service-contract-checklist.md",
@@ -1125,7 +1125,7 @@
     {
       "content_units_considered": 20,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "971c2a78eb805087d38b58ef9f62103fc7b17380",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/service/legal-counsel-service-contract-checklist-book-017.md",
@@ -1134,7 +1134,7 @@
     {
       "content_units_considered": 17,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "3c2b2f738326b04ae5b37c350dfe4d39c09cfb62",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/service/nonlitigation-contract-review-negotiation-book-023.md",
@@ -1143,7 +1143,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "393a5ef5508f51b3a8e7ad56d7ae206456ab498b",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/service/property-management-service-contract-checklist.md",
@@ -1152,7 +1152,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "a3d44d00f018496b35e59646d5cd843f6db78ffd",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/service/storage-custody-contract-checklist.md",
@@ -1161,7 +1161,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "212f235a3b631cac8bea1b3526549051d0e8ba3d",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/service/transportation-contract-checklist.md",
@@ -1170,7 +1170,7 @@
     {
       "content_units_considered": 44,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "91df294cfc4c24920ef2e776d55df0c6fa4f4080",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/spc-contract-rules.md",
@@ -1179,7 +1179,7 @@
     {
       "content_units_considered": 145,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "d55faf83c528a2ad8ca7df0dcd89b254d78f2b77",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/合同类型适配.md",
@@ -1188,7 +1188,7 @@
     {
       "content_units_considered": 140,
       "manual_path": "manuals/10-民事与商事/具体事项/合同审查.md",
-      "manual_sha256": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+      "manual_sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
       "outcome": "merged",
       "source_blob": "51ad0a1d41e97ef63b3c36d730b181509804d233",
       "source_path": "skills/practice/00-core-workflows/contract-review/references/立场策略.md",
@@ -8410,7 +8410,7 @@
     "manuals/10-民事与商事/具体事项/公司纠纷.md": "563b69413b4685db7dc0670fdd2bcdb5e3d7e605c63b00b2e0a7f403301cc8a1",
     "manuals/10-民事与商事/具体事项/农村集体资产事项.md": "9729a094d1dcb6eec2f9103ea2b4694f57c3e5eef73b2160d0b47189da0adf41",
     "manuals/10-民事与商事/具体事项/劳动争议.md": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
-    "manuals/10-民事与商事/具体事项/合同审查.md": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
+    "manuals/10-民事与商事/具体事项/合同审查.md": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e",
     "manuals/10-民事与商事/具体事项/名誉权纠纷.md": "fed026c187053ac059b02af2c9fa0e60b9516316738d8a8154f364065913d9aa",
     "manuals/10-民事与商事/具体事项/商标事务.md": "c2d32f3894259ba5d22e1d8ac1de229dcde59577ee360d0991ce1bbe7c56e0b7",
     "manuals/10-民事与商事/具体事项/尽职调查.md": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
