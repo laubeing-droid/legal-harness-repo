@@ -1197,7 +1197,7 @@
     {
       "content_units_considered": 15,
       "manual_path": "manuals/10-民事与商事/具体事项/数据合规审查.md",
-      "manual_sha256": "9ce8f6d592ec76688bf9ab0e6282453f7751ca73e1ccd6aab012f1b277d060ed",
+      "manual_sha256": "86a2450654ecd6f468e43b6430f888344bcfb1a0d9a7f2477364d90fcfacfaa0",
       "outcome": "merged",
       "source_blob": "f9f0fabd781c120a169cec9c3d714183b689f7d7",
       "source_path": "skills/practice/00-core-workflows/data-compliance/_SKILL.md",
@@ -1206,7 +1206,7 @@
     {
       "content_units_considered": 23,
       "manual_path": "manuals/10-民事与商事/具体事项/数据合规审查.md",
-      "manual_sha256": "9ce8f6d592ec76688bf9ab0e6282453f7751ca73e1ccd6aab012f1b277d060ed",
+      "manual_sha256": "86a2450654ecd6f468e43b6430f888344bcfb1a0d9a7f2477364d90fcfacfaa0",
       "outcome": "merged",
       "source_blob": "bcba946c12340191a556ba2e3b9a0136fe1a08ab",
       "source_path": "skills/practice/00-core-workflows/data-compliance/references/cross-border-data-transfer-current-law-gate.md",
@@ -1215,7 +1215,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/10-民事与商事/具体事项/数据合规审查.md",
-      "manual_sha256": "9ce8f6d592ec76688bf9ab0e6282453f7751ca73e1ccd6aab012f1b277d060ed",
+      "manual_sha256": "86a2450654ecd6f468e43b6430f888344bcfb1a0d9a7f2477364d90fcfacfaa0",
       "outcome": "merged",
       "source_blob": "17b3d8f1116199384641d556fc52015dd8d1759d",
       "source_path": "skills/practice/00-core-workflows/data-compliance/references/data-compliance-current-law-requery-map.md",
@@ -1224,7 +1224,7 @@
     {
       "content_units_considered": 22,
       "manual_path": "manuals/10-民事与商事/具体事项/数据合规审查.md",
-      "manual_sha256": "9ce8f6d592ec76688bf9ab0e6282453f7751ca73e1ccd6aab012f1b277d060ed",
+      "manual_sha256": "86a2450654ecd6f468e43b6430f888344bcfb1a0d9a7f2477364d90fcfacfaa0",
       "outcome": "merged",
       "source_blob": "37545c50c8ca1f42a2f1515fec0de35710ec45cb",
       "source_path": "skills/practice/00-core-workflows/data-compliance/references/data-compliance-document-style-checklist.md",
@@ -1233,7 +1233,7 @@
     {
       "content_units_considered": 26,
       "manual_path": "manuals/10-民事与商事/具体事项/数据合规审查.md",
-      "manual_sha256": "9ce8f6d592ec76688bf9ab0e6282453f7751ca73e1ccd6aab012f1b277d060ed",
+      "manual_sha256": "86a2450654ecd6f468e43b6430f888344bcfb1a0d9a7f2477364d90fcfacfaa0",
       "outcome": "merged",
       "source_blob": "e64f12b89cace66da53456aa296ca8ddaf9c1bb8",
       "source_path": "skills/practice/00-core-workflows/data-compliance/references/data-governance-lifecycle-map.md",
@@ -1242,7 +1242,7 @@
     {
       "content_units_considered": 23,
       "manual_path": "manuals/10-民事与商事/具体事项/数据合规审查.md",
-      "manual_sha256": "9ce8f6d592ec76688bf9ab0e6282453f7751ca73e1ccd6aab012f1b277d060ed",
+      "manual_sha256": "86a2450654ecd6f468e43b6430f888344bcfb1a0d9a7f2477364d90fcfacfaa0",
       "outcome": "merged",
       "source_blob": "e4033dde6891e17bcaf1f72d1496aa496169e84f",
       "source_path": "skills/practice/00-core-workflows/data-compliance/references/data-security-incident-admin-criminal-gate.md",
@@ -1251,7 +1251,7 @@
     {
       "content_units_considered": 22,
       "manual_path": "manuals/10-民事与商事/具体事项/数据合规审查.md",
-      "manual_sha256": "9ce8f6d592ec76688bf9ab0e6282453f7751ca73e1ccd6aab012f1b277d060ed",
+      "manual_sha256": "86a2450654ecd6f468e43b6430f888344bcfb1a0d9a7f2477364d90fcfacfaa0",
       "outcome": "merged",
       "source_blob": "3bc9e23ef268912c79d9fe604cf6593b2d78f87e",
       "source_path": "skills/practice/00-core-workflows/data-compliance/references/foreign-comparative-data-law-fence.md",
@@ -1260,7 +1260,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/10-民事与商事/具体事项/数据合规审查.md",
-      "manual_sha256": "9ce8f6d592ec76688bf9ab0e6282453f7751ca73e1ccd6aab012f1b277d060ed",
+      "manual_sha256": "86a2450654ecd6f468e43b6430f888344bcfb1a0d9a7f2477364d90fcfacfaa0",
       "outcome": "merged",
       "source_blob": "9d3ac8bbe886fa8e446ff8aa0424509dd3927a0f",
       "source_path": "skills/practice/00-core-workflows/data-compliance/references/personal-information-processing-gate.md",
@@ -1269,7 +1269,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/10-民事与商事/具体事项/数据合规审查.md",
-      "manual_sha256": "9ce8f6d592ec76688bf9ab0e6282453f7751ca73e1ccd6aab012f1b277d060ed",
+      "manual_sha256": "86a2450654ecd6f468e43b6430f888344bcfb1a0d9a7f2477364d90fcfacfaa0",
       "outcome": "merged",
       "source_blob": "eb1d53c49c850dfe1d1d90efa19ab0c22608aa4c",
       "source_path": "skills/practice/00-core-workflows/data-compliance/references/privacy-policy-product-flow-gate.md",
@@ -1278,7 +1278,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/10-民事与商事/具体事项/数据合规审查.md",
-      "manual_sha256": "9ce8f6d592ec76688bf9ab0e6282453f7751ca73e1ccd6aab012f1b277d060ed",
+      "manual_sha256": "86a2450654ecd6f468e43b6430f888344bcfb1a0d9a7f2477364d90fcfacfaa0",
       "outcome": "merged",
       "source_blob": "ead41a594991a2d6ba5fd953cd994a0b36b9d4e1",
       "source_path": "skills/practice/00-core-workflows/data-compliance/references/vendor-contract-employee-data-map.md",
@@ -1314,7 +1314,7 @@
     {
       "content_units_considered": 57,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "2341553a8f43bd6a48da6b9964d2cb16bde8ca6b",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/_SKILL.md",
@@ -1323,7 +1323,7 @@
     {
       "content_units_considered": 14,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "57b27f7bf7a6db31a29092c43f930f9e68ef6056",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/inhouse-hr-compliance-audit-rectification-book-022.md",
@@ -1332,7 +1332,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "06cf2508456494c81af735c86074244ef3733eeb",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/inhouse-hr-dispute-early-response-book-020.md",
@@ -1341,7 +1341,7 @@
     {
       "content_units_considered": 17,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "e6bb256e489eab9e4dd440befc4991626ead8ea8",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/legal-counsel-compliance-policy-review-map-book-017.md",
@@ -1350,7 +1350,7 @@
     {
       "content_units_considered": 22,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "b3e2f5cb3d917ef6014b66e744c697d87ca271b6",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/legal-counsel-current-law-requery-map-book-017.md",
@@ -1359,7 +1359,7 @@
     {
       "content_units_considered": 12,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "e067c8ba8f987495c364044ada908163a7c2f55d",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/legal-counsel-delivery-signoff-and-audit-gate-book-017.md",
@@ -1368,7 +1368,7 @@
     {
       "content_units_considered": 18,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "fe16e653d921059ddddba6c43ce651edf7209389",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/legal-counsel-risk-ledger-and-follow-up-gate-book-017.md",
@@ -1377,7 +1377,7 @@
     {
       "content_units_considered": 21,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "71c320268b170e25f9f2d8bcc8046c66cdb0c080",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/legal-counsel-scope-intake-and-matter-triage-book-017.md",
@@ -1386,7 +1386,7 @@
     {
       "content_units_considered": 19,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "a655b6a1452bfbc857d3e6646d1b3b086a02dd3f",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/legal-counsel-service-lifecycle-map-book-017.md",
@@ -1395,7 +1395,7 @@
     {
       "content_units_considered": 14,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "9f95190b3fb476095d1ac50d7da7ab7dfa5d1be7",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/nonlitigation-client-communication-delivery-book-023.md",
@@ -1404,7 +1404,7 @@
     {
       "content_units_considered": 17,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "da11da8260e014ff11c071af4cfeef1a06eebaba",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/nonlitigation-current-law-requery-map-book-023.md",
@@ -1413,7 +1413,7 @@
     {
       "content_units_considered": 12,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "11360be8926e50ed3558e9e7212e161393ca4d3e",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/nonlitigation-deliverable-document-style-book-023.md",
@@ -1422,7 +1422,7 @@
     {
       "content_units_considered": 17,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "e95f44e314d0d45b0deb762dab92981e60f57680",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/nonlitigation-matter-intake-scope-book-023.md",
@@ -1431,7 +1431,7 @@
     {
       "content_units_considered": 15,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "0e4f427289882becc4bf08c5ca51e74792be74db",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/nonlitigation-project-management-risk-ledger-book-023.md",
@@ -1440,7 +1440,7 @@
     {
       "content_units_considered": 26,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "0cdd810989acaa968947ca072dfbd1abcbe62383",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/photovoltaic-compliance-environment-safety-risk-ledger-book-019.md",
@@ -1449,7 +1449,7 @@
     {
       "content_units_considered": 23,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "84dcd5d7acd8b93f40a9a4637f58266078eaa9a9",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/private-enterprise-current-law-requery-map.md",
@@ -1458,7 +1458,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "f2682ffdae7208d04981870917adfc0339aad32f",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/private-enterprise-data-privacy-risk-gate.md",
@@ -1467,7 +1467,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "a24c60dbe29473d7953a515842d7ebc12772dd6a",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/private-enterprise-document-style-checklist.md",
@@ -1476,7 +1476,7 @@
     {
       "content_units_considered": 28,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "d25c97ce23ee2a95fd1cc0753c03d1ac46fd0bc6",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/private-enterprise-risk-governance-map.md",
@@ -1485,7 +1485,7 @@
     {
       "content_units_considered": 30,
       "manual_path": "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md",
-      "manual_sha256": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+      "manual_sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
       "outcome": "merged",
       "source_blob": "11e5538198c4d4d2f68d73b8481c58e4ae34b61f",
       "source_path": "skills/practice/00-core-workflows/inhouse-counsel/references/ula-domain-capability-map-cleanroom.md",
@@ -1665,7 +1665,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "d06fce0e7f8358950f46b6818a8d6cafe5c4a5cf",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/_SKILL.md",
@@ -1674,7 +1674,7 @@
     {
       "content_units_considered": 23,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "85600d7f0a13566ce3a65e0fab3ed7ee15cb9e63",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/playbooks/legal-counsel-playbook.md",
@@ -1683,7 +1683,7 @@
     {
       "content_units_considered": 34,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "245ada20b3b095d36b8623dc07877d2e73d0f4ac",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel-rules/client-communication-confidentiality-risk-gate-book-015.md",
@@ -1692,7 +1692,7 @@
     {
       "content_units_considered": 34,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "e5c7d3a26013833f79eaeba7c0f4e1028f6ef956",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel-rules/complaint-discipline-escalation-gate-book-015.md",
@@ -1701,7 +1701,7 @@
     {
       "content_units_considered": 34,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "8735c5801c586ec24d84a759210550b773ba4c6b",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel-rules/confidentiality-client-protection-rules.md",
@@ -1710,7 +1710,7 @@
     {
       "content_units_considered": 37,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "e9d0cc1d9514c3d8a8469dd10bc6d0f19ce10615",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel-rules/conflict-withdrawal-rules.md",
@@ -1719,7 +1719,7 @@
     {
       "content_units_considered": 34,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "15fd0497b9fc4048aacdf9b2c4fcd2670670d9ff",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel-rules/consultation-scope-disclaimer-rules.md",
@@ -1728,7 +1728,7 @@
     {
       "content_units_considered": 36,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "77f6ec272bb4494530f212d18a532e0091cdac28",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel-rules/fee-retainer-scope-rules.md",
@@ -1737,7 +1737,7 @@
     {
       "content_units_considered": 34,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "a39582798b7b9f24d5c7589455e6646944de169a",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel-rules/file-handover-client-property-rules.md",
@@ -1746,7 +1746,7 @@
     {
       "content_units_considered": 33,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "acb7ebb97a7326f0407b77d516e879f16021e5be",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel-rules/lawyer-practice-document-style-checklist-book-015.md",
@@ -1755,7 +1755,7 @@
     {
       "content_units_considered": 33,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "a8eb36d8b02fd7346235d457c83c7409aa1131f5",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel-rules/lawyer-practice-risk-official-requery-map-book-015.md",
@@ -1764,7 +1764,7 @@
     {
       "content_units_considered": 36,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "1dd357076d1a7ef22ecde8afb13dd24bec4d2089",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel-rules/marketing-referral-compliance-rules.md",
@@ -1773,7 +1773,7 @@
     {
       "content_units_considered": 34,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "c0064eefa6eba82d4dd2a5ea40eae2e1a301d679",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel-rules/settlement-mediation-advice-rules.md",
@@ -1782,7 +1782,7 @@
     {
       "content_units_considered": 103,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "f0005f6898014756354bf6924694b8f9c4350570",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/ai-service-public-exposure-compliance-checklist.md",
@@ -1791,7 +1791,7 @@
     {
       "content_units_considered": 13,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "0e918bddeea04785a59ef5cb6b8a2efc522901e3",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/client-communication-current-law-requery-map-book-025.md",
@@ -1800,7 +1800,7 @@
     {
       "content_units_considered": 15,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "27f803d249a68b4385801c629e9aa7dbf711efc6",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/client-expectation-risk-disclosure-book-025.md",
@@ -1809,7 +1809,7 @@
     {
       "content_units_considered": 17,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "4645dc192b815d38be5d2015c3a5feffca874fbc",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/client-instruction-decision-record-book-025.md",
@@ -1818,7 +1818,7 @@
     {
       "content_units_considered": 18,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "8fb123ee8ea1bee4262f95d8d6a68bd22e6f18b3",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/consultation-conversation-structure-book-025.md",
@@ -1827,7 +1827,7 @@
     {
       "content_units_considered": 92,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "82a570f6e8dd4c14f8c67028d12150718f9e9991",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/corporate-governance-opc-checklist.md",
@@ -1836,7 +1836,7 @@
     {
       "content_units_considered": 85,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "41914df047816b516105fe01df06b7789453cef2",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/data-compliance-counsel-checklist.md",
@@ -1845,7 +1845,7 @@
     {
       "content_units_considered": 79,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "0db98c23746b8c4f1c666d0c26b6c9f21e3cf7d7",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/dispute-response-counsel-checklist.md",
@@ -1854,7 +1854,7 @@
     {
       "content_units_considered": 76,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "0801197ca7da6a85200f39c359a44b4447d0d947",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/employment-counsel-risk-signals.md",
@@ -1863,7 +1863,7 @@
     {
       "content_units_considered": 72,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "789b83a6758b85261051140a2783d4e03f6ce3d2",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/growth-financing-legal-tool-map.md",
@@ -1872,7 +1872,7 @@
     {
       "content_units_considered": 87,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "d944a34c039393c02f804a529a0f7e05a92881ca",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/ip-counsel-risk-signals.md",
@@ -1881,7 +1881,7 @@
     {
       "content_units_considered": 40,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "639dd464e1af0a65946ae93d1ee7951049256c9d",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/legal-counsel-consultation-sop-practice-note.md",
@@ -1890,7 +1890,7 @@
     {
       "content_units_considered": 35,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "72371edaffde0a84fc1bbdba911b9c840eee40fb",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/legal-counsel-legacy-file-index.md",
@@ -1899,7 +1899,7 @@
     {
       "content_units_considered": 74,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "27b04d30cb249bd8b8d5c3ab96f2e34c6f65ee6d",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/mediation-suitability-and-mode-rules.md",
@@ -1908,7 +1908,7 @@
     {
       "content_units_considered": 77,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "d2a8d013a40377d3631227742340d645202d8949",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/opc-contract-counsel-checklist.md",
@@ -1917,7 +1917,7 @@
     {
       "content_units_considered": 78,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "0d823a87650360e1863eb3505ee3244ea880af67",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/regulatory-compliance-counsel-checklist.md",
@@ -1926,7 +1926,7 @@
     {
       "content_units_considered": 58,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "0673f6f0a4868798fe5200cf358901f5d5e55426",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/shareholder-dispute-issue-map.md",
@@ -1935,7 +1935,7 @@
     {
       "content_units_considered": 22,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "9fefc7ee80ea6fb9b597ac36f5797c753e219793",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/spc-corporate-reference-rules.md",
@@ -1944,7 +1944,7 @@
     {
       "content_units_considered": 78,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "6490e4f886106c9da6e1c9f48b8faabc710d956f",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/tax-compliance-counsel-checklist.md",
@@ -1953,7 +1953,7 @@
     {
       "content_units_considered": 45,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "eb49f12eab96e38c638970daba270e85268e809c",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/legal-counsel/unjust-enrichment-issue-map.md",
@@ -1962,7 +1962,7 @@
     {
       "content_units_considered": 11,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "ed54143d4aad33bde9531c11d1c2276047812935",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/local-policies/opc-使用说明.md",
@@ -1971,7 +1971,7 @@
     {
       "content_units_considered": 12,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "383b1434e3d772dd74192ce9ae17bef9878fd42f",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/local-policies/opc-公司注册流程.md",
@@ -1980,7 +1980,7 @@
     {
       "content_units_considered": 11,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "ccd6dd91d4e455d7e524e32383f47bebbffe2373",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/local-policies/opc-青岛OPC合规指引.md",
@@ -1989,7 +1989,7 @@
     {
       "content_units_considered": 13,
       "manual_path": "manuals/10-民事与商事/具体事项/法律顾问事项办理.md",
-      "manual_sha256": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+      "manual_sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
       "outcome": "merged",
       "source_blob": "5425167eadaefec515d61ef46ecc3ace5fcb2d57",
       "source_path": "skills/practice/00-core-workflows/legal-counsel/references/local-policies/opc-青岛指引-结构化摘录.md",
@@ -5877,7 +5877,7 @@
     {
       "content_units_considered": 6,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "33fdac6c9c05cc9c4c86ad435ce16f47f3baf1cc",
       "source_path": "skills/practice/60-case-causes/civil-commercial/commercial-special/due-diligence/CASE.md",
@@ -5886,7 +5886,7 @@
     {
       "content_units_considered": 5,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "065e25935b954fc2b6f296a06169c08575b7c3ba",
       "source_path": "skills/practice/60-case-causes/civil-commercial/commercial-special/due-diligence/adopted-from-external.md",
@@ -8124,7 +8124,7 @@
     {
       "content_units_considered": 1,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "1adc911639ead044c2fc9b62222ad83b441ca557",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/_SKILL.md",
@@ -8133,7 +8133,7 @@
     {
       "content_units_considered": 20,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "c5ab025020366a9e504f0b2a5bc91991a75c8dec",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/playbooks/write-due-diligence-playbook.md",
@@ -8142,7 +8142,7 @@
     {
       "content_units_considered": 55,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "15d687f301c210d342b93955aee5791f6a6ac8be",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/checklist.md",
@@ -8151,7 +8151,7 @@
     {
       "content_units_considered": 30,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "70d5ef4317c9ee5c50972c92404669197da9e6f3",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-chapter-routing-and-deliverable-gate-cleanroom.md",
@@ -8160,7 +8160,7 @@
     {
       "content_units_considered": 130,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "8290e6b14c6a13884324b16f1fdea1afc79017cb",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-modules.md",
@@ -8169,7 +8169,7 @@
     {
       "content_units_considered": 57,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "baec50304d5095d3a9af752f7469dd8134a96d74",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-project-workflow-source-gate-cleanroom.md",
@@ -8178,7 +8178,7 @@
     {
       "content_units_considered": 29,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "e8c870df4315363c6a0e1384102a6f35af90a2a9",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-report-limitation-and-open-gap-gate-cleanroom.md",
@@ -8187,7 +8187,7 @@
     {
       "content_units_considered": 58,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "9679124fc6496c8afff9fdb19c93385f27bc3555",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-report-standards.md",
@@ -8196,7 +8196,7 @@
     {
       "content_units_considered": 96,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "21bee731073c6017bd09ae4d1151607a2c0523bd",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-section-guide/dd-assets-business-contract-guide.md",
@@ -8205,7 +8205,7 @@
     {
       "content_units_considered": 128,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "decdef3a62e67004eba1671d650138c50b517734",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-section-guide/dd-company-status-equity-governance-guide.md",
@@ -8214,7 +8214,7 @@
     {
       "content_units_considered": 55,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "63c8097761b1f2f4ae7d7994296c1046f98f8c5e",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-section-guide/dd-debt-guarantee-receivables-guide.md",
@@ -8223,7 +8223,7 @@
     {
       "content_units_considered": 145,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "5a08bb8b150d28d96129d927a962dbdcd0be18f4",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-section-guide/dd-finance-tax-labor-guide.md",
@@ -8232,7 +8232,7 @@
     {
       "content_units_considered": 13,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "3a13d1c23ebcc1caa7180ec68ce25b90d7d3db63",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-section-guide/dd-legal-counsel-service-history-guide-book-017.md",
@@ -8241,7 +8241,7 @@
     {
       "content_units_considered": 92,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "dc2b4b35fcb133e66e63f6728e986f38675af324",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-section-guide/dd-litigation-penalty-and-other-documents-guide.md",
@@ -8250,7 +8250,7 @@
     {
       "content_units_considered": 15,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "39878684787f4b1c3deff010b49f42f84f5a3ac8",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-section-guide/nonlitigation-due-diligence-workflow-book-023.md",
@@ -8259,7 +8259,7 @@
     {
       "content_units_considered": 26,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "38e42ada53d0e7d61d3a38647dc8d2842829346d",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-section-guide/photovoltaic-company-equity-governance-dd-book-019.md",
@@ -8268,7 +8268,7 @@
     {
       "content_units_considered": 26,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "3c885a11ee03ad09dcd11326a821092395d87e44",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-section-guide/photovoltaic-current-law-requery-map-book-019.md",
@@ -8277,7 +8277,7 @@
     {
       "content_units_considered": 26,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "ad6ee37c5f8dd9c35fe53a9e48d31852a7512662",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-section-guide/photovoltaic-data-labor-ip-interface-dd-book-019.md",
@@ -8286,7 +8286,7 @@
     {
       "content_units_considered": 26,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "69c732d9048c13f192149d485301265ac14e13ae",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-section-guide/photovoltaic-document-style-and-report-field-gate-book-019.md",
@@ -8295,7 +8295,7 @@
     {
       "content_units_considered": 26,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "c05e541407b99704d367b2a85220b25ed1533551",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-section-guide/photovoltaic-land-permit-grid-connection-dd-book-019.md",
@@ -8304,7 +8304,7 @@
     {
       "content_units_considered": 26,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "992a7201e78724c79d74c05ec99e7c71f5716806",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-section-guide/photovoltaic-project-dd-scope-and-workflow-book-019.md",
@@ -8313,7 +8313,7 @@
     {
       "content_units_considered": 26,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "bd12c362c3d7fa32d4edb52a6bafc41d04f005fe",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/dd-section-guide/photovoltaic-subsidy-tariff-tax-finance-dd-book-019.md",
@@ -8322,7 +8322,7 @@
     {
       "content_units_considered": 30,
       "manual_path": "manuals/10-民事与商事/具体事项/尽职调查.md",
-      "manual_sha256": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
+      "manual_sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
       "outcome": "merged",
       "source_blob": "41fd5561f199577e0c0ee167a4ae0a7e90a67358",
       "source_path": "skills/practice/60-case-causes/write-due-diligence/references/report-structure.md",
@@ -8413,15 +8413,15 @@
     "manuals/10-民事与商事/具体事项/合同审查.md": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
     "manuals/10-民事与商事/具体事项/名誉权纠纷.md": "fed026c187053ac059b02af2c9fa0e60b9516316738d8a8154f364065913d9aa",
     "manuals/10-民事与商事/具体事项/商标事务.md": "c2d32f3894259ba5d22e1d8ac1de229dcde59577ee360d0991ce1bbe7c56e0b7",
-    "manuals/10-民事与商事/具体事项/尽职调查.md": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
-    "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
+    "manuals/10-民事与商事/具体事项/尽职调查.md": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d",
+    "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c",
     "manuals/10-民事与商事/具体事项/建设工程施工合同纠纷.md": "654ff72980eedc4452dec5d0381f80e8c6cd9350a30acb18bcc8bb46d828ca87",
     "manuals/10-民事与商事/具体事项/律师函办理.md": "726e2ebf613cd0c64c69e960ac8ba0c04a12d7bb02dd46b9600507957cc6baaa",
     "manuals/10-民事与商事/具体事项/房地产开发纠纷.md": "eb90ab5f6e60833482bcd7173333559f7ae26a19ab42da04271ba6afc9b13a69",
     "manuals/10-民事与商事/具体事项/抚养纠纷.md": "1b792232959e9d2dff693befac8c144e7c0e5b1bfa7a679566af272fac979afe",
-    "manuals/10-民事与商事/具体事项/数据合规审查.md": "9ce8f6d592ec76688bf9ab0e6282453f7751ca73e1ccd6aab012f1b277d060ed",
+    "manuals/10-民事与商事/具体事项/数据合规审查.md": "86a2450654ecd6f468e43b6430f888344bcfb1a0d9a7f2477364d90fcfacfaa0",
     "manuals/10-民事与商事/具体事项/民间借贷纠纷.md": "f47266c8861c455cf4e6d03bdd6f92d11fba26e0526635daca851f8ba42e4b6c",
-    "manuals/10-民事与商事/具体事项/法律顾问事项办理.md": "50c6b5f898b6be1f62203f86d11063304abfe5592020bc25f5d570e701c3ecad",
+    "manuals/10-民事与商事/具体事项/法律顾问事项办理.md": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
     "manuals/10-民事与商事/具体事项/知识产权诉讼.md": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
     "manuals/10-民事与商事/具体事项/破产事务.md": "5bc58923ef37fd206d5ee328fb8ec9779327aff1c1d164c86ec10e2f2938dcbf",
     "manuals/10-民事与商事/具体事项/离婚纠纷.md": "137ad87e532d1f5babb85716ccd200f82fd6f749f4992e0cc0acd11e9ddb234f",
