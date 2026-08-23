@@ -6758,7 +6758,7 @@
     {
       "content_units_considered": 2,
       "manual_path": "manuals/20-刑事/具体事项/刑事质证.md",
-      "manual_sha256": "9988a924f45a753690ac5028de45532756e578df2414422979c6e985c4a0cea5",
+      "manual_sha256": "90fd5479968318f0ae2746560d138442c39d6d90421a78c0ff6433e17279c0b2",
       "outcome": "merged",
       "source_blob": "ee0b2184cce4ca4a41f10d66e351bbba19ca0035",
       "source_path": "skills/practice/60-case-causes/criminal/cross-examination/CASE.md",
@@ -6767,7 +6767,7 @@
     {
       "content_units_considered": 5,
       "manual_path": "manuals/20-刑事/具体事项/刑事质证.md",
-      "manual_sha256": "9988a924f45a753690ac5028de45532756e578df2414422979c6e985c4a0cea5",
+      "manual_sha256": "90fd5479968318f0ae2746560d138442c39d6d90421a78c0ff6433e17279c0b2",
       "outcome": "merged",
       "source_blob": "8420af27d1217d1e5ceed936ff038e4c0eef2b08",
       "source_path": "skills/practice/60-case-causes/criminal/cross-examination/adopted-from-external.md",
@@ -6783,7 +6783,7 @@
     {
       "content_units_considered": 2,
       "manual_path": "manuals/20-刑事/具体事项/刑事辩护.md",
-      "manual_sha256": "d0a057e66dc597b07830da9da5d32874652fefd601b0ffa835ba4e2167eb6c3c",
+      "manual_sha256": "5c80ec0c2ac11b75ff678a0703f3b297f5dc543d91197ff2b90e12911fea1a6b",
       "outcome": "merged",
       "source_blob": "64a7ef78af4da6cd606dba5bc043b4c0625506fc",
       "source_path": "skills/practice/60-case-causes/criminal/defense/CASE.md",
@@ -6792,7 +6792,7 @@
     {
       "content_units_considered": 5,
       "manual_path": "manuals/20-刑事/具体事项/刑事辩护.md",
-      "manual_sha256": "d0a057e66dc597b07830da9da5d32874652fefd601b0ffa835ba4e2167eb6c3c",
+      "manual_sha256": "5c80ec0c2ac11b75ff678a0703f3b297f5dc543d91197ff2b90e12911fea1a6b",
       "outcome": "merged",
       "source_blob": "746b7fb1ac3bfad112161d3729e46234dfbacd23",
       "source_path": "skills/practice/60-case-causes/criminal/defense/adopted-from-external.md",
@@ -6801,7 +6801,7 @@
     {
       "content_units_considered": 21,
       "manual_path": "manuals/20-刑事/具体事项/刑事辩护.md",
-      "manual_sha256": "d0a057e66dc597b07830da9da5d32874652fefd601b0ffa835ba4e2167eb6c3c",
+      "manual_sha256": "5c80ec0c2ac11b75ff678a0703f3b297f5dc543d91197ff2b90e12911fea1a6b",
       "outcome": "merged",
       "source_blob": "532493863e322d502d0745b42cf57d37fd22d8af",
       "source_path": "skills/practice/60-case-causes/criminal/defense/references/criminal-defense-10-step-rules.md",
@@ -6817,7 +6817,7 @@
     {
       "content_units_considered": 8,
       "manual_path": "manuals/20-刑事/具体事项/经济犯罪辩护.md",
-      "manual_sha256": "c4d56117e64d8dd2e4ddcd4beaf6fd2f51006b7ea0ae350ff515eba7f5dbd60b",
+      "manual_sha256": "558e9cd80a0cd8e9ee03fd4fc89b1b1f63355e9e1ea0229abc9342d5c10dca38",
       "outcome": "merged",
       "source_blob": "450b9e51d0833acdb7c0eb1d4fc59a97e9f401bf",
       "source_path": "skills/practice/60-case-causes/criminal/economic-crime-defense/CASE.md",
@@ -6826,7 +6826,7 @@
     {
       "content_units_considered": 5,
       "manual_path": "manuals/20-刑事/具体事项/经济犯罪辩护.md",
-      "manual_sha256": "c4d56117e64d8dd2e4ddcd4beaf6fd2f51006b7ea0ae350ff515eba7f5dbd60b",
+      "manual_sha256": "558e9cd80a0cd8e9ee03fd4fc89b1b1f63355e9e1ea0229abc9342d5c10dca38",
       "outcome": "merged",
       "source_blob": "b45976c0661eadaf7f1f3bf7e3eac3b49a8a38c3",
       "source_path": "skills/practice/60-case-causes/criminal/economic-crime-defense/adopted-from-external.md",
@@ -6835,7 +6835,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/20-刑事/具体事项/经济犯罪辩护.md",
-      "manual_sha256": "c4d56117e64d8dd2e4ddcd4beaf6fd2f51006b7ea0ae350ff515eba7f5dbd60b",
+      "manual_sha256": "558e9cd80a0cd8e9ee03fd4fc89b1b1f63355e9e1ea0229abc9342d5c10dca38",
       "outcome": "merged",
       "source_blob": "b1bc17489dffde7b94de0ba075cf0af903d7bbf3",
       "source_path": "skills/practice/60-case-causes/criminal/economic-crime-defense/references/coercive-measure-non-prosecution-gate.md",
@@ -6844,7 +6844,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/20-刑事/具体事项/经济犯罪辩护.md",
-      "manual_sha256": "c4d56117e64d8dd2e4ddcd4beaf6fd2f51006b7ea0ae350ff515eba7f5dbd60b",
+      "manual_sha256": "558e9cd80a0cd8e9ee03fd4fc89b1b1f63355e9e1ea0229abc9342d5c10dca38",
       "outcome": "merged",
       "source_blob": "16a1a9a458471aa41e931b3ae2d7b43750ab0cc9",
       "source_path": "skills/practice/60-case-causes/criminal/economic-crime-defense/references/contract-fraud-duty-crime-defense-map.md",
@@ -6853,7 +6853,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/20-刑事/具体事项/经济犯罪辩护.md",
-      "manual_sha256": "c4d56117e64d8dd2e4ddcd4beaf6fd2f51006b7ea0ae350ff515eba7f5dbd60b",
+      "manual_sha256": "558e9cd80a0cd8e9ee03fd4fc89b1b1f63355e9e1ea0229abc9342d5c10dca38",
       "outcome": "merged",
       "source_blob": "913b57685ae66383bc0c68ead153288be9662f0e",
       "source_path": "skills/practice/60-case-causes/criminal/economic-crime-defense/references/economic-crime-current-law-requery-map.md",
@@ -6862,7 +6862,7 @@
     {
       "content_units_considered": 27,
       "manual_path": "manuals/20-刑事/具体事项/经济犯罪辩护.md",
-      "manual_sha256": "c4d56117e64d8dd2e4ddcd4beaf6fd2f51006b7ea0ae350ff515eba7f5dbd60b",
+      "manual_sha256": "558e9cd80a0cd8e9ee03fd4fc89b1b1f63355e9e1ea0229abc9342d5c10dca38",
       "outcome": "merged",
       "source_blob": "fff3804bc355c27dd184bdbfa517366b88b9c436",
       "source_path": "skills/practice/60-case-causes/criminal/economic-crime-defense/references/economic-crime-defense-strategy-map.md",
@@ -6871,7 +6871,7 @@
     {
       "content_units_considered": 21,
       "manual_path": "manuals/20-刑事/具体事项/经济犯罪辩护.md",
-      "manual_sha256": "c4d56117e64d8dd2e4ddcd4beaf6fd2f51006b7ea0ae350ff515eba7f5dbd60b",
+      "manual_sha256": "558e9cd80a0cd8e9ee03fd4fc89b1b1f63355e9e1ea0229abc9342d5c10dca38",
       "outcome": "merged",
       "source_blob": "c5ca094528543ee47e06ef9882819909f88e663d",
       "source_path": "skills/practice/60-case-causes/criminal/economic-crime-defense/references/economic-crime-document-style-checklist.md",
@@ -6880,7 +6880,7 @@
     {
       "content_units_considered": 26,
       "manual_path": "manuals/20-刑事/具体事项/经济犯罪辩护.md",
-      "manual_sha256": "c4d56117e64d8dd2e4ddcd4beaf6fd2f51006b7ea0ae350ff515eba7f5dbd60b",
+      "manual_sha256": "558e9cd80a0cd8e9ee03fd4fc89b1b1f63355e9e1ea0229abc9342d5c10dca38",
       "outcome": "merged",
       "source_blob": "737e815e12e2a772193b6a1f3fc5d40f37dbb19a",
       "source_path": "skills/practice/60-case-causes/criminal/economic-crime-defense/references/economic-crime-evidence-chain-map.md",
@@ -6889,7 +6889,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/20-刑事/具体事项/经济犯罪辩护.md",
-      "manual_sha256": "c4d56117e64d8dd2e4ddcd4beaf6fd2f51006b7ea0ae350ff515eba7f5dbd60b",
+      "manual_sha256": "558e9cd80a0cd8e9ee03fd4fc89b1b1f63355e9e1ea0229abc9342d5c10dca38",
       "outcome": "merged",
       "source_blob": "9894ab33f898358d2e0e05ad2492317f49da8868",
       "source_path": "skills/practice/60-case-causes/criminal/economic-crime-defense/references/fundraising-financial-fraud-defense-map.md",
@@ -6898,7 +6898,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/20-刑事/具体事项/经济犯罪辩护.md",
-      "manual_sha256": "c4d56117e64d8dd2e4ddcd4beaf6fd2f51006b7ea0ae350ff515eba7f5dbd60b",
+      "manual_sha256": "558e9cd80a0cd8e9ee03fd4fc89b1b1f63355e9e1ea0229abc9342d5c10dca38",
       "outcome": "merged",
       "source_blob": "46a916f57d41e74e80d008b4d532b7c3e5d9afa2",
       "source_path": "skills/practice/60-case-causes/criminal/economic-crime-defense/references/sentencing-restitution-compliance-map.md",
@@ -8429,9 +8429,9 @@
     "manuals/10-民事与商事/具体事项/继承纠纷.md": "ac5013d5435ff0e027a0d710e4fe1d837de86954abb7acd31257b0966fed4c5f",
     "manuals/10-民事与商事/具体事项/融资租赁纠纷.md": "63f878579c0a5cecd1f2fe99480d1c45ceb61db287a93341ed347c6609b5fb62",
     "manuals/10-民事与商事/具体事项/道路交通事故纠纷.md": "c2cf527b7bd1f659070faa6e516c94dad70d370eeecb3b2faead6593b783cce1",
-    "manuals/20-刑事/具体事项/刑事质证.md": "9988a924f45a753690ac5028de45532756e578df2414422979c6e985c4a0cea5",
-    "manuals/20-刑事/具体事项/刑事辩护.md": "d0a057e66dc597b07830da9da5d32874652fefd601b0ffa835ba4e2167eb6c3c",
-    "manuals/20-刑事/具体事项/经济犯罪辩护.md": "c4d56117e64d8dd2e4ddcd4beaf6fd2f51006b7ea0ae350ff515eba7f5dbd60b",
+    "manuals/20-刑事/具体事项/刑事质证.md": "90fd5479968318f0ae2746560d138442c39d6d90421a78c0ff6433e17279c0b2",
+    "manuals/20-刑事/具体事项/刑事辩护.md": "5c80ec0c2ac11b75ff678a0703f3b297f5dc543d91197ff2b90e12911fea1a6b",
+    "manuals/20-刑事/具体事项/经济犯罪辩护.md": "558e9cd80a0cd8e9ee03fd4fc89b1b1f63355e9e1ea0229abc9342d5c10dca38",
     "manuals/30-行政与国家赔偿/具体事项/强制拆除争议.md": "d30bb6a56e77bc981aa8f457069d9e856b79b6971000ab746ccc0947f7f03fb8",
     "manuals/30-行政与国家赔偿/具体事项/征收补偿争议.md": "353850a9d89f285121fdea7ecaeff5fce91275ccde5154715858523b02cfa462",
     "manuals/30-行政与国家赔偿/具体事项/政府信息公开.md": "e8ab1e1a371fab5ffd8d58c45bc1610b31a6a9b71451dcd4e9a83c843d566712",
