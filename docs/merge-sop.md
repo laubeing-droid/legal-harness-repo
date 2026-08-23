@@ -1,5 +1,7 @@
 # 人工说明书并入 SOP
 
+包内执行权威为 `skills/legal-harness/manual-merge-sop.md`。收到书籍时用户只提供 `.md`；工程 Agent 全文读取后直接合并或改写 `manuals/**`，不得增加 JSON、知识单元、候选包或确认台账。
+
 正式办案方法只进入 `manuals/**`，以当前 Git commit 和生产包为运行权威。
 
 1. 原材料先完成来源、版权、隐私、地域和时间边界检查；正文只保留可复用办案方法。

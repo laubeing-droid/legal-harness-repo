@@ -12,6 +12,12 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-08-23 — Markdown 书籍直接并入说明书 SOP
+
+- 新增包内 `skills/legal-harness/manual-merge-sop.md`：用户只提供 `.md`，工程 Agent 全文读取后直接合并或改写 `manuals/**`。
+- 明确禁止为书籍蒸馏增加 JSON、知识单元、候选复核包或确认台账；同题先合并，只有实际办理差异才新增手册。
+- 入口合同、开发 SOP 与 package allowlist 同步指向该包内流程；未增加脚本、Schema、第二状态库或公共 Skill 路由。
+
 ## 2026-08-23 — 人工说明书直接生产切换
 
 ### 正文重写纠偏
