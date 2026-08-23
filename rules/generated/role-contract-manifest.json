@@ -33,7 +33,6 @@
     "rules/contracts/issue.schema.json": "e7a547ab1b43a46dc00b9ef549d1f77a306a07cc36992eeb5f4fa9c31e1748c2",
     "rules/contracts/knowledge-snapshot.schema.json": "8334d4c000b9a9611d42707a1ee19d1678e4026b24e03e5ad6553a097d3e338f",
     "rules/contracts/leaf-policy.schema.json": "e8981389889d4375f7077ee35cf060935c7543e493d39b5ce8256d4d3cc8ba06",
-    "rules/contracts/manual-candidate-slot.schema.json": "8ac36049922779a74cbd6a5b8d38a35b5c34701d91fa0ca4da211bc76a086d13",
     "rules/contracts/manual-index-receipt.schema.json": "9b3badaafd99797045e8251e41ce05b6ad39d68d47291763acf7004d953797ed",
     "rules/contracts/manual-locator.schema.json": "69f5fc0b76d64336ff1de801d7468e934e3070d8282a0822e20354bf55f7f273",
     "rules/contracts/manual-read-result.schema.json": "8a6453a73f0916acd7fe59febf4f35d7dcd934d0f555097087a43909e6df8b66",
@@ -106,5 +105,5 @@
     }
   },
   "schema_version": "1.0",
-  "source_catalog_sha256": "3938726d8e45a334887cf231a4bb987eadf4ca644c8cba8184b6706f66db7888"
+  "source_catalog_sha256": "9456ef8dd70cf2fe5fcb5e4c1b0f834c6346708fc27fb390eaf9b9231029e555"
 }

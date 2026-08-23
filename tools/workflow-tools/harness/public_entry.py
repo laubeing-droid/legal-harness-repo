@@ -125,6 +125,8 @@ def parser() -> argparse.ArgumentParser:
     commands.add_argument("--advance-run")
     commands.add_argument("--preflight", action="store_true")
     commands.add_argument("--production-readiness", action="store_true")
+    commands.add_argument("--search-manuals-json", type=Path)
+    commands.add_argument("--read-manual-section-json", type=Path)
     value.add_argument("--result-json", type=Path)
     return value
 
@@ -179,6 +181,16 @@ def main(argv: list[str] | None = None) -> int:
             result = service().advance(args.advance_run)
         elif args.production_readiness:
             result = service().production_readiness()
+        elif args.search_manuals_json:
+            request = json.loads(args.search_manuals_json.read_text(encoding="utf-8"))
+            result = service().manuals.search(
+                request["query"], budget=request["budget"],
+                business_area=request.get("business_area"),
+            )
+        elif args.read_manual_section_json:
+            result = service().manuals.read_section(
+                json.loads(args.read_manual_section_json.read_text(encoding="utf-8")),
+            )
         else:
             result = host_unavailable_result()
         print(json.dumps(result, ensure_ascii=False, sort_keys=True))

@@ -18,9 +18,9 @@ Command / 主会话
 ## 人工说明书
 
 - 唯一路由：`rules/manual-routing.yaml`。
-- 正式内容：`manuals/**`，只接受用户确认的自然语言 Markdown。
+- 正式内容：当前 Git commit 与生产包中的 `manuals/**` 自然语言 Markdown。
 - 共用工具：`search_manuals`、`read_manual_section`；搜索结果必须按路径、文档哈希、标题、字节范围、节哈希回读原文。
-- 当前正式说明书尚未由用户撰写，运行机械返回 `CLOSED_BLOCK/pending_user_authorship`。
+- 说明书经内容门、测试、提交、打包和更新后直接生效；不设 draft、确认账本或二次启用。
 - 旧 `skills/practice`、taxonomy、experience、persona、routing、registry 和自动 evolution 已退出运行面。
 
 ## Provider

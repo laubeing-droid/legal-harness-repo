@@ -50,7 +50,7 @@ Agent result 不得携带 `PASS / HostEvidence / FIXED / active`。Core 只在 b
 
 ## 人工说明书
 
-`rules/manual-routing.yaml` 是唯一说明书路由。五个 Agent 共用 `search_manuals` 与 `read_manual_section`，每次搜索必须带预算，并以路径、文档哈希、标题、字节范围和节哈希回读原文。未经用户确认的候选只能留在外置 remediation workspace；正式 `manuals/**` 缺失或任一哈希未确认时，节点派发返回 `CLOSED_BLOCK/pending_user_authorship`，不得回退旧 taxonomy、practice、persona、experience、routing 或 registry。
+`rules/manual-routing.yaml` 是唯一说明书路由。五个 Agent 共用 `search_manuals` 与 `read_manual_section`，每次搜索必须带预算，并以路径、文档哈希、标题、字节范围和节哈希回读原文。当前 Git commit/package 中的 `manuals/**` 直接构成运行权威；缺失时返回 `CLOSED_BLOCK/manuals_missing`，路径、内容、索引或 locator 漂移时关闭拒绝，不得回退旧 taxonomy、practice、persona、experience、routing 或 registry。
 
 ## 观察与改进建议
 

@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import importlib.util
 import json
 import shutil
@@ -23,10 +22,6 @@ from automation_retirement_guard import (  # noqa: E402
 )
 from harness.manuals import ManualService, load_manual_routing  # noqa: E402
 from harness.matter_store import MatterConflictError, MatterStore  # noqa: E402
-
-
-def digest(raw: bytes) -> str:
-    return hashlib.sha256(raw).hexdigest()
 
 
 def create_workbuddy_db(path: Path, *, active: bool) -> None:
@@ -62,23 +57,16 @@ class ManualServiceTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.temporary.cleanup()
 
-    def test_repository_formal_manuals_are_honestly_blocked(self) -> None:
-        result = ManualService(self.state, repository_root=ROOT).readiness()
+    def test_missing_manuals_fail_closed(self) -> None:
+        result = ManualService(self.state, repository_root=self.root).readiness()
         self.assertEqual(result["status"], "CLOSED_BLOCK")
-        self.assertEqual(result["reason"], "pending_user_authorship")
+        self.assertEqual(result["reason"], "manuals_missing")
 
-    def test_confirmed_manual_indexes_searches_and_reads_exact_bytes(self) -> None:
+    def test_repository_manual_indexes_without_ledger_and_refreshes_after_edit(self) -> None:
         path = self.root / "manuals/10-民事与商事/具体事项/建设工程.md"
         path.parent.mkdir(parents=True)
         raw = "# 建设工程\n\n## 价款核对\n\n核对结算依据与材料定位。\n\n## 停止条件\n\n材料缺失时停止。\n".encode("utf-8")
         path.write_bytes(raw)
-        ledger = self.state / "manuals/confirmation-ledger.jsonl"
-        ledger.parent.mkdir(parents=True)
-        ledger.write_text(json.dumps({
-            "path": "manuals/10-民事与商事/具体事项/建设工程.md", "sha256": digest(raw),
-            "decision": "USER_CONFIRMED_AUTHORSHIP", "user_message_hash": "a" * 64,
-            "confirmed_at": "2026-08-22T00:00:00+00:00",
-        }, ensure_ascii=False) + "\n", encoding="utf-8")
         service = ManualService(self.state, repository_root=self.root)
         ready = service.readiness()
         self.assertEqual(ready["status"], "PASS")
@@ -87,27 +75,78 @@ class ManualServiceTests(unittest.TestCase):
         self.assertEqual(len(result["candidates"]), 1)
         read = service.read_section(result["candidates"][0])
         self.assertIn("核对结算依据", read["text"])
-        changed = bytearray(raw)
-        changed[-2] = ord("X")
+        changed = raw.replace("价款核对".encode(), "结算复核".encode()).replace(
+            "核对结算依据".encode(), "复核结算依据".encode(),
+        )
         path.write_bytes(changed)
         with self.assertRaisesRegex(ValueError, "manual_document_hash_drift"):
             service.read_section(result["candidates"][0])
+        refreshed = service.search("结算复核", budget=2, business_area="civil_commercial")
+        self.assertIn("复核结算依据", service.read_section(refreshed["candidates"][0])["text"])
+        forged = dict(refreshed["candidates"][0], title="伪造标题")
+        with self.assertRaisesRegex(ValueError, "manual_locator_title_drift"):
+            service.read_section(forged)
 
-    def test_unconfirmed_machine_metadata_and_path_escape_fail_closed(self) -> None:
+    def test_machine_metadata_non_utf8_and_path_escape_fail_closed(self) -> None:
         path = self.root / "manuals/20-刑事/总则.md"
         path.parent.mkdir(parents=True)
-        path.write_text("# 刑事总则\n", encoding="utf-8")
+        path.write_text("# 刑事总则\n\nmethod_id: hidden\n", encoding="utf-8")
         service = ManualService(self.state, repository_root=self.root)
-        self.assertEqual(service.readiness()["reason"], "manual_not_user_confirmed")
+        with self.assertRaisesRegex(ValueError, "manual_machine_metadata_forbidden"):
+            service.readiness()
+        path.write_text("# 刑事总则\n\n本skill按step-4进入review。\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "manual_machine_metadata_forbidden"):
+            service.readiness()
+        path.write_bytes(b"# \xff\n")
+        with self.assertRaisesRegex(ValueError, "manual_not_utf8"):
+            service.readiness()
         with self.assertRaisesRegex(ValueError, "manual_locator_path_invalid|manual_path_escape"):
             service.read_section({
-                "path": "../secret.md", "document_sha256": "a" * 64, "title": "x",
+                "schema_version": "1.0", "path": "../secret.md", "document_sha256": "a" * 64, "title": "x",
                 "section_sha256": "b" * 64, "start_byte": 0, "end_byte": 1,
             })
+
+    def test_empty_placeholder_local_path_and_unrouted_manuals_fail_closed(self) -> None:
+        path = self.root / "manuals/10-民事与商事/具体事项/空稿.md"
+        path.parent.mkdir(parents=True)
+        for body, reason in (
+            ("# 空稿\n", "manual_substantive_body_missing"),
+            ("# 占位\n\nTODO：以后补。\n", "manual_placeholder_forbidden"),
+            ("# 占位\n\n替换{KEY}。\n", "manual_placeholder_forbidden"),
+            ("# 路径\n\n读取 " + "D" + ":\\\\private\\\\case.txt。\n", "manual_local_path_forbidden"),
+        ):
+            path.write_text(body, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, reason):
+                ManualService(self.state, repository_root=self.root).readiness()
+        path.unlink()
+        unrouted = self.root / "manuals/70-未路由/说明.md"
+        unrouted.parent.mkdir(parents=True)
+        unrouted.write_text("# 未路由\n\n这里有实质正文但目录不在业务路由。\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "manual_route_not_closed"):
+            ManualService(self.state, repository_root=self.root).readiness()
+
+    def test_each_business_route_searches_its_own_manual(self) -> None:
+        cases = {
+            "civil_commercial": ("10-民事与商事", "合同审查"),
+            "criminal": ("20-刑事", "刑事会见"),
+            "administrative_state_compensation": ("30-行政与国家赔偿", "行政案卷"),
+            "commercial_arbitration_judicial_review": ("40-商事仲裁与司法审查", "仲裁审查"),
+            "enforcement": ("50-执行", "执行线索"),
+        }
+        for area, (directory, title) in cases.items():
+            path = self.root / f"manuals/{directory}/具体事项/{title}.md"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"# {title}\n\n## 办理重点\n\n围绕{title}核对事实、材料和停止条件。\n", encoding="utf-8")
+        service = ManualService(self.state, repository_root=self.root)
+        for area, (_directory, title) in cases.items():
+            result = service.search(title, budget=2, business_area=area)
+            self.assertEqual(result["status"], "PASS")
+            self.assertTrue(result["candidates"])
 
     def test_routing_has_exact_five_business_layers_and_no_runtime_dimension(self) -> None:
         routing = load_manual_routing(ROOT)
         self.assertEqual(len(routing["layers"]["L3"]), 5)
+        self.assertNotIn("confirmation", routing)
         self.assertNotIn("agent", json.dumps(routing, ensure_ascii=False).lower())
         for path in ROOT.glob("rules/role-contracts/*.json"):
             role = json.loads(path.read_text(encoding="utf-8"))

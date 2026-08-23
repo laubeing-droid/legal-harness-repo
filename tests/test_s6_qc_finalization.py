@@ -904,14 +904,6 @@ class S6QCTests(unittest.TestCase):
         manual_path.parent.mkdir(parents=True)
         manual_bytes = "# 测试说明书\n\n## 终局核对\n\n用户确认的测试办案方法。\n".encode("utf-8")
         manual_path.write_bytes(manual_bytes)
-        confirmation_ledger = store.state_root / "manuals/confirmation-ledger.jsonl"
-        confirmation_ledger.parent.mkdir(parents=True, exist_ok=True)
-        confirmation_ledger.write_text(json.dumps({
-            "path": "manuals/10-民事与商事/具体事项/测试说明书.md",
-            "sha256": hashlib.sha256(manual_bytes).hexdigest(),
-            "decision": "USER_CONFIRMED_AUTHORSHIP", "user_message_hash": "a" * 64,
-            "confirmed_at": datetime.now(UTC).isoformat(),
-        }, ensure_ascii=False) + "\n", encoding="utf-8")
         application.manuals = ManualService(store.state_root, repository_root=manual_repository)
         protected_host_env = {
             "LH_LEGAL_STATE_ROOT": str(store.state_root),

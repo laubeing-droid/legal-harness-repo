@@ -97,6 +97,22 @@ class S7ReleaseTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.temp.cleanup()
 
+    def test_target_workbuddy_marketplace_contract(self) -> None:
+        plugin = json.loads((ROOT / ".codebuddy-plugin/plugin.json").read_bytes())
+        marketplace = json.loads((ROOT / ".codebuddy-plugin/marketplace.json").read_bytes())
+        self.assertEqual(
+            marketplace["plugins"],
+            [{
+                "name": plugin["name"],
+                "description": plugin["description"],
+                "source": "./",
+                "version": plugin["version"],
+            }],
+        )
+        self.assertNotIn("schemaVersion", plugin)
+        self.assertNotIn("schemaVersion", marketplace)
+        self.assertNotIn("protocol_status", marketplace)
+
     def build_release(self, name: str, epoch: int = 2, previous: str = "0" * 64):
         return build(self.repo, self.commit, self.root / name, self.private_path, self.release_key_id, epoch, previous)
 
@@ -241,6 +257,11 @@ class S7ReleaseTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(ReleaseError, "generated package member"):
             _selected({"sha256sums.json": ("100644", "blob")}, generated_alias_policy)
+
+        write(self.repo / "manuals/unlisted.md", "# Unlisted\n\nbody\n")
+        self.commit_changes("unlisted manual")
+        with self.assertRaisesRegex(ReleaseError, "tracked manuals and package allowlist differ"):
+            self.build_release("unlisted-manual")
 
     def test_nul_tree_parser_preserves_newline_and_selected_mode_is_rejected(self) -> None:
         record = b"100644 blob " + b"0" * 40 + b"\trules/line\nbreak.txt\0"

@@ -1,6 +1,13 @@
 {
-  "schemaVersion": "candidate-1",
   "name": "legal-harness-local",
-  "plugins": [{"name": "legal-harness", "manifest": ".codebuddy-plugin/plugin.json"}],
-  "protocol_status": "CLOSED_BLOCK/exact_target_build_validation_required"
+  "description": "Legal Harness local production marketplace",
+  "metadata": {"version": "2026.8.22"},
+  "plugins": [
+    {
+      "name": "legal-harness",
+      "description": "Legal Harness legal matter workflow",
+      "source": "./",
+      "version": "2026.8.22"
+    }
+  ]
 }

@@ -42,7 +42,7 @@ EXPECTED_SCHEMAS = {
     "terminal-result.schema.json", "benchmark-execution.schema.json", "benchmark-gold.schema.json",
     "manual-index-receipt.schema.json", "manual-locator.schema.json",
     "manual-search-request.schema.json", "manual-search-result.schema.json",
-    "manual-read-result.schema.json", "manual-candidate-slot.schema.json",
+    "manual-read-result.schema.json",
     "observation-event.schema.json", "improvement-proposal.schema.json",
     "improvement-decision.schema.json",
     "qc-receipt.schema.json", "visual-check-receipt.schema.json",

@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "candidate-1",
   "name": "legal-harness",
   "version": "2026.8.22",
+  "description": "Legal Harness legal matter workflow",
   "commands": ["commands/legal-harness.md"],
   "agents": [
     "agents/case-conductor.md",

@@ -345,7 +345,7 @@ WB-0～WB-10 全部进入 `rules/production-gates.yaml`，每项产生 PRE 和 L
 | 状态 | SQLite MatterStore + CAS | 多份 JSON 分别当权威 |
 | 缺陷 | `DefectRegistry` | 九 Gate、Agent 自由字符串、QC 多枚举 |
 | 法源 | `KnowledgeProviderSnapshot` | practice reference、WebSearch、LLMWIKI 兜底 |
-| 律师实务方法 | `manuals/**` 纯自然语言 Markdown；详细合同见 `docs/upgrades/20260819-practice-manuals-machine-assisted-remediation-plan.md` | experience、persona、PERSONAL_SKILL、旧 Skill/playbook/gate/CASE 运行壳 |
+| 律师实务方法 | `manuals/**` 纯自然语言 Markdown；生产覆盖见 `docs/upgrades/20260823-manuals-direct-production-coverage.json` | experience、persona、PERSONAL_SKILL、旧 Skill/playbook/gate/CASE 运行壳 |
 | 交付 | `FinalizationService` | Agent 自称套版、任意 artifact fallback |
 | 发布 | sealed manifest + deterministic package | 整仓复制、破损 open-source builder |
 
@@ -711,7 +711,7 @@ FinalizationService：
 ## 15. 律师实务说明书与机器运行分离
 
 本节只固定上位边界。逐文件整治、目录、路由、检索、人工复核工作面、运行观测和每步完成条件，
-以 `docs/upgrades/20260819-practice-manuals-machine-assisted-remediation-plan.md` 为唯一专项施工方案。
+说明书生产结果以 `docs/upgrades/20260823-manuals-direct-production-coverage.json` 为覆盖证据。
 
 ### 15.1 四层累计读取结构
 
@@ -910,7 +910,7 @@ Publisher 使用不同 restricted token/AppContainer、ACL、key、IPC 和读写
 
 ### S5 四层说明书、Agentic Search 与运行观测收敛
 
-完整执行 `docs/upgrades/20260819-practice-manuals-machine-assisted-remediation-plan.md` 的 S0–S12：
+说明书生产直接覆盖固定快照的 938 份来源：
 
 - 对 923 个 practice 文件、708 method、31 routing、94/72 taxonomy、`experience/**`、persona、
   PERSONAL_SKILL、旧 Skill/playbook/gate/CASE 和其他业务资产作文件级终局处置；0 未处理。

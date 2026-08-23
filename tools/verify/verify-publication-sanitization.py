@@ -72,7 +72,7 @@ PRIVATE_IPV4 = re.compile(
 EMAIL = re.compile(r"(?i)\b[A-Z0-9._%+-]+@([A-Z0-9.-]+\.[A-Z]{2,})\b")
 PHONE = re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)")
 CN_ID = re.compile(r"(?<!\d)\d{17}[\dXx](?!\d)")
-HEX_DIGEST = re.compile(r"(?i)(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
+HEX_DIGEST = re.compile(r"(?i)(?<![0-9a-f])(?:[0-9a-f]{64}|[0-9a-f]{40})(?![0-9a-f])")
 CASE_CAPTION = re.compile(
     r"(?<![\u4e00-\u9fff])([\u4e00-\u9fff]{2,4})(?<![投申起撤上抗])诉(?![讼求状权])"
     r"([\u4e00-\u9fff]{2,20})(?:案|纠纷|$)"

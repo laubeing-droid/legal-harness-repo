@@ -9,7 +9,18 @@
 - WorkBuddy 暴露面：1 Command / 5 Agents / 0 Skills；内部模块不作为公共路由。
 - 运行模式：`FULL_CASE`、`TARGETED_ISSUE`、`FAST_DELIVERY`、`RECOVER_RUN`。
 - 当前权威：合同目录、五份 RoleContract、MatterStore/CAS、静态生产门禁注册表、外置签封激活 ledger、当前 readiness 和 exact package allowlist。
+- 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
+
+## 2026-08-23 — 人工说明书直接生产切换
+
+- 固定输入为 commit `723137d74b7fbd4d3dbc5555c71784e651e31eae`、tree `626298739aba3fe853c801fd7f57baeb9a2106dc`。逐 blob 对账 938 份来源：896 项重写全部进入 66 篇自然语言说明书，42 项机器/路由旧资产排除，0 未对账；完整 source→manual/merged/excluded 记录写入 `docs/upgrades/20260823-manuals-direct-production-coverage.json`。
+- 删除 routing、runtime、合同、测试和 verifier 对 confirmation ledger、candidate slot 与 `pending_user_authorship` 的依赖；当前正文通过路径、UTF-8、标题、实质内容、机器字段、本机路径、隐私、placeholder 和 hash 漂移检查后直接进入 `ManualService` 索引。
+- 唯一机械入口增加 `--search-manuals-json` 与 `--read-manual-section-json`；搜索 locator 绑定 schema、文档 hash、标题、字节范围和章节 hash，回读逐项复验。
+- 66 篇说明书全部作为 exact file 加入 `rules/package-allowlist.json`；release builder 新增 tracked manuals 与 allowlist 全等门，拒绝漏包或未列入正文。
+- 删除仓库内旧 remediation 方案、回执、候选合同和 workspace builder；正文扫描结果为旧草稿/机器标签 0、固定期限与固定效力表述 0。focused S2/S5/S6 共 37 tests、S7 共 27 tests 全部通过；`rules/current-readiness.json` 和 `requirements.lock` 未修改。
+- 环境自检、Targeted 和显式 Full 均退出 0；Full 包含 19 个 verifier 与 176 项单测，publication sanitizer 检查 313 个 tracked/untracked 文件，`blocking failures: 0`。
+- WorkBuddy 5.3.14 自带 CLI 实测发现旧候选 marketplace 清单缺少 `source`；生产清单已改为当前目录源并补齐版本和描述，删除候选 schema/status 标记，插件与 marketplace 清单均由真实 `plugin validate` 通过。
 
 ## 2026-08-23 — R7 依赖锁环境门禁与用户文档
 

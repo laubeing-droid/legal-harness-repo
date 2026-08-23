@@ -1,4 +1,4 @@
-"""Human-authored practice manual indexing, search and exact-section reads."""
+"""Production practice manual indexing, search and exact-section reads."""
 
 from __future__ import annotations
 
@@ -12,14 +12,26 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[3]
 ROUTING_FIELDS = frozenset({
     "schema_version", "authority", "formal_root", "layers", "business_routes",
-    "special_placements", "confirmation", "search",
+    "special_placements", "search",
 })
 FORBIDDEN_ROUTING_KEYS = frozenset({
     "agent", "agent_id", "client", "matter", "node", "consumer", "legal_conclusion",
 })
-FORBIDDEN_MANUAL_MARKERS = (
-    "---\n", "method_id:", "provider_id:", "node_id:", "agent_id:",
-    "status: active", "sha256:", "frontmatter",
+FORBIDDEN_MACHINE_PATTERN = re.compile(
+    r"(?im)(?:^---\s*$|\b(?:method|candidate|agent|node|provider|tool|gate)_?id\s*:|"
+    r"\b(?:status|sha256|frontmatter)\s*:|"
+    r"(?:agent|node|provider|tool|gate|skill|workflow|playbook|methodids?|trackbevidence|"
+    r"crosscaseevidence|gap-log|roottemplates|legalhold|signoff|capability|tavily|mcp|"
+    r"(?:send|receive)模式|step-\d+|标记为review|active规则))"
+)
+PLACEHOLDER_PATTERN = re.compile(
+    r"(?i)\b(?:TODO|FIXME)\b|\{\{.*?\}\}|\{[A-Z][A-Z0-9_-]*\}|"
+    r"\[(?:SME|VERIFY|待补)[^]]*\]|待用户|占位符"
+)
+LOCAL_PATH_PATTERN = re.compile(r"(?i)(?:[A-Z]:\\|/Users/|/home/|\\\\[^\\\s]+\\)")
+PRIVACY_PATTERN = re.compile(
+    r"(?:[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<!\d)1[3-9]\d{9}(?!\d)|"
+    r"(?<!\d)\d{17}[\dXx](?!\d)|\b(?:10|127|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){1,2}\b)"
 )
 
 
@@ -63,37 +75,19 @@ def load_manual_routing(root: Path = ROOT) -> dict[str, Any]:
     return routing
 
 
-def _confirmed_hashes(state_root: Path, routing: dict[str, Any]) -> dict[str, str]:
-    ledger = state_root / _safe_relative(routing["confirmation"]["ledger"])
-    if not ledger.is_file():
-        return {}
-    confirmed: dict[str, str] = {}
-    for line_number, line in enumerate(ledger.read_text(encoding="utf-8").splitlines(), 1):
-        if not line.strip():
-            continue
-        try:
-            row = json.loads(line)
-        except json.JSONDecodeError as error:
-            raise ValueError(f"manual_confirmation_invalid:{line_number}") from error
-        if set(row) != {"path", "sha256", "decision", "user_message_hash", "confirmed_at"}:
-            raise ValueError(f"manual_confirmation_fields_not_closed:{line_number}")
-        if row["decision"] != routing["confirmation"]["required_decision"]:
-            continue
-        _safe_relative(row["path"])
-        if not re.fullmatch(r"[0-9a-f]{64}", row["sha256"]):
-            raise ValueError(f"manual_confirmation_hash_invalid:{line_number}")
-        confirmed[row["path"]] = row["sha256"]
-    return confirmed
-
-
 def _sections(path: str, raw: bytes) -> list[dict[str, Any]]:
     try:
         text = raw.decode("utf-8")
     except UnicodeDecodeError as error:
         raise ValueError(f"manual_not_utf8:{path}") from error
-    lowered = text.lower()
-    if any(marker.lower() in lowered for marker in FORBIDDEN_MANUAL_MARKERS):
+    if FORBIDDEN_MACHINE_PATTERN.search(text):
         raise ValueError(f"manual_machine_metadata_forbidden:{path}")
+    if PLACEHOLDER_PATTERN.search(text):
+        raise ValueError(f"manual_placeholder_forbidden:{path}")
+    if LOCAL_PATH_PATTERN.search(text):
+        raise ValueError(f"manual_local_path_forbidden:{path}")
+    if PRIVACY_PATTERN.search(text):
+        raise ValueError(f"manual_privacy_forbidden:{path}")
     headings: list[tuple[int, str, int]] = []
     lines = text.splitlines(keepends=True)
     offset = 0
@@ -104,6 +98,9 @@ def _sections(path: str, raw: bytes) -> list[dict[str, Any]]:
         offset += len(line.encode("utf-8"))
     if not headings:
         raise ValueError(f"manual_heading_missing:{path}")
+    body = re.sub(r"(?m)^#{1,6}\s+.*$", "", text).strip()
+    if len(body) < 12:
+        raise ValueError(f"manual_substantive_body_missing:{path}")
     sections: list[dict[str, Any]] = []
     for index, (level, title, start) in enumerate(headings):
         end = len(raw)
@@ -133,20 +130,24 @@ class ManualService:
         return self.state_root / "manuals/index.json"
 
     def build_index(self) -> dict[str, Any]:
-        confirmed = _confirmed_hashes(self.state_root, self.routing)
         paths = sorted(self.formal_root.rglob("*.md")) if self.formal_root.is_dir() else []
         if not paths:
-            return self._block("pending_user_authorship")
+            return self._block("manuals_missing")
+        allowed_files = {self.routing["layers"]["L1"]}
+        allowed_prefixes = [
+            self.routing["layers"]["L2"], *self.routing["layers"]["L3"],
+            self.routing["layers"]["conditional_annex"],
+        ]
         documents: list[dict[str, Any]] = []
         for path in paths:
             resolved = path.resolve()
             if self.formal_root not in resolved.parents or path.is_symlink():
                 raise ValueError("manual_path_not_regular")
             relative = resolved.relative_to(self.repository_root).as_posix()
+            if relative not in allowed_files and not any(relative.startswith(prefix + "/") for prefix in allowed_prefixes):
+                raise ValueError(f"manual_route_not_closed:{relative}")
             raw = resolved.read_bytes()
             digest = _hash(raw)
-            if confirmed.get(relative) != digest:
-                return self._block("manual_not_user_confirmed", path=relative)
             documents.append({
                 "path": relative, "sha256": digest, "bytes": len(raw),
                 "sections": _sections(relative, raw),
@@ -188,7 +189,7 @@ class ManualService:
                 overlap = len(query_grams & self._grams(title))
                 if exact or overlap:
                     locator = {
-                        "path": document["path"], "document_sha256": document["sha256"],
+                        "schema_version": "1.0", "path": document["path"], "document_sha256": document["sha256"],
                         "title": section["title"], "section_sha256": section["section_sha256"],
                         "start_byte": section["start_byte"], "end_byte": section["end_byte"],
                     }
@@ -198,9 +199,11 @@ class ManualService:
         return {"status": "PASS", **receipt_base, "search_receipt_sha256": _hash(_canonical(receipt_base))}
 
     def read_section(self, locator: dict[str, Any]) -> dict[str, Any]:
-        required = {"path", "document_sha256", "title", "section_sha256", "start_byte", "end_byte"}
+        required = {"schema_version", "path", "document_sha256", "title", "section_sha256", "start_byte", "end_byte"}
         if not isinstance(locator, dict) or set(locator) != required:
             raise ValueError("manual_locator_fields_not_closed")
+        if locator["schema_version"] != "1.0":
+            raise ValueError("manual_locator_version_invalid")
         relative = _safe_relative(locator["path"])
         path = (self.repository_root / relative).resolve()
         if self.formal_root not in path.parents or not path.is_file() or path.is_symlink():
@@ -215,7 +218,14 @@ class ManualService:
         if _hash(section) != locator["section_sha256"]:
             raise ValueError("manual_section_hash_drift")
         text = section.decode("utf-8")
-        receipt = {"path": locator["path"], "title": locator["title"], "document_sha256": locator["document_sha256"], "section_sha256": locator["section_sha256"]}
+        heading = re.match(r"^#{1,6}\s+(.+?)\s*(?:\r?\n|$)", text)
+        if heading is None or heading.group(1) != locator["title"]:
+            raise ValueError("manual_locator_title_drift")
+        receipt = {
+            "path": locator["path"], "title": locator["title"],
+            "document_sha256": locator["document_sha256"], "section_sha256": locator["section_sha256"],
+            "start_byte": start, "end_byte": end,
+        }
         return {"status": "PASS", "text": text, **receipt, "read_receipt_sha256": _hash(_canonical(receipt))}
 
     @staticmethod

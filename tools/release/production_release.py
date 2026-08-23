@@ -188,6 +188,10 @@ def _selected(entries: dict[str, tuple[str, str]], policy: dict[str, Any]) -> li
     missing = sorted(exact - set(entries))
     if missing:
         raise ReleaseError(f"allowlist exact files missing: {missing}")
+    tree_manuals = {path for path in entries if path.startswith("manuals/") and path.endswith(".md")}
+    selected_manuals = {path for path in exact if path.startswith("manuals/") and path.endswith(".md")}
+    if tree_manuals != selected_manuals:
+        raise ReleaseError(f"tracked manuals and package allowlist differ: {sorted(tree_manuals ^ selected_manuals)}")
     for path in exact:
         mode, object_type = entries[path]
         if mode != "100644" or object_type != "blob":

@@ -2,9 +2,10 @@
 
 ## 当前状态
 
-仓库只提供候选市场清单和已验签的安装服务内核。目标 WorkBuddy build 的正式
-`validate/add/install/list` 命令、SCM service 安装、SID/pipe ACL 和 Desktop 重启发现尚未取得
-真实协议与隔离 VM 证据，因此状态是 `CLOSED_BLOCK`，不得手工修改
+仓库提供已由 WorkBuddy 5.3.14 自带 CLI 验证的市场清单和已验签的安装服务内核。
+正式 `validate/list/marketplace add/install` 参数已经通过本机 CLI 实测；SCM service 安装、
+SID/pipe ACL、host-sealed 安装授权和 Desktop 重启发现仍缺真实生产证据，因此状态是
+`CLOSED_BLOCK`，不得手工修改
 `installed_plugins*.json` 冒充安装。
 
 ## 可执行输入

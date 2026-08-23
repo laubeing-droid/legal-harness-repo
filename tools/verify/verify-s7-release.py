@@ -43,12 +43,19 @@ require(root_plugin.get("commands") == [Path(path).stem for path in plugin.get("
 require(root_plugin.get("agents") == [Path(path).stem for path in plugin.get("agents", [])], "plugin_agent_surface_drift")
 require(root_plugin.get("marketplaceManifest") == ".codebuddy-plugin/marketplace.json", "plugin_marketplace_manifest_drift")
 require(root_plugin.get("marketplaceName") == marketplace.get("name"), "plugin_marketplace_name_drift")
-require(plugin.get("schemaVersion") == marketplace.get("schemaVersion") == "candidate-1", "candidate_manifest_generation_drift")
 require(
-    marketplace.get("plugins") == [{"name": root_plugin.get("name"), "manifest": ".codebuddy-plugin/plugin.json"}],
-    "candidate_marketplace_binding_drift",
+    marketplace.get("plugins") == [{
+        "name": root_plugin.get("name"),
+        "description": plugin.get("description"),
+        "source": "./",
+        "version": plugin.get("version"),
+    }],
+    "workbuddy_marketplace_binding_drift",
 )
-require(marketplace.get("protocol_status", "").startswith("CLOSED_BLOCK/"), "unvalidated_marketplace_claimed_live")
+require(marketplace.get("description") == "Legal Harness local production marketplace", "marketplace_description_drift")
+require(marketplace.get("metadata") == {"version": plugin.get("version")}, "marketplace_version_drift")
+require("schemaVersion" not in plugin and "schemaVersion" not in marketplace, "candidate_schema_marker_present")
+require("protocol_status" not in marketplace, "candidate_protocol_marker_present")
 
 policy = json.loads((ROOT / "rules/package-allowlist.json").read_bytes())
 require("tests/" in policy["forbidden_prefixes"] and "docs/" in policy["forbidden_prefixes"] and ".git/" in policy["forbidden_prefixes"], "package_forbidden_surface_incomplete")

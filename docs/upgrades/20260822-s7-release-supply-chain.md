@@ -14,8 +14,8 @@
 
 ## 真实外部闭锁
 
-- `.codebuddy-plugin` 仅为候选清单；schema 标注 `CLOSED_BLOCK/exact_target_build_validation_required`。
-- 未伪造 target WorkBuddy 的 validate/add/install/list 参数或 JSON receipt。
+- `.codebuddy-plugin` 已按 WorkBuddy 5.3.14 自带 CLI 的实际协议补齐目录 source、版本和描述；plugin 与 marketplace 清单均通过真实 `plugin validate`。
+- 已冻结 target WorkBuddy 的 validate/list/marketplace add/install 参数；尚无 host-sealed 正式安装授权、安装回执或 Desktop 重启发现证据。
 - 未创建 Windows SCM service；`rules/windows-broker-service.json` 只冻结目标安全合同，需 disposable VM 实测 SID、privilege、pipe SDDL、restricted leaf、health、升级和卸载。
 - 仓库未保存 release 私钥、broker host key 或正式授权。
 - 当前不能生成可激活 production envelope；构建代码通过不等于 WB/G 生产门通过。

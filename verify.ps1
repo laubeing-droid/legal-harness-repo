@@ -26,7 +26,7 @@ $RequiredPaths=@(
  'tools\workflow-tools\harness\public_entry.py','tools\workflow-tools\harness\application_service.py',
  'tools\workflow-tools\harness\matter_store.py','tools\workflow-tools\harness\manuals.py',
  'tools\workflow-tools\automation_retirement_guard.py','tools\observer\build_human_proposals.py',
- 'docs\upgrades\20260822-s5-manual-remediation-receipt.json','.githooks\pre-commit','.githooks\pre-push','.github\workflows\verify.yml'
+ 'docs\upgrades\20260823-manuals-direct-production-coverage.json','.githooks\pre-commit','.githooks\pre-push','.github\workflows\verify.yml'
 )
 foreach($relative in $RequiredPaths){if(-not(Test-Path -LiteralPath (Join-Path $RepoRoot $relative) -PathType Leaf)){Write-Host "[FAIL] required path: $relative"; $Fail++}}
 

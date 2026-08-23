@@ -21,10 +21,10 @@
 ## 人工说明书
 
 - `rules/manual-routing.yaml` 是唯一说明书路由，只表达四层业务结构、五个 L3 业务层、L4 具体事项和条件附册；不得含客户、matter、node、agent、consumer 或法律结论维度。
-- 正式内容只允许用户确认的 `manuals/**` 自然语言 Markdown。不得由机器生成正式正文，不得带 frontmatter、机器 ID、hash、status、Agent/Node/Provider/Tool/Gate 字段，不得保存法律正文或现行法结论。
+- 正式内容是当前 Git commit 与生产包中的 `manuals/**` 自然语言 Markdown；经内容门、测试、提交、打包和更新后直接生效。正文不得带 frontmatter、机器 ID、hash、status、Agent/Node/Provider/Tool/Gate 字段，不得保存法律正文或未经当前查询核验的效力结论。
 - 五个 Agent 共享 `search_manuals` 与 `read_manual_section`。搜索必须有明确预算；结果必须用路径、文档 hash、标题、字节范围和节 hash 回读原文，摘要不能替代正文。
-- 正式说明书缺失、未确认或 hash 漂移时，运行返回 `CLOSED_BLOCK/pending_user_authorship` 或对应 open gap；不得回退旧资产。
-- 候选只允许进入外置 remediation workspace，状态固定 `pending_user_authorship`。用户确认与启用是两个独立决定。
+- 正式说明书缺失时返回 `CLOSED_BLOCK/manuals_missing`；路径、内容、索引或 locator hash 漂移时关闭拒绝，不得回退旧资产。
+- 说明书不设 draft、候选确认账本或独立启用开关；修改正文后必须重新验证、提交、打包和更新。
 - 新增、修改或并入说明书前，先读 `docs/merge-sop.md` 与 `docs/reference-protocol.md`。
 
 ## Provider 与法律知识

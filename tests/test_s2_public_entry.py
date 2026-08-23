@@ -121,12 +121,6 @@ class S2PublicEntryTests(unittest.TestCase):
     def test_ready_host_obeys_manual_and_finalization_readiness(self) -> None:
         state_root = Path(self.temporary.name) / "ready-state"
         service = ApplicationService(state_root, host_adapter=ReadyAdapter())
-        manual_proposal = service.start(request(task_id="manual-block", matter_id="manual-block"))
-        manual_block = self.decide_initial(service, manual_proposal)
-        self.assertEqual(manual_block["status"], "CLOSED_BLOCK")
-        self.assertEqual(manual_block["reason"], "pending_user_authorship")
-
-        service.manuals.readiness = lambda: {"status": "PASS"}  # type: ignore[method-assign]
         accepted = self.decide_initial(
             service, service.start(request(task_id="accepted", matter_id="accepted")),
         )
@@ -175,6 +169,29 @@ class S2PublicEntryTests(unittest.TestCase):
         ):
             self.assertEqual(blocked["status"], "CLOSED_BLOCK")
             self.assertEqual(blocked["reason"], "qualified_host_release_identity_missing")
+
+    def test_public_entry_searches_and_reads_production_manuals(self) -> None:
+        request_path = Path(self.temporary.name) / "search.json"
+        request_path.write_text(json.dumps({
+            "schema_version": "1.0", "request_id": "search-1", "node_ticket_ref": "ticket-1",
+            "query": "证据", "business_area": None, "budget": 2,
+        }), encoding="utf-8")
+        output = io.StringIO()
+        with patch.object(public_entry, "service", return_value=self.service), redirect_stdout(output):
+            self.assertEqual(public_entry.main(["--search-manuals-json", str(request_path)]), 0)
+        search = json.loads(output.getvalue())
+        self.assertEqual(search["status"], "PASS")
+        self.assertTrue(search["candidates"])
+
+        locator_path = Path(self.temporary.name) / "locator.json"
+        locator_path.write_text(json.dumps(search["candidates"][0], ensure_ascii=False), encoding="utf-8")
+        output = io.StringIO()
+        with patch.object(public_entry, "service", return_value=self.service), redirect_stdout(output):
+            self.assertEqual(public_entry.main(["--read-manual-section-json", str(locator_path)]), 0)
+        section = json.loads(output.getvalue())
+        self.assertEqual(section["status"], "PASS")
+        self.assertEqual(section["section_sha256"], search["candidates"][0]["section_sha256"])
+        self.assertTrue(section["text"].startswith("#"))
 
     def test_production_readiness_consumes_real_external_activation_and_host_identity(self) -> None:
         state_root = Path(self.temporary.name) / "activation-state"

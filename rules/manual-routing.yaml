@@ -26,10 +26,6 @@
     "common_method": "manuals/00-业务总则/共通办案方法",
     "conditional_only": "manuals/90-条件附册"
   },
-  "confirmation": {
-    "ledger": "manuals/confirmation-ledger.jsonl",
-    "required_decision": "USER_CONFIRMED_AUTHORSHIP"
-  },
   "search": {
     "algorithm": "deterministic_title_heading_character_bigram_v1",
     "minimum_query_characters": 2,

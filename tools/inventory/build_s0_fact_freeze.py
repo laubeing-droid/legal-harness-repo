@@ -378,7 +378,7 @@ STAGE_EVIDENCE = {
     "S2": ("docs/CHANGELOG.md", "tools/workflow-tools/harness/matter_store.py", "tools/workflow-tools/harness/graph_compiler.py", "tests/test_s2_matter_store.py", "tools/verify/verify-s2-state-core.py"),
     "S3": ("docs/upgrades/20260822-s3-host-boundary.md", "tools/workflow-tools/harness/host_adapter.py", "tests/test_s3_host_adapter.py", "tools/verify/verify-s3-host-boundary.py"),
     "S4": ("docs/upgrades/20260822-s4-provider-boundary.md", "tools/workflow-tools/harness/providers.py", "tests/test_s4_providers.py", "tools/verify/verify-s4-providers.py"),
-    "S5": ("docs/upgrades/20260822-s5-manuals-observer-retirement.md", "rules/manual-routing.yaml", "tools/workflow-tools/harness/manuals.py", "tests/test_s5_manuals_observer.py", "tools/verify/verify-s5-manuals-observer.py"),
+    "S5": ("docs/upgrades/20260823-manuals-direct-production-coverage.json", "rules/manual-routing.yaml", "tools/workflow-tools/harness/manuals.py", "tests/test_s5_manuals_observer.py", "tools/verify/verify-s5-manuals-observer.py"),
     "S6": ("docs/upgrades/20260822-s6-qc-word-finalization.md", "tools/workflow-tools/harness/finalization.py", "tests/test_s6_qc_finalization.py", "tools/verify/verify-s6-qc-finalization.py"),
     "S7": ("docs/upgrades/20260822-s7-release-supply-chain.md", "tools/release/production_release.py", "tests/test_s7_release.py", "tools/verify/verify-s7-release.py"),
     "S8": ("docs/upgrades/20260822-s8-isolated-workbuddy.md", "tools/acceptance/isolation_runner.py", "tests/test_s8_isolation.py", "tools/verify/verify-s8-isolation.py"),

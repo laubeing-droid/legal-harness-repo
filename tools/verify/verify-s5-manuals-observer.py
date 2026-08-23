@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify S5 manual authority, legacy retirement and human-governed Observer."""
+"""Verify S5 production manual authority, legacy retirement and Observer."""
 
 from __future__ import annotations
 
@@ -57,11 +57,8 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="lh-s5-verify-") as temporary:
         service = ManualService(Path(temporary) / "state", repository_root=ROOT)
         readiness = service.readiness()
-        if readiness != {
-            "status": "CLOSED_BLOCK", "reason": "pending_user_authorship",
-            "production_ready": False, "formal_legal_conclusion": False,
-        }:
-            errors.append(f"formal_manual_absence_not_honest:{readiness}")
+        if readiness.get("status") != "PASS" or readiness.get("document_count") != 66:
+            errors.append(f"production_manual_readiness_invalid:{readiness}")
         store = MatterStore(Path(temporary) / "core-state")
         if SCHEMA_VERSION < 3:
             errors.append(f"matter_store_observer_schema_missing:{SCHEMA_VERSION}")
@@ -102,26 +99,39 @@ def main() -> int:
     if imports & {"subprocess", "git", "shutil"}:
         errors.append(f"observer_mutating_import:{sorted(imports)}")
 
-    receipt = json.loads((ROOT / "docs/upgrades/20260822-s5-manual-remediation-receipt.json").read_text(encoding="utf-8"))
-    expected = {"source_count": 938, "practice_source_count": 923, "snapshot_verified_count": 938, "candidate_count": 896, "delete_obsolete_count": 42}
+    coverage = json.loads((ROOT / "docs/upgrades/20260823-manuals-direct-production-coverage.json").read_text(encoding="utf-8"))
+    expected = {"source_count": 938, "rewrite_count": 896, "obsolete_count": 42, "manual_count": 66, "unaccounted_count": 0}
     for field, value in expected.items():
-        if receipt.get(field) != value:
-            errors.append(f"remediation_receipt_{field}_invalid:{receipt.get(field)}")
-    if receipt.get("formal_manual_status") != "CLOSED_BLOCK/pending_user_authorship":
-        errors.append("remediation_receipt_formal_status_invalid")
+        if coverage.get(field) != value:
+            errors.append(f"direct_production_{field}_invalid:{coverage.get(field)}")
+    rows = coverage.get("coverage", [])
+    if len(rows) != 938 or sum(row.get("outcome") == "excluded" for row in rows) != 42:
+        errors.append("direct_production_coverage_not_closed")
+    manuals = {
+        path.relative_to(ROOT).as_posix(): path
+        for path in (ROOT / "manuals").rglob("*.md")
+    }
+    if set(coverage.get("manual_hashes", {})) != set(manuals):
+        errors.append("direct_production_manual_set_drift")
+    allowlist = json.loads((ROOT / "rules/package-allowlist.json").read_text(encoding="utf-8"))
+    allowed_manuals = {path for path in allowlist["exact_files"] if path.startswith("manuals/")}
+    if allowed_manuals != set(manuals):
+        errors.append("package_manual_allowlist_not_exact")
 
     public_text = (ROOT / "tools/workflow-tools/harness/public_entry.py").read_text(encoding="utf-8")
     if "enforce_retirement" not in public_text or "record_activity" not in public_text:
         errors.append("retired_automation_guard_not_core_audited")
     if "resolve_case_cause" in public_text or "taxonomy_listing" in public_text:
         errors.append("legacy_taxonomy_public_surface_present")
+    if "--search-manuals-json" not in public_text or "--read-manual-section-json" not in public_text:
+        errors.append("manual_public_cli_surface_missing")
 
     for error in errors:
         print(f"[FAIL] {error}")
     if errors:
         print(f"Summary: {len(errors)} blocking error(s)")
         return 1
-    print("[OK] S5: 938 legacy assets retired; 5-layer manual route; shared exact reads; Observer is human-governed")
+    print("[OK] S5: 938 sources closed into 66 production manuals; exact search/read and Observer verified")
     return 0
 
 

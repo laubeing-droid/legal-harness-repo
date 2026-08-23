@@ -2,7 +2,7 @@
 
 > 施工开始：2026-08-22
 > 上位方案：`docs/upgrades/20260819-production-one-shot-cutover-plan.md` 第 18 章 S-1~S-10
-> 实务说明书专项：`docs/upgrades/20260819-practice-manuals-machine-assisted-remediation-plan.md` 第 8 章 S-1~S-12
+> 实务说明书生产覆盖：`docs/upgrades/20260823-manuals-direct-production-coverage.json`
 > 当前状态：`NOT_PRODUCTION_READY / IMPLEMENTATION_IN_PROGRESS`
 
 ## 0. 核对结论

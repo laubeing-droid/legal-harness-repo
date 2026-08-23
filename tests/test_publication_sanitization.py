@@ -88,6 +88,13 @@ class PublicationSanitizationTests(unittest.TestCase):
                 [],
             )
 
+    def test_identifier_inside_git_object_id_is_not_personal_data(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            relative = "coverage.json"
+            self.write(root, relative, '{"source_blob":"d32fa8dac24a88592a00f6ba14461173319b954b"}\n')
+            self.assertEqual(publication_sanitization.scan_publication(root, [relative]), [])
+
     def test_unknown_binary_is_never_unconditionally_exempt(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
