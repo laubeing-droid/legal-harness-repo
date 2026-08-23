@@ -6606,7 +6606,7 @@
     {
       "content_units_considered": 2,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "7ed74da2a4ec28e7177a4d23a53a8a078a02160d",
       "source_path": "skills/practice/60-case-causes/civil-commercial/ip/ip-litigation/CASE.md",
@@ -6615,7 +6615,7 @@
     {
       "content_units_considered": 5,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "98df3a884cc6b82edef21cb27d45f92b18e4c4c9",
       "source_path": "skills/practice/60-case-causes/civil-commercial/ip/ip-litigation/adopted-from-external.md",
@@ -6656,7 +6656,7 @@
     {
       "content_units_considered": 2,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "a8127d6b16afb46970dc4b762286fe44a813650e",
       "source_path": "skills/practice/60-case-causes/civil-commercial/labor/labor-dispute/CASE.md",
@@ -6665,7 +6665,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "fa71d87aec11dbdf963fe5c8dd58f79ccad0320b",
       "source_path": "skills/practice/60-case-causes/civil-commercial/labor/labor-dispute/adopted-from-external.md",
@@ -6674,7 +6674,7 @@
     {
       "content_units_considered": 13,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "203f54389ca84fd715a0ef1bf028cd8f5a97c1be",
       "source_path": "skills/practice/60-case-causes/civil-commercial/labor/labor-dispute/references/labor-external-materials-cleanroom.md",
@@ -7138,7 +7138,7 @@
     {
       "content_units_considered": 4,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "06031a3d48300843a9256f6914c715ce5f4bbc90",
       "source_path": "skills/practice/60-case-causes/ip-litigation/_SKILL.md",
@@ -7147,7 +7147,7 @@
     {
       "content_units_considered": 20,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "6b1982eea56d193c7a21bab46dd52ba1bdc42165",
       "source_path": "skills/practice/60-case-causes/ip-litigation/playbooks/ip-litigation-playbook.md",
@@ -7156,7 +7156,7 @@
     {
       "content_units_considered": 59,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "565d907c16ff516b77ccc426bcfce10f5d689510",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/case-07-ip-contract.md",
@@ -7165,7 +7165,7 @@
     {
       "content_units_considered": 51,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "c2ae4f4e08a19c1603e03344d969a4484868ccca",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/infringement-triage/ip-infringement-output-factor-defense-rules.md",
@@ -7174,7 +7174,7 @@
     {
       "content_units_considered": 93,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "469e0fec3b3d0cffda8ab0c1272a4a8482df35bd",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/infringement-triage/ip-infringement-triage-governance-intake.md",
@@ -7183,7 +7183,7 @@
     {
       "content_units_considered": 98,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "55cae0413d7ae7c1d6443b3b90300fd98ff637c8",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/infringement-triage/patent-infringement-triage.md",
@@ -7192,7 +7192,7 @@
     {
       "content_units_considered": 40,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "8884c1a6871b42d4a9a1529010c899ddb275997e",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/infringement-triage/trade-secret-infringement-triage.md",
@@ -7201,7 +7201,7 @@
     {
       "content_units_considered": 63,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "168dddf590e6ccc2f8a4b0e539a0e604692bf7f8",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/infringement-triage/trademark-and-copyright-infringement-triage.md",
@@ -7210,7 +7210,7 @@
     {
       "content_units_considered": 48,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "ce03c506f666cfd54301eee46b24cdde86154cc5",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/ip-case-dimensions.md",
@@ -7219,7 +7219,7 @@
     {
       "content_units_considered": 195,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "12ef238e47d04ee2a79c1501599d2b41f502568e",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/ip-cease-desist.md",
@@ -7228,7 +7228,7 @@
     {
       "content_units_considered": 98,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "c3ad22add76f9a12e2db39062c2f7434859073ad",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/ip-clause-review.md",
@@ -7237,7 +7237,7 @@
     {
       "content_units_considered": 58,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "ddc3bc1d78f0761385d82d5929d8fd5534d60304",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/ip-clearance.md",
@@ -7246,7 +7246,7 @@
     {
       "content_units_considered": 190,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "403766d0cd7a56af39f3fdb13984e862561e3e8e",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/ip-clearance/ip-clearance-governance-and-intake.md",
@@ -7255,7 +7255,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "98b3087250dfee1eed3aee00a1d01b82fa5a27da",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/ip-clearance/private-enterprise-ip-trade-secret-risk-map.md",
@@ -7264,7 +7264,7 @@
     {
       "content_units_considered": 157,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "b66f710bd5d91a038aec906bbc6826585b364b97",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/ip-clearance/trademark-clearance-search-and-confusion-rules.md",
@@ -7273,7 +7273,7 @@
     {
       "content_units_considered": 117,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "a85c15bf7e45ca959a627a410d22908c6cdabac7",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/ip-fto-triage.md",
@@ -7282,7 +7282,7 @@
     {
       "content_units_considered": 147,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "d2b2a8193259729315a61bb8d59d2d8749029e9c",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/ip-takedown.md",
@@ -7291,7 +7291,7 @@
     {
       "content_units_considered": 23,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "2e6a3d612871805aafd851c87e2d2cbce99881c0",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/patent/cn-patent-case-rule-abstraction-queue-book-014.md",
@@ -7300,7 +7300,7 @@
     {
       "content_units_considered": 20,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "d14fa7e21276a8c2eef0e52f1302c7d6d332ace3",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/patent/cn-patent-document-style-checklist-book-014.md",
@@ -7309,7 +7309,7 @@
     {
       "content_units_considered": 23,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "203ddd7562f74ffd201f3813da2608dfba269521",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/patent/cn-patent-evidence-technical-comparison-cleanroom.md",
@@ -7318,7 +7318,7 @@
     {
       "content_units_considered": 27,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "c29c6ce6b187f4bf391324dca8d202370844adbe",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/patent/cn-patent-infringement-elements-cleanroom.md",
@@ -7327,7 +7327,7 @@
     {
       "content_units_considered": 29,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "12380bfa397b7ed924ff40559cdd3dc68b4b1ad9",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/patent/cn-patent-official-law-requery-map-book-014.md",
@@ -7336,7 +7336,7 @@
     {
       "content_units_considered": 23,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "0978d606dcd54e097bc0bc5a36bf38116187e140",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/patent/cn-patent-remedies-and-procedure-cleanroom.md",
@@ -7345,7 +7345,7 @@
     {
       "content_units_considered": 23,
       "manual_path": "manuals/10-民事与商事/具体事项/知识产权诉讼.md",
-      "manual_sha256": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+      "manual_sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
       "outcome": "merged",
       "source_blob": "f58132c55744c24831e292a0da0ab014129e95b7",
       "source_path": "skills/practice/60-case-causes/ip-litigation/references/patent/cn-patent-validity-invalidity-defense-cleanroom.md",
@@ -7354,7 +7354,7 @@
     {
       "content_units_considered": 14,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "79222d60a7f7141343663e45e157ddbf90c8ca11",
       "source_path": "skills/practice/60-case-causes/labor-dispute/_SKILL.md",
@@ -7363,7 +7363,7 @@
     {
       "content_units_considered": 28,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "25e3bd504700196cc11068d27d9019ced5f99e2c",
       "source_path": "skills/practice/60-case-causes/labor-dispute/playbooks/labor-dispute-playbook.md",
@@ -7372,7 +7372,7 @@
     {
       "content_units_considered": 47,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "7a2786e468d3c25c4835721982e9ad1a56e6e283",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/case-08-labor-dispute.md",
@@ -7381,7 +7381,7 @@
     {
       "content_units_considered": 15,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "819096a2efc3e6e36dde2a6a468e8cfad30d0b57",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-dispute-quickref.md",
@@ -7390,7 +7390,7 @@
     {
       "content_units_considered": 33,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "4c53f0bcb3eb818122b17e1057225a271b53e8bb",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-external-materials-cleanroom.md",
@@ -7399,7 +7399,7 @@
     {
       "content_units_considered": 14,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "7235914bfc207a421d6bb2e748ca3975ae6b9eae",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-practice-guide/hr-compensation-worktime-leave-social-insurance-book-022.md",
@@ -7408,7 +7408,7 @@
     {
       "content_units_considered": 16,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "0be8318855a7375c8f7eab708c80cb3a69f97600",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-practice-guide/hr-compliance-lifecycle-map-book-022.md",
@@ -7417,7 +7417,7 @@
     {
       "content_units_considered": 13,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "e5ffe25901db5ba4afcd3b7ba652e0b4885a46a8",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-practice-guide/hr-employee-data-privacy-compliance-book-022.md",
@@ -7426,7 +7426,7 @@
     {
       "content_units_considered": 14,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "f743fce6081758b60a0b7ad84ea1e4eca13f72aa",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-practice-guide/hr-labor-contract-policy-compliance-book-022.md",
@@ -7435,7 +7435,7 @@
     {
       "content_units_considered": 16,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "c14b4ad6edde9f3d5eb37c0e6cdc7d5b9b7931bf",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-practice-guide/hr-recruitment-onboarding-compliance-book-022.md",
@@ -7444,7 +7444,7 @@
     {
       "content_units_considered": 14,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "1216041e6948c014cea5459dbf53c729a9577517",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-practice-guide/hr-termination-discipline-rif-risk-book-022.md",
@@ -7453,7 +7453,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "8eab74d5835cb83ed8d956ac6ab63da99a00c39f",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-practice-guide/labor-arbitration-litigation-interface-book-020.md",
@@ -7462,7 +7462,7 @@
     {
       "content_units_considered": 42,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "1c7815e47bf85b135158dcfccd4a60e72014fd41",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-practice-guide/labor-arbitration-procedure-guide.md",
@@ -7471,7 +7471,7 @@
     {
       "content_units_considered": 43,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "e7a44d79c474761c2ebfd0210556a60b5d416c92",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-practice-guide/labor-contract-compliance-review-rules.md",
@@ -7480,7 +7480,7 @@
     {
       "content_units_considered": 39,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "c5b328f4989e79b29b4992c36e0252bc8a94f4a1",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-practice-guide/labor-employment-lifecycle-compliance-rules.md",
@@ -7489,7 +7489,7 @@
     {
       "content_units_considered": 63,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "2f7c04bfcde2a5811299d254612f0b7dbe8a2c17",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-practice-guide/labor-policy-drafting-and-rif-rules.md",
@@ -7498,7 +7498,7 @@
     {
       "content_units_considered": 124,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "9421d0ba5db42128e20862a2ab7bb118ceac52fc",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-practice-guide/labor-termination-review-workflow.md",
@@ -7507,7 +7507,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "337dc583793ca8ffdedb55ea10654b745bc87560",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-practice-guide/private-enterprise-employment-risk-map.md",
@@ -7516,7 +7516,7 @@
     {
       "content_units_considered": 69,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "cf787706a172710dbce847ae061c7f108e3edc15",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-practice-guide/worker-classification-and-proof-rules.md",
@@ -7525,7 +7525,7 @@
     {
       "content_units_considered": 20,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "47faccadd7416e3d1f43fefc3e833dd3d0a34002",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/hr-compliance-current-law-requery-book-022.md",
@@ -7534,7 +7534,7 @@
     {
       "content_units_considered": 15,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "2b5cc273a27eb0454b9f99e677b31b2b8d615cde",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-adjudication-current-law-requery-map-book-031.md",
@@ -7543,7 +7543,7 @@
     {
       "content_units_considered": 15,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "4b27f2c0d4314ef8421db8f7e436569a579d78ea",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-adjudication-issue-rule-map-book-031.md",
@@ -7552,7 +7552,7 @@
     {
       "content_units_considered": 56,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "9634cb32aa07cb086d4587587da159a0cf8701a9",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-arbitration-anti-patterns.md",
@@ -7561,7 +7561,7 @@
     {
       "content_units_considered": 16,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "7f068167c3ea00e13bef8aa84e825f7d5c7bb5a4",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-arbitration-litigation-adjudication-interface-book-031.md",
@@ -7570,7 +7570,7 @@
     {
       "content_units_considered": 30,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "c5a47ee70a2ea84b947d56720c89a136a5d465ca",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-core-legal-basis-rules.md",
@@ -7579,7 +7579,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "34153ca25c4f9518a7a9394c7541a9e7e11a9885",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-current-law-requery-map-book-020.md",
@@ -7588,7 +7588,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "56201d6f0c1740f2207842a81e59ebb92135903f",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-dispute-claim-issue-map-book-020.md",
@@ -7597,7 +7597,7 @@
     {
       "content_units_considered": 41,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "f3b1a9064c61430c03cc3c908012fd6332fe648e",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-dispute-evidence-and-risk-focus.md",
@@ -7606,7 +7606,7 @@
     {
       "content_units_considered": 34,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "354819d8b473f855ac6d060fe0ef251edde8c73b",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-element-complaint-template-notes.md",
@@ -7615,7 +7615,7 @@
     {
       "content_units_considered": 15,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "2a011da92485a3dd2cb3c3d284b52b698888ca6a",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-employee-claim-defense-map-book-031.md",
@@ -7624,7 +7624,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "233af2f0f1b495cab36dc7f17d9cb6a79d5b4c2a",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-employee-claim-search-checklist-book-020.md",
@@ -7633,7 +7633,7 @@
     {
       "content_units_considered": 15,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "aa753a9285f3ac9a0943fd47030aecb6a3e3228d",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-employer-defense-adjudication-map-book-031.md",
@@ -7642,7 +7642,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "3a3e6a552b9093f3a75cad3d4378779957b4fb37",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-employer-defense-search-checklist-book-020.md",
@@ -7651,7 +7651,7 @@
     {
       "content_units_considered": 15,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "d190d6c0f0a21eac61f86ab25ee1e56cd172458c",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-evidence-burden-adjudication-map-book-031.md",
@@ -7660,7 +7660,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "57e008df334ce6cb1af750862870215d81f7a20e",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-evidence-burden-map-book-020.md",
@@ -7669,7 +7669,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "92438ca7f323343fa7f6a0753a29fe79759a4a63",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-hr-legal-search-map-book-020.md",
@@ -7678,7 +7678,7 @@
     {
       "content_units_considered": 17,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "70d1539e4c5c4b7fe1e6e715483af1de16343c05",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-judgment-rule-copy-ban-gate-book-031.md",
@@ -7687,7 +7687,7 @@
     {
       "content_units_considered": 14,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "58b383513692a14b3962d3dde40356593bbbdbe7",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/labor-remedy-compensation-risk-map-book-031.md",
@@ -7696,7 +7696,7 @@
     {
       "content_units_considered": 94,
       "manual_path": "manuals/10-民事与商事/具体事项/劳动争议.md",
-      "manual_sha256": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+      "manual_sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
       "outcome": "merged",
       "source_blob": "ce8df80db6076a0747b4e56e421d3ba48a051c5c",
       "source_path": "skills/practice/60-case-causes/labor-dispute/references/labor-reference/objective-change-dismissal-practice-note.md",
@@ -8409,7 +8409,7 @@
     "manuals/10-民事与商事/具体事项/买卖合同纠纷.md": "317147d3102e67cafa0fcad3acd5d2e85dbe4eec250601f268ebc2fd184dec30",
     "manuals/10-民事与商事/具体事项/公司纠纷.md": "563b69413b4685db7dc0670fdd2bcdb5e3d7e605c63b00b2e0a7f403301cc8a1",
     "manuals/10-民事与商事/具体事项/农村集体资产事项.md": "9729a094d1dcb6eec2f9103ea2b4694f57c3e5eef73b2160d0b47189da0adf41",
-    "manuals/10-民事与商事/具体事项/劳动争议.md": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
+    "manuals/10-民事与商事/具体事项/劳动争议.md": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f",
     "manuals/10-民事与商事/具体事项/合同审查.md": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
     "manuals/10-民事与商事/具体事项/名誉权纠纷.md": "fed026c187053ac059b02af2c9fa0e60b9516316738d8a8154f364065913d9aa",
     "manuals/10-民事与商事/具体事项/商标事务.md": "c2d32f3894259ba5d22e1d8ac1de229dcde59577ee360d0991ce1bbe7c56e0b7",
@@ -8422,7 +8422,7 @@
     "manuals/10-民事与商事/具体事项/数据合规审查.md": "86a2450654ecd6f468e43b6430f888344bcfb1a0d9a7f2477364d90fcfacfaa0",
     "manuals/10-民事与商事/具体事项/民间借贷纠纷.md": "f47266c8861c455cf4e6d03bdd6f92d11fba26e0526635daca851f8ba42e4b6c",
     "manuals/10-民事与商事/具体事项/法律顾问事项办理.md": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb",
-    "manuals/10-民事与商事/具体事项/知识产权诉讼.md": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
+    "manuals/10-民事与商事/具体事项/知识产权诉讼.md": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239",
     "manuals/10-民事与商事/具体事项/破产事务.md": "5bc58923ef37fd206d5ee328fb8ec9779327aff1c1d164c86ec10e2f2938dcbf",
     "manuals/10-民事与商事/具体事项/离婚纠纷.md": "137ad87e532d1f5babb85716ccd200f82fd6f749f4992e0cc0acd11e9ddb234f",
     "manuals/10-民事与商事/具体事项/租赁合同纠纷.md": "dd24579f85d92e329ef4d0037378fccd23fe586e148d570dde3e66d9fcc2e26f",
