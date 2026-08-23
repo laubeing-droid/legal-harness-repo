@@ -14,6 +14,14 @@
 
 ## 2026-08-23 — 人工说明书直接生产切换
 
+### 正文重写纠偏
+
+- 撤回此前仅凭 938 条 coverage 闭合和旧 verifier 通过即认定“正文完成”的错误结论：旧 66 篇正文存在机械模板、重复段落和旧机器片段，覆盖台账不能替代人工正文质量。
+- 固定来源仍为 938 份：逐条解析后 896 项进入同题合并重写，42 项 obsolete 排除；其中 14 份来源只有机器包装内容，逐条记录 `machine_wrapper_only`，不得虚构可复用正文。
+- 66 篇 `manuals/**` 已逐篇重写为面向办案人员的自然语言说明书，并重新绑定 coverage 中的实际 SHA-256；未写入固定法律结论、固定期限、机器字段或本机路径。
+- 新增回归与 S5 阻断门：要求来源路径唯一、896 项重写均有实际内容处置、每条来源绑定当前正文 hash、标题结构不机械同构、篇内无大段重复、全库无大面积库存句复用。新增 3 项 focused tests 与增强后的 S5 verifier 均退出 0。
+- 修正 5 处通用诉讼术语触发发布脱敏规则的问题后，publication sanitizer 检查 313 个 tracked/untracked 文件通过；CheckEnv 通过，Targeted 按验证系统级变更自动升级 Full，19 个 verifier 与 179 项单测全部通过，`blocking failures: 0`。
+
 - 固定输入为 commit `723137d74b7fbd4d3dbc5555c71784e651e31eae`、tree `626298739aba3fe853c801fd7f57baeb9a2106dc`。逐 blob 对账 938 份来源：896 项重写全部进入 66 篇自然语言说明书，42 项机器/路由旧资产排除，0 未对账；完整 source→manual/merged/excluded 记录写入 `docs/upgrades/20260823-manuals-direct-production-coverage.json`。
 - 删除 routing、runtime、合同、测试和 verifier 对 confirmation ledger、candidate slot 与 `pending_user_authorship` 的依赖；当前正文通过路径、UTF-8、标题、实质内容、机器字段、本机路径、隐私、placeholder 和 hash 漂移检查后直接进入 `ManualService` 索引。
 - 唯一机械入口增加 `--search-manuals-json` 与 `--read-manual-section-json`；搜索 locator 绑定 schema、文档 hash、标题、字节范围和章节 hash，回读逐项复验。

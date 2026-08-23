@@ -46,7 +46,7 @@
     "safe raw samples for every required host event and child-session terminal result",
     "fail-closed hook error/timeout and restricted-leaf mechanical negative tests"
   ],
-  "observed_at": "2026-08-23T10:57:51.328850+00:00",
+  "observed_at": "2026-08-23T12:56:21.278787+00:00",
   "official_registry": {
     "enabled_legal_harness_keys": [],
     "legal_harness_keys": [],
@@ -81,7 +81,7 @@
     "sha256": "e108448825ed569bdfb22b49c6f7f812dc854ce795782a395c5450a5d0ed6e97"
   },
   "schema_version": "1.0",
-  "source_head": "41ef646dbcdbb5033f79dfcdd6579f37d778233c",
+  "source_head": "4e987efe94100cb712096bcf1c589f2b8efc7784",
   "state": {
     "artifacts": 0,
     "matters": 0,
@@ -92,7 +92,7 @@
   "workbuddy": {
     "executable": "<PROGRAM_FILES>/WorkBuddy/WorkBuddy.exe",
     "file_version": "5.3.14",
-    "process_count": 9,
+    "process_count": 10,
     "product_version": "5.3.14.0",
     "qualified_for_production": false,
     "sha256": "6b0b8f419e195d43db9facdbb51377c6d1270d586e4358e6ee6816537b137a02"

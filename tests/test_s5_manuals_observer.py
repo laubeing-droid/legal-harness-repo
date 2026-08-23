@@ -4,12 +4,14 @@
 from __future__ import annotations
 
 import importlib.util
+import hashlib
 import json
 import shutil
 import sqlite3
 import sys
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 
 
@@ -152,6 +154,55 @@ class ManualServiceTests(unittest.TestCase):
             role = json.loads(path.read_text(encoding="utf-8"))
             self.assertIn("search_manuals", role["allowed_tools"])
             self.assertIn("read_manual_section", role["allowed_tools"])
+
+
+class ProductionManualCorpusTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.coverage = json.loads(
+            (ROOT / "docs/upgrades/20260823-manuals-direct-production-coverage.json").read_bytes()
+        )
+        cls.manuals = sorted((ROOT / "manuals").rglob("*.md"))
+
+    def test_every_rewrite_source_has_disposition_and_exact_manual_hash(self) -> None:
+        rows = self.coverage["coverage"]
+        self.assertEqual(len(rows), 938)
+        self.assertEqual(len({row["source_path"] for row in rows}), 938)
+        rewrite_rows = [row for row in rows if row["outcome"] != "excluded"]
+        self.assertEqual(len(rewrite_rows), 896)
+        unresolved = [
+            row["source_path"] for row in rewrite_rows
+            if row.get("content_units_considered", 0) < 1
+            and row.get("no_reusable_content_reason") != "machine_wrapper_only"
+        ]
+        self.assertEqual(unresolved, [], f"rewrite sources without a closed content disposition: {unresolved}")
+        for relative, expected in self.coverage["manual_hashes"].items():
+            actual = hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
+            self.assertEqual(actual, expected, relative)
+
+    def test_production_manuals_are_not_one_mechanical_template(self) -> None:
+        signatures = {
+            tuple(line for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("## "))
+            for path in self.manuals
+        }
+        self.assertGreaterEqual(len(signatures), 8, f"only {len(signatures)} heading templates for 66 manuals")
+
+    def test_production_manuals_do_not_repeat_stock_prose(self) -> None:
+        documents_by_line: Counter[str] = Counter()
+        duplicate_within: dict[str, list[str]] = {}
+        for path in self.manuals:
+            substantial = [
+                line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+                if len(line.strip()) >= 20 and not line.startswith("#")
+            ]
+            repeated = [line for line, count in Counter(substantial).items() if count > 1]
+            if repeated:
+                duplicate_within[path.relative_to(ROOT).as_posix()] = repeated
+            documents_by_line.update(set(substantial))
+        self.assertEqual(duplicate_within, {}, f"repeated prose inside manuals: {duplicate_within}")
+        limit = len(self.manuals) // 3
+        stock = {line: count for line, count in documents_by_line.items() if count > limit}
+        self.assertEqual(stock, {}, f"stock prose repeated across more than {limit} manuals: {stock}")
 
 
 class ObserverTests(unittest.TestCase):
