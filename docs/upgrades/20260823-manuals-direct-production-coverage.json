@@ -3,7 +3,7 @@
     {
       "content_units_considered": 14,
       "manual_path": "manuals/00-业务总则/共通办案方法/判断与行文经验.md",
-      "manual_sha256": "aa6ddbac9711721c9a78b26e400dbe7f9472877c1daa33ccb3cdf560b5b40d2d",
+      "manual_sha256": "94b90cf741481254f527967c56e0999bcb7c4020c50b584b847b4cda2392187a",
       "outcome": "merged",
       "source_blob": "aac1da3c183f69365e725e5c69fda81a785d8add",
       "source_path": "experience/00-决策纲领.md",
@@ -12,7 +12,7 @@
     {
       "content_units_considered": 29,
       "manual_path": "manuals/00-业务总则/共通办案方法/判断与行文经验.md",
-      "manual_sha256": "aa6ddbac9711721c9a78b26e400dbe7f9472877c1daa33ccb3cdf560b5b40d2d",
+      "manual_sha256": "94b90cf741481254f527967c56e0999bcb7c4020c50b584b847b4cda2392187a",
       "outcome": "merged",
       "source_blob": "09821f616341f42693fc172d923c765bc1a5b89b",
       "source_path": "experience/10-争点经验.md",
@@ -21,7 +21,7 @@
     {
       "content_units_considered": 4,
       "manual_path": "manuals/00-业务总则/共通办案方法/判断与行文经验.md",
-      "manual_sha256": "aa6ddbac9711721c9a78b26e400dbe7f9472877c1daa33ccb3cdf560b5b40d2d",
+      "manual_sha256": "94b90cf741481254f527967c56e0999bcb7c4020c50b584b847b4cda2392187a",
       "outcome": "merged",
       "source_blob": "aa02de5a5aea46211f3b1e90cb4b06965539f164",
       "source_path": "experience/20-决策纲领案件复盘.md",
@@ -30,7 +30,7 @@
     {
       "content_units_considered": 4,
       "manual_path": "manuals/00-业务总则/共通办案方法/判断与行文经验.md",
-      "manual_sha256": "aa6ddbac9711721c9a78b26e400dbe7f9472877c1daa33ccb3cdf560b5b40d2d",
+      "manual_sha256": "94b90cf741481254f527967c56e0999bcb7c4020c50b584b847b4cda2392187a",
       "outcome": "merged",
       "source_blob": "6b4aba25a0f401ce0e31746ba16cc4be51bc5e73",
       "source_path": "experience/30-行文逻辑.md",
@@ -1638,7 +1638,7 @@
     {
       "content_units_considered": 50,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律咨询办理.md",
-      "manual_sha256": "7ce642b9bfea0ae268d179b548cc8afc41e962cc4a784fc85defe06de8e14452",
+      "manual_sha256": "fd39b198123e73ac8d8bbf397b4a5c9d691362ef53a7ef906bc0ddd3e48131e7",
       "outcome": "merged",
       "source_blob": "a1ccf42c5877203faff6b6b1b523afc9fb3be3ae",
       "source_path": "skills/practice/00-core-workflows/legal-consultation/_SKILL.md",
@@ -1647,7 +1647,7 @@
     {
       "content_units_considered": 36,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律咨询办理.md",
-      "manual_sha256": "7ce642b9bfea0ae268d179b548cc8afc41e962cc4a784fc85defe06de8e14452",
+      "manual_sha256": "fd39b198123e73ac8d8bbf397b4a5c9d691362ef53a7ef906bc0ddd3e48131e7",
       "outcome": "merged",
       "source_blob": "95f8a76f84952b6f62ca13ea04a4db6616149022",
       "source_path": "skills/practice/00-core-workflows/legal-consultation/references/consultation-intake-and-query-normalization-cleanroom.md",
@@ -1656,7 +1656,7 @@
     {
       "content_units_considered": 33,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律咨询办理.md",
-      "manual_sha256": "7ce642b9bfea0ae268d179b548cc8afc41e962cc4a784fc85defe06de8e14452",
+      "manual_sha256": "fd39b198123e73ac8d8bbf397b4a5c9d691362ef53a7ef906bc0ddd3e48131e7",
       "outcome": "merged",
       "source_blob": "54eb416c4d006c3a73f1eb37d6ed7f15cbb2059c",
       "source_path": "skills/practice/00-core-workflows/legal-consultation/references/consultation-source-and-hallucination-gate-cleanroom.md",
@@ -2115,7 +2115,7 @@
     {
       "content_units_considered": 1,
       "manual_path": "manuals/00-业务总则/共通办案方法/引用核验.md",
-      "manual_sha256": "0323fbb8f16e73a22c75aa0a338f50fd76b2317bda2683057cca8a84d25f1d00",
+      "manual_sha256": "0c823999b51dfd13951baa874f436a2f51224acb03ef9674065a9e5ea993d898",
       "outcome": "merged",
       "source_blob": "69cc68c43ec75c0787d32f8507d72ce5edad78fe",
       "source_path": "skills/practice/10-agents/citation-verification-agent/_SKILL.md",
@@ -2169,7 +2169,7 @@
     {
       "content_units_considered": 1,
       "manual_path": "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md",
-      "manual_sha256": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+      "manual_sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
       "outcome": "merged",
       "source_blob": "a242c75d08b6ff940705cb9e16b67590d02536bd",
       "source_path": "skills/practice/10-agents/fact-check-agent/_SKILL.md",
@@ -2224,7 +2224,7 @@
     {
       "content_units_considered": 1,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律资料检索与来源分层.md",
-      "manual_sha256": "7dcceb678826df1c8ee157ece775134074a7c5b11707b6a6492095314cf16d3c",
+      "manual_sha256": "4a0b6b2dee8405f5110c7eb8bb01090f2b458dbb15fb35ef5eaa0a97adb02362",
       "outcome": "merged",
       "source_blob": "877bb3e45c5393355bafa116a182224c6fc769b8",
       "source_path": "skills/practice/10-agents/precedent-retrieval-agent/_SKILL.md",
@@ -3035,7 +3035,7 @@
     {
       "content_units_considered": 76,
       "manual_path": "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md",
-      "manual_sha256": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+      "manual_sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
       "outcome": "merged",
       "source_blob": "01f112a62bd878af7074507ea71642e7ea579291",
       "source_path": "skills/practice/30-evidence-research/argument-chain/_SKILL.md",
@@ -3044,7 +3044,7 @@
     {
       "content_units_considered": 26,
       "manual_path": "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md",
-      "manual_sha256": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+      "manual_sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
       "outcome": "merged",
       "source_blob": "fabef4b442706a7b9b83460344449029ebbfb256",
       "source_path": "skills/practice/30-evidence-research/argument-chain/playbooks/argument-chain-playbook.md",
@@ -3053,7 +3053,7 @@
     {
       "content_units_considered": 42,
       "manual_path": "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md",
-      "manual_sha256": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+      "manual_sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
       "outcome": "merged",
       "source_blob": "344ebf9f732e608b01e8a2638f54a152e1e81d73",
       "source_path": "skills/practice/30-evidence-research/argument-chain/references/civil-claim-basis-outline-checklist.md",
@@ -3062,7 +3062,7 @@
     {
       "content_units_considered": 32,
       "manual_path": "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md",
-      "manual_sha256": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+      "manual_sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
       "outcome": "merged",
       "source_blob": "01bb82a954c54167b71b2671677b01a199dac9fd",
       "source_path": "skills/practice/30-evidence-research/argument-chain/references/civil-retrial-ground-argument-chain-gate-book-018.md",
@@ -3071,7 +3071,7 @@
     {
       "content_units_considered": 17,
       "manual_path": "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md",
-      "manual_sha256": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+      "manual_sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
       "outcome": "merged",
       "source_blob": "1dc7c8f9d2496066af47e2a025e02a8b6167db37",
       "source_path": "skills/practice/30-evidence-research/argument-chain/references/claim-basis-application-mode-book-038.md",
@@ -3080,7 +3080,7 @@
     {
       "content_units_considered": 13,
       "manual_path": "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md",
-      "manual_sha256": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+      "manual_sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
       "outcome": "merged",
       "source_blob": "ffc331fbc24124b7221b814d6bb78e03d777691b",
       "source_path": "skills/practice/30-evidence-research/argument-chain/references/claim-basis-current-law-requery-gate-book-038.md",
@@ -3089,7 +3089,7 @@
     {
       "content_units_considered": 16,
       "manual_path": "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md",
-      "manual_sha256": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+      "manual_sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
       "outcome": "merged",
       "source_blob": "b87e783323e6544729f67cfa8808e442b402a9e3",
       "source_path": "skills/practice/30-evidence-research/argument-chain/references/claim-basis-general-precheck-gate-book-038.md",
@@ -3098,7 +3098,7 @@
     {
       "content_units_considered": 17,
       "manual_path": "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md",
-      "manual_sha256": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+      "manual_sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
       "outcome": "merged",
       "source_blob": "ddc6456e2d2d8f3814d54fba736abe282785c5ae",
       "source_path": "skills/practice/30-evidence-research/argument-chain/references/claim-basis-norm-type-and-structure-book-038.md",
@@ -3107,7 +3107,7 @@
     {
       "content_units_considered": 12,
       "manual_path": "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md",
-      "manual_sha256": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+      "manual_sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
       "outcome": "merged",
       "source_blob": "b392df2b7fee9fe82dd855120b30728309403f82",
       "source_path": "skills/practice/30-evidence-research/argument-chain/references/claim-basis-primary-alternative-routing-book-038.md",
@@ -3116,7 +3116,7 @@
     {
       "content_units_considered": 42,
       "manual_path": "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md",
-      "manual_sha256": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+      "manual_sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
       "outcome": "merged",
       "source_blob": "402466448d7d6943d273182017d0d2c60bc8ecff",
       "source_path": "skills/practice/30-evidence-research/argument-chain/references/claim-basis-statute-qualification-rules.md",
@@ -3125,7 +3125,7 @@
     {
       "content_units_considered": 16,
       "manual_path": "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md",
-      "manual_sha256": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+      "manual_sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
       "outcome": "merged",
       "source_blob": "ca9bf797300f22cf0fb2b21584780a25d9c3eafb",
       "source_path": "skills/practice/30-evidence-research/argument-chain/references/contract-claim-competition-routing-book-038.md",
@@ -3134,7 +3134,7 @@
     {
       "content_units_considered": 36,
       "manual_path": "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md",
-      "manual_sha256": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+      "manual_sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
       "outcome": "merged",
       "source_blob": "115ec1413b277e57302587164da9512e72f274e8",
       "source_path": "skills/practice/30-evidence-research/argument-chain/references/evidence-backed-argument-chain-cleanroom.md",
@@ -3143,7 +3143,7 @@
     {
       "content_units_considered": 33,
       "manual_path": "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md",
-      "manual_sha256": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+      "manual_sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
       "outcome": "merged",
       "source_blob": "c76e0ffa6553f5d24109d277fccbf5021f004167",
       "source_path": "skills/practice/30-evidence-research/argument-chain/references/litigation-claim-defense-strategy-gate.md",
@@ -3152,7 +3152,7 @@
     {
       "content_units_considered": 28,
       "manual_path": "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md",
-      "manual_sha256": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+      "manual_sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
       "outcome": "merged",
       "source_blob": "b0381967d8d7c37f84a06629d997092754acf49d",
       "source_path": "skills/practice/30-evidence-research/argument-chain/references/litigation-method-general-current-law-gate.md",
@@ -3161,7 +3161,7 @@
     {
       "content_units_considered": 36,
       "manual_path": "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md",
-      "manual_sha256": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+      "manual_sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
       "outcome": "merged",
       "source_blob": "c983a2c7cd3216107b075b39417471068ff721be",
       "source_path": "skills/practice/30-evidence-research/argument-chain/references/litigation-method-official-law-source-requery-map.md",
@@ -3170,7 +3170,7 @@
     {
       "content_units_considered": 13,
       "manual_path": "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md",
-      "manual_sha256": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+      "manual_sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
       "outcome": "merged",
       "source_blob": "4729bf4d60eda66f037ca89d4d01cfd44902bbbe",
       "source_path": "skills/practice/30-evidence-research/argument-chain/references/personality-right-claim-boundary-routing-book-038.md",
@@ -3476,7 +3476,7 @@
     {
       "content_units_considered": 14,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律资料检索与来源分层.md",
-      "manual_sha256": "7dcceb678826df1c8ee157ece775134074a7c5b11707b6a6492095314cf16d3c",
+      "manual_sha256": "4a0b6b2dee8405f5110c7eb8bb01090f2b458dbb15fb35ef5eaa0a97adb02362",
       "outcome": "merged",
       "source_blob": "6e8ea60921e67f16a44ec176982ffaff2026a1fc",
       "source_path": "skills/practice/30-evidence-research/legalwiki-knowledge-base/_SKILL.md",
@@ -3485,7 +3485,7 @@
     {
       "content_units_considered": 27,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律资料检索与来源分层.md",
-      "manual_sha256": "7dcceb678826df1c8ee157ece775134074a7c5b11707b6a6492095314cf16d3c",
+      "manual_sha256": "4a0b6b2dee8405f5110c7eb8bb01090f2b458dbb15fb35ef5eaa0a97adb02362",
       "outcome": "merged",
       "source_blob": "1202a6ac753a247ce92587a3662f0f6a0f56369a",
       "source_path": "skills/practice/30-evidence-research/legalwiki-knowledge-base/references/legalwiki-cleanroom-consumption-protocol.md",
@@ -3494,7 +3494,7 @@
     {
       "content_units_considered": 40,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律资料检索与来源分层.md",
-      "manual_sha256": "7dcceb678826df1c8ee157ece775134074a7c5b11707b6a6492095314cf16d3c",
+      "manual_sha256": "4a0b6b2dee8405f5110c7eb8bb01090f2b458dbb15fb35ef5eaa0a97adb02362",
       "outcome": "merged",
       "source_blob": "3c319a4a1b4f48d18da071fc3cbc376cffa2ef58",
       "source_path": "skills/practice/30-evidence-research/legalwiki-knowledge-base/references/legalwiki-distillation-queue-protocol.md",
@@ -3503,7 +3503,7 @@
     {
       "content_units_considered": 40,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律资料检索与来源分层.md",
-      "manual_sha256": "7dcceb678826df1c8ee157ece775134074a7c5b11707b6a6492095314cf16d3c",
+      "manual_sha256": "4a0b6b2dee8405f5110c7eb8bb01090f2b458dbb15fb35ef5eaa0a97adb02362",
       "outcome": "merged",
       "source_blob": "68011e83d2e2c45f6d2c5e5c4ee90d7bf957a7ad",
       "source_path": "skills/practice/30-evidence-research/legalwiki-knowledge-base/references/legalwiki-domain-index.md",
@@ -3512,7 +3512,7 @@
     {
       "content_units_considered": 2,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究前置核验.md",
-      "manual_sha256": "41f4f6721cda148569cf49a89f169dd1d204996f3e491bfc0de3a3f6685fdaf7",
+      "manual_sha256": "27795786440f409636daccbf1162790acd384f0ad0d4f3ea0f29d1f450dcf435",
       "outcome": "merged",
       "source_blob": "d3bed5163f32fe037286a20192abd5eb865920da",
       "source_path": "skills/practice/30-evidence-research/research-gate/_SKILL.md",
@@ -3521,7 +3521,7 @@
     {
       "content_units_considered": 18,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究前置核验.md",
-      "manual_sha256": "41f4f6721cda148569cf49a89f169dd1d204996f3e491bfc0de3a3f6685fdaf7",
+      "manual_sha256": "27795786440f409636daccbf1162790acd384f0ad0d4f3ea0f29d1f450dcf435",
       "outcome": "merged",
       "source_blob": "d3dadb4c854bd4250e7a40c3d750e1602ec75345",
       "source_path": "skills/practice/30-evidence-research/research-gate/playbooks/research-gate-playbook.md",
@@ -3530,7 +3530,7 @@
     {
       "content_units_considered": 153,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究前置核验.md",
-      "manual_sha256": "41f4f6721cda148569cf49a89f169dd1d204996f3e491bfc0de3a3f6685fdaf7",
+      "manual_sha256": "27795786440f409636daccbf1162790acd384f0ad0d4f3ea0f29d1f450dcf435",
       "outcome": "merged",
       "source_blob": "291ebf25161104e4a644924a3a64c95b6a9b0765",
       "source_path": "skills/practice/30-evidence-research/research-gate/references/deep-research-method.md",
@@ -3539,7 +3539,7 @@
     {
       "content_units_considered": 51,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究前置核验.md",
-      "manual_sha256": "41f4f6721cda148569cf49a89f169dd1d204996f3e491bfc0de3a3f6685fdaf7",
+      "manual_sha256": "27795786440f409636daccbf1162790acd384f0ad0d4f3ea0f29d1f450dcf435",
       "outcome": "merged",
       "source_blob": "12feac4deaa93996460aa0b7d43d15b159eda98e",
       "source_path": "skills/practice/30-evidence-research/research-gate/references/local-first-search.md",
@@ -3548,7 +3548,7 @@
     {
       "content_units_considered": 21,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究前置核验.md",
-      "manual_sha256": "41f4f6721cda148569cf49a89f169dd1d204996f3e491bfc0de3a3f6685fdaf7",
+      "manual_sha256": "27795786440f409636daccbf1162790acd384f0ad0d4f3ea0f29d1f450dcf435",
       "outcome": "merged",
       "source_blob": "974e85e906f87ab19733f2674018d789ed1050aa",
       "source_path": "skills/practice/30-evidence-research/research-gate/references/marriage-family-search-method.md",
@@ -3557,7 +3557,7 @@
     {
       "content_units_considered": 97,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究前置核验.md",
-      "manual_sha256": "41f4f6721cda148569cf49a89f169dd1d204996f3e491bfc0de3a3f6685fdaf7",
+      "manual_sha256": "27795786440f409636daccbf1162790acd384f0ad0d4f3ea0f29d1f450dcf435",
       "outcome": "merged",
       "source_blob": "ef198f58e37c93b3d7a82de0758da57f12c4b064",
       "source_path": "skills/practice/30-evidence-research/research-gate/references/multi-search-methodology.md",
@@ -3566,7 +3566,7 @@
     {
       "content_units_considered": 162,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究前置核验.md",
-      "manual_sha256": "41f4f6721cda148569cf49a89f169dd1d204996f3e491bfc0de3a3f6685fdaf7",
+      "manual_sha256": "27795786440f409636daccbf1162790acd384f0ad0d4f3ea0f29d1f450dcf435",
       "outcome": "merged",
       "source_blob": "a9b46b64b0e778a02390b3bc376eb14f8fb97193",
       "source_path": "skills/practice/30-evidence-research/research-gate/references/spc-reference.md",
@@ -3575,7 +3575,7 @@
     {
       "content_units_considered": 17,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究前置核验.md",
-      "manual_sha256": "41f4f6721cda148569cf49a89f169dd1d204996f3e491bfc0de3a3f6685fdaf7",
+      "manual_sha256": "27795786440f409636daccbf1162790acd384f0ad0d4f3ea0f29d1f450dcf435",
       "outcome": "merged",
       "source_blob": "d0394936fb23d740f104101c542d9dac27f2efdb",
       "source_path": "skills/practice/30-evidence-research/research-gate/references/wechat-article-search.md",
@@ -3584,7 +3584,7 @@
     {
       "content_units_considered": 28,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究前置核验.md",
-      "manual_sha256": "41f4f6721cda148569cf49a89f169dd1d204996f3e491bfc0de3a3f6685fdaf7",
+      "manual_sha256": "27795786440f409636daccbf1162790acd384f0ad0d4f3ea0f29d1f450dcf435",
       "outcome": "merged",
       "source_blob": "5c6c88de6e2a0d71e4deef1860634f5bc6865c21",
       "source_path": "skills/practice/30-evidence-research/research-gate/references/zhihe-research.md",
@@ -3593,7 +3593,7 @@
     {
       "content_units_considered": 51,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究迭代与停止.md",
-      "manual_sha256": "08826ccfb33bd994b9d84a2a79f22d995e709b2138c6e90eb83b7f5e5a48e878",
+      "manual_sha256": "9cabfd749535216f3666112f1968ce87f40d82721bb1e21ac58a8f5033208180",
       "outcome": "merged",
       "source_blob": "64972e8cb058228daec04266e2647bdf28a766e5",
       "source_path": "skills/practice/30-evidence-research/research-loop/_SKILL.md",
@@ -3602,7 +3602,7 @@
     {
       "content_units_considered": 22,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究迭代与停止.md",
-      "manual_sha256": "08826ccfb33bd994b9d84a2a79f22d995e709b2138c6e90eb83b7f5e5a48e878",
+      "manual_sha256": "9cabfd749535216f3666112f1968ce87f40d82721bb1e21ac58a8f5033208180",
       "outcome": "merged",
       "source_blob": "988191ed40aaafc76eaa8095497da998446bd2e3",
       "source_path": "skills/practice/30-evidence-research/research-loop/playbooks/research-loop-playbook.md",
@@ -3611,7 +3611,7 @@
     {
       "content_units_considered": 33,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究迭代与停止.md",
-      "manual_sha256": "08826ccfb33bd994b9d84a2a79f22d995e709b2138c6e90eb83b7f5e5a48e878",
+      "manual_sha256": "9cabfd749535216f3666112f1968ce87f40d82721bb1e21ac58a8f5033208180",
       "outcome": "merged",
       "source_blob": "692a901cc145ba7375f48f54ae56a56880412a8b",
       "source_path": "skills/practice/30-evidence-research/research-loop/references/mcp-case-retrieval-workflow.md",
@@ -3620,7 +3620,7 @@
     {
       "content_units_considered": 37,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究迭代与停止.md",
-      "manual_sha256": "08826ccfb33bd994b9d84a2a79f22d995e709b2138c6e90eb83b7f5e5a48e878",
+      "manual_sha256": "9cabfd749535216f3666112f1968ce87f40d82721bb1e21ac58a8f5033208180",
       "outcome": "merged",
       "source_blob": "73d6aaba94ed18a9d01700eb785aca2d04192023",
       "source_path": "skills/practice/30-evidence-research/research-loop/references/pkulaw-mcp-routing-and-web-fallback-gate-cleanroom.md",
@@ -3629,7 +3629,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究迭代与停止.md",
-      "manual_sha256": "08826ccfb33bd994b9d84a2a79f22d995e709b2138c6e90eb83b7f5e5a48e878",
+      "manual_sha256": "9cabfd749535216f3666112f1968ce87f40d82721bb1e21ac58a8f5033208180",
       "outcome": "merged",
       "source_blob": "e0842617a3a60de2d1f28d4751137ec154400c58",
       "source_path": "skills/practice/30-evidence-research/research-loop/references/prc-legal-research-authority-conflict-counterexample-gate.md",
@@ -3638,7 +3638,7 @@
     {
       "content_units_considered": 22,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究迭代与停止.md",
-      "manual_sha256": "08826ccfb33bd994b9d84a2a79f22d995e709b2138c6e90eb83b7f5e5a48e878",
+      "manual_sha256": "9cabfd749535216f3666112f1968ce87f40d82721bb1e21ac58a8f5033208180",
       "outcome": "merged",
       "source_blob": "8d3204a1f3d358c10faf66ba1232450973fea60f",
       "source_path": "skills/practice/30-evidence-research/research-loop/references/prc-legal-research-query-routing-cleanroom.md",
@@ -3647,7 +3647,7 @@
     {
       "content_units_considered": 46,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究迭代与停止.md",
-      "manual_sha256": "08826ccfb33bd994b9d84a2a79f22d995e709b2138c6e90eb83b7f5e5a48e878",
+      "manual_sha256": "9cabfd749535216f3666112f1968ce87f40d82721bb1e21ac58a8f5033208180",
       "outcome": "merged",
       "source_blob": "5ebb1acd69a30035a9c7a32608e4bdf48ecb274b",
       "source_path": "skills/practice/30-evidence-research/research-loop/references/prc-legal-research-source-ladder-cleanroom.md",
@@ -3656,7 +3656,7 @@
     {
       "content_units_considered": 28,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究迭代与停止.md",
-      "manual_sha256": "08826ccfb33bd994b9d84a2a79f22d995e709b2138c6e90eb83b7f5e5a48e878",
+      "manual_sha256": "9cabfd749535216f3666112f1968ce87f40d82721bb1e21ac58a8f5033208180",
       "outcome": "merged",
       "source_blob": "dbb92a11ef2eac7535b58d0bde03622db643c430",
       "source_path": "skills/practice/30-evidence-research/research-loop/references/research-output-recipient-depth-routing-cleanroom.md",
@@ -3665,7 +3665,7 @@
     {
       "content_units_considered": 30,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究迭代与停止.md",
-      "manual_sha256": "08826ccfb33bd994b9d84a2a79f22d995e709b2138c6e90eb83b7f5e5a48e878",
+      "manual_sha256": "9cabfd749535216f3666112f1968ce87f40d82721bb1e21ac58a8f5033208180",
       "outcome": "merged",
       "source_blob": "6f607347412f1c4e70a497c7c72eced6e41cf06d",
       "source_path": "skills/practice/30-evidence-research/research-loop/references/research-request-completeness-confirmation-gate-cleanroom.md",
@@ -3674,7 +3674,7 @@
     {
       "content_units_considered": 34,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究迭代与停止.md",
-      "manual_sha256": "08826ccfb33bd994b9d84a2a79f22d995e709b2138c6e90eb83b7f5e5a48e878",
+      "manual_sha256": "9cabfd749535216f3666112f1968ce87f40d82721bb1e21ac58a8f5033208180",
       "outcome": "merged",
       "source_blob": "e1bb64ab3499ddae144532e2dfbe8099652a1196",
       "source_path": "skills/practice/30-evidence-research/research-loop/references/sub-loop-protocol.md",
@@ -3683,7 +3683,7 @@
     {
       "content_units_considered": 72,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究迭代与停止.md",
-      "manual_sha256": "08826ccfb33bd994b9d84a2a79f22d995e709b2138c6e90eb83b7f5e5a48e878",
+      "manual_sha256": "9cabfd749535216f3666112f1968ce87f40d82721bb1e21ac58a8f5033208180",
       "outcome": "merged",
       "source_blob": "77091f3bc00756bd4e5330b04ac01123a3fd1829",
       "source_path": "skills/practice/30-evidence-research/research-loop/references/thuyran-38-capability-runtime-matrix-cleanroom.md",
@@ -3692,7 +3692,7 @@
     {
       "content_units_considered": 28,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究迭代与停止.md",
-      "manual_sha256": "08826ccfb33bd994b9d84a2a79f22d995e709b2138c6e90eb83b7f5e5a48e878",
+      "manual_sha256": "9cabfd749535216f3666112f1968ce87f40d82721bb1e21ac58a8f5033208180",
       "outcome": "merged",
       "source_blob": "4242ba46995cf05b94e0e7dae4bbf9e7c73557ea",
       "source_path": "skills/practice/30-evidence-research/research-loop/references/ula-legal-data-consumption-cleanroom.md",
@@ -3701,7 +3701,7 @@
     {
       "content_units_considered": 28,
       "manual_path": "manuals/00-业务总则/共通办案方法/法律研究迭代与停止.md",
-      "manual_sha256": "08826ccfb33bd994b9d84a2a79f22d995e709b2138c6e90eb83b7f5e5a48e878",
+      "manual_sha256": "9cabfd749535216f3666112f1968ce87f40d82721bb1e21ac58a8f5033208180",
       "outcome": "merged",
       "source_blob": "07b6aa38b83cf27226575205aac641e7e1319cb3",
       "source_path": "skills/practice/30-evidence-research/research-loop/references/zhihe-vector-search-integration.md",
@@ -3891,7 +3891,7 @@
     {
       "content_units_considered": 83,
       "manual_path": "manuals/00-业务总则/共通办案方法/引用核验.md",
-      "manual_sha256": "0323fbb8f16e73a22c75aa0a338f50fd76b2317bda2683057cca8a84d25f1d00",
+      "manual_sha256": "0c823999b51dfd13951baa874f436a2f51224acb03ef9674065a9e5ea993d898",
       "outcome": "merged",
       "source_blob": "99862aafbaacc8830d5d83ea83abd9fc355fe836",
       "source_path": "skills/practice/40-review-delivery/citation-audit/_SKILL.md",
@@ -3900,7 +3900,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/00-业务总则/共通办案方法/引用核验.md",
-      "manual_sha256": "0323fbb8f16e73a22c75aa0a338f50fd76b2317bda2683057cca8a84d25f1d00",
+      "manual_sha256": "0c823999b51dfd13951baa874f436a2f51224acb03ef9674065a9e5ea993d898",
       "outcome": "merged",
       "source_blob": "64524f5e501fe6dfa6e3d0ee039713b5bf770406",
       "source_path": "skills/practice/40-review-delivery/citation-audit/playbooks/citation-audit-playbook.md",
@@ -3909,7 +3909,7 @@
     {
       "content_units_considered": 35,
       "manual_path": "manuals/00-业务总则/共通办案方法/引用核验.md",
-      "manual_sha256": "0323fbb8f16e73a22c75aa0a338f50fd76b2317bda2683057cca8a84d25f1d00",
+      "manual_sha256": "0c823999b51dfd13951baa874f436a2f51224acb03ef9674065a9e5ea993d898",
       "outcome": "merged",
       "source_blob": "4c5e92de477c5ea014467c2200648f6c5b063b98",
       "source_path": "skills/practice/40-review-delivery/citation-audit/references/citation-audit-rules/citation-authority-hierarchy-rules.md",
@@ -3918,7 +3918,7 @@
     {
       "content_units_considered": 36,
       "manual_path": "manuals/00-业务总则/共通办案方法/引用核验.md",
-      "manual_sha256": "0323fbb8f16e73a22c75aa0a338f50fd76b2317bda2683057cca8a84d25f1d00",
+      "manual_sha256": "0c823999b51dfd13951baa874f436a2f51224acb03ef9674065a9e5ea993d898",
       "outcome": "merged",
       "source_blob": "d93d9d07555e487f526c603c15aedfd24bb1afd8",
       "source_path": "skills/practice/40-review-delivery/citation-audit/references/citation-audit-rules/citation-status-format-rules.md",
@@ -3927,7 +3927,7 @@
     {
       "content_units_considered": 38,
       "manual_path": "manuals/00-业务总则/共通办案方法/引用核验.md",
-      "manual_sha256": "0323fbb8f16e73a22c75aa0a338f50fd76b2317bda2683057cca8a84d25f1d00",
+      "manual_sha256": "0c823999b51dfd13951baa874f436a2f51224acb03ef9674065a9e5ea993d898",
       "outcome": "merged",
       "source_blob": "1ca1761f5bdfc967ed17dceebec5638177e20c26",
       "source_path": "skills/practice/40-review-delivery/citation-audit/references/citation-audit-rules/citation-temporal-conflict-gap-local-rules.md",
@@ -3936,7 +3936,7 @@
     {
       "content_units_considered": 35,
       "manual_path": "manuals/00-业务总则/共通办案方法/引用核验.md",
-      "manual_sha256": "0323fbb8f16e73a22c75aa0a338f50fd76b2317bda2683057cca8a84d25f1d00",
+      "manual_sha256": "0c823999b51dfd13951baa874f436a2f51224acb03ef9674065a9e5ea993d898",
       "outcome": "merged",
       "source_blob": "7d29fddff61dd63d5996b916f2255272fdd3f775",
       "source_path": "skills/practice/40-review-delivery/citation-audit/references/citation-missing-elements-placeholder-lookup-cleanroom.md",
@@ -3945,7 +3945,7 @@
     {
       "content_units_considered": 29,
       "manual_path": "manuals/00-业务总则/共通办案方法/引用核验.md",
-      "manual_sha256": "0323fbb8f16e73a22c75aa0a338f50fd76b2317bda2683057cca8a84d25f1d00",
+      "manual_sha256": "0c823999b51dfd13951baa874f436a2f51224acb03ef9674065a9e5ea993d898",
       "outcome": "merged",
       "source_blob": "d139a30008d97c43368eaed991ea975cca203589",
       "source_path": "skills/practice/40-review-delivery/citation-audit/references/legal-citation-format-cleanroom.md",
@@ -3954,7 +3954,7 @@
     {
       "content_units_considered": 27,
       "manual_path": "manuals/00-业务总则/共通办案方法/引用核验.md",
-      "manual_sha256": "0323fbb8f16e73a22c75aa0a338f50fd76b2317bda2683057cca8a84d25f1d00",
+      "manual_sha256": "0c823999b51dfd13951baa874f436a2f51224acb03ef9674065a9e5ea993d898",
       "outcome": "merged",
       "source_blob": "75e13f1c0db3b829135cd7899a1808a49ee0a1e3",
       "source_path": "skills/practice/40-review-delivery/citation-audit/references/legal-review-scripts.md",
@@ -4296,7 +4296,7 @@
     {
       "content_units_considered": 3,
       "manual_path": "manuals/00-业务总则/共通办案方法/裁判文书要点提取.md",
-      "manual_sha256": "16312ae4c1c5cbe80b6baca8bfbbc39a8226197ea705b10c7b9fffee2345f1fd",
+      "manual_sha256": "a7d3f81b0e07eeff737e1ca29c151320d6c77e5012ec4edfcb543f1935ccc2ae",
       "outcome": "merged",
       "source_blob": "042c6fab2402d9b111e099af105d8985abb7da20",
       "source_path": "skills/practice/50-trial-judgment/judgment-distiller/_SKILL.md",
@@ -4305,7 +4305,7 @@
     {
       "content_units_considered": 3,
       "manual_path": "manuals/00-业务总则/共通办案方法/裁判文书要点提取.md",
-      "manual_sha256": "16312ae4c1c5cbe80b6baca8bfbbc39a8226197ea705b10c7b9fffee2345f1fd",
+      "manual_sha256": "a7d3f81b0e07eeff737e1ca29c151320d6c77e5012ec4edfcb543f1935ccc2ae",
       "outcome": "merged",
       "source_blob": "aada72be20ee8068cf703fda3b4667f30628be88",
       "source_path": "skills/practice/50-trial-judgment/judgment-distiller/playbooks/judgment-distill-ticket-template.md",
@@ -4314,7 +4314,7 @@
     {
       "content_units_considered": 20,
       "manual_path": "manuals/00-业务总则/共通办案方法/裁判文书要点提取.md",
-      "manual_sha256": "16312ae4c1c5cbe80b6baca8bfbbc39a8226197ea705b10c7b9fffee2345f1fd",
+      "manual_sha256": "a7d3f81b0e07eeff737e1ca29c151320d6c77e5012ec4edfcb543f1935ccc2ae",
       "outcome": "merged",
       "source_blob": "f97d8181ac87593f9b7b2a9a3393dbfdf24d94e4",
       "source_path": "skills/practice/50-trial-judgment/judgment-distiller/playbooks/judgment-distiller-playbook.md",
@@ -4323,7 +4323,7 @@
     {
       "content_units_considered": 18,
       "manual_path": "manuals/00-业务总则/共通办案方法/裁判文书要点提取.md",
-      "manual_sha256": "16312ae4c1c5cbe80b6baca8bfbbc39a8226197ea705b10c7b9fffee2345f1fd",
+      "manual_sha256": "a7d3f81b0e07eeff737e1ca29c151320d6c77e5012ec4edfcb543f1935ccc2ae",
       "outcome": "merged",
       "source_blob": "e2c403d3460b2941edc68b112a1f0310d2418d31",
       "source_path": "skills/practice/50-trial-judgment/judgment-distiller/references/judgment-first-instance-extraction.md",
@@ -4332,7 +4332,7 @@
     {
       "content_units_considered": 18,
       "manual_path": "manuals/00-业务总则/共通办案方法/裁判文书要点提取.md",
-      "manual_sha256": "16312ae4c1c5cbe80b6baca8bfbbc39a8226197ea705b10c7b9fffee2345f1fd",
+      "manual_sha256": "a7d3f81b0e07eeff737e1ca29c151320d6c77e5012ec4edfcb543f1935ccc2ae",
       "outcome": "merged",
       "source_blob": "891239871278b813a8d54de9faf1a893ca971efd",
       "source_path": "skills/practice/50-trial-judgment/judgment-distiller/references/judgment-second-instance-extraction.md",
@@ -4341,7 +4341,7 @@
     {
       "content_units_considered": 1,
       "manual_path": "manuals/00-业务总则/共通办案方法/裁判论证缺口分析.md",
-      "manual_sha256": "5f7a2450926044672c26a1634ffa55f2267bc027fb605605baa59665fe4731ec",
+      "manual_sha256": "69a01d080359c3d5d60d911fe7efc4d4de1248f0ee81066f39f6377d2d2a1907",
       "outcome": "merged",
       "source_blob": "43439ee352a6c652e7d25278e0106e54c3d76235",
       "source_path": "skills/practice/50-trial-judgment/judgment-gap-analysis/_SKILL.md",
@@ -4350,7 +4350,7 @@
     {
       "content_units_considered": 18,
       "manual_path": "manuals/00-业务总则/共通办案方法/裁判论证缺口分析.md",
-      "manual_sha256": "5f7a2450926044672c26a1634ffa55f2267bc027fb605605baa59665fe4731ec",
+      "manual_sha256": "69a01d080359c3d5d60d911fe7efc4d4de1248f0ee81066f39f6377d2d2a1907",
       "outcome": "merged",
       "source_blob": "b65a462457183d9c0277a12ad0992deb955ce6de",
       "source_path": "skills/practice/50-trial-judgment/judgment-gap-analysis/playbooks/judgment-gap-analysis-playbook.md",
@@ -4359,7 +4359,7 @@
     {
       "content_units_considered": 33,
       "manual_path": "manuals/00-业务总则/共通办案方法/裁判论证缺口分析.md",
-      "manual_sha256": "5f7a2450926044672c26a1634ffa55f2267bc027fb605605baa59665fe4731ec",
+      "manual_sha256": "69a01d080359c3d5d60d911fe7efc4d4de1248f0ee81066f39f6377d2d2a1907",
       "outcome": "merged",
       "source_blob": "bf9b236c0d1490348749f6345eb3ba60cb8677d8",
       "source_path": "skills/practice/50-trial-judgment/judgment-gap-analysis/references/civil-retrial-judgment-gap-review-map-book-018.md",
@@ -4368,7 +4368,7 @@
     {
       "content_units_considered": 10,
       "manual_path": "manuals/00-业务总则/共通办案方法/裁判论证缺口分析.md",
-      "manual_sha256": "5f7a2450926044672c26a1634ffa55f2267bc027fb605605baa59665fe4731ec",
+      "manual_sha256": "69a01d080359c3d5d60d911fe7efc4d4de1248f0ee81066f39f6377d2d2a1907",
       "outcome": "merged",
       "source_blob": "ad7f7ad1b5601be1759c33090efe98a131b23b61",
       "source_path": "skills/practice/50-trial-judgment/judgment-gap-analysis/references/gap-analysis.md",
@@ -4377,7 +4377,7 @@
     {
       "content_units_considered": 22,
       "manual_path": "manuals/00-业务总则/共通办案方法/裁判论证缺口分析.md",
-      "manual_sha256": "5f7a2450926044672c26a1634ffa55f2267bc027fb605605baa59665fe4731ec",
+      "manual_sha256": "69a01d080359c3d5d60d911fe7efc4d4de1248f0ee81066f39f6377d2d2a1907",
       "outcome": "merged",
       "source_blob": "a856d8d56af80b59fd16ee0a97190cad1717c78c",
       "source_path": "skills/practice/50-trial-judgment/judgment-gap-analysis/references/judgment-principles/judgment-principles-usage-guide.md",
@@ -4386,7 +4386,7 @@
     {
       "content_units_considered": 96,
       "manual_path": "manuals/00-业务总则/共通办案方法/裁判论证缺口分析.md",
-      "manual_sha256": "5f7a2450926044672c26a1634ffa55f2267bc027fb605605baa59665fe4731ec",
+      "manual_sha256": "69a01d080359c3d5d60d911fe7efc4d4de1248f0ee81066f39f6377d2d2a1907",
       "outcome": "merged",
       "source_blob": "055583ef49181e9a78a5f4c9a62a00cb4c9b23f1",
       "source_path": "skills/practice/50-trial-judgment/judgment-gap-analysis/references/judgment-quick-reference.md",
@@ -8377,30 +8377,30 @@
   "manual_hashes": {
     "manuals/00-业务总则/业务总则.md": "1ef298015bcc2a0d1613c00381ea822dcd4bf135f7d8430b061e4149c24c011f",
     "manuals/00-业务总则/共通办案方法/上诉文书办理.md": "1000b53e2f8c2503358ed650b6962654d0212913c8fdf1f31303df1f63ef6c1a",
-    "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md": "1c997f5fc6960d21b7900cd36b67d049c5754269d75943fec589f636badaeb0d",
+    "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
     "manuals/00-业务总则/共通办案方法/交付前复核.md": "c3ce4070788fda129fa8cac65bd525d1f9fa5e5b6c14d095ce6035c2db862630",
     "manuals/00-业务总则/共通办案方法/再审与审判监督.md": "0d3b70e387b502c3e68172a077227a0e6c3f6bcdbb24328d253526cf8bda908d",
-    "manuals/00-业务总则/共通办案方法/判断与行文经验.md": "aa6ddbac9711721c9a78b26e400dbe7f9472877c1daa33ccb3cdf560b5b40d2d",
+    "manuals/00-业务总则/共通办案方法/判断与行文经验.md": "94b90cf741481254f527967c56e0999bcb7c4020c50b584b847b4cda2392187a",
     "manuals/00-业务总则/共通办案方法/办案分工与交接.md": "e2f6b63f89907117370fca75af50bb2058aed9bc47c271ff44210398207895c7",
     "manuals/00-业务总则/共通办案方法/客户沟通与风险告知.md": "360f9fa4e4ac2bdb8038efad1929a1942829fde6f389a654bd894d7bde67e894",
     "manuals/00-业务总则/共通办案方法/客户目标与专业判断.md": "dc7a037a8afee207636ae8d46a37465423d21c7e30b187773bc3720391cf8159",
     "manuals/00-业务总则/共通办案方法/庭审提纲准备.md": "4728c5e51d7cdc51b6f8c16fe44ca405ad646f3e1dfcff06b4fa438b046ba783",
     "manuals/00-业务总则/共通办案方法/庭审模拟.md": "824a7ad8dd598ca34e6b3f88bee0f8c3859c8937582654a56a532ed7ef8cb4ae",
-    "manuals/00-业务总则/共通办案方法/引用核验.md": "0323fbb8f16e73a22c75aa0a338f50fd76b2317bda2683057cca8a84d25f1d00",
+    "manuals/00-业务总则/共通办案方法/引用核验.md": "0c823999b51dfd13951baa874f436a2f51224acb03ef9674065a9e5ea993d898",
     "manuals/00-业务总则/共通办案方法/文书起草与定点修订.md": "f22d5dd017913ebc86a9bed79c7d92fa879a2213ab8c8289a2c8decec7d0b82f",
     "manuals/00-业务总则/共通办案方法/文字识别结果复核.md": "88d217ad1420b1a2f6667ffec78e1f62c5521b7b4e0a50776919d5226e3a0b20",
     "manuals/00-业务总则/共通办案方法/案件压力测试.md": "69ceb3320cc3e02b96b45106bf4eb54c6f6b37a66901629d1bf2a2109926c1f2",
     "manuals/00-业务总则/共通办案方法/案件接收与范围确认.md": "28e2e5b2e85fbedd1311db267a7863fb216cad114f6f8edbda4689e8d32b2ecf",
     "manuals/00-业务总则/共通办案方法/案件风险扫描.md": "552f01d5c1e833bc4f154a8e51030461103b5bad15013cb52f94e8beb230622f",
-    "manuals/00-业务总则/共通办案方法/法律咨询办理.md": "7ce642b9bfea0ae268d179b548cc8afc41e962cc4a784fc85defe06de8e14452",
+    "manuals/00-业务总则/共通办案方法/法律咨询办理.md": "fd39b198123e73ac8d8bbf397b4a5c9d691362ef53a7ef906bc0ddd3e48131e7",
     "manuals/00-业务总则/共通办案方法/法律文书复核.md": "e2759ba9a9cbb70068e6f6908a06fd729cb2b35189ad34ccef813d04e2f196ba",
-    "manuals/00-业务总则/共通办案方法/法律研究前置核验.md": "41f4f6721cda148569cf49a89f169dd1d204996f3e491bfc0de3a3f6685fdaf7",
-    "manuals/00-业务总则/共通办案方法/法律研究迭代与停止.md": "08826ccfb33bd994b9d84a2a79f22d995e709b2138c6e90eb83b7f5e5a48e878",
-    "manuals/00-业务总则/共通办案方法/法律资料检索与来源分层.md": "7dcceb678826df1c8ee157ece775134074a7c5b11707b6a6492095314cf16d3c",
+    "manuals/00-业务总则/共通办案方法/法律研究前置核验.md": "27795786440f409636daccbf1162790acd384f0ad0d4f3ea0f29d1f450dcf435",
+    "manuals/00-业务总则/共通办案方法/法律研究迭代与停止.md": "9cabfd749535216f3666112f1968ce87f40d82721bb1e21ac58a8f5033208180",
+    "manuals/00-业务总则/共通办案方法/法律资料检索与来源分层.md": "4a0b6b2dee8405f5110c7eb8bb01090f2b458dbb15fb35ef5eaa0a97adb02362",
     "manuals/00-业务总则/共通办案方法/答辩文书办理.md": "4de0df547f3ae995fe6eb291e9692ad7b913bdcedfab6e964243f950eb6d1dc4",
     "manuals/00-业务总则/共通办案方法/综合办案方法.md": "9f4b93641bfa00639a9fcabee067f6ebf14ca9c22a95d520f007658d1f391bb3",
-    "manuals/00-业务总则/共通办案方法/裁判文书要点提取.md": "16312ae4c1c5cbe80b6baca8bfbbc39a8226197ea705b10c7b9fffee2345f1fd",
-    "manuals/00-业务总则/共通办案方法/裁判论证缺口分析.md": "5f7a2450926044672c26a1634ffa55f2267bc027fb605605baa59665fe4731ec",
+    "manuals/00-业务总则/共通办案方法/裁判文书要点提取.md": "a7d3f81b0e07eeff737e1ca29c151320d6c77e5012ec4edfcb543f1935ccc2ae",
+    "manuals/00-业务总则/共通办案方法/裁判论证缺口分析.md": "69a01d080359c3d5d60d911fe7efc4d4de1248f0ee81066f39f6377d2d2a1907",
     "manuals/00-业务总则/共通办案方法/裁判路径预演.md": "ab34fdf2e9448e2057cd12ee3693740e42dd25e46ed729f6db4e9190497cbaf8",
     "manuals/00-业务总则/共通办案方法/证据目录与证明对象.md": "7728c0e6bf4b550339c81b3560daa36abbf6dc65af568715db2b04537d02a926",
     "manuals/00-业务总则/共通办案方法/质证准备.md": "72fb8379eb949b35cc5aa89d60049ed95ccb6e683b6208948f499fe5d5e2d0bd",
