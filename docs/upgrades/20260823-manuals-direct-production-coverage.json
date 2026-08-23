@@ -4989,7 +4989,7 @@
     {
       "content_units_considered": 0,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议答辩.md",
-      "manual_sha256": "154481f20c7ca5cab0a4663c2f9e2f73ddab95a6f5abf140d1ffa0f8dd6ae44d",
+      "manual_sha256": "3c2170a07764ab52ec998c5176449bcddb23517a8f6320e6168b1e3d7346d7ef",
       "no_reusable_content_reason": "machine_wrapper_only",
       "outcome": "merged",
       "source_blob": "a803ddaedf92fd1a8f568f44ab1058089e2610de",
@@ -4999,7 +4999,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议答辩.md",
-      "manual_sha256": "154481f20c7ca5cab0a4663c2f9e2f73ddab95a6f5abf140d1ffa0f8dd6ae44d",
+      "manual_sha256": "3c2170a07764ab52ec998c5176449bcddb23517a8f6320e6168b1e3d7346d7ef",
       "outcome": "merged",
       "source_blob": "1a44b513a7f105be39960d8c4be49b69faa59511",
       "source_path": "skills/practice/60-case-causes/admin-reconsideration-response/playbooks/admin-reconsideration-response-playbook.md",
@@ -5008,7 +5008,7 @@
     {
       "content_units_considered": 11,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议答辩.md",
-      "manual_sha256": "154481f20c7ca5cab0a4663c2f9e2f73ddab95a6f5abf140d1ffa0f8dd6ae44d",
+      "manual_sha256": "3c2170a07764ab52ec998c5176449bcddb23517a8f6320e6168b1e3d7346d7ef",
       "outcome": "merged",
       "source_blob": "b12256e2be7d0cb83e58c7fb133e3d173789f34e",
       "source_path": "skills/practice/60-case-causes/admin-reconsideration-response/references/response-structure.md",
@@ -5017,7 +5017,7 @@
     {
       "content_units_considered": 0,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议.md",
-      "manual_sha256": "c564a1f2f615a36b7a331585dc7da75a74bd595985ca0739dcea16dbe89dd5f1",
+      "manual_sha256": "2dc693b7ade1763f7f2d4cfd6602d15f405191141f5426a0168b88f8f126fe69",
       "no_reusable_content_reason": "machine_wrapper_only",
       "outcome": "merged",
       "source_blob": "6a7b84ec51473ba43d9fea47e7a9e31ebc9c61ee",
@@ -5027,7 +5027,7 @@
     {
       "content_units_considered": 25,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议.md",
-      "manual_sha256": "c564a1f2f615a36b7a331585dc7da75a74bd595985ca0739dcea16dbe89dd5f1",
+      "manual_sha256": "2dc693b7ade1763f7f2d4cfd6602d15f405191141f5426a0168b88f8f126fe69",
       "outcome": "merged",
       "source_blob": "2e49c73ae2535ccc676fc588612a50be076757c1",
       "source_path": "skills/practice/60-case-causes/admin-reconsideration/playbooks/admin-reconsideration-playbook.md",
@@ -5036,7 +5036,7 @@
     {
       "content_units_considered": 79,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议.md",
-      "manual_sha256": "c564a1f2f615a36b7a331585dc7da75a74bd595985ca0739dcea16dbe89dd5f1",
+      "manual_sha256": "2dc693b7ade1763f7f2d4cfd6602d15f405191141f5426a0168b88f8f126fe69",
       "outcome": "merged",
       "source_blob": "e580a351d8563d4ddb93cd1cdb0dfa7a38805008",
       "source_path": "skills/practice/60-case-causes/admin-reconsideration/references/admin-litigation-review.md",
@@ -5045,7 +5045,7 @@
     {
       "content_units_considered": 109,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议.md",
-      "manual_sha256": "c564a1f2f615a36b7a331585dc7da75a74bd595985ca0739dcea16dbe89dd5f1",
+      "manual_sha256": "2dc693b7ade1763f7f2d4cfd6602d15f405191141f5426a0168b88f8f126fe69",
       "outcome": "merged",
       "source_blob": "8a2389dedd14b5fe2d88c1add523aacf02db9ebb",
       "source_path": "skills/practice/60-case-causes/admin-reconsideration/references/admin-penalty-response.md",
@@ -5054,7 +5054,7 @@
     {
       "content_units_considered": 23,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议.md",
-      "manual_sha256": "c564a1f2f615a36b7a331585dc7da75a74bd595985ca0739dcea16dbe89dd5f1",
+      "manual_sha256": "2dc693b7ade1763f7f2d4cfd6602d15f405191141f5426a0168b88f8f126fe69",
       "outcome": "merged",
       "source_blob": "816e6c31c07c5210063a2050db6795abcb86168a",
       "source_path": "skills/practice/60-case-causes/admin-reconsideration/references/spc-admin.md",
@@ -5063,7 +5063,7 @@
     {
       "content_units_considered": 5,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议答辩.md",
-      "manual_sha256": "154481f20c7ca5cab0a4663c2f9e2f73ddab95a6f5abf140d1ffa0f8dd6ae44d",
+      "manual_sha256": "3c2170a07764ab52ec998c5176449bcddb23517a8f6320e6168b1e3d7346d7ef",
       "outcome": "merged",
       "source_blob": "b21a976bf1c3e317f8e1e4d067f180fab6018203",
       "source_path": "skills/practice/60-case-causes/administrative/admin-reconsideration-response/CASE.md",
@@ -5072,7 +5072,7 @@
     {
       "content_units_considered": 9,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议答辩.md",
-      "manual_sha256": "154481f20c7ca5cab0a4663c2f9e2f73ddab95a6f5abf140d1ffa0f8dd6ae44d",
+      "manual_sha256": "3c2170a07764ab52ec998c5176449bcddb23517a8f6320e6168b1e3d7346d7ef",
       "outcome": "merged",
       "source_blob": "4b639ff049eb6fc1de00b86bc07ae504a678b42d",
       "source_path": "skills/practice/60-case-causes/administrative/admin-reconsideration-response/adopted-from-external.md",
@@ -5081,7 +5081,7 @@
     {
       "content_units_considered": 42,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议答辩.md",
-      "manual_sha256": "154481f20c7ca5cab0a4663c2f9e2f73ddab95a6f5abf140d1ffa0f8dd6ae44d",
+      "manual_sha256": "3c2170a07764ab52ec998c5176449bcddb23517a8f6320e6168b1e3d7346d7ef",
       "outcome": "merged",
       "source_blob": "75b86ab5f0c9d6ced686ad4c507c19a39095d795",
       "source_path": "skills/practice/60-case-causes/administrative/admin-reconsideration-response/references/admin-response-evidence-structure-map.md",
@@ -5097,7 +5097,7 @@
     {
       "content_units_considered": 11,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议.md",
-      "manual_sha256": "c564a1f2f615a36b7a331585dc7da75a74bd595985ca0739dcea16dbe89dd5f1",
+      "manual_sha256": "2dc693b7ade1763f7f2d4cfd6602d15f405191141f5426a0168b88f8f126fe69",
       "outcome": "merged",
       "source_blob": "41451d776a594b9e06e2a2cd87f6aca1b3c2c11d",
       "source_path": "skills/practice/60-case-causes/administrative/admin-reconsideration/CASE.md",
@@ -5106,7 +5106,7 @@
     {
       "content_units_considered": 9,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议.md",
-      "manual_sha256": "c564a1f2f615a36b7a331585dc7da75a74bd595985ca0739dcea16dbe89dd5f1",
+      "manual_sha256": "2dc693b7ade1763f7f2d4cfd6602d15f405191141f5426a0168b88f8f126fe69",
       "outcome": "merged",
       "source_blob": "d63e58f0283488cfedd9a3e85d113decf89ac8cc",
       "source_path": "skills/practice/60-case-causes/administrative/admin-reconsideration/adopted-from-external.md",
@@ -5115,7 +5115,7 @@
     {
       "content_units_considered": 40,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议.md",
-      "manual_sha256": "c564a1f2f615a36b7a331585dc7da75a74bd595985ca0739dcea16dbe89dd5f1",
+      "manual_sha256": "2dc693b7ade1763f7f2d4cfd6602d15f405191141f5426a0168b88f8f126fe69",
       "outcome": "merged",
       "source_blob": "4fc779c40f037763f5b192da6c604de6b84d4b5f",
       "source_path": "skills/practice/60-case-causes/administrative/admin-reconsideration/references/admin-current-law-official-requery-map.md",
@@ -5124,7 +5124,7 @@
     {
       "content_units_considered": 42,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议.md",
-      "manual_sha256": "c564a1f2f615a36b7a331585dc7da75a74bd595985ca0739dcea16dbe89dd5f1",
+      "manual_sha256": "2dc693b7ade1763f7f2d4cfd6602d15f405191141f5426a0168b88f8f126fe69",
       "outcome": "merged",
       "source_blob": "710edaa8d2989fff1687e45e88dd49b53e429fec",
       "source_path": "skills/practice/60-case-causes/administrative/admin-reconsideration/references/admin-disclosure-compensation-review-gate.md",
@@ -5133,7 +5133,7 @@
     {
       "content_units_considered": 40,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议.md",
-      "manual_sha256": "c564a1f2f615a36b7a331585dc7da75a74bd595985ca0739dcea16dbe89dd5f1",
+      "manual_sha256": "2dc693b7ade1763f7f2d4cfd6602d15f405191141f5426a0168b88f8f126fe69",
       "outcome": "merged",
       "source_blob": "bd61b3c8747c7e5ce5ab32ea48fb7cc74a16f354",
       "source_path": "skills/practice/60-case-causes/administrative/admin-reconsideration/references/admin-document-style-checklist.md",
@@ -5142,7 +5142,7 @@
     {
       "content_units_considered": 42,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议.md",
-      "manual_sha256": "c564a1f2f615a36b7a331585dc7da75a74bd595985ca0739dcea16dbe89dd5f1",
+      "manual_sha256": "2dc693b7ade1763f7f2d4cfd6602d15f405191141f5426a0168b88f8f126fe69",
       "outcome": "merged",
       "source_blob": "02c6d3596f380917820382aca6fd5708b1fe77c3",
       "source_path": "skills/practice/60-case-causes/administrative/admin-reconsideration/references/admin-evidence-burden-review-map.md",
@@ -5151,7 +5151,7 @@
     {
       "content_units_considered": 42,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议.md",
-      "manual_sha256": "c564a1f2f615a36b7a331585dc7da75a74bd595985ca0739dcea16dbe89dd5f1",
+      "manual_sha256": "2dc693b7ade1763f7f2d4cfd6602d15f405191141f5426a0168b88f8f126fe69",
       "outcome": "merged",
       "source_blob": "0c38df8e38c51762bcd32b5e2bb3ef3c0a53e7fb",
       "source_path": "skills/practice/60-case-causes/administrative/admin-reconsideration/references/admin-litigation-filing-defendant-jurisdiction-map.md",
@@ -5160,7 +5160,7 @@
     {
       "content_units_considered": 42,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政复议.md",
-      "manual_sha256": "c564a1f2f615a36b7a331585dc7da75a74bd595985ca0739dcea16dbe89dd5f1",
+      "manual_sha256": "2dc693b7ade1763f7f2d4cfd6602d15f405191141f5426a0168b88f8f126fe69",
       "outcome": "merged",
       "source_blob": "ad3a5d2f3bd28b73dafa2aaa5c68cd2030402b87",
       "source_path": "skills/practice/60-case-causes/administrative/admin-reconsideration/references/admin-reconsideration-scope-precondition-gate.md",
@@ -5176,7 +5176,7 @@
     {
       "content_units_considered": 6,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/强制拆除争议.md",
-      "manual_sha256": "d30bb6a56e77bc981aa8f457069d9e856b79b6971000ab746ccc0947f7f03fb8",
+      "manual_sha256": "623355c1e560348d135d00752c01b3c989bfc10b1f64750b749cf2ae1e60fe08",
       "outcome": "merged",
       "source_blob": "9af56bd13f528b76cdbfe14f6b68479f1b2e893f",
       "source_path": "skills/practice/60-case-causes/administrative/demolition/CASE.md",
@@ -5185,7 +5185,7 @@
     {
       "content_units_considered": 9,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/强制拆除争议.md",
-      "manual_sha256": "d30bb6a56e77bc981aa8f457069d9e856b79b6971000ab746ccc0947f7f03fb8",
+      "manual_sha256": "623355c1e560348d135d00752c01b3c989bfc10b1f64750b749cf2ae1e60fe08",
       "outcome": "merged",
       "source_blob": "ed40502932c185922078e931c01e726567e87df0",
       "source_path": "skills/practice/60-case-causes/administrative/demolition/adopted-from-external.md",
@@ -5194,7 +5194,7 @@
     {
       "content_units_considered": 42,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/征收补偿争议.md",
-      "manual_sha256": "353850a9d89f285121fdea7ecaeff5fce91275ccde5154715858523b02cfa462",
+      "manual_sha256": "b42b3c7dfa7c964520aa86edbf5339da520b9828ca86cdc116f816bc5e5df604",
       "outcome": "merged",
       "source_blob": "d8eaafbabd8a7a378bf9ff63f645484da4136d79",
       "source_path": "skills/practice/60-case-causes/administrative/demolition/references/admin-expropriation-litigation-interface.md",
@@ -5210,7 +5210,7 @@
     {
       "content_units_considered": 9,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/政府信息公开.md",
-      "manual_sha256": "e8ab1e1a371fab5ffd8d58c45bc1610b31a6a9b71451dcd4e9a83c843d566712",
+      "manual_sha256": "9ea8df30de2a8d90607b1a48450b492d03d2d02823bbd5cbd8ea0d4bf0669c41",
       "outcome": "merged",
       "source_blob": "bbfd34f6ea53420b9c09f135e363dfdf7e793f2e",
       "source_path": "skills/practice/60-case-causes/administrative/disclosure/CASE.md",
@@ -5219,7 +5219,7 @@
     {
       "content_units_considered": 0,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/政府信息公开.md",
-      "manual_sha256": "e8ab1e1a371fab5ffd8d58c45bc1610b31a6a9b71451dcd4e9a83c843d566712",
+      "manual_sha256": "9ea8df30de2a8d90607b1a48450b492d03d2d02823bbd5cbd8ea0d4bf0669c41",
       "no_reusable_content_reason": "machine_wrapper_only",
       "outcome": "merged",
       "source_blob": "4d5849f0ab20e4f21860c52dc59422d0421eed08",
@@ -5229,7 +5229,7 @@
     {
       "content_units_considered": 9,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/政府信息公开.md",
-      "manual_sha256": "e8ab1e1a371fab5ffd8d58c45bc1610b31a6a9b71451dcd4e9a83c843d566712",
+      "manual_sha256": "9ea8df30de2a8d90607b1a48450b492d03d2d02823bbd5cbd8ea0d4bf0669c41",
       "outcome": "merged",
       "source_blob": "64844701400bcc53fb603b4eb8c8b94ff903705b",
       "source_path": "skills/practice/60-case-causes/administrative/disclosure/adopted-from-external.md",
@@ -5238,7 +5238,7 @@
     {
       "content_units_considered": 31,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/政府信息公开.md",
-      "manual_sha256": "e8ab1e1a371fab5ffd8d58c45bc1610b31a6a9b71451dcd4e9a83c843d566712",
+      "manual_sha256": "9ea8df30de2a8d90607b1a48450b492d03d2d02823bbd5cbd8ea0d4bf0669c41",
       "outcome": "merged",
       "source_blob": "d9d546c2121853d97e3b6b71bd08f80b43d3d637",
       "source_path": "skills/practice/60-case-causes/administrative/disclosure/references/government-information-disclosure-current-law-requery-map.md",
@@ -5247,7 +5247,7 @@
     {
       "content_units_considered": 37,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/政府信息公开.md",
-      "manual_sha256": "e8ab1e1a371fab5ffd8d58c45bc1610b31a6a9b71451dcd4e9a83c843d566712",
+      "manual_sha256": "9ea8df30de2a8d90607b1a48450b492d03d2d02823bbd5cbd8ea0d4bf0669c41",
       "outcome": "merged",
       "source_blob": "d26bb577b2c5c28919c8f69d78688a84e2a6765f",
       "source_path": "skills/practice/60-case-causes/administrative/disclosure/references/government-information-disclosure-document-style-checklist.md",
@@ -5256,7 +5256,7 @@
     {
       "content_units_considered": 34,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/政府信息公开.md",
-      "manual_sha256": "e8ab1e1a371fab5ffd8d58c45bc1610b31a6a9b71451dcd4e9a83c843d566712",
+      "manual_sha256": "9ea8df30de2a8d90607b1a48450b492d03d2d02823bbd5cbd8ea0d4bf0669c41",
       "outcome": "merged",
       "source_blob": "89ed6faa6e967a360b0ce12f64ccf90e4a4c0340",
       "source_path": "skills/practice/60-case-causes/administrative/disclosure/references/government-information-disclosure-evidence-litigation-map.md",
@@ -5265,7 +5265,7 @@
     {
       "content_units_considered": 31,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/政府信息公开.md",
-      "manual_sha256": "e8ab1e1a371fab5ffd8d58c45bc1610b31a6a9b71451dcd4e9a83c843d566712",
+      "manual_sha256": "9ea8df30de2a8d90607b1a48450b492d03d2d02823bbd5cbd8ea0d4bf0669c41",
       "outcome": "merged",
       "source_blob": "e492938890330086f60c1b2571291d63cc302213",
       "source_path": "skills/practice/60-case-causes/administrative/disclosure/references/government-information-disclosure-exemption-third-party-gate.md",
@@ -5274,7 +5274,7 @@
     {
       "content_units_considered": 37,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/政府信息公开.md",
-      "manual_sha256": "e8ab1e1a371fab5ffd8d58c45bc1610b31a6a9b71451dcd4e9a83c843d566712",
+      "manual_sha256": "9ea8df30de2a8d90607b1a48450b492d03d2d02823bbd5cbd8ea0d4bf0669c41",
       "outcome": "merged",
       "source_blob": "9cae354e8d0d456aa8d5917409f15d9bc4b1dd3a",
       "source_path": "skills/practice/60-case-causes/administrative/disclosure/references/government-information-disclosure-request-scope-gate.md",
@@ -5283,7 +5283,7 @@
     {
       "content_units_considered": 38,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/政府信息公开.md",
-      "manual_sha256": "e8ab1e1a371fab5ffd8d58c45bc1610b31a6a9b71451dcd4e9a83c843d566712",
+      "manual_sha256": "9ea8df30de2a8d90607b1a48450b492d03d2d02823bbd5cbd8ea0d4bf0669c41",
       "outcome": "merged",
       "source_blob": "42a4cbda9f57f76a755822a8e2fdfda6ffde1bda",
       "source_path": "skills/practice/60-case-causes/administrative/disclosure/references/government-information-disclosure-response-review-map.md",
@@ -5299,7 +5299,7 @@
     {
       "content_units_considered": 15,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/征收补偿争议.md",
-      "manual_sha256": "353850a9d89f285121fdea7ecaeff5fce91275ccde5154715858523b02cfa462",
+      "manual_sha256": "b42b3c7dfa7c964520aa86edbf5339da520b9828ca86cdc116f816bc5e5df604",
       "outcome": "merged",
       "source_blob": "46ac9803c860a8e8af9c6958bbb82539958684e1",
       "source_path": "skills/practice/60-case-causes/administrative/expropriation/CASE.md",
@@ -5308,7 +5308,7 @@
     {
       "content_units_considered": 0,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/征收补偿争议.md",
-      "manual_sha256": "353850a9d89f285121fdea7ecaeff5fce91275ccde5154715858523b02cfa462",
+      "manual_sha256": "b42b3c7dfa7c964520aa86edbf5339da520b9828ca86cdc116f816bc5e5df604",
       "no_reusable_content_reason": "machine_wrapper_only",
       "outcome": "merged",
       "source_blob": "81bd523128efe79377741e7536139d3237cd8b93",
@@ -5318,7 +5318,7 @@
     {
       "content_units_considered": 9,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/征收补偿争议.md",
-      "manual_sha256": "353850a9d89f285121fdea7ecaeff5fce91275ccde5154715858523b02cfa462",
+      "manual_sha256": "b42b3c7dfa7c964520aa86edbf5339da520b9828ca86cdc116f816bc5e5df604",
       "outcome": "merged",
       "source_blob": "da462e96201c7a4c048796d25ecbcb9fa55865df",
       "source_path": "skills/practice/60-case-causes/administrative/expropriation/adopted-from-external.md",
@@ -5327,7 +5327,7 @@
     {
       "content_units_considered": 18,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/征收补偿争议.md",
-      "manual_sha256": "353850a9d89f285121fdea7ecaeff5fce91275ccde5154715858523b02cfa462",
+      "manual_sha256": "b42b3c7dfa7c964520aa86edbf5339da520b9828ca86cdc116f816bc5e5df604",
       "outcome": "merged",
       "source_blob": "0522d6f026af4d15496c10e08a61d956d3f6f9ac",
       "source_path": "skills/practice/60-case-causes/administrative/expropriation/references/administrative-agreement-signing-performance-risk-map.md",
@@ -5336,7 +5336,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/征收补偿争议.md",
-      "manual_sha256": "353850a9d89f285121fdea7ecaeff5fce91275ccde5154715858523b02cfa462",
+      "manual_sha256": "b42b3c7dfa7c964520aa86edbf5339da520b9828ca86cdc116f816bc5e5df604",
       "outcome": "merged",
       "source_blob": "eaa69941639c25a1b4e4d569c7289ac5bc1f12d8",
       "source_path": "skills/practice/60-case-causes/administrative/expropriation/references/compensation-resettlement-valuation-review-map.md",
@@ -5345,7 +5345,7 @@
     {
       "content_units_considered": 22,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/征收补偿争议.md",
-      "manual_sha256": "353850a9d89f285121fdea7ecaeff5fce91275ccde5154715858523b02cfa462",
+      "manual_sha256": "b42b3c7dfa7c964520aa86edbf5339da520b9828ca86cdc116f816bc5e5df604",
       "outcome": "merged",
       "source_blob": "28927947d860ad2befcb6e4e76dae781d4a7bb55",
       "source_path": "skills/practice/60-case-causes/administrative/expropriation/references/expropriation-current-law-requery-map.md",
@@ -5354,7 +5354,7 @@
     {
       "content_units_considered": 22,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/征收补偿争议.md",
-      "manual_sha256": "353850a9d89f285121fdea7ecaeff5fce91275ccde5154715858523b02cfa462",
+      "manual_sha256": "b42b3c7dfa7c964520aa86edbf5339da520b9828ca86cdc116f816bc5e5df604",
       "outcome": "merged",
       "source_blob": "4d008f6d5942356cd44e42efa293d345c153cd9f",
       "source_path": "skills/practice/60-case-causes/administrative/expropriation/references/expropriation-document-style-checklist.md",
@@ -5363,7 +5363,7 @@
     {
       "content_units_considered": 21,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/政府信息公开.md",
-      "manual_sha256": "e8ab1e1a371fab5ffd8d58c45bc1610b31a6a9b71451dcd4e9a83c843d566712",
+      "manual_sha256": "9ea8df30de2a8d90607b1a48450b492d03d2d02823bbd5cbd8ea0d4bf0669c41",
       "outcome": "merged",
       "source_blob": "a8f534557bff91693856edf8cb5edf48ecc81865",
       "source_path": "skills/practice/60-case-causes/administrative/expropriation/references/expropriation-evidence-disclosure-litigation-map.md",
@@ -5372,7 +5372,7 @@
     {
       "content_units_considered": 19,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/征收补偿争议.md",
-      "manual_sha256": "353850a9d89f285121fdea7ecaeff5fce91275ccde5154715858523b02cfa462",
+      "manual_sha256": "b42b3c7dfa7c964520aa86edbf5339da520b9828ca86cdc116f816bc5e5df604",
       "outcome": "merged",
       "source_blob": "23cad69d12d1457f98364c561fc6a09e27e01d9f",
       "source_path": "skills/practice/60-case-causes/administrative/expropriation/references/hearing-stability-public-participation-gate.md",
@@ -5381,7 +5381,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/征收补偿争议.md",
-      "manual_sha256": "353850a9d89f285121fdea7ecaeff5fce91275ccde5154715858523b02cfa462",
+      "manual_sha256": "b42b3c7dfa7c964520aa86edbf5339da520b9828ca86cdc116f816bc5e5df604",
       "outcome": "merged",
       "source_blob": "4fcc2d330658b3cb0d6dddf6d20badec128216d8",
       "source_path": "skills/practice/60-case-causes/administrative/expropriation/references/land-house-expropriation-project-lifecycle-gate.md",
@@ -5390,7 +5390,7 @@
     {
       "content_units_considered": 22,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/征收补偿争议.md",
-      "manual_sha256": "353850a9d89f285121fdea7ecaeff5fce91275ccde5154715858523b02cfa462",
+      "manual_sha256": "b42b3c7dfa7c964520aa86edbf5339da520b9828ca86cdc116f816bc5e5df604",
       "outcome": "merged",
       "source_blob": "efcc293a8e702dbdf50cf53d3c8daf822c97e025",
       "source_path": "skills/practice/60-case-causes/administrative/expropriation/references/minnan-jinjiang-expropriation-project-service-map.md",
@@ -5399,7 +5399,7 @@
     {
       "content_units_considered": 17,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/征收补偿争议.md",
-      "manual_sha256": "353850a9d89f285121fdea7ecaeff5fce91275ccde5154715858523b02cfa462",
+      "manual_sha256": "b42b3c7dfa7c964520aa86edbf5339da520b9828ca86cdc116f816bc5e5df604",
       "outcome": "merged",
       "source_blob": "b7dd7a337c299b6db449a9aa4ee8f6bbfea88b08",
       "source_path": "skills/practice/60-case-causes/administrative/expropriation/references/real-estate-land-expropriation-interface-map.md",
@@ -5415,7 +5415,7 @@
     {
       "content_units_considered": 15,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "4e1067f0f5fd154e6ea33427c6a774ab64bc8dd8",
       "source_path": "skills/practice/60-case-causes/administrative/general-litigation/CASE.md",
@@ -5424,7 +5424,7 @@
     {
       "content_units_considered": 1,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "f6e13b89e9662b074265d9a0576abf97265a4186",
       "source_path": "skills/practice/60-case-causes/administrative/general-litigation/adopted-from-external.md",
@@ -5433,7 +5433,7 @@
     {
       "content_units_considered": 23,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "4e653f1cf94d63f4556eccd1c2371efd2a4de1c1",
       "source_path": "skills/practice/60-case-causes/administrative/general-litigation/references/admin-act-type-and-remedy-routing-map-book-021.md",
@@ -5442,7 +5442,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "a718c53c5b0fc07cb60aad03026d1c059b2827ab",
       "source_path": "skills/practice/60-case-causes/administrative/general-litigation/references/admin-case-file-and-record-review-map-book-021.md",
@@ -5451,7 +5451,7 @@
     {
       "content_units_considered": 30,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "9a206a826b7bac447bd13d66c39479e8d7318fc9",
       "source_path": "skills/practice/60-case-causes/administrative/general-litigation/references/admin-claim-type-routing-matrix-cleanroom.md",
@@ -5460,7 +5460,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "1809fc6de8223d31fa1380eb588f351a537557a6",
       "source_path": "skills/practice/60-case-causes/administrative/general-litigation/references/admin-claims-and-judgment-type-map-book-021.md",
@@ -5469,7 +5469,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "c28f9646767332a082254fbd22023bff328ea719",
       "source_path": "skills/practice/60-case-causes/administrative/general-litigation/references/admin-document-style-and-form-gate-book-021.md",
@@ -5478,7 +5478,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "96305c75b2da644d090d7e3a9324790bd20e99b6",
       "source_path": "skills/practice/60-case-causes/administrative/general-litigation/references/admin-double-layer-admissibility-merits-gate-cleanroom.md",
@@ -5487,7 +5487,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "5c4e5d9d76eaf6f402122336ce8b57d36066dad5",
       "source_path": "skills/practice/60-case-causes/administrative/general-litigation/references/admin-general-current-law-requery-map-book-021.md",
@@ -5496,7 +5496,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "0216da05a8912819508faa358146b4728e267865",
       "source_path": "skills/practice/60-case-causes/administrative/general-litigation/references/admin-general-litigation-agent-engagement-gate-book-021.md",
@@ -5505,7 +5505,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "73c26c5b094e738414fbb598255e44a63c5b5896",
       "source_path": "skills/practice/60-case-causes/administrative/general-litigation/references/admin-hearing-and-courtroom-agency-checklist-book-021.md",
@@ -5514,7 +5514,7 @@
     {
       "content_units_considered": 30,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "5e997e3e93282708973afdd346002aa20e64339d",
       "source_path": "skills/practice/60-case-causes/administrative/general-litigation/references/admin-legality-examination-six-factor-framework-cleanroom.md",
@@ -5523,7 +5523,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "ec61ca5b8710691b0610c8a5b8cf5293e787c05f",
       "source_path": "skills/practice/60-case-causes/administrative/general-litigation/references/admin-litigation-procedure-timeline-gate-book-021.md",
@@ -5532,7 +5532,7 @@
     {
       "content_units_considered": 29,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "de9cfd3469ab571b4883c21306a1edab7d7adeec",
       "source_path": "skills/practice/60-case-causes/administrative/general-litigation/references/admin-proportionality-discretion-review-gate-cleanroom.md",
@@ -5541,7 +5541,7 @@
     {
       "content_units_considered": 24,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/政府信息公开.md",
-      "manual_sha256": "e8ab1e1a371fab5ffd8d58c45bc1610b31a6a9b71451dcd4e9a83c843d566712",
+      "manual_sha256": "9ea8df30de2a8d90607b1a48450b492d03d2d02823bbd5cbd8ea0d4bf0669c41",
       "outcome": "merged",
       "source_blob": "dadfb8789fa6610ce204e024438351e13a933201",
       "source_path": "skills/practice/60-case-causes/administrative/general-litigation/references/admin-settlement-withdrawal-and-risk-disclosure-gate-book-021.md",
@@ -5557,7 +5557,7 @@
     {
       "content_units_considered": 9,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "152eee6ac8da0ed8c5f08de1160cf8d0ff963540",
       "source_path": "skills/practice/60-case-causes/administrative/【可复用技能】信访事项处理意见书三层法律防线结构/_SKILL.md",
@@ -5566,7 +5566,7 @@
     {
       "content_units_considered": 23,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "fc3e3633bb36bc36a937abb682a57feba407e08d",
       "source_path": "skills/practice/60-case-causes/administrative/【可复用技能】行政强拆类案件代理词五段式结构/_SKILL.md",
@@ -5575,7 +5575,7 @@
     {
       "content_units_considered": 8,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "c8dcab2bb56e55608d8aff278c58c9c4d0c2d1b3",
       "source_path": "skills/practice/60-case-causes/administrative/【新增用户级Skills】案件事实时间线提取-&-法律文书版本对比/_SKILL.md",
@@ -5584,7 +5584,7 @@
     {
       "content_units_considered": 9,
       "manual_path": "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md",
-      "manual_sha256": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
+      "manual_sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
       "outcome": "merged",
       "source_blob": "050c15c15887d50813c1b6bacb9f8df69d7bd244",
       "source_path": "skills/practice/60-case-causes/administrative/【避坑沉淀】复议答辩核心目标驱动取舍决策框架/_SKILL.md",
@@ -6327,7 +6327,7 @@
     {
       "content_units_considered": 19,
       "manual_path": "manuals/50-执行/具体事项/执行案件办理.md",
-      "manual_sha256": "6c7ddab35cb3761e20e3d18ad0b6c65fcdf24d025b14f5920dd3e57285e7316b",
+      "manual_sha256": "ac2f670cd8930a1dfad855cae3c91097b56145b57ed9b89b1f3c2e2fa2dd9541",
       "outcome": "merged",
       "source_blob": "3ac21472cfaf66aac5254e1f849c413d2134242f",
       "source_path": "skills/practice/60-case-causes/civil-commercial/contract/real-estate-development/references/real-estate-security-enforcement-map.md",
@@ -7020,7 +7020,7 @@
     {
       "content_units_considered": 0,
       "manual_path": "manuals/50-执行/具体事项/执行异议办理.md",
-      "manual_sha256": "1eb73e495dae32d9c2a64d51486b3ec72881ed8d3a11e8114297b81aebc851b6",
+      "manual_sha256": "d98b548f08724720e2f670fffacfa230fc8f8e76f3feff9db1fc208d87399000",
       "no_reusable_content_reason": "machine_wrapper_only",
       "outcome": "merged",
       "source_blob": "8cd70067348dc9afd4ee94949321e5be38a3466e",
@@ -7030,7 +7030,7 @@
     {
       "content_units_considered": 21,
       "manual_path": "manuals/50-执行/具体事项/执行异议办理.md",
-      "manual_sha256": "1eb73e495dae32d9c2a64d51486b3ec72881ed8d3a11e8114297b81aebc851b6",
+      "manual_sha256": "d98b548f08724720e2f670fffacfa230fc8f8e76f3feff9db1fc208d87399000",
       "outcome": "merged",
       "source_blob": "02db0b00bb2eb0a8ce7356c6b8e9a987fff9d616",
       "source_path": "skills/practice/60-case-causes/execution-objection/playbooks/execution-objection-playbook.md",
@@ -7039,7 +7039,7 @@
     {
       "content_units_considered": 47,
       "manual_path": "manuals/50-执行/具体事项/执行异议办理.md",
-      "manual_sha256": "1eb73e495dae32d9c2a64d51486b3ec72881ed8d3a11e8114297b81aebc851b6",
+      "manual_sha256": "d98b548f08724720e2f670fffacfa230fc8f8e76f3feff9db1fc208d87399000",
       "outcome": "merged",
       "source_blob": "cd0477e5044438a02085c309a3bac3a49d244046",
       "source_path": "skills/practice/60-case-causes/execution-objection/references/2024_judicial_interpretation.md",
@@ -7048,7 +7048,7 @@
     {
       "content_units_considered": 43,
       "manual_path": "manuals/50-执行/具体事项/执行异议办理.md",
-      "manual_sha256": "1eb73e495dae32d9c2a64d51486b3ec72881ed8d3a11e8114297b81aebc851b6",
+      "manual_sha256": "d98b548f08724720e2f670fffacfa230fc8f8e76f3feff9db1fc208d87399000",
       "outcome": "merged",
       "source_blob": "c48e16927742815f64ab5185ef87189b468b434e",
       "source_path": "skills/practice/60-case-causes/execution-objection/references/2025_joint_opinion.md",
@@ -7057,7 +7057,7 @@
     {
       "content_units_considered": 122,
       "manual_path": "manuals/50-执行/具体事项/执行异议办理.md",
-      "manual_sha256": "1eb73e495dae32d9c2a64d51486b3ec72881ed8d3a11e8114297b81aebc851b6",
+      "manual_sha256": "d98b548f08724720e2f670fffacfa230fc8f8e76f3feff9db1fc208d87399000",
       "outcome": "merged",
       "source_blob": "79255c6da021f3281071536a261fc021a2395a52",
       "source_path": "skills/practice/60-case-causes/execution-objection/references/civil-enforcement-guide.md",
@@ -7066,7 +7066,7 @@
     {
       "content_units_considered": 56,
       "manual_path": "manuals/50-执行/具体事项/执行异议办理.md",
-      "manual_sha256": "1eb73e495dae32d9c2a64d51486b3ec72881ed8d3a11e8114297b81aebc851b6",
+      "manual_sha256": "d98b548f08724720e2f670fffacfa230fc8f8e76f3feff9db1fc208d87399000",
       "outcome": "merged",
       "source_blob": "4d5e80c43f73f35057b5fb31402e4b780fc16a1b",
       "source_path": "skills/practice/60-case-causes/execution-objection/references/execution-deadline-reference.md",
@@ -7075,7 +7075,7 @@
     {
       "content_units_considered": 62,
       "manual_path": "manuals/50-执行/具体事项/执行异议办理.md",
-      "manual_sha256": "1eb73e495dae32d9c2a64d51486b3ec72881ed8d3a11e8114297b81aebc851b6",
+      "manual_sha256": "d98b548f08724720e2f670fffacfa230fc8f8e76f3feff9db1fc208d87399000",
       "outcome": "merged",
       "source_blob": "6fb68595715648b517a304944a073f865803eeb0",
       "source_path": "skills/practice/60-case-causes/execution-objection/references/execution-penalty-prosecution.md",
@@ -7705,7 +7705,7 @@
     {
       "content_units_considered": 15,
       "manual_path": "manuals/50-执行/具体事项/执行案件办理.md",
-      "manual_sha256": "6c7ddab35cb3761e20e3d18ad0b6c65fcdf24d025b14f5920dd3e57285e7316b",
+      "manual_sha256": "ac2f670cd8930a1dfad855cae3c91097b56145b57ed9b89b1f3c2e2fa2dd9541",
       "outcome": "merged",
       "source_blob": "38bb365448c8cbfd2b336ed2d577962924ed1c86",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-general/CASE.md",
@@ -7714,7 +7714,7 @@
     {
       "content_units_considered": 2,
       "manual_path": "manuals/50-执行/具体事项/执行案件办理.md",
-      "manual_sha256": "6c7ddab35cb3761e20e3d18ad0b6c65fcdf24d025b14f5920dd3e57285e7316b",
+      "manual_sha256": "ac2f670cd8930a1dfad855cae3c91097b56145b57ed9b89b1f3c2e2fa2dd9541",
       "outcome": "merged",
       "source_blob": "9b7271314aa2208a3f2530113aa1510bb915edb0",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-general/adopted-from-external.md",
@@ -7723,7 +7723,7 @@
     {
       "content_units_considered": 14,
       "manual_path": "manuals/50-执行/具体事项/执行案件办理.md",
-      "manual_sha256": "6c7ddab35cb3761e20e3d18ad0b6c65fcdf24d025b14f5920dd3e57285e7316b",
+      "manual_sha256": "ac2f670cd8930a1dfad855cae3c91097b56145b57ed9b89b1f3c2e2fa2dd9541",
       "outcome": "merged",
       "source_blob": "c6c6a3e25c6036468e34745880ccff818bbdc57c",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-general/references/enforcement-application-intake-gate-book-024.md",
@@ -7732,7 +7732,7 @@
     {
       "content_units_considered": 13,
       "manual_path": "manuals/50-执行/具体事项/执行案件办理.md",
-      "manual_sha256": "6c7ddab35cb3761e20e3d18ad0b6c65fcdf24d025b14f5920dd3e57285e7316b",
+      "manual_sha256": "ac2f670cd8930a1dfad855cae3c91097b56145b57ed9b89b1f3c2e2fa2dd9541",
       "outcome": "merged",
       "source_blob": "028e46109cf974d44afa8d778b224af4978077ca",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-general/references/enforcement-current-law-requery-map-book-024.md",
@@ -7741,7 +7741,7 @@
     {
       "content_units_considered": 10,
       "manual_path": "manuals/50-执行/具体事项/执行案件办理.md",
-      "manual_sha256": "6c7ddab35cb3761e20e3d18ad0b6c65fcdf24d025b14f5920dd3e57285e7316b",
+      "manual_sha256": "ac2f670cd8930a1dfad855cae3c91097b56145b57ed9b89b1f3c2e2fa2dd9541",
       "outcome": "merged",
       "source_blob": "d7eef8381dc9f22a81abd7c6ec87ef21bbefe216",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-general/references/enforcement-document-style-gate-book-024.md",
@@ -7750,7 +7750,7 @@
     {
       "content_units_considered": 29,
       "manual_path": "manuals/50-执行/具体事项/执行案件办理.md",
-      "manual_sha256": "6c7ddab35cb3761e20e3d18ad0b6c65fcdf24d025b14f5920dd3e57285e7316b",
+      "manual_sha256": "ac2f670cd8930a1dfad855cae3c91097b56145b57ed9b89b1f3c2e2fa2dd9541",
       "outcome": "merged",
       "source_blob": "b6e0d964acc7d5ae2aae63b36759175f810861b2",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-general/references/enforcement-evaluation-and-strategy-rule.md",
@@ -7759,7 +7759,7 @@
     {
       "content_units_considered": 16,
       "manual_path": "manuals/50-执行/具体事项/执行案件办理.md",
-      "manual_sha256": "6c7ddab35cb3761e20e3d18ad0b6c65fcdf24d025b14f5920dd3e57285e7316b",
+      "manual_sha256": "ac2f670cd8930a1dfad855cae3c91097b56145b57ed9b89b1f3c2e2fa2dd9541",
       "outcome": "merged",
       "source_blob": "e19a3e4457e9d4f29b034d53c850750c4c233d12",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-general/references/enforcement-general-workflow-map-book-024.md",
@@ -7768,7 +7768,7 @@
     {
       "content_units_considered": 10,
       "manual_path": "manuals/50-执行/具体事项/执行案件办理.md",
-      "manual_sha256": "6c7ddab35cb3761e20e3d18ad0b6c65fcdf24d025b14f5920dd3e57285e7316b",
+      "manual_sha256": "ac2f670cd8930a1dfad855cae3c91097b56145b57ed9b89b1f3c2e2fa2dd9541",
       "outcome": "merged",
       "source_blob": "063488be3727b03aadef9500cead5574bc16d708",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-general/references/enforcement-money-penalty-interest-interface-book-024.md",
@@ -7777,7 +7777,7 @@
     {
       "content_units_considered": 11,
       "manual_path": "manuals/50-执行/具体事项/执行异议办理.md",
-      "manual_sha256": "1eb73e495dae32d9c2a64d51486b3ec72881ed8d3a11e8114297b81aebc851b6",
+      "manual_sha256": "d98b548f08724720e2f670fffacfa230fc8f8e76f3feff9db1fc208d87399000",
       "outcome": "merged",
       "source_blob": "e0d40fcebebf60f9da160acf63bd3b5ce9d739f0",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-general/references/enforcement-objection-review-interface-book-024.md",
@@ -7786,7 +7786,7 @@
     {
       "content_units_considered": 11,
       "manual_path": "manuals/50-执行/具体事项/执行案件办理.md",
-      "manual_sha256": "6c7ddab35cb3761e20e3d18ad0b6c65fcdf24d025b14f5920dd3e57285e7316b",
+      "manual_sha256": "ac2f670cd8930a1dfad855cae3c91097b56145b57ed9b89b1f3c2e2fa2dd9541",
       "outcome": "merged",
       "source_blob": "0eb5f04b301b6dbc22ffe967df3f3cf1e1a5de20",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-general/references/enforcement-participating-distribution-book-024.md",
@@ -7795,7 +7795,7 @@
     {
       "content_units_considered": 11,
       "manual_path": "manuals/50-执行/具体事项/执行案件办理.md",
-      "manual_sha256": "6c7ddab35cb3761e20e3d18ad0b6c65fcdf24d025b14f5920dd3e57285e7316b",
+      "manual_sha256": "ac2f670cd8930a1dfad855cae3c91097b56145b57ed9b89b1f3c2e2fa2dd9541",
       "outcome": "merged",
       "source_blob": "b4c709882361223a9e26a88185b35dc9309be91c",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-general/references/enforcement-property-control-disposal-book-024.md",
@@ -7804,7 +7804,7 @@
     {
       "content_units_considered": 36,
       "manual_path": "manuals/50-执行/具体事项/执行案件办理.md",
-      "manual_sha256": "6c7ddab35cb3761e20e3d18ad0b6c65fcdf24d025b14f5920dd3e57285e7316b",
+      "manual_sha256": "ac2f670cd8930a1dfad855cae3c91097b56145b57ed9b89b1f3c2e2fa2dd9541",
       "outcome": "merged",
       "source_blob": "52ca395b04da343a7e47187949be93bdd46c0112",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-general/references/enforcement-punishment-and-resume-rule.md",
@@ -7813,7 +7813,7 @@
     {
       "content_units_considered": 10,
       "manual_path": "manuals/50-执行/具体事项/执行案件办理.md",
-      "manual_sha256": "6c7ddab35cb3761e20e3d18ad0b6c65fcdf24d025b14f5920dd3e57285e7316b",
+      "manual_sha256": "ac2f670cd8930a1dfad855cae3c91097b56145b57ed9b89b1f3c2e2fa2dd9541",
       "outcome": "merged",
       "source_blob": "cb55de3539bad5c8c8ba2871cf6e2e8e288a4425",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-general/references/enforcement-settlement-closure-book-024.md",
@@ -7822,7 +7822,7 @@
     {
       "content_units_considered": 18,
       "manual_path": "manuals/50-执行/具体事项/执行案件办理.md",
-      "manual_sha256": "6c7ddab35cb3761e20e3d18ad0b6c65fcdf24d025b14f5920dd3e57285e7316b",
+      "manual_sha256": "ac2f670cd8930a1dfad855cae3c91097b56145b57ed9b89b1f3c2e2fa2dd9541",
       "outcome": "merged",
       "source_blob": "fba43afdb2431fc003423f384f71bed36088fad7",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-general/references/private-lending-enforcement-interface-book-028.md",
@@ -7831,7 +7831,7 @@
     {
       "content_units_considered": 36,
       "manual_path": "manuals/50-执行/具体事项/执行案件办理.md",
-      "manual_sha256": "6c7ddab35cb3761e20e3d18ad0b6c65fcdf24d025b14f5920dd3e57285e7316b",
+      "manual_sha256": "ac2f670cd8930a1dfad855cae3c91097b56145b57ed9b89b1f3c2e2fa2dd9541",
       "outcome": "merged",
       "source_blob": "ceaf6053d1885fd994d2365d6db5725e71599af8",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-general/references/property-investigation-checklist.md",
@@ -7847,7 +7847,7 @@
     {
       "content_units_considered": 4,
       "manual_path": "manuals/50-执行/具体事项/执行异议办理.md",
-      "manual_sha256": "1eb73e495dae32d9c2a64d51486b3ec72881ed8d3a11e8114297b81aebc851b6",
+      "manual_sha256": "d98b548f08724720e2f670fffacfa230fc8f8e76f3feff9db1fc208d87399000",
       "outcome": "merged",
       "source_blob": "7b0ae6d23333e83211832cf25bc778dfa521ee90",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-objection/CASE.md",
@@ -7856,7 +7856,7 @@
     {
       "content_units_considered": 5,
       "manual_path": "manuals/50-执行/具体事项/执行异议办理.md",
-      "manual_sha256": "1eb73e495dae32d9c2a64d51486b3ec72881ed8d3a11e8114297b81aebc851b6",
+      "manual_sha256": "d98b548f08724720e2f670fffacfa230fc8f8e76f3feff9db1fc208d87399000",
       "outcome": "merged",
       "source_blob": "f40dc7caf496221543b45e7f161bdbcee50de50a",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-objection/adopted-from-external.md",
@@ -7865,7 +7865,7 @@
     {
       "content_units_considered": 26,
       "manual_path": "manuals/50-执行/具体事项/执行异议办理.md",
-      "manual_sha256": "1eb73e495dae32d9c2a64d51486b3ec72881ed8d3a11e8114297b81aebc851b6",
+      "manual_sha256": "d98b548f08724720e2f670fffacfa230fc8f8e76f3feff9db1fc208d87399000",
       "outcome": "merged",
       "source_blob": "6539e9b9ad5cc28e3df665a52136b7dd7cfacb5d",
       "source_path": "skills/practice/60-case-causes/procedure-special/enforcement-objection/references/enforcement-objection-defense-map.md",
@@ -7942,7 +7942,7 @@
     {
       "content_units_considered": 11,
       "manual_path": "manuals/40-商事仲裁与司法审查/具体事项/商事仲裁与司法审查.md",
-      "manual_sha256": "7728c16dfce8405c1b051bce1d160e0074237f43a12a17de5765a4853a31abc3",
+      "manual_sha256": "7c746906288683fa705023c7cbcac45976e862d64786254165b9465e231c706d",
       "outcome": "merged",
       "source_blob": "3b29f64272f84bcc7bd2027fc9cd66f64a1b0372",
       "source_path": "skills/practice/60-case-causes/procedure/arbitration/CASE.md",
@@ -7951,7 +7951,7 @@
     {
       "content_units_considered": 0,
       "manual_path": "manuals/40-商事仲裁与司法审查/具体事项/商事仲裁与司法审查.md",
-      "manual_sha256": "7728c16dfce8405c1b051bce1d160e0074237f43a12a17de5765a4853a31abc3",
+      "manual_sha256": "7c746906288683fa705023c7cbcac45976e862d64786254165b9465e231c706d",
       "no_reusable_content_reason": "machine_wrapper_only",
       "outcome": "merged",
       "source_blob": "48de8f87be01316f0d19e6fa51892e7ecbe90bdb",
@@ -7961,7 +7961,7 @@
     {
       "content_units_considered": 6,
       "manual_path": "manuals/40-商事仲裁与司法审查/具体事项/商事仲裁与司法审查.md",
-      "manual_sha256": "7728c16dfce8405c1b051bce1d160e0074237f43a12a17de5765a4853a31abc3",
+      "manual_sha256": "7c746906288683fa705023c7cbcac45976e862d64786254165b9465e231c706d",
       "outcome": "merged",
       "source_blob": "f4f54e24ed909e249a732c52ca11eb97f25bd617",
       "source_path": "skills/practice/60-case-causes/procedure/arbitration/adopted-from-external.md",
@@ -7970,7 +7970,7 @@
     {
       "content_units_considered": 18,
       "manual_path": "manuals/40-商事仲裁与司法审查/具体事项/商事仲裁与司法审查.md",
-      "manual_sha256": "7728c16dfce8405c1b051bce1d160e0074237f43a12a17de5765a4853a31abc3",
+      "manual_sha256": "7c746906288683fa705023c7cbcac45976e862d64786254165b9465e231c706d",
       "outcome": "merged",
       "source_blob": "ad615d4e11f5b3668906e789a735639c18cc3a71",
       "source_path": "skills/practice/60-case-causes/procedure/arbitration/references/arbitration-clause-jurisdiction-gate.md",
@@ -7979,7 +7979,7 @@
     {
       "content_units_considered": 18,
       "manual_path": "manuals/40-商事仲裁与司法审查/具体事项/商事仲裁与司法审查.md",
-      "manual_sha256": "7728c16dfce8405c1b051bce1d160e0074237f43a12a17de5765a4853a31abc3",
+      "manual_sha256": "7c746906288683fa705023c7cbcac45976e862d64786254165b9465e231c706d",
       "outcome": "merged",
       "source_blob": "05230779c0cd9e58e15d813dea4d2c7a837396f5",
       "source_path": "skills/practice/60-case-causes/procedure/arbitration/references/arbitration-current-law-requery-map.md",
@@ -7988,7 +7988,7 @@
     {
       "content_units_considered": 13,
       "manual_path": "manuals/40-商事仲裁与司法审查/具体事项/商事仲裁与司法审查.md",
-      "manual_sha256": "7728c16dfce8405c1b051bce1d160e0074237f43a12a17de5765a4853a31abc3",
+      "manual_sha256": "7c746906288683fa705023c7cbcac45976e862d64786254165b9465e231c706d",
       "outcome": "merged",
       "source_blob": "816cad3f1b4cea7e6bd87d3f85e7d9f17256a341",
       "source_path": "skills/practice/60-case-causes/procedure/arbitration/references/arbitration-document-style-checklist.md",
@@ -7997,7 +7997,7 @@
     {
       "content_units_considered": 15,
       "manual_path": "manuals/40-商事仲裁与司法审查/具体事项/商事仲裁与司法审查.md",
-      "manual_sha256": "7728c16dfce8405c1b051bce1d160e0074237f43a12a17de5765a4853a31abc3",
+      "manual_sha256": "7c746906288683fa705023c7cbcac45976e862d64786254165b9465e231c706d",
       "outcome": "merged",
       "source_blob": "42059205ea41b15570644b8ac9d9cdb3a45ff354",
       "source_path": "skills/practice/60-case-causes/procedure/arbitration/references/arbitration-procedure-evidence-preservation-map.md",
@@ -8006,7 +8006,7 @@
     {
       "content_units_considered": 14,
       "manual_path": "manuals/40-商事仲裁与司法审查/具体事项/商事仲裁与司法审查.md",
-      "manual_sha256": "7728c16dfce8405c1b051bce1d160e0074237f43a12a17de5765a4853a31abc3",
+      "manual_sha256": "7c746906288683fa705023c7cbcac45976e862d64786254165b9465e231c706d",
       "outcome": "merged",
       "source_blob": "d4265a544a2fdab79c14a388755b71f63cf36679",
       "source_path": "skills/practice/60-case-causes/procedure/arbitration/references/award-challenge-enforcement-review-map.md",
@@ -8015,7 +8015,7 @@
     {
       "content_units_considered": 17,
       "manual_path": "manuals/40-商事仲裁与司法审查/具体事项/商事仲裁与司法审查.md",
-      "manual_sha256": "7728c16dfce8405c1b051bce1d160e0074237f43a12a17de5765a4853a31abc3",
+      "manual_sha256": "7c746906288683fa705023c7cbcac45976e862d64786254165b9465e231c706d",
       "outcome": "merged",
       "source_blob": "4e56c38cb8395053922c1090bff0789571d8dfaf",
       "source_path": "skills/practice/60-case-causes/procedure/arbitration/references/construction-real-estate-arbitration-strategy-map.md",
@@ -8024,7 +8024,7 @@
     {
       "content_units_considered": 16,
       "manual_path": "manuals/40-商事仲裁与司法审查/具体事项/商事仲裁与司法审查.md",
-      "manual_sha256": "7728c16dfce8405c1b051bce1d160e0074237f43a12a17de5765a4853a31abc3",
+      "manual_sha256": "7c746906288683fa705023c7cbcac45976e862d64786254165b9465e231c706d",
       "outcome": "merged",
       "source_blob": "67e7677a0038a00e2050deaadb435bffd7cf0c46",
       "source_path": "skills/practice/60-case-causes/procedure/arbitration/references/contract-merits-damages-arbitration-map.md",
@@ -8033,7 +8033,7 @@
     {
       "content_units_considered": 13,
       "manual_path": "manuals/40-商事仲裁与司法审查/具体事项/商事仲裁与司法审查.md",
-      "manual_sha256": "7728c16dfce8405c1b051bce1d160e0074237f43a12a17de5765a4853a31abc3",
+      "manual_sha256": "7c746906288683fa705023c7cbcac45976e862d64786254165b9465e231c706d",
       "outcome": "merged",
       "source_blob": "be1d62d6fb7ef90e831c45bb0dbf75da6035cd63",
       "source_path": "skills/practice/60-case-causes/procedure/arbitration/references/corporate-investment-arbitration-map.md",
@@ -8042,7 +8042,7 @@
     {
       "content_units_considered": 13,
       "manual_path": "manuals/40-商事仲裁与司法审查/具体事项/商事仲裁与司法审查.md",
-      "manual_sha256": "7728c16dfce8405c1b051bce1d160e0074237f43a12a17de5765a4853a31abc3",
+      "manual_sha256": "7c746906288683fa705023c7cbcac45976e862d64786254165b9465e231c706d",
       "outcome": "merged",
       "source_blob": "7269e9853a2b7aa6ee66f9ba23559b31192e536b",
       "source_path": "skills/practice/60-case-causes/procedure/arbitration/references/crossborder-institutional-arbitration-map.md",
@@ -8432,15 +8432,15 @@
     "manuals/20-刑事/具体事项/刑事质证.md": "90fd5479968318f0ae2746560d138442c39d6d90421a78c0ff6433e17279c0b2",
     "manuals/20-刑事/具体事项/刑事辩护.md": "5c80ec0c2ac11b75ff678a0703f3b297f5dc543d91197ff2b90e12911fea1a6b",
     "manuals/20-刑事/具体事项/经济犯罪辩护.md": "558e9cd80a0cd8e9ee03fd4fc89b1b1f63355e9e1ea0229abc9342d5c10dca38",
-    "manuals/30-行政与国家赔偿/具体事项/强制拆除争议.md": "d30bb6a56e77bc981aa8f457069d9e856b79b6971000ab746ccc0947f7f03fb8",
-    "manuals/30-行政与国家赔偿/具体事项/征收补偿争议.md": "353850a9d89f285121fdea7ecaeff5fce91275ccde5154715858523b02cfa462",
-    "manuals/30-行政与国家赔偿/具体事项/政府信息公开.md": "e8ab1e1a371fab5ffd8d58c45bc1610b31a6a9b71451dcd4e9a83c843d566712",
-    "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md": "475563d4cfb5f17df17ed1b58a22916a26fd0aecc42d207eb38813cfee7da070",
-    "manuals/30-行政与国家赔偿/具体事项/行政复议.md": "c564a1f2f615a36b7a331585dc7da75a74bd595985ca0739dcea16dbe89dd5f1",
-    "manuals/30-行政与国家赔偿/具体事项/行政复议答辩.md": "154481f20c7ca5cab0a4663c2f9e2f73ddab95a6f5abf140d1ffa0f8dd6ae44d",
-    "manuals/40-商事仲裁与司法审查/具体事项/商事仲裁与司法审查.md": "7728c16dfce8405c1b051bce1d160e0074237f43a12a17de5765a4853a31abc3",
-    "manuals/50-执行/具体事项/执行异议办理.md": "1eb73e495dae32d9c2a64d51486b3ec72881ed8d3a11e8114297b81aebc851b6",
-    "manuals/50-执行/具体事项/执行案件办理.md": "6c7ddab35cb3761e20e3d18ad0b6c65fcdf24d025b14f5920dd3e57285e7316b"
+    "manuals/30-行政与国家赔偿/具体事项/强制拆除争议.md": "623355c1e560348d135d00752c01b3c989bfc10b1f64750b749cf2ae1e60fe08",
+    "manuals/30-行政与国家赔偿/具体事项/征收补偿争议.md": "b42b3c7dfa7c964520aa86edbf5339da520b9828ca86cdc116f816bc5e5df604",
+    "manuals/30-行政与国家赔偿/具体事项/政府信息公开.md": "9ea8df30de2a8d90607b1a48450b492d03d2d02823bbd5cbd8ea0d4bf0669c41",
+    "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5",
+    "manuals/30-行政与国家赔偿/具体事项/行政复议.md": "2dc693b7ade1763f7f2d4cfd6602d15f405191141f5426a0168b88f8f126fe69",
+    "manuals/30-行政与国家赔偿/具体事项/行政复议答辩.md": "3c2170a07764ab52ec998c5176449bcddb23517a8f6320e6168b1e3d7346d7ef",
+    "manuals/40-商事仲裁与司法审查/具体事项/商事仲裁与司法审查.md": "7c746906288683fa705023c7cbcac45976e862d64786254165b9465e231c706d",
+    "manuals/50-执行/具体事项/执行异议办理.md": "d98b548f08724720e2f670fffacfa230fc8f8e76f3feff9db1fc208d87399000",
+    "manuals/50-执行/具体事项/执行案件办理.md": "ac2f670cd8930a1dfad855cae3c91097b56145b57ed9b89b1f3c2e2fa2dd9541"
   },
   "obsolete_count": 42,
   "rewrite_count": 896,
