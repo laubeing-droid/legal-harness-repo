@@ -12,6 +12,13 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-08-24 — 外部书籍与技能包统一并入 SOP 第四版
+
+- 从旧仓库 Git 对象恢复原始完整协议栈：`ab34f999` 的 `docs/repo-merge-workflow.md`、`a85e5220` 快照中的映射 SOP 与 BOOK-011～033 全流程、`384e5727` 的外部技能并库重审计提示词；确认当前 12 行书籍 SOP 不是原始并库 SOP。
+- 重写包内 `skills/legal-harness/manual-merge-sop.md`：统一处理 Markdown 书籍与技能包，补齐 18 项具体办案方法提取矩阵、五类业务不同判断主轴、全文/逐文件覆盖、技能包代码与测试分流、净室信息隔离、中国法独立审计、同题合并和真实 search/read 验收。
+- 在既有 `docs/merge-sop.md` 内加入最小来源登记和中国 AI 复核提示词，固定 `名称｜类型｜来源或版本｜实际读取范围｜处理结果｜并入位置`；登记四家中国 AI 审计与陈石文章，不增加新 JSON、评分、知识单元、候选台账或额外 SOP 文件。
+- 入口合同和开发 SOP 同步指向第四版，未增加公共入口、运行 Agent、状态库或自动化。
+
 ## 2026-08-23 — Markdown 书籍直接并入说明书 SOP
 
 - 新增包内 `skills/legal-harness/manual-merge-sop.md`：用户只提供 `.md`，工程 Agent 全文读取后直接合并或改写 `manuals/**`。

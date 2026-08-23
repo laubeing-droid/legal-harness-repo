@@ -52,7 +52,7 @@ Agent result 不得携带 `PASS / HostEvidence / FIXED / active`。Core 只在 b
 
 `rules/manual-routing.yaml` 是唯一说明书路由。五个 Agent 共用 `search_manuals` 与 `read_manual_section`，每次搜索必须带预算，并以路径、文档哈希、标题、字节范围和节哈希回读原文。当前 Git commit/package 中的 `manuals/**` 直接构成运行权威；缺失时返回 `CLOSED_BLOCK/manuals_missing`，路径、内容、索引或 locator 漂移时关闭拒绝，不得回退旧 taxonomy、practice、persona、experience、routing 或 registry。
 
-工程 Agent 收到待蒸馏书籍时执行 [Markdown 书籍并入人工说明书 SOP](manual-merge-sop.md)：用户只提供 `.md`，全文内容直接合并或改写进 `manuals/**`，不得要求 JSON、知识单元或候选复核包。
+工程 Agent 收到待蒸馏书籍或外部技能包时执行 [外部法律材料统一并入人工说明书 SOP（第四版）](manual-merge-sop.md)：用户只提供材料本身，书籍全文和技能包全部相关文件直接拆解、洁净重写并合并进 `manuals/**`；不得要求 JSON、知识单元或候选复核包。
 
 ## 观察与改进建议
 
