@@ -2962,7 +2962,7 @@
     {
       "content_units_considered": 0,
       "manual_path": "manuals/10-民事与商事/具体事项/律师函办理.md",
-      "manual_sha256": "5bd67f783a73c4cd054bbcb6fd5e593c4ebeb32a64d3d9cf35032689d387eefe",
+      "manual_sha256": "726e2ebf613cd0c64c69e960ac8ba0c04a12d7bb02dd46b9600507957cc6baaa",
       "no_reusable_content_reason": "machine_wrapper_only",
       "outcome": "merged",
       "source_blob": "8000a8aa17d89b4613085be988fb887b40e8aad9",
@@ -2972,7 +2972,7 @@
     {
       "content_units_considered": 18,
       "manual_path": "manuals/10-民事与商事/具体事项/律师函办理.md",
-      "manual_sha256": "5bd67f783a73c4cd054bbcb6fd5e593c4ebeb32a64d3d9cf35032689d387eefe",
+      "manual_sha256": "726e2ebf613cd0c64c69e960ac8ba0c04a12d7bb02dd46b9600507957cc6baaa",
       "outcome": "merged",
       "source_blob": "0f107456660df1c6d3d054750613e2217f2e2c08",
       "source_path": "skills/practice/20-drafting/write-lawyer-letter/playbooks/write-lawyer-letter-playbook.md",
@@ -2981,7 +2981,7 @@
     {
       "content_units_considered": 10,
       "manual_path": "manuals/10-民事与商事/具体事项/律师函办理.md",
-      "manual_sha256": "5bd67f783a73c4cd054bbcb6fd5e593c4ebeb32a64d3d9cf35032689d387eefe",
+      "manual_sha256": "726e2ebf613cd0c64c69e960ac8ba0c04a12d7bb02dd46b9600507957cc6baaa",
       "outcome": "merged",
       "source_blob": "35a2017b2a50881bd0b624d23d33563508f04be8",
       "source_path": "skills/practice/20-drafting/write-lawyer-letter/references/lawyer-letter-rules.md",
@@ -6089,7 +6089,7 @@
     {
       "content_units_considered": 2,
       "manual_path": "manuals/10-民事与商事/具体事项/融资租赁纠纷.md",
-      "manual_sha256": "63f878579c0a5cecd1f2fe99480d1c45ceb61db287a93341ed347c6609b5fb62",
+      "manual_sha256": "69323eaa69723674064de27e3c0c4e236ccec43c2f0bd375c1e232d950924708",
       "outcome": "merged",
       "source_blob": "fef93ade4f6bb56d40d720f2657ea07d4dcbb6e4",
       "source_path": "skills/practice/60-case-causes/civil-commercial/contract/finance-lease/CASE.md",
@@ -6098,7 +6098,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/融资租赁纠纷.md",
-      "manual_sha256": "63f878579c0a5cecd1f2fe99480d1c45ceb61db287a93341ed347c6609b5fb62",
+      "manual_sha256": "69323eaa69723674064de27e3c0c4e236ccec43c2f0bd375c1e232d950924708",
       "outcome": "merged",
       "source_blob": "7eabb45c23d54df8e300fb934851cb45ef6b5a8f",
       "source_path": "skills/practice/60-case-causes/civil-commercial/contract/finance-lease/adopted-from-external.md",
@@ -6107,7 +6107,7 @@
     {
       "content_units_considered": 77,
       "manual_path": "manuals/10-民事与商事/具体事项/融资租赁纠纷.md",
-      "manual_sha256": "63f878579c0a5cecd1f2fe99480d1c45ceb61db287a93341ed347c6609b5fb62",
+      "manual_sha256": "69323eaa69723674064de27e3c0c4e236ccec43c2f0bd375c1e232d950924708",
       "outcome": "merged",
       "source_blob": "bcf76308c305fe773cac51f34cc78d4bc9bedcd9",
       "source_path": "skills/practice/60-case-causes/civil-commercial/contract/finance-lease/references/finance-lease-cleanroom-stage-review-draft.md",
@@ -6123,7 +6123,7 @@
     {
       "content_units_considered": 3,
       "manual_path": "manuals/10-民事与商事/具体事项/租赁合同纠纷.md",
-      "manual_sha256": "6d82cc761a2227eb0480410d0a9ae8c775e6d2aae71dd3e6dafba684ee87111c",
+      "manual_sha256": "dd24579f85d92e329ef4d0037378fccd23fe586e148d570dde3e66d9fcc2e26f",
       "outcome": "merged",
       "source_blob": "86a9a2ef97dbb39ab5254282b98e9d957493bfec",
       "source_path": "skills/practice/60-case-causes/civil-commercial/contract/lease-contract/CASE.md",
@@ -6132,7 +6132,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/10-民事与商事/具体事项/租赁合同纠纷.md",
-      "manual_sha256": "6d82cc761a2227eb0480410d0a9ae8c775e6d2aae71dd3e6dafba684ee87111c",
+      "manual_sha256": "dd24579f85d92e329ef4d0037378fccd23fe586e148d570dde3e66d9fcc2e26f",
       "outcome": "merged",
       "source_blob": "0a9b3ae25c96dd80433952af9a8d5277843c37e1",
       "source_path": "skills/practice/60-case-causes/civil-commercial/contract/lease-contract/adopted-from-external.md",
@@ -6141,7 +6141,7 @@
     {
       "content_units_considered": 34,
       "manual_path": "manuals/10-民事与商事/具体事项/租赁合同纠纷.md",
-      "manual_sha256": "6d82cc761a2227eb0480410d0a9ae8c775e6d2aae71dd3e6dafba684ee87111c",
+      "manual_sha256": "dd24579f85d92e329ef4d0037378fccd23fe586e148d570dde3e66d9fcc2e26f",
       "outcome": "merged",
       "source_blob": "14aef61abfbcd121bd6f9651b27fc00133800a3f",
       "source_path": "skills/practice/60-case-causes/civil-commercial/contract/lease-contract/references/lease-contract-external-materials-cleanroom.md",
@@ -6150,7 +6150,7 @@
     {
       "content_units_considered": 17,
       "manual_path": "manuals/10-民事与商事/具体事项/租赁合同纠纷.md",
-      "manual_sha256": "6d82cc761a2227eb0480410d0a9ae8c775e6d2aae71dd3e6dafba684ee87111c",
+      "manual_sha256": "dd24579f85d92e329ef4d0037378fccd23fe586e148d570dde3e66d9fcc2e26f",
       "outcome": "merged",
       "source_blob": "f0ce966a43dce460ec72b92153e03ed595973706",
       "source_path": "skills/practice/60-case-causes/civil-commercial/contract/lease-contract/references/real-estate-lease-property-service-map.md",
@@ -6254,7 +6254,7 @@
     {
       "content_units_considered": 16,
       "manual_path": "manuals/10-民事与商事/具体事项/房地产开发纠纷.md",
-      "manual_sha256": "746289e673dd874392bf0ffb60f9e259cdee12afef7e89cf9fdf150b5da3d70d",
+      "manual_sha256": "eb90ab5f6e60833482bcd7173333559f7ae26a19ab42da04271ba6afc9b13a69",
       "outcome": "merged",
       "source_blob": "ce915ccc4fec5177f4e748ad65c3c021a42dc036",
       "source_path": "skills/practice/60-case-causes/civil-commercial/contract/real-estate-development/CASE.md",
@@ -6263,7 +6263,7 @@
     {
       "content_units_considered": 0,
       "manual_path": "manuals/10-民事与商事/具体事项/房地产开发纠纷.md",
-      "manual_sha256": "746289e673dd874392bf0ffb60f9e259cdee12afef7e89cf9fdf150b5da3d70d",
+      "manual_sha256": "eb90ab5f6e60833482bcd7173333559f7ae26a19ab42da04271ba6afc9b13a69",
       "no_reusable_content_reason": "machine_wrapper_only",
       "outcome": "merged",
       "source_blob": "d7c10f55ac4fd83e08252ba6e14b5441a5db6787",
@@ -6273,7 +6273,7 @@
     {
       "content_units_considered": 6,
       "manual_path": "manuals/10-民事与商事/具体事项/房地产开发纠纷.md",
-      "manual_sha256": "746289e673dd874392bf0ffb60f9e259cdee12afef7e89cf9fdf150b5da3d70d",
+      "manual_sha256": "eb90ab5f6e60833482bcd7173333559f7ae26a19ab42da04271ba6afc9b13a69",
       "outcome": "merged",
       "source_blob": "51dffc7b8bceefc7bf6582503a40c57fa4525f64",
       "source_path": "skills/practice/60-case-causes/civil-commercial/contract/real-estate-development/adopted-from-external.md",
@@ -6309,7 +6309,7 @@
     {
       "content_units_considered": 21,
       "manual_path": "manuals/10-民事与商事/具体事项/房地产开发纠纷.md",
-      "manual_sha256": "746289e673dd874392bf0ffb60f9e259cdee12afef7e89cf9fdf150b5da3d70d",
+      "manual_sha256": "eb90ab5f6e60833482bcd7173333559f7ae26a19ab42da04271ba6afc9b13a69",
       "outcome": "merged",
       "source_blob": "38400261e66d45835d68212132f748c855f48dc9",
       "source_path": "skills/practice/60-case-causes/civil-commercial/contract/real-estate-development/references/real-estate-development-project-lifecycle-map.md",
@@ -6318,7 +6318,7 @@
     {
       "content_units_considered": 19,
       "manual_path": "manuals/10-民事与商事/具体事项/房地产开发纠纷.md",
-      "manual_sha256": "746289e673dd874392bf0ffb60f9e259cdee12afef7e89cf9fdf150b5da3d70d",
+      "manual_sha256": "eb90ab5f6e60833482bcd7173333559f7ae26a19ab42da04271ba6afc9b13a69",
       "outcome": "merged",
       "source_blob": "a234d931db31d8b4812c49bd857f80c0992cf6e7",
       "source_path": "skills/practice/60-case-causes/civil-commercial/contract/real-estate-development/references/real-estate-project-restructuring-bankruptcy-map.md",
@@ -6631,7 +6631,7 @@
     {
       "content_units_considered": 2,
       "manual_path": "manuals/10-民事与商事/具体事项/商标事务.md",
-      "manual_sha256": "14ef0087cdbfd9e29bd48f3cdf3acbfdfc78a96cd2cfa5732fc0c4c7326167d3",
+      "manual_sha256": "c2d32f3894259ba5d22e1d8ac1de229dcde59577ee360d0991ce1bbe7c56e0b7",
       "outcome": "merged",
       "source_blob": "03ec0210d49245e24cfc45ccddbdd88e93736bc0",
       "source_path": "skills/practice/60-case-causes/civil-commercial/ip/trademark/CASE.md",
@@ -6640,7 +6640,7 @@
     {
       "content_units_considered": 5,
       "manual_path": "manuals/10-民事与商事/具体事项/商标事务.md",
-      "manual_sha256": "14ef0087cdbfd9e29bd48f3cdf3acbfdfc78a96cd2cfa5732fc0c4c7326167d3",
+      "manual_sha256": "c2d32f3894259ba5d22e1d8ac1de229dcde59577ee360d0991ce1bbe7c56e0b7",
       "outcome": "merged",
       "source_blob": "9bfb9863014809ac34274d0021b40d1fa3acde9d",
       "source_path": "skills/practice/60-case-causes/civil-commercial/ip/trademark/adopted-from-external.md",
@@ -6724,7 +6724,7 @@
     {
       "content_units_considered": 2,
       "manual_path": "manuals/10-民事与商事/具体事项/道路交通事故纠纷.md",
-      "manual_sha256": "c2cf527b7bd1f659070faa6e516c94dad70d370eeecb3b2faead6593b783cce1",
+      "manual_sha256": "108201bcde4cda147beba9a787eaa94165f85546c3ae51b25209eae693976484",
       "outcome": "merged",
       "source_blob": "abaafeec579bba47e31ea4d7e79612a4f6ab6b55",
       "source_path": "skills/practice/60-case-causes/civil-commercial/tort/traffic-accident/CASE.md",
@@ -6733,7 +6733,7 @@
     {
       "content_units_considered": 6,
       "manual_path": "manuals/10-民事与商事/具体事项/道路交通事故纠纷.md",
-      "manual_sha256": "c2cf527b7bd1f659070faa6e516c94dad70d370eeecb3b2faead6593b783cce1",
+      "manual_sha256": "108201bcde4cda147beba9a787eaa94165f85546c3ae51b25209eae693976484",
       "outcome": "merged",
       "source_blob": "6932dde4e97b0599a52eac283ae216fdb933d9df",
       "source_path": "skills/practice/60-case-causes/civil-commercial/tort/traffic-accident/adopted-from-external.md",
@@ -6742,7 +6742,7 @@
     {
       "content_units_considered": 34,
       "manual_path": "manuals/10-民事与商事/具体事项/道路交通事故纠纷.md",
-      "manual_sha256": "c2cf527b7bd1f659070faa6e516c94dad70d370eeecb3b2faead6593b783cce1",
+      "manual_sha256": "108201bcde4cda147beba9a787eaa94165f85546c3ae51b25209eae693976484",
       "outcome": "merged",
       "source_blob": "a60dc2f502b1d0eb0ba0069f10f2949d321c9142",
       "source_path": "skills/practice/60-case-causes/civil-commercial/tort/traffic-accident/references/traffic-accident-external-materials-cleanroom.md",
@@ -8086,7 +8086,7 @@
     {
       "content_units_considered": 0,
       "manual_path": "manuals/10-民事与商事/具体事项/农村集体资产事项.md",
-      "manual_sha256": "db5e77bc74c9e2b3ff80c519c9b0de8708270a901702094ffbb94e1150d10158",
+      "manual_sha256": "9729a094d1dcb6eec2f9103ea2b4694f57c3e5eef73b2160d0b47189da0adf41",
       "no_reusable_content_reason": "machine_wrapper_only",
       "outcome": "merged",
       "source_blob": "241d5860e4379ce2bc84c14a9b60aa8eded62bdc",
@@ -8096,7 +8096,7 @@
     {
       "content_units_considered": 18,
       "manual_path": "manuals/10-民事与商事/具体事项/农村集体资产事项.md",
-      "manual_sha256": "db5e77bc74c9e2b3ff80c519c9b0de8708270a901702094ffbb94e1150d10158",
+      "manual_sha256": "9729a094d1dcb6eec2f9103ea2b4694f57c3e5eef73b2160d0b47189da0adf41",
       "outcome": "merged",
       "source_blob": "ac38476f12a1afe5e70bebbe890129163a85f1df",
       "source_path": "skills/practice/60-case-causes/rural-asset-review/playbooks/rural-asset-review-playbook.md",
@@ -8105,7 +8105,7 @@
     {
       "content_units_considered": 0,
       "manual_path": "manuals/10-民事与商事/具体事项/商标事务.md",
-      "manual_sha256": "14ef0087cdbfd9e29bd48f3cdf3acbfdfc78a96cd2cfa5732fc0c4c7326167d3",
+      "manual_sha256": "c2d32f3894259ba5d22e1d8ac1de229dcde59577ee360d0991ce1bbe7c56e0b7",
       "no_reusable_content_reason": "machine_wrapper_only",
       "outcome": "merged",
       "source_blob": "b6c5dc4624abc6b56ee0a2cf74380f70e185c8ea",
@@ -8115,7 +8115,7 @@
     {
       "content_units_considered": 22,
       "manual_path": "manuals/10-民事与商事/具体事项/商标事务.md",
-      "manual_sha256": "14ef0087cdbfd9e29bd48f3cdf3acbfdfc78a96cd2cfa5732fc0c4c7326167d3",
+      "manual_sha256": "c2d32f3894259ba5d22e1d8ac1de229dcde59577ee360d0991ce1bbe7c56e0b7",
       "outcome": "merged",
       "source_blob": "4e11df6024f431454e8172d658c26a35226658cd",
       "source_path": "skills/practice/60-case-causes/trademark-assistant/playbooks/trademark-assistant-playbook.md",
@@ -8408,16 +8408,16 @@
     "manuals/00-业务总则/共通办案方法/金额与损失计算复核.md": "a6e2d57aa2cb93fc39e908f67c35e376b8a3ee73aabeecf19134786a7545b533",
     "manuals/10-民事与商事/具体事项/买卖合同纠纷.md": "0696ac773245055c5c5bfbc849a68de381d21efc9aafec1a9ffd45959a2f3657",
     "manuals/10-民事与商事/具体事项/公司纠纷.md": "842bcd8b09eb534b4060fa8d5d65a740fc8085829d777f8cd3b3684a2b61a4bc",
-    "manuals/10-民事与商事/具体事项/农村集体资产事项.md": "db5e77bc74c9e2b3ff80c519c9b0de8708270a901702094ffbb94e1150d10158",
+    "manuals/10-民事与商事/具体事项/农村集体资产事项.md": "9729a094d1dcb6eec2f9103ea2b4694f57c3e5eef73b2160d0b47189da0adf41",
     "manuals/10-民事与商事/具体事项/劳动争议.md": "bfdd9b1e03b1bd95c9f27cb1831e9fe8d147e41cf0fb3ab91cbbfe1ac3994451",
     "manuals/10-民事与商事/具体事项/合同审查.md": "7b13fc9859471c4e1fd9447e0014c720d4af6bd1f76a759a300c6741abe82e71",
     "manuals/10-民事与商事/具体事项/名誉权纠纷.md": "e7dc34103ac7dbd2f61714e708e480a9b8f152b6c819e9a8bb9fa506588771b1",
-    "manuals/10-民事与商事/具体事项/商标事务.md": "14ef0087cdbfd9e29bd48f3cdf3acbfdfc78a96cd2cfa5732fc0c4c7326167d3",
+    "manuals/10-民事与商事/具体事项/商标事务.md": "c2d32f3894259ba5d22e1d8ac1de229dcde59577ee360d0991ce1bbe7c56e0b7",
     "manuals/10-民事与商事/具体事项/尽职调查.md": "3d492e9010dd7e449bc4d335be2f3a428e0fa01f13a78eb1a26261d1d1956f44",
     "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md": "05e05f9eea559b16cb1042aac224120f6594bb4523c7a9fa1da5c72ecbda2d54",
     "manuals/10-民事与商事/具体事项/建设工程施工合同纠纷.md": "54242966a9abcdfa690eabb55845bf61f869e1d018d623ecd6a1bfc23fc1286c",
-    "manuals/10-民事与商事/具体事项/律师函办理.md": "5bd67f783a73c4cd054bbcb6fd5e593c4ebeb32a64d3d9cf35032689d387eefe",
-    "manuals/10-民事与商事/具体事项/房地产开发纠纷.md": "746289e673dd874392bf0ffb60f9e259cdee12afef7e89cf9fdf150b5da3d70d",
+    "manuals/10-民事与商事/具体事项/律师函办理.md": "726e2ebf613cd0c64c69e960ac8ba0c04a12d7bb02dd46b9600507957cc6baaa",
+    "manuals/10-民事与商事/具体事项/房地产开发纠纷.md": "eb90ab5f6e60833482bcd7173333559f7ae26a19ab42da04271ba6afc9b13a69",
     "manuals/10-民事与商事/具体事项/抚养纠纷.md": "50598c550ecb2758a7845a4fe159a41e3dcee08584a1be20c9e40d50f45c1687",
     "manuals/10-民事与商事/具体事项/数据合规审查.md": "9ce8f6d592ec76688bf9ab0e6282453f7751ca73e1ccd6aab012f1b277d060ed",
     "manuals/10-民事与商事/具体事项/民间借贷纠纷.md": "b71626aa94c25aecf5f175c31e6cda5ae1f628801b092dd774a7eb3c286782c4",
@@ -8425,10 +8425,10 @@
     "manuals/10-民事与商事/具体事项/知识产权诉讼.md": "b228474d2de3af3c4f88b388a222e28fe211bb85601c29c5abb0e2a88f45ba1d",
     "manuals/10-民事与商事/具体事项/破产事务.md": "9a9209aae71297b30aa8001e85c127873f830bc4e299f31380321723ebf44d47",
     "manuals/10-民事与商事/具体事项/离婚纠纷.md": "12ba81a9a93c19cf4b98bb0c31fe6c400c88f7e1f2bd8a5a50aee88df7c44964",
-    "manuals/10-民事与商事/具体事项/租赁合同纠纷.md": "6d82cc761a2227eb0480410d0a9ae8c775e6d2aae71dd3e6dafba684ee87111c",
+    "manuals/10-民事与商事/具体事项/租赁合同纠纷.md": "dd24579f85d92e329ef4d0037378fccd23fe586e148d570dde3e66d9fcc2e26f",
     "manuals/10-民事与商事/具体事项/继承纠纷.md": "ac5013d5435ff0e027a0d710e4fe1d837de86954abb7acd31257b0966fed4c5f",
-    "manuals/10-民事与商事/具体事项/融资租赁纠纷.md": "63f878579c0a5cecd1f2fe99480d1c45ceb61db287a93341ed347c6609b5fb62",
-    "manuals/10-民事与商事/具体事项/道路交通事故纠纷.md": "c2cf527b7bd1f659070faa6e516c94dad70d370eeecb3b2faead6593b783cce1",
+    "manuals/10-民事与商事/具体事项/融资租赁纠纷.md": "69323eaa69723674064de27e3c0c4e236ccec43c2f0bd375c1e232d950924708",
+    "manuals/10-民事与商事/具体事项/道路交通事故纠纷.md": "108201bcde4cda147beba9a787eaa94165f85546c3ae51b25209eae693976484",
     "manuals/20-刑事/具体事项/刑事质证.md": "90fd5479968318f0ae2746560d138442c39d6d90421a78c0ff6433e17279c0b2",
     "manuals/20-刑事/具体事项/刑事辩护.md": "5c80ec0c2ac11b75ff678a0703f3b297f5dc543d91197ff2b90e12911fea1a6b",
     "manuals/20-刑事/具体事项/经济犯罪辩护.md": "558e9cd80a0cd8e9ee03fd4fc89b1b1f63355e9e1ea0229abc9342d5c10dca38",
