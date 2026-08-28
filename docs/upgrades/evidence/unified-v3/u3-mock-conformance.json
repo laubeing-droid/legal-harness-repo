@@ -1,0 +1,21 @@
+{
+  "wave": "U3",
+  "gate": "RA-2 Mock Conformance",
+  "new_package": "src/legal_harness_adapters/mock_v1",
+  "mock_policy": {
+    "allowed_scopes": ["BENCHMARK", "CONFORMANCE", "REPLAY", "UNIT_TEST"],
+    "production_scope_rejection": "MockAdapterRejected (Core EvidenceRejected taxonomy)",
+    "raw_vocabulary": "mock.* kinds HMAC-signed with conformance key; mapped to canonical events with AdapterAttestation"
+  },
+  "conformance": {
+    "suite": "tests/conformance/adapter_conformance.py (shared) + tests/conformance/test_runtime_adapter_conformance.py (mock env)",
+    "cases": ["probe_receipt_shape", "dispatch_ticket_binding", "successful_round_trip", "wrong_role_rejected", "wrong_ticket_rejected", "expired_lease_rejected", "event_replay_rejected", "child_session_reuse_rejected", "result_transcript_mismatch_rejected", "capability_downgrade_rejected"],
+    "workbuddy_v1_note": "U4 must pass the same suite via a WorkBuddy env builder"
+  },
+  "ci": ".github/workflows/core-portability.yml — Linux job: deterministic contract generation, breaking check, boundaries, external contracts, S1, core unittest suites (no WorkBuddy env)",
+  "commands": [
+    {"command": "python -B -m unittest tests.conformance.test_runtime_adapter_conformance", "exit_code": 0, "summary": "23 tests OK (10 skipped = abstract base)"},
+    {"command": "powershell -File verify.ps1 -Full", "exit_code": 0, "summary": "208 tests OK; blocking failures: 0"}
+  ],
+  "conclusion": "RA-2 PASS"
+}
