@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "target_id": "workbuddy-v1",
+  "surface": {
+    "user_commands": ["/legal-harness:legal-harness"],
+    "mechanical_entry": "tools/workflow-tools/harness/public_entry.py",
+    "agents": [
+      "case-conductor",
+      "intake-evidence-agent",
+      "legal-research-agent",
+      "drafting-agent",
+      "adversarial-review-agent"
+    ],
+    "public_skills": 0
+  },
+  "composition": "targets/workbuddy/composition.py",
+  "environment_contract": {
+    "new_wins_over_legacy": {
+      "LH_WORKBUDDY_PLUGIN_ROOT": "WORKBUDDY_PLUGIN_ROOT",
+      "LH_WORKBUDDY_BROKER_VERIFY_KEY": "LH_HOST_BROKER_VERIFY_KEY"
+    },
+    "conflict_policy": "both set and different -> fail closed",
+    "core_reads_legacy_env": false
+  },
+  "notes": [
+    "Target owns no legal rules, RoleContracts, Graph, Providers, QC, manuals or Finalization.",
+    "One command, five agents, zero additional skills."
+  ]
+}

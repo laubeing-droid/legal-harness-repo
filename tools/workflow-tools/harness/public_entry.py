@@ -1,89 +1,38 @@
 #!/usr/bin/env python3
-"""The only mechanical Legal Harness entrypoint."""
+"""The only mechanical Legal Harness entrypoint — thin WorkBuddy Target wrapper.
+
+All environment resolution and composition live in targets/workbuddy/composition.py;
+this file forwards the closed command surface and owns only the automation
+retirement guard (a public-entry concern) and argument dispatch.
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 from typing import Any
 
+REPO_ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO_ROOT / "tools/workflow-tools"))
+sys.path.insert(0, str(REPO_ROOT))
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tools/workflow-tools"))
-
-from harness.application_service import ApplicationService  # noqa: E402
+from targets.workbuddy.composition import build_application  # noqa: E402
+from targets.workbuddy.composition import (  # noqa: E402,F401  (compat re-exports)
+    local_knowledge_provider,
+    material_root,
+    state_root,
+)
 from harness.host_adapter import HostAdapterUnavailable  # noqa: E402
-from harness.providers import LocalSignedSnapshotProvider  # noqa: E402
 from automation_retirement_guard import (  # noqa: E402
     AutomationRetirementRejected,
     enforce_retirement,
 )
 
 
-def _has_link_component(path: Path) -> bool:
-    current = path
-    while True:
-        if current.is_symlink() or bool(getattr(current, "is_junction", lambda: False)()):
-            return True
-        if current.parent == current:
-            return False
-        current = current.parent
-
-
-def state_root() -> Path:
-    configured = os.environ.get("LH_LEGAL_STATE_ROOT")
-    if configured:
-        candidate = Path(configured)
-        if not candidate.is_absolute() or _has_link_component(candidate):
-            raise ValueError("lh_legal_state_root_not_absolute_regular_path")
-        resolved = candidate.resolve()
-    else:
-        resolved = (Path.home() / ".workbuddy/state/legal-harness").resolve()
-    configured_plugin = os.environ.get("WORKBUDDY_PLUGIN_ROOT")
-    if configured_plugin and (
-        not Path(configured_plugin).is_absolute() or _has_link_component(Path(configured_plugin))
-    ):
-        raise ValueError("workbuddy_plugin_root_not_absolute_regular_directory")
-    plugin_root = Path(configured_plugin).resolve() if configured_plugin else ROOT.resolve()
-    if resolved == plugin_root or resolved in plugin_root.parents or plugin_root in resolved.parents:
-        raise ValueError("legal_state_root_not_physically_separated")
-    return resolved
-
-
-def material_root() -> Path | None:
-    configured = os.environ.get("LH_LEGAL_MATERIAL_ROOT")
-    if not configured:
-        return None
-    candidate = Path(configured)
-    if not candidate.is_absolute() or _has_link_component(candidate):
-        raise ValueError("lh_legal_material_root_not_absolute_regular_directory")
-    return candidate.resolve()
-
-
-def local_knowledge_provider() -> LocalSignedSnapshotProvider | None:
-    configured_root = os.environ.get("LH_KNOWLEDGE_PROVIDER_ROOT")
-    configured_key = os.environ.get("LH_KNOWLEDGE_PROVIDER_VERIFY_KEY")
-    if not configured_root and not configured_key:
-        return None
-    if not configured_root or not configured_key:
-        return None
-    root = Path(configured_root)
-    key = Path(configured_key)
-    if not root.is_absolute() or not key.is_absolute() or _has_link_component(root) or _has_link_component(key):
-        raise ValueError("lh_knowledge_provider_paths_not_absolute_regular")
-    return LocalSignedSnapshotProvider(root.resolve(), key.resolve())
-
-
-def service() -> ApplicationService:
-    root = state_root()
-    knowledge = local_knowledge_provider()
-    application = ApplicationService(
-        root, material_root=material_root(), knowledge_provider=knowledge,
-        holiday_calendar=knowledge,
-    )
+def service():
+    application = build_application()
     try:
         receipt = enforce_retirement()
     except AutomationRetirementRejected as error:

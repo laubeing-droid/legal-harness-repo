@@ -94,12 +94,12 @@ def main() -> int:
     ):
         if field not in probe_contract.get("required", []):
             errors.append(f"host_probe_contract_field_missing:{field}")
-    adapter_source = (HARNESS / "host_adapter.py").read_text(encoding="utf-8")
+    adapter_source = (HARNESS / "host_adapter.py").read_text(encoding="utf-8") + (ROOT / "src/legal_harness_adapters/workbuddy_v1/adapter.py").read_text(encoding="utf-8")
     for marker in (
         "HOST_PROBE_MAX_TTL", "host_probe_receipt_from_future",
         "host_executable_hash_drift", "host_plugin_root_hash_drift",
         "host_installed_tree_hash_drift", "hash_installer_v1_tree",
-        "_success_child_session", "host_event_time_not_monotonic",
+        "success_child_session_of", "host_event_time_not_monotonic",
         "host_event_outside_dispatch_window",
     ):
         if marker not in adapter_source:

@@ -72,11 +72,25 @@
       "default_behavior": "formal_document_closed_block"
     },
     {
+      "name": "LH_WORKBUDDY_BROKER_VERIFY_KEY",
+      "value_kind": "absolute_protected_file_path",
+      "required": false,
+      "consumer": "workbuddy-target-composition",
+      "default_behavior": "legacy_alias_with_conflict_fail_closed"
+    },
+    {
       "name": "LH_WORKBUDDY_DB",
       "value_kind": "absolute_file_path",
       "required": false,
       "consumer": "automation-retirement-guard",
       "default_behavior": "workbuddy_default_database"
+    },
+    {
+      "name": "LH_WORKBUDDY_PLUGIN_ROOT",
+      "value_kind": "absolute_directory_path",
+      "required": false,
+      "consumer": "workbuddy-target-composition",
+      "default_behavior": "legacy_alias_with_conflict_fail_closed"
     },
     {
       "name": "WORKBUDDY_PLUGIN_ROOT",

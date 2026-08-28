@@ -40,7 +40,7 @@ def main() -> int:
         except SyntaxError as error:
             errors.append(f"syntax:{path.name}:{error.lineno}")
     public = (ROOT / "tools/workflow-tools/harness/public_entry.py").read_text(encoding="utf-8")
-    if "ApplicationService" not in public or "enforce_retirement" not in public:
+    if "build_application" not in public or "enforce_retirement" not in public:
         errors.append("public_entry_not_single_core")
     store = (ROOT / "tools/workflow-tools/harness/matter_store.py").read_text(encoding="utf-8")
     if (

@@ -19,6 +19,8 @@ CONTRACT_PATH = ROOT / "rules/runtime-environment.json"
 RUNTIME_FILES = [
     ROOT / "skills/legal-harness/run_harness.py",
     ROOT / "tools/workflow-tools/automation_retirement_guard.py",
+    ROOT / "targets/workbuddy/composition.py",
+    *sorted((ROOT / "src/legal_harness_adapters/workbuddy_v1").glob("*.py")),
     *sorted((ROOT / "tools/workflow-tools/harness").glob("*.py")),
 ]
 EXPECTED_FIELDS = {"name", "value_kind", "required", "consumer", "default_behavior"}
@@ -33,7 +35,9 @@ EXPECTED_NAMES = {
     "LH_LEGAL_MATERIAL_ROOT",
     "LH_LEGAL_STATE_ROOT",
     "LH_WORD_TEMPLATE_ROOT",
+    "LH_WORKBUDDY_BROKER_VERIFY_KEY",
     "LH_WORKBUDDY_DB",
+    "LH_WORKBUDDY_PLUGIN_ROOT",
     "WORKBUDDY_PLUGIN_ROOT",
 }
 EXPECTED_KINDS = {
@@ -47,7 +51,9 @@ EXPECTED_KINDS = {
     "LH_LEGAL_MATERIAL_ROOT": "absolute_directory_path",
     "LH_LEGAL_STATE_ROOT": "absolute_directory_path",
     "LH_WORD_TEMPLATE_ROOT": "absolute_directory_path",
+    "LH_WORKBUDDY_BROKER_VERIFY_KEY": "absolute_protected_file_path",
     "LH_WORKBUDDY_DB": "absolute_file_path",
+    "LH_WORKBUDDY_PLUGIN_ROOT": "absolute_directory_path",
     "WORKBUDDY_PLUGIN_ROOT": "absolute_directory_path",
 }
 ENV_NAME = re.compile(r"^(?:LH_[A-Z0-9_]+|WORKBUDDY_[A-Z0-9_]+)$")
@@ -268,11 +274,11 @@ source_markers = {
     "tools/workflow-tools/harness/word_template.py": (
         "candidate.is_absolute()", "_has_link_component(candidate)", "candidate.is_dir()",
     ),
-    "tools/workflow-tools/harness/public_entry.py": (
+    "targets/workbuddy/composition.py": (
         "candidate.is_absolute()", "_has_link_component(candidate)",
         "legal_state_root_not_physically_separated",
     ),
-    "tools/workflow-tools/harness/host_adapter.py": (
+    "src/legal_harness_adapters/workbuddy_v1/adapter.py": (
         "candidate.is_absolute()", "_has_link_component(candidate)",
         "outside_protected_credentials",
     ),

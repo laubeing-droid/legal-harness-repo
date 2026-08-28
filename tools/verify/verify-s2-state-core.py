@@ -42,8 +42,12 @@ def main() -> int:
     if compiler_classes != 1:
         errors.append(f"graph_compiler_count:{compiler_classes}")
     entry = (HARNESS / "public_entry.py").read_text(encoding="utf-8")
-    if "ApplicationService" not in entry or any(term in entry for term in ("prepare_v2", "migrate_legacy", "harness.lifecycle")):
+    composition = (ROOT / "targets/workbuddy/composition.py").read_text(encoding="utf-8")
+    boundary_terms = ("prepare_v2", "migrate_legacy", "harness.lifecycle")
+    if any(term in entry for term in boundary_terms) or "build_application" not in entry:
         errors.append("public_entry_not_s2_application_boundary")
+    if "ApplicationService" not in composition:
+        errors.append("workbuddy_target_composition_missing_core")
     generated = (HARNESS / "generated_contracts.py").read_text(encoding="utf-8")
     if "LEGACY_RUNTIME" in generated:
         errors.append("legacy_runtime_contract_generated")

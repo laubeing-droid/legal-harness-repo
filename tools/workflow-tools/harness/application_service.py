@@ -46,6 +46,7 @@ class ApplicationService:
         knowledge_provider: KnowledgeProviderPort | None = None,
         holiday_calendar: HolidayCalendarPort | None = None,
         runtime_adapter: Any | None = None,
+        broker_verification_key: bytes | None = None,
     ) -> None:
         self.store = MatterStore(state_root)
         self.host_adapter = host_adapter or WorkBuddyHostAdapter(state_root)
@@ -53,6 +54,9 @@ class ApplicationService:
         # adapter (mock or WorkBuddy) is composed in; the legacy host_adapter
         # surface above remains the WorkBuddy path until U4 replaces it.
         self.runtime_adapter = runtime_adapter
+        # Broker verify key is resolved by the Target composition; the legacy
+        # fallback (below) keeps direct legacy callers working until U5.
+        self._broker_verification_key = broker_verification_key
         self.host_broker = HostDispatchBroker(self.store, self.host_adapter)
         self.providers = ProviderHub(
             self.store, material_root=material_root, knowledge_provider=knowledge_provider,
@@ -530,9 +534,10 @@ class ApplicationService:
         if blocked is not None:
             return blocked | {"accepted": False, "dispatch_id": dispatch["dispatch_id"]}
         self.host_adapter.require_ready()
+        broker_key = self._broker_verification_key or load_protected_key("LH_HOST_BROKER_VERIFY_KEY")
         importer = HostEventImporter(
             self.store,
-            broker_verification_key=load_protected_key("LH_HOST_BROKER_VERIFY_KEY"),
+            broker_verification_key=broker_key,
             core_seal_key=load_protected_key("LH_CORE_SEAL_KEY"),
         )
         accepted = importer.accept(bundle, result)

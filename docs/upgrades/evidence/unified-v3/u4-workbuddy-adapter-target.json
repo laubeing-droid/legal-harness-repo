@@ -1,0 +1,30 @@
+{
+  "wave": "U4",
+  "gates": ["RA-3 WorkBuddy Conformance", "RA-4 Legacy Parity", "RA-5 Target Isolation"],
+  "adapter_package": "src/legal_harness_adapters/workbuddy_v1 (WorkBuddyAdapter LHRP-1 port + WorkBuddyHostAdapter + raw verification/mapping + tree hashing + load_protected_key)",
+  "shims": [
+    "tools/workflow-tools/harness/host_adapter.py = pure import/forward (no second business logic)",
+    "tools/workflow-tools/harness/public_entry.py = thin WorkBuddy Target wrapper (retirement guard + closed arg surface only)"
+  ],
+  "parity": {
+    "test": "tests/test_u4_workbuddy_adapter.py::test_legacy_shim_and_generic_importer_produce_parity",
+    "compared": ["terminal status", "accepted flag", "receipt role/contract/result bindings", "host_event_hashes cardinality", "node state RESULT_ACCEPTED", "replay rejection on both paths"],
+    "note": "dispatch identities (run/dispatch/session ids) are independently generated per path; invariant fields compared"
+  },
+  "target": {
+    "composition": "targets/workbuddy/composition.py",
+    "profile": "targets/workbuddy/profile.json (1 command / 5 agents / 0 skills)",
+    "env_policy": "LH_WORKBUDDY_PLUGIN_ROOT > WORKBUDDY_PLUGIN_ROOT; LH_WORKBUDDY_BROKER_VERIFY_KEY > LH_HOST_BROKER_VERIFY_KEY; both set and different -> fail closed; rules/runtime-environment.json declares the new variables (14 total)"
+  },
+  "verifier_updates": [
+    "verify-harness: public entry check = build_application + enforce_retirement (thin wrapper)",
+    "verify-s2-state-core: entry boundary via composition; composition must reference ApplicationService",
+    "verify-s3-host-boundary: adapter markers read from adapter package; success_child_session_of marker",
+    "verify-runtime-environment: RUNTIME_FILES include adapter+composition; two new declared variables"
+  ],
+  "commands": [
+    {"command": "python -B -m unittest tests.test_u4_workbuddy_adapter", "exit_code": 0, "summary": "24 tests OK (10 skipped = abstract base)"},
+    {"command": "powershell -File verify.ps1 -Full", "exit_code": 0, "summary": "218 tests OK; blocking failures: 0"}
+  ],
+  "conclusion": "RA-3/RA-4/RA-5 PASS"
+}
