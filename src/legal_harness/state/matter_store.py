@@ -1273,6 +1273,114 @@ class MatterStore:
             rows = connection.execute("SELECT * FROM graph_nodes WHERE run_id=? ORDER BY rowid", (run_id,)).fetchall()
         return [dict(row) for row in rows]
 
+    def artifact_links_for_run(self, run_id: str) -> list[str]:
+        with contextlib.closing(self._connect()) as connection:
+            return [str(row["sha256"]) for row in connection.execute(
+                "SELECT sha256 FROM artifact_links WHERE run_id=? ORDER BY sha256", (run_id,),
+            )]
+
+    def issue_ledger(self, matter_id: str) -> list[dict[str, Any]]:
+        with contextlib.closing(self._connect()) as connection:
+            rows = connection.execute(
+                "SELECT issue_id,status,resolution_ref FROM issues WHERE matter_id=? ORDER BY issue_id",
+                (matter_id,),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+    def qc_receipt_hashes(self, run_id: str) -> list[str]:
+        with contextlib.closing(self._connect()) as connection:
+            return [str(row["receipt_id"]) for row in connection.execute(
+                "SELECT receipt_id FROM qc_receipts WHERE run_id=? ORDER BY receipt_id", (run_id,),
+            )]
+
+    def defect_affected_nodes(self, run_id: str) -> list[str]:
+        """Node ids whose outputs are targeted by OPEN defects (U8 targeted reopen).
+
+        A defect names its source node; that node's scope is what must reopen.
+        """
+        affected: set[str] = set()
+        with contextlib.closing(self._connect()) as connection:
+            for row in connection.execute(
+                "SELECT defect_json FROM defects WHERE matter_id=?", (self.defects_matter_id(run_id),),
+            ):
+                defect = json.loads(row["defect_json"])
+                if defect.get("status") in {"OPEN", "IN_REPAIR"} and defect.get("source_run_id") == run_id:
+                    affected.add(str(defect.get("source_node_id")))
+        return sorted(affected)
+
+    def defects_matter_id(self, run_id: str) -> str:
+        with contextlib.closing(self._connect()) as connection:
+            row = connection.execute("SELECT matter_id FROM runs WHERE run_id=?", (run_id,)).fetchone()
+        if row is None:
+            raise KeyError(f"run_not_found:{run_id}")
+        return str(row["matter_id"])
+
+    def carry_over_recover_nodes(self, parent_run_id: str, new_run_id: str,
+                                 *, node_prefix: str = "recover_") -> dict[str, Any]:
+        """U8 targeted reopen: carry parent results whose scope was not affected.
+
+        A parent node is carried when it is RESULT_ACCEPTED and no OPEN defect
+        targets it, directly or transitively through dependents. Everything
+        else stays PENDING in the recovery run and is re-executed.
+        """
+        affected = set(self.defect_affected_nodes(parent_run_id))
+        parent_nodes = {row["node_id"]: dict(row) for row in self.nodes(parent_run_id)}
+        parent_results = {}
+        with contextlib.closing(self._connect()) as connection:
+            for row in connection.execute("SELECT * FROM node_results WHERE run_id=?", (parent_run_id,)):
+                parent_results[row["node_id"]] = dict(row)
+        # forward closure: dependents of affected nodes must reopen too
+        depends: dict[str, list[str]] = {}
+        for node_id, node in parent_nodes.items():
+            for dependency in json.loads(node["depends_on_json"]):
+                depends.setdefault(dependency, []).append(node_id)
+        reopen: set[str] = set()
+        stack = list(affected)
+        while stack:
+            current = stack.pop()
+            if current in reopen:
+                continue
+            reopen.add(current)
+            stack.extend(depends.get(current, []))
+        carried: list[str] = []
+        with self.transaction() as connection:
+            for node_id, node in parent_nodes.items():
+                if node_id in reopen or node["state"] != "RESULT_ACCEPTED":
+                    continue
+                if node_id not in parent_results:
+                    continue
+                new_node_id = node_prefix + node_id
+                result_row = parent_results[node_id]
+                carried_result = {**json.loads(result_row["result_json"]), "node_id": new_node_id}
+                new_result_hash = _hash(carried_result)
+                connection.execute(
+                    "INSERT OR IGNORE INTO node_results(result_hash,run_id,node_id,role_id,result_json,"
+                    "acceptance_mode,host_evidence_id,accepted_at) VALUES(?,?,?,?,?,?,?,?)",
+                    (new_result_hash, new_run_id, new_node_id, result_row["role_id"],
+                     _canonical(carried_result).decode("utf-8"), result_row["acceptance_mode"],
+                     result_row["host_evidence_id"], _now()),
+                )
+                connection.execute(
+                    "UPDATE graph_nodes SET state='RESULT_ACCEPTED',accepted_result_hash=? "
+                    "WHERE run_id=? AND node_id=? AND state='PENDING'",
+                    (new_result_hash, new_run_id, new_node_id),
+                )
+                for row in connection.execute(
+                    "SELECT sha256 FROM artifact_links WHERE run_id=? AND node_id=?",
+                    (parent_run_id, node_id),
+                ):
+                    connection.execute(
+                        "INSERT OR IGNORE INTO artifact_links(run_id,node_id,sha256) VALUES(?,?,?)",
+                        (new_run_id, new_node_id, row["sha256"]),
+                    )
+                carried.append(new_node_id)
+        self.record_activity("recover_nodes_carried", {
+            "parent_run_id": parent_run_id, "run_id": new_run_id,
+            "carried": sorted(carried), "reopened": sorted(new_node_id for new_node_id in
+                (node_prefix + n for n in parent_nodes) if new_node_id not in carried),
+        })
+        return {"carried": sorted(carried), "reopened_count": len(parent_nodes) - len(carried)}
+
     def _matter_has_facts(self, matter_id: str) -> bool:
         manifest = self._accepted_manifest_record(matter_id)
         return bool(manifest and manifest.get("usable_count", 0) > 0)

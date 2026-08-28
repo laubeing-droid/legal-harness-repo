@@ -1,0 +1,25 @@
+{
+  "wave": "U8",
+  "gates": [
+    "B-3 Artifact/QC Reuse",
+    "B-4 ManualBundle/Handoff"
+  ],
+  "modules": [
+    "src/legal_harness/orchestration/reuse.py",
+    "src/legal_harness/orchestration/manual_bundle.py",
+    "MatterStore.carry_over_recover_nodes/defect_affected_nodes/issue_ledger/artifact_links_for_run/qc_receipt_hashes"
+  ],
+  "commands": [
+    {
+      "command": "python -B -m unittest tests.test_u8_reuse",
+      "exit_code": 0,
+      "summary": "9 tests OK"
+    },
+    {
+      "command": "powershell -File verify.ps1 -Full",
+      "exit_code": 0,
+      "summary": "282 tests OK; blocking failures: 0"
+    }
+  ],
+  "conclusion": "B-3/B-4 PASS"
+}

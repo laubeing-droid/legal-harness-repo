@@ -67,7 +67,9 @@
     },
     "U8": {
       "gate": "B-3/B-4",
-      "status": "PENDING"
+      "status": "PASS_LOCAL",
+      "commit": "behavior: add artifact reuse basis manual bundle and targeted reopen",
+      "summary": "ReuseBasis computes per-scope influence basis (FACTS/LAW/STRATEGY/DOCUMENT/QC) from the single state authority; identical basis reuses, changed basis invalidates only that scope. defect_affected_nodes + carry_over_recover_nodes implement RECOVER_RUN targeted reopen with forward dependency closure (unaffected accepted results carried, defect-affected chains re-executed). ManualBundle: run-level immutable, locator+doc-hash+section-hash+byte-range bound reads, verbatim reuse within run, conflict/freeze fail-closed. Reviewer stays defect-only via graph binding; single issue ledger is the issues table."
     },
     "U9": {
       "gate": "B-5",

@@ -56,7 +56,7 @@ $Tests=@(
  'tests.test_s3_host_adapter','tests.test_s4_providers','tests.test_s5_manuals_observer','tests.test_s6_qc_finalization',
  'tests.test_word_template','tests.test_s7_release','tests.test_s8_isolation','tests.test_s9_acceptance',
  'tests.test_s10_activation','tests.test_runtime_environment','tests.test_workbuddy_yaml','tests.test_u1_contracts','tests.test_u2_runtime',
- 'tests.conformance.test_runtime_adapter_conformance','tests.test_u4_workbuddy_adapter','tests.test_u6_sanitization','tests.test_u7_behavior'
+ 'tests.conformance.test_runtime_adapter_conformance','tests.test_u4_workbuddy_adapter','tests.test_u6_sanitization','tests.test_u7_behavior','tests.test_u8_reuse'
 )
 & $PythonExe -B -m unittest @Tests -v
 if($LASTEXITCODE -ne 0){$Fail++}

@@ -223,6 +223,8 @@
     "src/legal_harness/orchestration/__init__.py",
     "src/legal_harness/orchestration/capability_resolver.py",
     "src/legal_harness/orchestration/graph_compiler.py",
+    "src/legal_harness/orchestration/manual_bundle.py",
+    "src/legal_harness/orchestration/reuse.py",
     "src/legal_harness/providers.py",
     "src/legal_harness/qc.py",
     "src/legal_harness/runtime/__init__.py",
