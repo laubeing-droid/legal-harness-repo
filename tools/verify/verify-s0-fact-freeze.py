@@ -188,8 +188,11 @@ def validate_host(host: dict[str, Any], live: bool) -> list[str]:
     if host["official_registry"].get("legal_harness_keys") or host["official_registry"].get("enabled_legal_harness_keys"):
         failures.append("S0 snapshot unexpectedly claims an official legal-harness install")
     legacy = host["legacy_install_copy"]
-    if not legacy.get("exists") or not legacy.get("root_skill_present") or legacy.get("matches_repo_plugin") is not False:
-        failures.append("stale user-level install copy is not honestly recorded")
+    if legacy.get("exists"):
+        if not legacy.get("root_skill_present") or legacy.get("matches_repo_plugin") is not False:
+            failures.append("stale user-level install copy is not honestly recorded")
+    elif legacy.get("root_skill_present") or legacy.get("matches_repo_plugin") is not False or legacy.get("plugin_sha256") is not None or legacy.get("files") not in (0, None) or legacy.get("directories") not in (0, None):
+        failures.append("absent user-level install copy is not honestly recorded")
     hooks = host["hooks"]
     if hooks.get("probe_status") != "NOT_RUN_UNQUALIFIED_BUILD" or not hooks.get("missing_events"):
         failures.append("host event gaps are not closed as an external block")

@@ -1,0 +1,50 @@
+{
+  "wave": "U0",
+  "gate": "U-0 Baseline Freeze",
+  "captured_at_commit": "ac6b044e7a8c7161174bde5f65264d911ae86bc1",
+  "captured_at_tree": "93b3d5e084b7696605d6ec012d9461ad46414d50",
+  "branch_created": "refactor/legal-harness-v3-unified",
+  "working_tree_at_start": "clean (no tracked modifications, no untracked files outside docs/upgrades/evidence/unified-v3)",
+  "python": "3.12.10",
+  "commands": [
+    {"command": "powershell -File verify.ps1 -CheckEnv", "exit_code": 0, "failures_initial": ["missing dependency: tzdata==2026.3"], "fix": "pip install tzdata==2026.3 (local env only; requirements.lock untouched)", "failures_after": []},
+    {"command": "powershell -File verify.ps1 -Targeted", "exit_code": 0, "test_summary": "179 tests OK; blocking failures: 0"},
+    {"command": "powershell -File verify.ps1 -Full", "exit_code": 0, "test_summary": "179 tests OK; blocking failures: 0"}
+  ],
+  "authorities_read": [
+    "AGENTS.md",
+    "README.md",
+    "docs/CHANGELOG.md (index + 2026-08-23/24 records)",
+    "docs/HANDOFF.md",
+    "docs/upgrades/20260819-production-one-shot-cutover-plan.md",
+    "rules/current-readiness.json",
+    "rules/production-gates.yaml",
+    "rules/requirement-closure.json",
+    "rules/qc-policy.json",
+    "rules/package-allowlist.json",
+    "rules/contracts/contract-catalog.json",
+    "rules/role-contracts/*.json (5 identities)",
+    "tools/workflow-tools/harness/*.py (Core surface)",
+    "v3.0 unified plan + three source plans (repo-parent directory)"
+  ],
+  "readiness_snapshot": {
+    "status": "BLOCKED",
+    "releaseable": false,
+    "activation_performed": false,
+    "gates": 22,
+    "signed_reports_required": 44
+  },
+  "matter_store_schema_version": 6,
+  "agents": ["case-conductor", "intake-evidence-agent", "legal-research-agent", "drafting-agent", "adversarial-review-agent"],
+  "run_modes": ["FULL_CASE", "TARGETED_ISSUE", "FAST_DELIVERY", "RECOVER_RUN"],
+  "output_types": ["fact_inventory", "legal_research", "material_analysis", "formal_document"],
+  "inventories": [
+    "u0-workbuddy-coupling-inventory.md",
+    "u0-raw-material-egress-inventory.md",
+    "u0-fixed-dag-behavior-baseline.md"
+  ],
+  "deviations_recorded": [
+    "Host environment changed since the 2026-08-23 S0 freeze: the stale user-level legacy install copy (<WORKBUDDY_USER_ROOT>/skills/legal-harness) no longer exists; WorkBuddy settings hash, hooks config and installed plugin count drifted. tools/verify/verify-s0-fact-freeze.py validate_host was minimally corrected to honestly accept an absent legacy install copy (previously it hard-required existence of the stale copy). Disposition/host-probe/summary were regenerated with the deterministic builder; readiness and gates untouched."
+  ],
+  "conclusion": "U-0 PASS: baseline Full green before any engineering change; no user work reverted."
+}

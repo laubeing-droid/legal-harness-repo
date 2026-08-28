@@ -1,0 +1,36 @@
+{
+  "plan": "Legal Harness 三线合一全量一次性落地施工总方案 v3.0",
+  "branch": "refactor/legal-harness-v3-unified",
+  "baseline_commit": "ac6b044e7a8c7161174bde5f65264d911ae86bc1",
+  "baseline_tree": "93b3d5e084b7696605d6ec012d9461ad46414d50",
+  "status_legend": ["PENDING", "IN_PROGRESS", "PASS_LOCAL", "COMPLETED_LOCAL", "FAIL_CLOSED_BLOCKED", "FAILED_INTERNAL"],
+  "production_readiness": {"status": "BLOCKED", "releaseable": false, "activation_performed": false},
+  "waves": {
+    "U0": {"gate": "U-0 Baseline Freeze", "status": "PASS_LOCAL", "commit": "see git log 'baseline: freeze unified v3 baseline and inventories'", "summary": "Baseline Full green (179 tests, 0 blocking failures); branch + status + 3 inventories frozen; readiness untouched."},
+    "U1": {"gate": "U-1/U-2/S-1", "status": "PENDING"},
+    "U2": {"gate": "RA-1", "status": "PENDING"},
+    "U3": {"gate": "RA-2", "status": "PENDING"},
+    "U4": {"gate": "RA-3/RA-4/RA-5", "status": "PENDING"},
+    "U5": {"gate": "RA-6 import/boundary", "status": "PENDING"},
+    "U6": {"gate": "S-2/S-3/S-4", "status": "PENDING"},
+    "U7": {"gate": "B-1/B-2", "status": "PENDING"},
+    "U8": {"gate": "B-3/B-4", "status": "PENDING"},
+    "U9": {"gate": "B-5", "status": "PENDING"},
+    "U10": {"gate": "S-5", "status": "PENDING"},
+    "U11": {"gate": "RA-6/B-6/U-3", "status": "PENDING"},
+    "U12": {"gate": "U-4/U-5", "status": "PENDING"}
+  },
+  "external_blockers": [
+    "qualified_workbuddy",
+    "external_knowledge_provider",
+    "ten_real_docx_templates",
+    "user_authored_manuals",
+    "real_business_materials",
+    "evaluator_gold_and_rubric",
+    "independent_lawyer_blind_review",
+    "signed_PRE_LIVE_reports",
+    "final_activation_authorization",
+    "external_sanitization_protocol (legal-cn-anonymizer exact public schemas + production signer) — not yet verified"
+  ],
+  "updated_at_commit_note": "This file is updated at every wave; timestamps are not recorded inside the file (deterministic)."
+}

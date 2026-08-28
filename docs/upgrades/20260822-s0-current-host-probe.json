@@ -7,14 +7,12 @@
     "no qualified build is available for a safe temporary-plugin child-session and exact tool-result probe."
   ],
   "hooks": {
-    "configured_events": [
+    "configured_events": [],
+    "missing_events": [
       "PostToolUse",
       "PreToolUse",
-      "SessionStart",
-      "Stop"
-    ],
-    "missing_events": [
       "SessionEnd",
+      "SessionStart",
       "SubagentStart",
       "SubagentStop"
     ],
@@ -29,16 +27,16 @@
       "SubagentStop"
     ],
     "settings_path": "<WORKBUDDY_CONFIG_ROOT>/settings.json",
-    "settings_sha256": "de8fd4d0709bfe258524134e2a847e8b9f2b1fa121881bf646713a2506228898"
+    "settings_sha256": "cb831e8ce86d5858407615d2c4007f1a384647f7ec17e6065820aaa54e481c7e"
   },
   "legacy_install_copy": {
-    "directories": 512,
-    "exists": true,
-    "files": 1471,
+    "directories": 0,
+    "exists": false,
+    "files": 0,
     "matches_repo_plugin": false,
     "path": "<WORKBUDDY_USER_ROOT>/skills/legal-harness",
-    "plugin_sha256": "caedb7da227fe0ed8b2a0c8d30acde73e9850f8b1e8c0db8646ec9f1a866709c",
-    "root_skill_present": true
+    "plugin_sha256": null,
+    "root_skill_present": false
   },
   "next_unblock_evidence": [
     "qualified exact WorkBuddy build and executable hash",
@@ -46,23 +44,23 @@
     "safe raw samples for every required host event and child-session terminal result",
     "fail-closed hook error/timeout and restricted-leaf mechanical negative tests"
   ],
-  "observed_at": "2026-08-23T14:38:03.290390+00:00",
+  "observed_at": "2026-08-28T16:24:38.712451+00:00",
   "official_registry": {
     "enabled_legal_harness_keys": [],
     "legal_harness_keys": [],
     "path": "<WORKBUDDY_CONFIG_ROOT>/plugins/installed_plugins.json",
-    "plugin_count": 35,
-    "sha256": "5352d75bc9a16dd460d5679b839fdd00c264dc85a88e022e50d4aae50921b998"
+    "plugin_count": 34,
+    "sha256": "047f5cefd29baac6b0818ab5977a37298eb37ad9d98758987f48d0b0bfd691cf"
   },
   "overall_status": "CLOSED_BLOCK",
   "releaseable": false,
   "repo_inventory": {
     "category_counts": {
-      "generated": 83,
-      "ignored": 87,
-      "tracked": 314
+      "generated": 10,
+      "ignored": 6,
+      "tracked": 320
     },
-    "entries": 401,
+    "entries": 326,
     "unclassified": 0
   },
   "repo_plugin_declaration": {
@@ -78,21 +76,21 @@
     ],
     "manifest": "plugin.json",
     "public_skills": [],
-    "sha256": "e108448825ed569bdfb22b49c6f7f812dc854ce795782a395c5450a5d0ed6e97"
+    "sha256": "6915a6799e7656f76847962a433cc645e245e8193c585a2c8dd6e78c54849a72"
   },
   "schema_version": "1.0",
-  "source_head": "0b91e5000161a760ad7d64a6d975f0838901c48c",
+  "source_head": "ac6b044e7a8c7161174bde5f65264d911ae86bc1",
   "state": {
     "artifacts": 0,
     "matters": 0,
-    "receipts": 2,
+    "receipts": 0,
     "root": "<LH_LEGAL_STATE_ROOT>",
-    "runs": 10
+    "runs": 3
   },
   "workbuddy": {
     "executable": "<PROGRAM_FILES>/WorkBuddy/WorkBuddy.exe",
     "file_version": "5.3.14",
-    "process_count": 9,
+    "process_count": 0,
     "product_version": "5.3.14.0",
     "qualified_for_production": false,
     "sha256": "6b0b8f419e195d43db9facdbb51377c6d1270d586e4358e6ee6816537b137a02"
