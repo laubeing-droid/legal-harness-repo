@@ -287,10 +287,16 @@ def build_host_probe(root: Path, entries: list[dict[str, Any]]) -> dict[str, Any
         "current configured hook events do not cover the required host event set.",
         "no qualified build is available for a safe temporary-plugin child-session and exact tool-result probe.",
     ]
+    head = run(root, "git", "rev-parse", "HEAD").decode().strip()
+    # Deterministic observation stamp: the freeze commit's committer time, so a
+    # given source_head always yields byte-identical probe output (unified v3
+    # determinism gate). Live host facts are compared field-wise by --live.
+    commit_time = run(root, "git", "show", "-s", "--format=%cI", head).decode().strip()
+    observed_at = datetime.fromisoformat(commit_time).astimezone(timezone.utc).isoformat()
     return {
         "schema_version": "1.0",
-        "observed_at": datetime.now(timezone.utc).isoformat(),
-        "source_head": run(root, "git", "rev-parse", "HEAD").decode().strip(),
+        "observed_at": observed_at,
+        "source_head": head,
         "overall_status": "CLOSED_BLOCK",
         "releaseable": False,
         "repo_inventory": {
