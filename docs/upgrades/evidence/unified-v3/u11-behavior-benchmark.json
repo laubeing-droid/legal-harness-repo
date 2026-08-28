@@ -1,0 +1,67 @@
+{
+  "benchmark": "fixed-DAG vs minimal capability DAG (local, synthetic)",
+  "calibration_targets": {
+    "decisive_issue_recall": "not lower than legacy chain (capability-covered flags)",
+    "manual_duplicate_search_reduction": ">=50%",
+    "max_first_level_questions": 5,
+    "median_agents_in_decision_brief": "<=2"
+  },
+  "note": "targets are benchmark calibration, not legal rules; real recall evidence stays BLOCKED on external gold/rubric",
+  "results": [
+    {
+      "agent_reduction_pct": 40.0,
+      "decisive_issue_capability_covered": true,
+      "legacy_agent_count": 5,
+      "legacy_node_count": 5,
+      "manual_search_estimate_legacy": 4,
+      "manual_search_estimate_minimal": 2,
+      "minimal_agent_count": 3,
+      "minimal_node_count": 4,
+      "node_reduction_pct": 20.0,
+      "scenario_id": "brief-facts-law-missing"
+    },
+    {
+      "agent_reduction_pct": 80.0,
+      "decisive_issue_capability_covered": true,
+      "legacy_agent_count": 5,
+      "legacy_node_count": 5,
+      "manual_search_estimate_legacy": 4,
+      "manual_search_estimate_minimal": 2,
+      "minimal_agent_count": 1,
+      "minimal_node_count": 2,
+      "node_reduction_pct": 60.0,
+      "scenario_id": "brief-all-inputs-present"
+    },
+    {
+      "agent_reduction_pct": 80.0,
+      "decisive_issue_capability_covered": true,
+      "legacy_agent_count": 5,
+      "legacy_node_count": 5,
+      "manual_search_estimate_legacy": 4,
+      "manual_search_estimate_minimal": 2,
+      "minimal_agent_count": 1,
+      "minimal_node_count": 2,
+      "node_reduction_pct": 60.0,
+      "scenario_id": "brief-with-review"
+    },
+    {
+      "agent_reduction_pct": 0.0,
+      "decisive_issue_capability_covered": true,
+      "legacy_agent_count": 5,
+      "legacy_node_count": 7,
+      "manual_search_estimate_legacy": 4,
+      "manual_search_estimate_minimal": 2,
+      "minimal_agent_count": 5,
+      "minimal_node_count": 7,
+      "node_reduction_pct": 0.0,
+      "scenario_id": "formal-document-unchanged"
+    }
+  ],
+  "schema_version": "1.0",
+  "summary": {
+    "all_decisive_capabilities_covered": true,
+    "decision_brief_median_agents": 1,
+    "formal_chain_unchanged": true,
+    "manual_search_reduction_pct": 50
+  }
+}

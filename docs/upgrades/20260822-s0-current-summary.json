@@ -1,22 +1,22 @@
 {
   "action_counts": {
-    "delete": 16,
+    "delete": 17,
     "investigate": 117,
     "keep": 9,
     "migrate": 32,
-    "rewrite": 270
+    "rewrite": 278
   },
-  "asset_entries": 444,
+  "asset_entries": 453,
   "category_counts": {
-    "generated": 20,
-    "ignored": 16,
-    "tracked": 428
+    "generated": 21,
+    "ignored": 17,
+    "tracked": 436
   },
-  "generated_at": "2026-08-28T21:09:07.404508+00:00",
+  "generated_at": "2026-08-28T21:35:46.221340+00:00",
   "host_status": "CLOSED_BLOCK",
   "releaseable": false,
   "schema_version": "1.0",
-  "source_head": "f870fcac30ab0b612ca08ad05abafa13e1fd0df3",
+  "source_head": "4a9d01d683b318d441acbad84b955a114c0064d6",
   "traceability_rows": 132,
   "unclassified": 0
 }

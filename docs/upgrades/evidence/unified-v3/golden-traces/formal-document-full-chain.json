@@ -1,0 +1,7 @@
+{
+  "behavior_contract": "unchanged from U0 legacy parity baseline",
+  "expected_graph_fingerprint": "ad6f349906d43b784c305d1abcbfcfb16b5d3d13c196de0f561a8df878aa23ef",
+  "output_type": "formal_document",
+  "trace_id": "formal-document-full-chain",
+  "work_mode": "FULL_CASE"
+}

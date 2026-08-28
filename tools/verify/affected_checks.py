@@ -35,10 +35,12 @@ VALIDATORS = {
     "traceability": "tools/verify/verify-skill-asset-traceability.py",
     "boundaries": "tools/verify/verify-boundaries.py",
     "external": "tools/verify/verify-external-contracts.py",
+    "replay": "tools/replay/replay_all.py",
+    "behavior_benchmark": "tools/benchmark/behavior_ab.py",
 }
 GROUPS = {
     "harness": {
-        "validators": {"harness", "agents", "connectors", "s1", "s2", "s3", "s4", "s5", "s6", "boundaries", "external"},
+        "validators": {"harness", "agents", "connectors", "s1", "s2", "s3", "s4", "s5", "s6", "boundaries", "external", "replay", "behavior_benchmark"},
         "tests": {"tests.test_s1_contracts", "tests.test_s2_matter_store", "tests.test_s2_public_entry", "tests.test_s3_host_adapter", "tests.test_s4_providers", "tests.test_s5_manuals_observer", "tests.test_s6_qc_finalization", "tests.test_workbuddy_yaml", "tests.test_u1_contracts", "tests.test_u2_runtime", "tests.conformance.test_runtime_adapter_conformance", "tests.test_u4_workbuddy_adapter", "tests.test_u6_sanitization", "tests.test_u7_behavior", "tests.test_u8_reuse", "tests.test_u9_projection", "tests.test_u10_external_privacy"},
     },
     "manuals": {"validators": {"s1", "s5", "traceability"}, "tests": {"tests.test_s1_contracts", "tests.test_s5_manuals_observer"}},

@@ -85,7 +85,9 @@
     },
     "U11": {
       "gate": "RA-6/B-6/U-3",
-      "status": "PENDING"
+      "status": "PASS_LOCAL",
+      "commit": "test: add replay breaking sanitization and behavior benchmarks",
+      "summary": "Golden Trace replay (2 traces incl. intentional v2.3 minimal-DAG drift vs U0 baseline, formal chain pinned to legacy parity). A/B benchmark: decision_brief median agents 1 (target <=2), manual duplicate search -50%, all decisive capability flags covered, formal chain unchanged. Breaking checker extended (matrix additive-removal rule, external lock crypto dimension, baseline verifiability). New CI workflow unified-v3.yml (golden-replay, behavior-benchmark, sanitization-security, supply-chain). Deterministic 272-component release candidate manifest built WITHOUT envelope signing (private key stays out of repo; production builder requires it by design). replay+benchmark wired into verify.ps1 Full and affected_checks."
     },
     "U12": {
       "gate": "U-4/U-5",

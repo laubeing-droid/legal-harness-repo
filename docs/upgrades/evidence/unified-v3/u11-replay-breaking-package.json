@@ -1,0 +1,43 @@
+{
+  "wave": "U11",
+  "gates": [
+    "RA-6 Replay/Breaking/Portability",
+    "B-6 Performance/Benchmark",
+    "U-3 Package/Release Integrity"
+  ],
+  "replay": {
+    "tool": "tools/replay/replay_all.py",
+    "traces": 2,
+    "drifts": 0,
+    "intentional_drifts": [
+      "brief-minimal-facts-law-parallel (v2.3 Behavior Contract)"
+    ],
+    "pinned_unchanged": [
+      "formal-document-full-chain (legacy parity)"
+    ]
+  },
+  "benchmark": {
+    "tool": "tools/benchmark/behavior_ab.py",
+    "scenarios": 4,
+    "report": "docs/upgrades/evidence/unified-v3/u11-behavior-benchmark.json",
+    "decision_brief_median_agents": 1,
+    "manual_search_reduction_pct": 50,
+    "formal_chain_unchanged": true,
+    "caveat": "recall/quality evidence vs real gold stays BLOCKED (evaluator_gold_and_rubric external)"
+  },
+  "breaking": "matrix removals break; additive capability routing allowed; external lock = crypto dimension",
+  "ci": ".github/workflows/unified-v3.yml (4 jobs) + core-portability.yml (existing)",
+  "package": {
+    "manifest": "docs/upgrades/evidence/unified-v3/u11-release-components.json",
+    "components": 272,
+    "envelope": "NOT built (out-of-repo key + user release decision required)"
+  },
+  "commands": [
+    {
+      "command": "powershell -File verify.ps1 -Full",
+      "exit_code": 0,
+      "summary": "296 tests OK; verifiers incl. replay+benchmark; blocking failures: 0"
+    }
+  ],
+  "conclusion": "RA-6/B-6/U-3 PASS (local)"
+}

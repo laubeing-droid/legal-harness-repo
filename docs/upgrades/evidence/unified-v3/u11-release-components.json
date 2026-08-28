@@ -1,0 +1,1097 @@
+{
+  "candidate": "legal-harness unified v3 integration-ready local candidate",
+  "component_count": 272,
+  "components": {
+    ".codebuddy-plugin/marketplace.json": {
+      "bytes": 313,
+      "sha256": "1c29534346904f79592770ff50a67b1861bc608b9da1050fbe7c9122c63460eb"
+    },
+    ".codebuddy-plugin/plugin.json": {
+      "bytes": 374,
+      "sha256": "c1a6d7a5d0c3aa99a65eaff209a2a7ac5fd4ca68a01652436133cf90db735842"
+    },
+    "LICENSE": {
+      "bytes": 1083,
+      "sha256": "9a63408c518f7f47f904000a63fd4f9b4bce16b54e13753fc673620c464d7992"
+    },
+    "NOTICE": {
+      "bytes": 398,
+      "sha256": "0a6a3c61e454209c47aefbc5660eb921d00728d1648d595d91bc77901f8a0b20"
+    },
+    "agents/adversarial-review-agent.md": {
+      "bytes": 1346,
+      "sha256": "936b9a10e3fc95ee6e2a35949410b77c02786b4f245361d233178dcaaedda804"
+    },
+    "agents/case-conductor.md": {
+      "bytes": 1325,
+      "sha256": "2101e7a0dec0312505df9a92059d64148c128a1dcea0385f01c7e419babc1c7c"
+    },
+    "agents/drafting-agent.md": {
+      "bytes": 1395,
+      "sha256": "0a62f374ed4bb30cd130aea9c49089ee1cdab85d040d95235c0a7823093fa711"
+    },
+    "agents/intake-evidence-agent.md": {
+      "bytes": 1458,
+      "sha256": "1cc991017788fb4fc2998e6a88f746cde6838cd71bef437988644b9db3d8fa79"
+    },
+    "agents/legal-research-agent.md": {
+      "bytes": 1365,
+      "sha256": "64d7e18008522712b9dea32385641abbd26d6cfa93cd1c5ee6c8f1134c62b1da"
+    },
+    "commands/legal-harness.md": {
+      "bytes": 1159,
+      "sha256": "79804a1c8c94e198560d427113196570de60d54457f7a4f15d19ed00a32e7261"
+    },
+    "install.ps1": {
+      "bytes": 913,
+      "sha256": "10559dc04081890164a6456034eee01c7c99e2f286683106a8cef11c085d946d"
+    },
+    "manuals/00-业务总则/业务总则.md": {
+      "bytes": 9651,
+      "sha256": "1ef298015bcc2a0d1613c00381ea822dcd4bf135f7d8430b061e4149c24c011f"
+    },
+    "manuals/00-业务总则/共通办案方法/上诉文书办理.md": {
+      "bytes": 6725,
+      "sha256": "e976be377d954224375d35917b53b94c7cba1cc53e18354b1500f4483d063629"
+    },
+    "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md": {
+      "bytes": 7490,
+      "sha256": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3"
+    },
+    "manuals/00-业务总则/共通办案方法/交付前复核.md": {
+      "bytes": 7377,
+      "sha256": "6b2bf626b8030cadded0ac5ed6147e60b0a22a206414f4dc68bc0292cb57ba8f"
+    },
+    "manuals/00-业务总则/共通办案方法/再审与审判监督.md": {
+      "bytes": 7259,
+      "sha256": "67f268714f4e67d07124deffc8ab92ab62aa39fa299b91379a6681c5df8b8ff8"
+    },
+    "manuals/00-业务总则/共通办案方法/判断与行文经验.md": {
+      "bytes": 6053,
+      "sha256": "94b90cf741481254f527967c56e0999bcb7c4020c50b584b847b4cda2392187a"
+    },
+    "manuals/00-业务总则/共通办案方法/办案分工与交接.md": {
+      "bytes": 6705,
+      "sha256": "e2f6b63f89907117370fca75af50bb2058aed9bc47c271ff44210398207895c7"
+    },
+    "manuals/00-业务总则/共通办案方法/客户沟通与风险告知.md": {
+      "bytes": 6761,
+      "sha256": "360f9fa4e4ac2bdb8038efad1929a1942829fde6f389a654bd894d7bde67e894"
+    },
+    "manuals/00-业务总则/共通办案方法/客户目标与专业判断.md": {
+      "bytes": 6015,
+      "sha256": "dc7a037a8afee207636ae8d46a37465423d21c7e30b187773bc3720391cf8159"
+    },
+    "manuals/00-业务总则/共通办案方法/庭审提纲准备.md": {
+      "bytes": 12395,
+      "sha256": "fb52d4cc17c585db64f1cfdad095e7fca703c9d199b745290b3fa85653d7f10f"
+    },
+    "manuals/00-业务总则/共通办案方法/庭审模拟.md": {
+      "bytes": 9557,
+      "sha256": "e5e97fe0d43f3bb5b6c51e05ae2f757438f94d98fa557beb5b092bde2246e487"
+    },
+    "manuals/00-业务总则/共通办案方法/引用核验.md": {
+      "bytes": 6962,
+      "sha256": "0c823999b51dfd13951baa874f436a2f51224acb03ef9674065a9e5ea993d898"
+    },
+    "manuals/00-业务总则/共通办案方法/文书起草与定点修订.md": {
+      "bytes": 7374,
+      "sha256": "8474418bcf2fd5cc300479f607ec1039d6128c9a138310e18c506a1a942402c5"
+    },
+    "manuals/00-业务总则/共通办案方法/文字识别结果复核.md": {
+      "bytes": 6583,
+      "sha256": "30eca05cd578461f20238b90cd111267a11dbb14e7d2b0a569f4040436e8f67e"
+    },
+    "manuals/00-业务总则/共通办案方法/案件压力测试.md": {
+      "bytes": 6224,
+      "sha256": "69ceb3320cc3e02b96b45106bf4eb54c6f6b37a66901629d1bf2a2109926c1f2"
+    },
+    "manuals/00-业务总则/共通办案方法/案件接收与范围确认.md": {
+      "bytes": 8078,
+      "sha256": "28e2e5b2e85fbedd1311db267a7863fb216cad114f6f8edbda4689e8d32b2ecf"
+    },
+    "manuals/00-业务总则/共通办案方法/案件风险扫描.md": {
+      "bytes": 7507,
+      "sha256": "552f01d5c1e833bc4f154a8e51030461103b5bad15013cb52f94e8beb230622f"
+    },
+    "manuals/00-业务总则/共通办案方法/法律咨询办理.md": {
+      "bytes": 5852,
+      "sha256": "fd39b198123e73ac8d8bbf397b4a5c9d691362ef53a7ef906bc0ddd3e48131e7"
+    },
+    "manuals/00-业务总则/共通办案方法/法律文书复核.md": {
+      "bytes": 7808,
+      "sha256": "d4df8b36d99779828ebb2e91d54235a544bf61022c3dc11728065e91505d7c37"
+    },
+    "manuals/00-业务总则/共通办案方法/法律研究前置核验.md": {
+      "bytes": 5969,
+      "sha256": "27795786440f409636daccbf1162790acd384f0ad0d4f3ea0f29d1f450dcf435"
+    },
+    "manuals/00-业务总则/共通办案方法/法律研究迭代与停止.md": {
+      "bytes": 7523,
+      "sha256": "9cabfd749535216f3666112f1968ce87f40d82721bb1e21ac58a8f5033208180"
+    },
+    "manuals/00-业务总则/共通办案方法/法律资料检索与来源分层.md": {
+      "bytes": 6017,
+      "sha256": "4a0b6b2dee8405f5110c7eb8bb01090f2b458dbb15fb35ef5eaa0a97adb02362"
+    },
+    "manuals/00-业务总则/共通办案方法/答辩文书办理.md": {
+      "bytes": 7113,
+      "sha256": "ecaf60285d0cc220003b4d5ef26f2441b001c3637fddbf16ed190c8bbae51409"
+    },
+    "manuals/00-业务总则/共通办案方法/综合办案方法.md": {
+      "bytes": 7489,
+      "sha256": "9f4b93641bfa00639a9fcabee067f6ebf14ca9c22a95d520f007658d1f391bb3"
+    },
+    "manuals/00-业务总则/共通办案方法/裁判文书要点提取.md": {
+      "bytes": 6818,
+      "sha256": "a7d3f81b0e07eeff737e1ca29c151320d6c77e5012ec4edfcb543f1935ccc2ae"
+    },
+    "manuals/00-业务总则/共通办案方法/裁判论证缺口分析.md": {
+      "bytes": 6581,
+      "sha256": "69a01d080359c3d5d60d911fe7efc4d4de1248f0ee81066f39f6377d2d2a1907"
+    },
+    "manuals/00-业务总则/共通办案方法/裁判路径预演.md": {
+      "bytes": 6690,
+      "sha256": "a35f9c50bb066481dbafe64df5b4b69c1e3ae398e1c600670bce3cd538e39ed5"
+    },
+    "manuals/00-业务总则/共通办案方法/证据目录与证明对象.md": {
+      "bytes": 9109,
+      "sha256": "22a22783bbbf252e46ead18fa76e97284aac5198a54b7fe310a85c0bd46795e9"
+    },
+    "manuals/00-业务总则/共通办案方法/质证准备.md": {
+      "bytes": 9691,
+      "sha256": "8de3fca08df22fd74339a2d45add744beda30568668923064dd89f7e08a22d3f"
+    },
+    "manuals/00-业务总则/共通办案方法/起诉文书办理.md": {
+      "bytes": 8109,
+      "sha256": "cc78a9534bea3d2008b918de8a9dd5ad4df0e8e77e6b13a67e3bc4a3ae57262e"
+    },
+    "manuals/00-业务总则/共通办案方法/金额与损失计算复核.md": {
+      "bytes": 7331,
+      "sha256": "93e3c18d0f8fcecb0bee25f57dd43eb031f675185c821b33ad1335280e0b2eff"
+    },
+    "manuals/10-民事与商事/具体事项/买卖合同纠纷.md": {
+      "bytes": 5774,
+      "sha256": "317147d3102e67cafa0fcad3acd5d2e85dbe4eec250601f268ebc2fd184dec30"
+    },
+    "manuals/10-民事与商事/具体事项/公司纠纷.md": {
+      "bytes": 6848,
+      "sha256": "563b69413b4685db7dc0670fdd2bcdb5e3d7e605c63b00b2e0a7f403301cc8a1"
+    },
+    "manuals/10-民事与商事/具体事项/农村集体资产事项.md": {
+      "bytes": 7980,
+      "sha256": "9729a094d1dcb6eec2f9103ea2b4694f57c3e5eef73b2160d0b47189da0adf41"
+    },
+    "manuals/10-民事与商事/具体事项/劳动争议.md": {
+      "bytes": 12417,
+      "sha256": "4d19bb7ce673424bec51582ad5ce97f0bd9dd17d897ebeba1ff2a838d9284c7f"
+    },
+    "manuals/10-民事与商事/具体事项/合同审查.md": {
+      "bytes": 29704,
+      "sha256": "368004f31fa3d3d9393d82428bce1ccb65afe748f110b16318685b90b6a3b70e"
+    },
+    "manuals/10-民事与商事/具体事项/名誉权纠纷.md": {
+      "bytes": 9237,
+      "sha256": "fed026c187053ac059b02af2c9fa0e60b9516316738d8a8154f364065913d9aa"
+    },
+    "manuals/10-民事与商事/具体事项/商标事务.md": {
+      "bytes": 7287,
+      "sha256": "c2d32f3894259ba5d22e1d8ac1de229dcde59577ee360d0991ce1bbe7c56e0b7"
+    },
+    "manuals/10-民事与商事/具体事项/尽职调查.md": {
+      "bytes": 9090,
+      "sha256": "138abc0537c7a44e40c042808e1571f3bc3822b0d0fa78ace01d3ae082c7201d"
+    },
+    "manuals/10-民事与商事/具体事项/常年法律顾问事项办理.md": {
+      "bytes": 7381,
+      "sha256": "11acc56f0c863e1ae2fa920dcc4f15e247e99fc98d0563e3e9524fb8b466cf4c"
+    },
+    "manuals/10-民事与商事/具体事项/建设工程施工合同纠纷.md": {
+      "bytes": 8288,
+      "sha256": "654ff72980eedc4452dec5d0381f80e8c6cd9350a30acb18bcc8bb46d828ca87"
+    },
+    "manuals/10-民事与商事/具体事项/律师函办理.md": {
+      "bytes": 6844,
+      "sha256": "726e2ebf613cd0c64c69e960ac8ba0c04a12d7bb02dd46b9600507957cc6baaa"
+    },
+    "manuals/10-民事与商事/具体事项/房地产开发纠纷.md": {
+      "bytes": 7457,
+      "sha256": "eb90ab5f6e60833482bcd7173333559f7ae26a19ab42da04271ba6afc9b13a69"
+    },
+    "manuals/10-民事与商事/具体事项/抚养纠纷.md": {
+      "bytes": 7803,
+      "sha256": "1b792232959e9d2dff693befac8c144e7c0e5b1bfa7a679566af272fac979afe"
+    },
+    "manuals/10-民事与商事/具体事项/数据合规审查.md": {
+      "bytes": 9222,
+      "sha256": "86a2450654ecd6f468e43b6430f888344bcfb1a0d9a7f2477364d90fcfacfaa0"
+    },
+    "manuals/10-民事与商事/具体事项/民间借贷纠纷.md": {
+      "bytes": 6143,
+      "sha256": "f47266c8861c455cf4e6d03bdd6f92d11fba26e0526635daca851f8ba42e4b6c"
+    },
+    "manuals/10-民事与商事/具体事项/法律顾问事项办理.md": {
+      "bytes": 8241,
+      "sha256": "4f259c6770046edbf84a91e95f9454826f4f91283d85ab31fde2eaee33ea61fb"
+    },
+    "manuals/10-民事与商事/具体事项/知识产权诉讼.md": {
+      "bytes": 14646,
+      "sha256": "f46e12fd1e34fc230c71ee7158a5e8cd97bafe820432f41cca212af08c43c239"
+    },
+    "manuals/10-民事与商事/具体事项/破产事务.md": {
+      "bytes": 7625,
+      "sha256": "5bc58923ef37fd206d5ee328fb8ec9779327aff1c1d164c86ec10e2f2938dcbf"
+    },
+    "manuals/10-民事与商事/具体事项/离婚纠纷.md": {
+      "bytes": 8550,
+      "sha256": "137ad87e532d1f5babb85716ccd200f82fd6f749f4992e0cc0acd11e9ddb234f"
+    },
+    "manuals/10-民事与商事/具体事项/租赁合同纠纷.md": {
+      "bytes": 8358,
+      "sha256": "dd24579f85d92e329ef4d0037378fccd23fe586e148d570dde3e66d9fcc2e26f"
+    },
+    "manuals/10-民事与商事/具体事项/继承纠纷.md": {
+      "bytes": 8060,
+      "sha256": "53a3fcdfdd89cbb8d0dfdf9505a17ec08ac14f64095540e42af0775b478f9787"
+    },
+    "manuals/10-民事与商事/具体事项/融资租赁纠纷.md": {
+      "bytes": 8497,
+      "sha256": "69323eaa69723674064de27e3c0c4e236ccec43c2f0bd375c1e232d950924708"
+    },
+    "manuals/10-民事与商事/具体事项/道路交通事故纠纷.md": {
+      "bytes": 6261,
+      "sha256": "108201bcde4cda147beba9a787eaa94165f85546c3ae51b25209eae693976484"
+    },
+    "manuals/20-刑事/具体事项/刑事质证.md": {
+      "bytes": 7176,
+      "sha256": "90fd5479968318f0ae2746560d138442c39d6d90421a78c0ff6433e17279c0b2"
+    },
+    "manuals/20-刑事/具体事项/刑事辩护.md": {
+      "bytes": 9379,
+      "sha256": "5c80ec0c2ac11b75ff678a0703f3b297f5dc543d91197ff2b90e12911fea1a6b"
+    },
+    "manuals/20-刑事/具体事项/经济犯罪辩护.md": {
+      "bytes": 9818,
+      "sha256": "558e9cd80a0cd8e9ee03fd4fc89b1b1f63355e9e1ea0229abc9342d5c10dca38"
+    },
+    "manuals/30-行政与国家赔偿/具体事项/强制拆除争议.md": {
+      "bytes": 8094,
+      "sha256": "623355c1e560348d135d00752c01b3c989bfc10b1f64750b749cf2ae1e60fe08"
+    },
+    "manuals/30-行政与国家赔偿/具体事项/征收补偿争议.md": {
+      "bytes": 9263,
+      "sha256": "b42b3c7dfa7c964520aa86edbf5339da520b9828ca86cdc116f816bc5e5df604"
+    },
+    "manuals/30-行政与国家赔偿/具体事项/政府信息公开.md": {
+      "bytes": 8612,
+      "sha256": "9ea8df30de2a8d90607b1a48450b492d03d2d02823bbd5cbd8ea0d4bf0669c41"
+    },
+    "manuals/30-行政与国家赔偿/具体事项/行政争议办理.md": {
+      "bytes": 10254,
+      "sha256": "0f7f9c0035c8875a1d81c586d7e1d470fd07c50d444ac2039d56bb60b0cb7ed5"
+    },
+    "manuals/30-行政与国家赔偿/具体事项/行政复议.md": {
+      "bytes": 9212,
+      "sha256": "2dc693b7ade1763f7f2d4cfd6602d15f405191141f5426a0168b88f8f126fe69"
+    },
+    "manuals/30-行政与国家赔偿/具体事项/行政复议答辩.md": {
+      "bytes": 9458,
+      "sha256": "3c2170a07764ab52ec998c5176449bcddb23517a8f6320e6168b1e3d7346d7ef"
+    },
+    "manuals/40-商事仲裁与司法审查/具体事项/商事仲裁与司法审查.md": {
+      "bytes": 9133,
+      "sha256": "7c746906288683fa705023c7cbcac45976e862d64786254165b9465e231c706d"
+    },
+    "manuals/50-执行/具体事项/执行异议办理.md": {
+      "bytes": 8282,
+      "sha256": "d98b548f08724720e2f670fffacfa230fc8f8e76f3feff9db1fc208d87399000"
+    },
+    "manuals/50-执行/具体事项/执行案件办理.md": {
+      "bytes": 10649,
+      "sha256": "ac2f670cd8930a1dfad855cae3c91097b56145b57ed9b89b1f3c2e2fa2dd9541"
+    },
+    "plugin.json": {
+      "bytes": 621,
+      "sha256": "6915a6799e7656f76847962a433cc645e245e8193c585a2c8dd6e78c54849a72"
+    },
+    "pyproject.toml": {
+      "bytes": 877,
+      "sha256": "4a6f2b2599753307dc992768d5a890ca6583da5bad2e83c0625b199e585d7c76"
+    },
+    "requirements.lock": {
+      "bytes": 24980,
+      "sha256": "f252acba50eade4b445fa38b44a5a604d28f09d740ed06acf261957060192c62"
+    },
+    "rules/automation-retirement-policy.json": {
+      "bytes": 289,
+      "sha256": "6b57638f36ca1b84223444cc6667070030a6f45e33d3098c32ede3abcf34a3f6"
+    },
+    "rules/contracts/acceptance-evidence.schema.json": {
+      "bytes": 8847,
+      "sha256": "9c9aae8544e71ce2646ef8e2af5b0fe59e164114756ac754c123d1e433a1cd17"
+    },
+    "rules/contracts/activation-authorization.schema.json": {
+      "bytes": 1779,
+      "sha256": "a799ee3b0ef121c9fadae333a00f42c34642432cd84a2fae582f46bdeb7c6b7c"
+    },
+    "rules/contracts/activation-command.schema.json": {
+      "bytes": 2192,
+      "sha256": "f342e3f9fce63ed7dfeceaf312d68587492a9556f706a2ecc1799f5f987f88d1"
+    },
+    "rules/contracts/activation-state-receipt.schema.json": {
+      "bytes": 2828,
+      "sha256": "3cd0a301b173578e5645bd05da1b8d5c9b3f8e9c8d78fb3ef40229d6e7294542"
+    },
+    "rules/contracts/adapters/workbuddy-v1/workbuddy-dispatch-envelope.schema.json": {
+      "bytes": 1073,
+      "sha256": "b2514b287fb7fc8cd8974128a24753000e8535809c3acdac45c3170aba35a3c7"
+    },
+    "rules/contracts/adapters/workbuddy-v1/workbuddy-probe-receipt.schema.json": {
+      "bytes": 2212,
+      "sha256": "84561fc291a58133ff01a23da66995b37fc1a057514b3427bf17ea74f7a35725"
+    },
+    "rules/contracts/adapters/workbuddy-v1/workbuddy-raw-bundle.schema.json": {
+      "bytes": 818,
+      "sha256": "9e586061e49898fa91d0d67fba1bf5d70416182ed85f5a53defba005025038af"
+    },
+    "rules/contracts/adapters/workbuddy-v1/workbuddy-raw-event.schema.json": {
+      "bytes": 2028,
+      "sha256": "68419a5fd88c2b4d4ccbc49de7cf46379d96ef3ac4bdfa2568861243cbdc1d9d"
+    },
+    "rules/contracts/artifact-manifest.schema.json": {
+      "bytes": 924,
+      "sha256": "fee97253e2cb522d549792ed04a06159e7dd43e2f8babb47a6a069cefd0d2cd3"
+    },
+    "rules/contracts/authorization-consumption-receipt.schema.json": {
+      "bytes": 1111,
+      "sha256": "150d875cf70178875caa34e3f6cbe6ea53c0cbe03f06352c291b11b0d5d6f17d"
+    },
+    "rules/contracts/behavior/artifact-reuse-basis.schema.json": {
+      "bytes": 836,
+      "sha256": "ac8a8e713bbcbbdcd28c38c37fab3e1063ab01a93367adbc790a9b779244db55"
+    },
+    "rules/contracts/behavior/capability-gap.schema.json": {
+      "bytes": 876,
+      "sha256": "6752ad4d9f9a1eb779fa8efc58044b4daf81ac05057090c4c22286f251b6202c"
+    },
+    "rules/contracts/behavior/decision-brief-output.schema.json": {
+      "bytes": 971,
+      "sha256": "fe5d1f2c7d724a94cef6033b09cdd0f42dea235e05b63edf859b8412d3db0ce2"
+    },
+    "rules/contracts/behavior/delivery-profile.schema.json": {
+      "bytes": 1034,
+      "sha256": "e92cf0df7f4e6083ee032abf683fa88237592e52ddaaf1cf51850bbb85da7aff"
+    },
+    "rules/contracts/benchmark-execution.schema.json": {
+      "bytes": 1124,
+      "sha256": "9b1c079e4097d6966f4fc7e56ee9070f1bf7e5c63f3426eb9bf168ec3464bbcd"
+    },
+    "rules/contracts/benchmark-gold.schema.json": {
+      "bytes": 1398,
+      "sha256": "ac186c15e399065c43817ec8b5e389b2d6d36fc57dbb918b27e3687e69252580"
+    },
+    "rules/contracts/benchmark-scenario.schema.json": {
+      "bytes": 7096,
+      "sha256": "9f73f2b2a904479323ae9245c174053e31311434c8efcfdce66ec07e562b1b43"
+    },
+    "rules/contracts/calculation-receipt.schema.json": {
+      "bytes": 1208,
+      "sha256": "1b13e75eaeaae7ffc6f8093996df9e40c9807e1b29af4bd611e8a5faa8b92112"
+    },
+    "rules/contracts/claim.schema.json": {
+      "bytes": 964,
+      "sha256": "7ab8528e7728e1426e914c490346816509fe7b1d3dd5684b8ade59897d64b878"
+    },
+    "rules/contracts/contract-catalog.json": {
+      "bytes": 45351,
+      "sha256": "0c0701cfebc20947239cea78f2d4df78818e5d76cf2cf3b2db7fb3d76a7a34ef"
+    },
+    "rules/contracts/contract-set-manifest.json": {
+      "bytes": 21157,
+      "sha256": "e4203f083d0acce3834914ee49220fff0119fceb6d70d1b2b35081fb806a2f42"
+    },
+    "rules/contracts/defect.schema.json": {
+      "bytes": 1487,
+      "sha256": "0b4e3a3494a95bf80632a40d3ccb0ce545cafaf1438a941a3d633cfadb2f95ed"
+    },
+    "rules/contracts/document-contract.schema.json": {
+      "bytes": 1211,
+      "sha256": "2f8db3714a359394e8613394dd1d3172efa4c7791c901e4725571417f1f31eba"
+    },
+    "rules/contracts/document-receipt.schema.json": {
+      "bytes": 2221,
+      "sha256": "f74dfa6c05525212bc1ee181a75d5912ea0e1e447bb3670ecb4af1966c6667fe"
+    },
+    "rules/contracts/evolution-experiment.schema.json": {
+      "bytes": 1342,
+      "sha256": "64c89fb106fd1d837666219cae36d6d230ae50d33a45768ba39ab3044ec75456"
+    },
+    "rules/contracts/evolution-trajectory.schema.json": {
+      "bytes": 4846,
+      "sha256": "9138066a19ce4ac26f560f1e0e7959caa47d009834754a8c581f3ec62072b68c"
+    },
+    "rules/contracts/external-contract-lock.json": {
+      "bytes": 772,
+      "sha256": "50a03335ac90dc8497ac18a11ab491bdfdc352074bd961edbc3c49a078cb97de"
+    },
+    "rules/contracts/external-privacy-receipt.schema.json": {
+      "bytes": 1803,
+      "sha256": "067a13f17ebfcfe4e212372050b8779030fe3f79f53893102f4ac1d158f9ea69"
+    },
+    "rules/contracts/external/legal-anonymizer/public-keys/610af9c5d61a4f3f.json": {
+      "bytes": 373,
+      "sha256": "be11e3cf9c22b6c77dda9de6debdd2847f2faae2610c1bb21897de0e09738ddf"
+    },
+    "rules/contracts/external/legal-anonymizer/schemas/privacy-verification-receipt-v1.schema.json": {
+      "bytes": 2326,
+      "sha256": "1e4c1516931b3aea79c37f25dd4979d0b1870e1b76930f98b54508ff40d9e0d1"
+    },
+    "rules/contracts/external/legal-anonymizer/schemas/sanitization-receipt-v1.schema.json": {
+      "bytes": 4224,
+      "sha256": "3b34a1e14bfcda8abac5b27ec3850d5af03db3a75e52f2d02702c39e733e9bcc"
+    },
+    "rules/contracts/external/legal-anonymizer/schemas/sanitized-bundle-v1.schema.json": {
+      "bytes": 1714,
+      "sha256": "8508bfc07cc9bf9821a8d63dd9771c0bb2333bafa63b95043d56a0d412679b78"
+    },
+    "rules/contracts/host-dispatch.schema.json": {
+      "bytes": 1390,
+      "sha256": "dc5a243e4909e7f57873c0b0f9bae86c949d3ffc6dd752efff3f9317068d2eea"
+    },
+    "rules/contracts/host-event.schema.json": {
+      "bytes": 1845,
+      "sha256": "e30402439bca672c1db5ebacebea2273179cbd10b9440812c6b4b990128e6881"
+    },
+    "rules/contracts/host-evidence.schema.json": {
+      "bytes": 1658,
+      "sha256": "509700f98c05136857244f582da498e2f3439355b24a6c3a47d9c02e9c7970b4"
+    },
+    "rules/contracts/host-probe-receipt.schema.json": {
+      "bytes": 2036,
+      "sha256": "6ff8febc6ce87abc29f822c9229cfacce0cf94702cdb2237f3d56a1c7383e94a"
+    },
+    "rules/contracts/human-decision-receipt.schema.json": {
+      "bytes": 1413,
+      "sha256": "90a78f67f7f83db9466c78d41b795c18216f02efa25cd1d02df84870045080f3"
+    },
+    "rules/contracts/implementation-authorization.schema.json": {
+      "bytes": 1791,
+      "sha256": "7333d52ab1480d96545c0aee9b78fcf0c77098cc90e5565e36874c7b878e9521"
+    },
+    "rules/contracts/improvement-decision.schema.json": {
+      "bytes": 869,
+      "sha256": "eeb0b843c15597498a35d5e84da923790f2966168f4ea7db137743bc2b0e0800"
+    },
+    "rules/contracts/improvement-proposal.schema.json": {
+      "bytes": 872,
+      "sha256": "778f728771f41721dd9d71f78011367e74edbab7c088737b47ba569b1dba3283"
+    },
+    "rules/contracts/incident-signal.schema.json": {
+      "bytes": 1634,
+      "sha256": "42649023e8e44b13409872ff88779a1eac2d5ddc7d9d3dd1c421e1da9122986d"
+    },
+    "rules/contracts/incident-state-receipt.schema.json": {
+      "bytes": 2012,
+      "sha256": "d97e9a85e0021d8c0b5cc3c6753c787342024d6437a56c5284e4f1f7c5b8ddc5"
+    },
+    "rules/contracts/installation-authorization.schema.json": {
+      "bytes": 1785,
+      "sha256": "61454868741ed2d444c2248aa4308e23ab9dac3352df7968619cc7ccfa1f9421"
+    },
+    "rules/contracts/installation-receipt.schema.json": {
+      "bytes": 1271,
+      "sha256": "625a00042089fb1522bc5f106f2f9c3dccd9d18bc141bddd8f30ee80f67ae1b9"
+    },
+    "rules/contracts/issue.schema.json": {
+      "bytes": 1065,
+      "sha256": "e7a547ab1b43a46dc00b9ef549d1f77a306a07cc36992eeb5f4fa9c31e1748c2"
+    },
+    "rules/contracts/knowledge-snapshot.schema.json": {
+      "bytes": 4117,
+      "sha256": "8334d4c000b9a9611d42707a1ee19d1678e4026b24e03e5ad6553a097d3e338f"
+    },
+    "rules/contracts/leaf-policy.schema.json": {
+      "bytes": 1142,
+      "sha256": "e8981389889d4375f7077ee35cf060935c7543e493d39b5ce8256d4d3cc8ba06"
+    },
+    "rules/contracts/manual-index-receipt.schema.json": {
+      "bytes": 912,
+      "sha256": "9b3badaafd99797045e8251e41ce05b6ad39d68d47291763acf7004d953797ed"
+    },
+    "rules/contracts/manual-locator.schema.json": {
+      "bytes": 857,
+      "sha256": "69f5fc0b76d64336ff1de801d7468e934e3070d8282a0822e20354bf55f7f273"
+    },
+    "rules/contracts/manual-read-result.schema.json": {
+      "bytes": 846,
+      "sha256": "8a6453a73f0916acd7fe59febf4f35d7dcd934d0f555097087a43909e6df8b66"
+    },
+    "rules/contracts/manual-search-request.schema.json": {
+      "bytes": 796,
+      "sha256": "8df6409cf6175022dbbd6d55a6ffdf6f4d4f3f5c81a85090063ba5aa593e8410"
+    },
+    "rules/contracts/manual-search-result.schema.json": {
+      "bytes": 1139,
+      "sha256": "57ea60129a9f416c16787429d2e4a9432852d92de3fb2e74421f28cea3d812b0"
+    },
+    "rules/contracts/material-segment.schema.json": {
+      "bytes": 1811,
+      "sha256": "b519a85ae59dd31ae284fc5c1cf8234814474cc082ada5746fef6502c98e1e5f"
+    },
+    "rules/contracts/materials-manifest.schema.json": {
+      "bytes": 1558,
+      "sha256": "9ead29b8ab6bc6817d207e600824574aef4e1a67c7bf3ac4fa227d0212ffc2e6"
+    },
+    "rules/contracts/matter-checkpoint.schema.json": {
+      "bytes": 948,
+      "sha256": "c6c55973d47f60d28582a1bc627cf7bad627176a241206ff2aeeaf04cdca6a7e"
+    },
+    "rules/contracts/matter-profile.schema.json": {
+      "bytes": 1835,
+      "sha256": "e804b60ea1988e2c22038f50a0481792ff1c1ae52a884f2bd9189b9eab05def5"
+    },
+    "rules/contracts/mode-plan.schema.json": {
+      "bytes": 1820,
+      "sha256": "b9a8012650d4064acb758fc97519f51726394b96e6b3dcb4236835c0e4e61271"
+    },
+    "rules/contracts/node-results/decision_strategy.schema.json": {
+      "bytes": 2826,
+      "sha256": "859dc16e31609f68444cf0223ce8fdf5eacdea019928cb03d477e3e63005d6f9"
+    },
+    "rules/contracts/node-results/document_check_and_delivery.schema.json": {
+      "bytes": 2826,
+      "sha256": "d2dd9ec12d50359376c2ae3ad1a14c9ff2f5aa4f49347fcdbac17f6fc011092e"
+    },
+    "rules/contracts/node-results/draft.schema.json": {
+      "bytes": 2826,
+      "sha256": "d2dd9ec12d50359376c2ae3ad1a14c9ff2f5aa4f49347fcdbac17f6fc011092e"
+    },
+    "rules/contracts/node-results/issue_frame.schema.json": {
+      "bytes": 2826,
+      "sha256": "859dc16e31609f68444cf0223ce8fdf5eacdea019928cb03d477e3e63005d6f9"
+    },
+    "rules/contracts/node-results/material_coverage.schema.json": {
+      "bytes": 2847,
+      "sha256": "0b8ae3286a7ed81f750d7e8755a54ff51b587894631d60c1b7ac903d7ccefde6"
+    },
+    "rules/contracts/node-results/recover_law.schema.json": {
+      "bytes": 2844,
+      "sha256": "e253f9f98cb1c3f747a45ee7e64c80955a49aee2ce4f0d00b7c800d9c4094a4c"
+    },
+    "rules/contracts/node-results/substance_qc.schema.json": {
+      "bytes": 2856,
+      "sha256": "d5cd62274a7959f9365e745bb14623323a69f81bd92c4c0ebc3f4f85260793ac"
+    },
+    "rules/contracts/node-results/target_evidence.schema.json": {
+      "bytes": 2847,
+      "sha256": "0b8ae3286a7ed81f750d7e8755a54ff51b587894631d60c1b7ac903d7ccefde6"
+    },
+    "rules/contracts/node-results/target_law.schema.json": {
+      "bytes": 2844,
+      "sha256": "e253f9f98cb1c3f747a45ee7e64c80955a49aee2ce4f0d00b7c800d9c4094a4c"
+    },
+    "rules/contracts/node-results/targeted_revision.schema.json": {
+      "bytes": 2826,
+      "sha256": "d2dd9ec12d50359376c2ae3ad1a14c9ff2f5aa4f49347fcdbac17f6fc011092e"
+    },
+    "rules/contracts/node-results/unresolved_law.schema.json": {
+      "bytes": 2844,
+      "sha256": "e253f9f98cb1c3f747a45ee7e64c80955a49aee2ce4f0d00b7c800d9c4094a4c"
+    },
+    "rules/contracts/node-ticket.schema.json": {
+      "bytes": 1852,
+      "sha256": "36809e9cb6eb4c5cbf613e99b1b7f47d2fef7cd99a04ca067594b601c94ddd76"
+    },
+    "rules/contracts/observation-event.schema.json": {
+      "bytes": 1387,
+      "sha256": "044f848f156660a6fd539d6431abb558e3d22b0bc8b6588243eeaa430791f713"
+    },
+    "rules/contracts/output-contract.schema.json": {
+      "bytes": 1009,
+      "sha256": "fefe42774dcaa090b4be05e5f6db159a7160f6c1c2bbd2c4262af4bacece5c91"
+    },
+    "rules/contracts/party.schema.json": {
+      "bytes": 1346,
+      "sha256": "be8ca6e454ecfc7a04741561330ff21cd6a2849cc03c184a4376ab7292b04f3c"
+    },
+    "rules/contracts/procedural-context.schema.json": {
+      "bytes": 2455,
+      "sha256": "48e80516ffefc4f661bb6e6927323be597ab701194917bfe0448fcd1b9efa9cd"
+    },
+    "rules/contracts/procedural-event.schema.json": {
+      "bytes": 1219,
+      "sha256": "5fcacbbe89db3e102435c9dcabba906a1860b0545229c62c939567091af5bfab"
+    },
+    "rules/contracts/production-gate-report.schema.json": {
+      "bytes": 1535,
+      "sha256": "72f16009432f7d0db5a1c9a941c60f67e39fcf294a12150d55b46ed3375d9afe"
+    },
+    "rules/contracts/production-requirement-trace.schema.json": {
+      "bytes": 1213,
+      "sha256": "e13aad4e8d40f92684fb48634b72bb32a967189eacfe6f932bccacd0c756f727"
+    },
+    "rules/contracts/provider-block-receipt.schema.json": {
+      "bytes": 968,
+      "sha256": "6102b688539f6099253149d310799ea2388e83a6a9174c6d3ef824f54ba716b3"
+    },
+    "rules/contracts/public-request.schema.json": {
+      "bytes": 3791,
+      "sha256": "f08c8d182c55b9c6bfc09486586b3f04463b43997a05eb7ba2e56eb4757525e1"
+    },
+    "rules/contracts/qc-receipt.schema.json": {
+      "bytes": 1931,
+      "sha256": "56b031d8f5f1093e13defe0ce67322d30fbe9da28e25a2e83bfa1a6bab80b6ba"
+    },
+    "rules/contracts/release-envelope.schema.json": {
+      "bytes": 1581,
+      "sha256": "46c1abb928200a272d9dccaac1d8814e3b824c0419b751fc3050109d5a66c1b3"
+    },
+    "rules/contracts/repository-commit-receipt.schema.json": {
+      "bytes": 969,
+      "sha256": "096d0d072fa0f60802ede90e8e2e7b8ef33693a9b217013cec3b0809c8ca5a6c"
+    },
+    "rules/contracts/representation-profile.schema.json": {
+      "bytes": 1281,
+      "sha256": "adb23ac929758286684af213878f646dae6f8c766c8dafa42d82bf04f5a655f1"
+    },
+    "rules/contracts/role-contract.schema.json": {
+      "bytes": 2390,
+      "sha256": "7190afba21ffb651840f709397ba8e6a6862176fd1a3199882cf76bfd589187f"
+    },
+    "rules/contracts/run-control-response.schema.json": {
+      "bytes": 778,
+      "sha256": "b7da11bf113bca21c30464413a3c1dac1f7ef8909f824e3c07f789a75aa2c1b7"
+    },
+    "rules/contracts/run-state.schema.json": {
+      "bytes": 1127,
+      "sha256": "b0c363f694a8edc1c9ea79710fe7bf9fb022107362055a3e5293da341bfe21da"
+    },
+    "rules/contracts/runtime/adapter-attestation.schema.json": {
+      "bytes": 1349,
+      "sha256": "29a679027f21fb9f4b4993f880ee8092e117ff0aa6ad1470738cd8d7d0d61f50"
+    },
+    "rules/contracts/runtime/canonical-dispatch-request.schema.json": {
+      "bytes": 1634,
+      "sha256": "feaf44c11e9ce961b8ee4d4c6b7f3e24927f3615673194e7466aa8f37b9c291e"
+    },
+    "rules/contracts/runtime/canonical-runtime-event.schema.json": {
+      "bytes": 1858,
+      "sha256": "58dc28b5ccea66bc78c49f8f4ab471152789b10841d8e126cc5a6b609832f230"
+    },
+    "rules/contracts/runtime/capability-registry.schema.json": {
+      "bytes": 1615,
+      "sha256": "6108181efb8d7a091701cde2438ad83252e05285cbbf932610f642acbfcee1fb"
+    },
+    "rules/contracts/runtime/requirement-profile.schema.json": {
+      "bytes": 1432,
+      "sha256": "441314eea5896aab0e0b9cc719ff9caa96b2e614193835f6bc30c778bd97892e"
+    },
+    "rules/contracts/runtime/runtime-error.schema.json": {
+      "bytes": 1320,
+      "sha256": "97b1feccbd7f83316b0f783ca388cee113fe8d92c72f4f39b756fd9b0c20a907"
+    },
+    "rules/contracts/runtime/runtime-metadata.schema.json": {
+      "bytes": 1120,
+      "sha256": "eedd7ee7698bf946fc0801d53ac8a47ded6d35fa553d846fd7cb0e00bfc32c7f"
+    },
+    "rules/contracts/runtime/runtime-outbound-envelope.schema.json": {
+      "bytes": 932,
+      "sha256": "07c9a730b9b9ffc6b4addf64594585ab0b3878fbf28286b4a9fc68253868f909"
+    },
+    "rules/contracts/runtime/runtime-probe-receipt.schema.json": {
+      "bytes": 1683,
+      "sha256": "69b9236648f1b19f541c4419aa8a81c74370e93bda3b0bbae6513c3f41d1acd0"
+    },
+    "rules/contracts/runtime/runtime-result.schema.json": {
+      "bytes": 1220,
+      "sha256": "f891f710e4de7ab4a90e9041963ca67c12179f4c3a114126c84ec6961f42cb38"
+    },
+    "rules/contracts/s0-disposition-entry.schema.json": {
+      "bytes": 1494,
+      "sha256": "ce629d2e5852624c614e5d8d9c555c8db4b81bab17c720d222b157cce604497e"
+    },
+    "rules/contracts/sanitization-binding.schema.json": {
+      "bytes": 2408,
+      "sha256": "b28c9bd9a186f602e02009c34789cdbbc037c439bd547f300b0e10db545dda7e"
+    },
+    "rules/contracts/sanitized-bundle-registration.schema.json": {
+      "bytes": 1108,
+      "sha256": "03bcc6c69bedbdcaecfc45df3e4d97d6ffd24bf341246dcb6f4e1a3610653092"
+    },
+    "rules/contracts/sealed-diff-manifest.schema.json": {
+      "bytes": 1513,
+      "sha256": "55eca39dc6a0b809656d8835ab5f838b2110a39a8f4edb3a148a21d6e351f48d"
+    },
+    "rules/contracts/statutory-deadline-receipt.schema.json": {
+      "bytes": 2507,
+      "sha256": "f7739c84847769ed3544d6957a2a0b42c5a0a6a40c32c6959ee9c5e4ab1ad88c"
+    },
+    "rules/contracts/task-plan-decision-receipt.schema.json": {
+      "bytes": 1962,
+      "sha256": "a58ec316eb7781fbb0d6abf1c2095c8fe6b9bc5a1f187c7c851fabbed093d52a"
+    },
+    "rules/contracts/task-plan.schema.json": {
+      "bytes": 2465,
+      "sha256": "4fa2c5d4e430657dd0f54d22695d6b0099e33b1187479840814e07e557e2437e"
+    },
+    "rules/contracts/terminal-result.schema.json": {
+      "bytes": 1011,
+      "sha256": "e0d003f7d79c31f51e8769f8e2464196d933a705362584a9c787c79fdd0155c6"
+    },
+    "rules/contracts/visual-check-receipt.schema.json": {
+      "bytes": 1755,
+      "sha256": "0b2520f9ac56769f30925795b040b433a1a20e8fd992b04c6fe004dbd38d8fc1"
+    },
+    "rules/document-types.json": {
+      "bytes": 1358,
+      "sha256": "bdcf5d1fc4ca3928231bb5f5015ec98d181fcd1cc440838b781552cf8b6bbb56"
+    },
+    "rules/generated/mode-output-target-interaction-matrix.json": {
+      "bytes": 147891,
+      "sha256": "137b2516772962cad3000aaed9d5e5964845a71f9d8b953a254cf69bff1d5660"
+    },
+    "rules/generated/role-contract-manifest.json": {
+      "bytes": 10934,
+      "sha256": "769e29c8ea9f5db5d100ca660b5bc2ea464537b250d1f3845df353e6be801767"
+    },
+    "rules/generated/role-hook-policy.json": {
+      "bytes": 1164,
+      "sha256": "9071c7ecf581254b8476e9de029b435f4ffca76dfc3ceffbcaeaa1b686239700"
+    },
+    "rules/generated/role-tool-policy.json": {
+      "bytes": 1347,
+      "sha256": "0a0992796a674cb20931650422adf020dbfaa5a6e2fa8fa8f3f267e991de5523"
+    },
+    "rules/manual-routing.yaml": {
+      "bytes": 1133,
+      "sha256": "1ce5bad239970373d31884282ee6b596ed96a905d18b44b5e2123f668136f4e6"
+    },
+    "rules/package-allowlist.json": {
+      "bytes": 15576,
+      "sha256": "e80ec8b76ab0414c5a00753ccb88dab1f7e44c4a6190f89ad4b48f5ff202797e"
+    },
+    "rules/production-gates.yaml": {
+      "bytes": 1622,
+      "sha256": "bbb4a3f5fc17715dab0722d2c3b4350c168630b59760c43066cbe14f56d64e5b"
+    },
+    "rules/qc-policy.json": {
+      "bytes": 749,
+      "sha256": "180633204dcbfcb919e5807c1a9036499a869f5a769e3556b13bb672c40d46fa"
+    },
+    "rules/role-contracts/adversarial-review-agent.json": {
+      "bytes": 983,
+      "sha256": "8e133ad2876b2c159207a4edbc60989f046f29394e9a14aa850fc0b8b1a822aa"
+    },
+    "rules/role-contracts/case-conductor.json": {
+      "bytes": 1024,
+      "sha256": "b1076fa52936310e067adccb3f2a3c3ab7a6a22008449400b7bfd716d506822e"
+    },
+    "rules/role-contracts/drafting-agent.json": {
+      "bytes": 1152,
+      "sha256": "002366bac01632a8a4761155339532de46ccee0e766f50f6cf7d1ecde3a40aa9"
+    },
+    "rules/role-contracts/intake-evidence-agent.json": {
+      "bytes": 1121,
+      "sha256": "c75c2b6646febb7ce4a53c09980c139a4b44db95435c284b4a48288d927a691a"
+    },
+    "rules/role-contracts/legal-research-agent.json": {
+      "bytes": 1067,
+      "sha256": "5cda79bb3477b79d5d33207f7d38b751728b999f4c4745e278a99bea09222951"
+    },
+    "rules/runtime-environment.json": {
+      "bytes": 3924,
+      "sha256": "76636d943e9134c6c5aaace0850f649762d4aa212b1ff87fda9d25f3633a8977"
+    },
+    "rules/runtime-requirement-profiles.json": {
+      "bytes": 1659,
+      "sha256": "be5006f70f4aea8a4e5cdcb904490122dd49f2e00a7a8d8f1a84df658b420cce"
+    },
+    "rules/windows-broker-service.json": {
+      "bytes": 561,
+      "sha256": "80a8b0bfb179cc3f4ad1ff27942d3bcc7517f944698fe8e2e6f10aa6cdd8015b"
+    },
+    "skills/legal-harness/ENTRY_CONTRACT.md": {
+      "bytes": 5280,
+      "sha256": "99e85e482cb3aecfdcf9f1c2c4e9df37fcf03a8894c4320871a502e978c9ff72"
+    },
+    "skills/legal-harness/manual-merge-sop.md": {
+      "bytes": 17105,
+      "sha256": "db354d896ff26937ea94927215cf2a9093ba5c56f513e33e02be17dd75792bb9"
+    },
+    "skills/legal-harness/run_harness.py": {
+      "bytes": 2350,
+      "sha256": "f368c87918654381934314baa40bb77d049ed9c78acbf31c5749ed5113bd2cb0"
+    },
+    "src/legal_harness/__init__.py": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "src/legal_harness/__main__.py": {
+      "bytes": 758,
+      "sha256": "e0c30bce73183aa6c3bcc95bd0bbb9a8fa36b35bacdbb9842d8e770f731baf57"
+    },
+    "src/legal_harness/application/__init__.py": {
+      "bytes": 39,
+      "sha256": "8024585d4459b5b73adba53fd0c5f9f29917997d2e764c4d8b77d007809b488b"
+    },
+    "src/legal_harness/application/service.py": {
+      "bytes": 31005,
+      "sha256": "7fe4a0dce9c2226e336a7fb7c0b6f0718d08db4123ade246ac05d1eb477ebe2d"
+    },
+    "src/legal_harness/contracts/__init__.py": {
+      "bytes": 37,
+      "sha256": "532b4ba40f4b8eca4b63aa98dcaed6e68405fe8f091dce6628e8d112f936cdd6"
+    },
+    "src/legal_harness/contracts/contract_validation.py": {
+      "bytes": 13008,
+      "sha256": "3c22876777b76a24a195b77ac8f6be083b94ba0b8815171ff90a8f4906bd134f"
+    },
+    "src/legal_harness/contracts/contracts.py": {
+      "bytes": 1985,
+      "sha256": "ee20ceb2d91392aef091fb3eab2d543aa8b3ee86b4bf298c1e0253f3862816bb"
+    },
+    "src/legal_harness/contracts/generated_contracts.py": {
+      "bytes": 1683,
+      "sha256": "045869e97b6e0372ad293db1cfa93ed58cf1ca6dbf9c7ba79fb111db49488c36"
+    },
+    "src/legal_harness/contracts/role_contracts.py": {
+      "bytes": 718,
+      "sha256": "bec6e2268a71fd78a7ac259b18a5193539f2464b98efa6f944cedf609a02cae2"
+    },
+    "src/legal_harness/delivery/projection.py": {
+      "bytes": 6708,
+      "sha256": "57c7f02ef33d7750b74b2a4041f3acc47d96fee02a24a28b751aa56331bef3c4"
+    },
+    "src/legal_harness/finalization.py": {
+      "bytes": 43539,
+      "sha256": "7b9db60a82afa3b916dbfd6c5ec4470ae279174c71b4b81fc531b56ce5f96524"
+    },
+    "src/legal_harness/governance/__init__.py": {
+      "bytes": 38,
+      "sha256": "d2ff57399b7c5b3c2b17db61e626ae35601473006706309db1b2dff16c752122"
+    },
+    "src/legal_harness/governance/activation_controller.py": {
+      "bytes": 52062,
+      "sha256": "df2a0d049e389fff7b70a7d69c57bcbe7e537804f4d8487084b309f5d4aa2c81"
+    },
+    "src/legal_harness/governance/keys.py": {
+      "bytes": 2027,
+      "sha256": "00068089365a7e368a4f92495fa9f7f5eecf2037b1beb13365499772176e99fd"
+    },
+    "src/legal_harness/manuals.py": {
+      "bytes": 12003,
+      "sha256": "2bfb5fe0a1deac3671df568d673661f34589e846094798d4e401d1ae2ab48a71"
+    },
+    "src/legal_harness/orchestration/__init__.py": {
+      "bytes": 41,
+      "sha256": "3a0472633aff379930be22f90b6707c46e8dfbe32c6ca932274be310f380a416"
+    },
+    "src/legal_harness/orchestration/capability_resolver.py": {
+      "bytes": 2046,
+      "sha256": "312804ead01774dea121d2db0d5773e635d216e9f8ae02658427e9e14dfeb964"
+    },
+    "src/legal_harness/orchestration/graph_compiler.py": {
+      "bytes": 15016,
+      "sha256": "da9deed83048926d622c78eb6110123ada2bc9e4f84a2c9e1a7e3794b9ad25c0"
+    },
+    "src/legal_harness/orchestration/manual_bundle.py": {
+      "bytes": 2583,
+      "sha256": "ecec02e52d29d62280a9739f0926a9d1db85da1ade1a1ae5bc1fd7e1ff6571c4"
+    },
+    "src/legal_harness/orchestration/reuse.py": {
+      "bytes": 2182,
+      "sha256": "ce9c74c95cad60b444436494477f6b7e614ca7adea66f8484a448c67c3608e13"
+    },
+    "src/legal_harness/providers.py": {
+      "bytes": 44503,
+      "sha256": "1db05089dcc5d3742e377074fee42b0f9bf23099b0ba701b30a4a661ae97abc2"
+    },
+    "src/legal_harness/qc.py": {
+      "bytes": 5035,
+      "sha256": "4b944496f0d6c0724079624e85def0e94374a3c2fae8c0649c1d1b65b2d93f96"
+    },
+    "src/legal_harness/runtime/__init__.py": {
+      "bytes": 858,
+      "sha256": "a06ff6842293a15374ff04fbfd5869f97a2a75bf7d9c221a74cbf726d477047a"
+    },
+    "src/legal_harness/runtime/dispatch.py": {
+      "bytes": 7051,
+      "sha256": "1c7e4a8eb515e576bd7a20d357ffd8772026c3af797b60cb35177231ae1f9262"
+    },
+    "src/legal_harness/runtime/errors.py": {
+      "bytes": 1012,
+      "sha256": "f77680120efc60824054803449b2e5210aaa0b27ba023ca6a4fb253aa1c32522"
+    },
+    "src/legal_harness/runtime/evidence.py": {
+      "bytes": 9533,
+      "sha256": "2147fc91ea200c5a0fc6e9f68614da33cbb219f4b6371cfc3ebd1c7c1c512eac"
+    },
+    "src/legal_harness/runtime/protocol.py": {
+      "bytes": 6561,
+      "sha256": "beb3f49a47f8b2d4910ef19c617c90026c673d7d2434223b03dec3b8fa408a7a"
+    },
+    "src/legal_harness/sanitization/__init__.py": {
+      "bytes": 93,
+      "sha256": "bb02c2d19bc759335e5ee9e66f6184c84755a7e9aa6518fd94e765ce5d8156b1"
+    },
+    "src/legal_harness/sanitization/registrar.py": {
+      "bytes": 10510,
+      "sha256": "c28f08569b7310f34118aeaccbd4e005950e46c1e29a4486fc1abfd5f01d52ac"
+    },
+    "src/legal_harness/sanitization/trust.py": {
+      "bytes": 4918,
+      "sha256": "75fc31db8b8a53a640c9c71f28d1b7b6b912e4e70868ed34f3f2a6ca0a43cb13"
+    },
+    "src/legal_harness/state/__init__.py": {
+      "bytes": 33,
+      "sha256": "a21c3329d9d5a79212322193725535bfb5dfdaf331ad2292e59fa0ed892d5549"
+    },
+    "src/legal_harness/state/cas_store.py": {
+      "bytes": 4375,
+      "sha256": "fad0b15131427698a557231ddbe06ae8218ff8260988c2fbd4ea82fa811d505f"
+    },
+    "src/legal_harness/state/matter_store.py": {
+      "bytes": 189196,
+      "sha256": "19fb62101929c3a7ba059af823e2881543094299bfab4f5c2289aab9f23779bb"
+    },
+    "src/legal_harness/word_template.py": {
+      "bytes": 14397,
+      "sha256": "5a75eafbba0d36895b155482428553b57e279f8240162ae54b26f91d76dbe951"
+    },
+    "src/legal_harness/workbuddy_yaml.py": {
+      "bytes": 10163,
+      "sha256": "030540fb38fef91e243641a4db90f364d0974c5a19e12dc785e29e0ba0b74381"
+    },
+    "src/legal_harness_adapters/__init__.py": {
+      "bytes": 89,
+      "sha256": "534d6254a65c67afa493c907f6f87bf2b8240fa1e074d8fa3a2c9106c6586cd0"
+    },
+    "src/legal_harness_adapters/mock_v1/__init__.py": {
+      "bytes": 392,
+      "sha256": "d89d34dad2eddb7cd1b9384d5860e909de8b397ce6a44b74308da45b8ab1d4dd"
+    },
+    "src/legal_harness_adapters/mock_v1/adapter.py": {
+      "bytes": 8971,
+      "sha256": "55086183710e0c8caa6d92073643f359b7ba0335cb003b8f5b4e3a3cb9e4989a"
+    },
+    "src/legal_harness_adapters/workbuddy_v1/__init__.py": {
+      "bytes": 1081,
+      "sha256": "5c1d4c15c60e74a6a91b0fa369000a04d63832b8e06e12c3fcd8e03ac02237e5"
+    },
+    "src/legal_harness_adapters/workbuddy_v1/adapter.py": {
+      "bytes": 24210,
+      "sha256": "25a3bafc9b98d48a484274423b1c198238565d2fb01627cc481ff5b65fa344a8"
+    },
+    "targets/__init__.py": {
+      "bytes": 36,
+      "sha256": "688038e7981d525dfaff522ab401706bb96c44a512d836d43084ef78d1d2d3d7"
+    },
+    "targets/workbuddy/__init__.py": {
+      "bytes": 71,
+      "sha256": "2a3219c8b7f9093761fb6f609fbc8faafefb2a03ac81d4ad1799a883b8c256e7"
+    },
+    "targets/workbuddy/composition.py": {
+      "bytes": 6231,
+      "sha256": "086a452682a8b40425c61c0646b50aa3297d5aafcd12a6f4d24326ba0d43d538"
+    },
+    "targets/workbuddy/profile.json": {
+      "bytes": 916,
+      "sha256": "d0464d8c0360c3202ff62fe7804911e949ca2cadc285e3844a01d25a2ea77f35"
+    },
+    "tools/activation/activation_controller.py": {
+      "bytes": 303,
+      "sha256": "aff612e308172407ed3d13b7439cbf154ceba1c8aae6c509c71a7626131399ce"
+    },
+    "tools/observer/build_human_proposals.py": {
+      "bytes": 3834,
+      "sha256": "a22fa7dea4d4c3d5efe62d833603711356ffb11200891c256765831e40647878"
+    },
+    "tools/release/installer_service.py": {
+      "bytes": 29100,
+      "sha256": "d52e9c9c5fb77f7079c59b67bec20add43a891d81b1ecc17e9c293e31044ef07"
+    },
+    "tools/release/production_release.py": {
+      "bytes": 26762,
+      "sha256": "baa0a95b59d101f9a170e8473ce36e7567a40fbbd6a95fa85248c346055bc705"
+    },
+    "tools/workflow-tools/automation_retirement_guard.py": {
+      "bytes": 5091,
+      "sha256": "a0cd30eb56c8bed224a35bb9a3c901d242ecc794490a4c4ae06436bc7672d717"
+    },
+    "tools/workflow-tools/harness/__init__.py": {
+      "bytes": 468,
+      "sha256": "fa8b299449d0447cb36e6286f7c354a5417c5d8c8e554f1d6f8b690d9008240d"
+    },
+    "tools/workflow-tools/harness/application_service.py": {
+      "bytes": 2485,
+      "sha256": "cd840f811e1cf4eb73e5317ca5d26bc9fa79ce32ffaac50154cbcb7366a27b12"
+    },
+    "tools/workflow-tools/harness/cas_store.py": {
+      "bytes": 269,
+      "sha256": "8f34fbe01d489a49fc0d8697276dc3897ba607240b54cf43d53ef50bef0ef0e8"
+    },
+    "tools/workflow-tools/harness/contract_validation.py": {
+      "bytes": 297,
+      "sha256": "bb6eec978f62c635458daa5fe2acdb437049be8d06e6a6c1e9d788902f8accfe"
+    },
+    "tools/workflow-tools/harness/contracts.py": {
+      "bytes": 277,
+      "sha256": "f18c06686b7701a0de534f4ea93e6d2e1129c2cebabce99d9fbc39c14118b602"
+    },
+    "tools/workflow-tools/harness/finalization.py": {
+      "bytes": 263,
+      "sha256": "0b9d2d9f07e55c417fbcba0a388613f181afad75eaa30559cd3dd2548b03e24b"
+    },
+    "tools/workflow-tools/harness/generated-contracts.ts": {
+      "bytes": 1041,
+      "sha256": "69347a76f4d9eedfba3f143148b4b7014b88e7df53d6bfc9d9fc36090c4f4216"
+    },
+    "tools/workflow-tools/harness/generated_contracts.py": {
+      "bytes": 297,
+      "sha256": "8b7eac5bfc0f43e9a59498e48a0190ccb131d58c089070ac83662b1e9735f7ff"
+    },
+    "tools/workflow-tools/harness/graph_compiler.py": {
+      "bytes": 295,
+      "sha256": "d737bf67211cf041c0c8d816671b6c306945937e2f950337f422a08b1aaffd5d"
+    },
+    "tools/workflow-tools/harness/host_adapter.py": {
+      "bytes": 4357,
+      "sha256": "a662760101fe247bf5eeae29ab20fe74864fb5de19a3f8fed12116deb84a0805"
+    },
+    "tools/workflow-tools/harness/manuals.py": {
+      "bytes": 253,
+      "sha256": "a37b6977c4b65e17f321142eb92c0ed0d64bc84f4750bff63540b1a1f866baa6"
+    },
+    "tools/workflow-tools/harness/matter_store.py": {
+      "bytes": 275,
+      "sha256": "14b587a823eb73afeab4eb00494c91353032ca282c68437a98b6f70aff99e49e"
+    },
+    "tools/workflow-tools/harness/providers.py": {
+      "bytes": 257,
+      "sha256": "d2e0ed7582c2167ced0e111fc454473ded264f2f87e7714a82c9cc731478939a"
+    },
+    "tools/workflow-tools/harness/public_entry.py": {
+      "bytes": 7441,
+      "sha256": "6512883298ea4d03ff60cd8d49457c1bb8aaa1c7e7de13a48fc2e495a5110f1d"
+    },
+    "tools/workflow-tools/harness/qc.py": {
+      "bytes": 243,
+      "sha256": "f3ef1ae9fc0bf9c7774a57708fea309ff5fc67f61080f1234f466ce7f204e87c"
+    },
+    "tools/workflow-tools/harness/word_template.py": {
+      "bytes": 265,
+      "sha256": "4cd31b29e5d0a4e42085b0b7292cdeaf76fb2d7deca5d52e31bb26c5b734cd3b"
+    },
+    "tools/workflow-tools/harness/workbuddy_yaml.py": {
+      "bytes": 267,
+      "sha256": "dc0ef6be504d769455c1cd681b71ef9587d37df8a8e2e1acc993dbaa3be310f7"
+    },
+    "uninstall.ps1": {
+      "bytes": 207,
+      "sha256": "4a949798c6a4ba40d746e981d7f4a75867d4c53d4b6872f0f418eefe0288ce00"
+    }
+  },
+  "schema_version": "1.0",
+  "signing": "release envelope intentionally NOT built: requires out-of-repo private key and user release decision",
+  "source_commit": "4a9d01d683b318d441acbad84b955a114c0064d6"
+}

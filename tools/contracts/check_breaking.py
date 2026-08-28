@@ -105,7 +105,10 @@ def main() -> int:
         baseline = read_json_at(ref, lock)
         current = json.loads((ROOT / lock).read_text(encoding="utf-8"))
         if current.get("files") != baseline.get("files"):
-            errors.append("external_contract_lock_files_changed")
+            errors.append("external_contract_lock_files_changed")  # crypto/wire dimension
+    # operational: breaking-baseline ref must exist and be verifiable
+    if not git_exists(ref, "verify.ps1"):
+        errors.append("baseline_ref_unverifiable")
     if errors:
         for error in errors:
             print(f"[FAIL] {error}")

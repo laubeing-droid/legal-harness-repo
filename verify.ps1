@@ -47,6 +47,12 @@ foreach($relative in $Validators){Write-Host "[RUN] $relative"; & $PythonExe -B 
 Write-Host '[RUN] tools\contracts\check_generated_clean.py'
 & $PythonExe -B (Join-Path $RepoRoot 'tools\contracts\check_generated_clean.py')
 if($LASTEXITCODE -ne 0){$Fail++}
+Write-Host '[RUN] tools\replay\replay_all.py'
+& $PythonExe -B (Join-Path $RepoRoot 'tools\replay\replay_all.py')
+if($LASTEXITCODE -ne 0){$Fail++}
+Write-Host '[RUN] tools\benchmark\behavior_ab.py'
+& $PythonExe -B (Join-Path $RepoRoot 'tools\benchmark\behavior_ab.py')
+if($LASTEXITCODE -ne 0){$Fail++}
 Write-Host '[RUN] tools\contracts\check_breaking.py'
 & $PythonExe -B (Join-Path $RepoRoot 'tools\contracts\check_breaking.py')
 if($LASTEXITCODE -ne 0){$Fail++}

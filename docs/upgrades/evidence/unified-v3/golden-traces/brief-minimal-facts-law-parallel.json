@@ -1,0 +1,15 @@
+{
+  "behavior_contract": "v3 U7 minimal DAG (Behavior change vs U0 baseline, intentional)",
+  "capability_gaps": {
+    "need_document_check": false,
+    "need_draft": false,
+    "need_fact": true,
+    "need_law": true,
+    "need_review": false,
+    "need_strategy": true
+  },
+  "expected_graph_fingerprint": "e723b34b025a1593dd2b822006ddcfdaaf937a86fd3d9c0c8db54240f8aa2433",
+  "output_type": "decision_brief",
+  "trace_id": "brief-minimal-facts-law-parallel",
+  "work_mode": "FULL_CASE"
+}
