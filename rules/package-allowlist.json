@@ -215,6 +215,7 @@
     "src/legal_harness/contracts/contracts.py",
     "src/legal_harness/contracts/generated_contracts.py",
     "src/legal_harness/contracts/role_contracts.py",
+    "src/legal_harness/delivery/projection.py",
     "src/legal_harness/finalization.py",
     "src/legal_harness/governance/__init__.py",
     "src/legal_harness/governance/activation_controller.py",

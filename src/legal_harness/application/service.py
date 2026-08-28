@@ -53,6 +53,9 @@ class ApplicationService:
         self._probe_provider = probe_provider
         self._event_importer_factory = event_importer_factory
         self._dispatch_broker = dispatch_broker
+        # request-scoped HostProbe cache: one probe per ApplicationService call
+        # window (60s <= probe TTL); dispatch (require_ready) always re-probes.
+        self._probe_cache: tuple[Any, float] | None = None
         self.providers = ProviderHub(
             self.store, material_root=material_root, knowledge_provider=knowledge_provider,
             holiday_calendar=holiday_calendar,
@@ -62,13 +65,22 @@ class ApplicationService:
         self.qc = QCService(self.store)
         self.finalization = FinalizationService(self.store)
 
-    def _probe(self) -> Any:
+    def _probe(self, *, use_cache: bool = True) -> Any:
         """Runtime-neutral probe; provider injected by composition."""
+        import time
+
+        if use_cache and self._probe_cache is not None:
+            probe, cached_at = self._probe_cache
+            if time.monotonic() - cached_at < 60.0:
+                return probe
         if self._probe_provider is not None:
-            return self._probe_provider()
-        if self.runtime_adapter is not None:
-            return self.runtime_adapter.probe()
-        raise RuntimeError("runtime_adapter_not_composed")
+            probe = self._probe_provider()
+        elif self.runtime_adapter is not None:
+            probe = self.runtime_adapter.probe()
+        else:
+            raise RuntimeError("runtime_adapter_not_composed")
+        self._probe_cache = (probe, time.monotonic())
+        return probe
 
     def _resolve_broker_key(self) -> bytes | None:
         return self._broker_verification_key

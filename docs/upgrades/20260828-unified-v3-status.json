@@ -73,7 +73,9 @@
     },
     "U9": {
       "gate": "B-5",
-      "status": "PENDING"
+      "status": "PASS_LOCAL",
+      "commit": "delivery: add decision brief projection anti-redundancy defects and hot paths",
+      "summary": "DeliveryProjection: internal complete decision_basis (CAS-bound) separated from user-visible decision_brief (<=5 first-level questions, no mechanical truncation); passed checks silent; evidence/law detail appendix on demand. Additive anti-redundancy defects (decision_signal_buried=BLOCKER, duplicate_analysis/passed_check_unnecessarily_reported/agent_output_stitched_without_synthesis=REPAIR, minor_redundancy=NOTE) without weakening existing gates. CAS read_once (single read + hash verify). Request-scoped HostProbe cache (60s < probe TTL; dispatch always re-probes). Merge SOP gains source-distillation rules with the three audit questions."
     },
     "U10": {
       "gate": "S-5",

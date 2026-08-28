@@ -83,6 +83,16 @@ class CASStore:
         self.verify(sha256)
         return self.path_for(sha256).read_bytes()
 
+    def read_once(self, sha256: str) -> bytes:
+        """Read once, hash-verify the same bytes, return them (U9 hot path)."""
+        path = self.path_for(sha256)
+        if not path.is_file():
+            raise FileNotFoundError(f"cas_artifact_missing:{sha256}")
+        content = path.read_bytes()
+        if hashlib.sha256(content).hexdigest() != sha256:
+            raise CASCorruptionError(f"cas_artifact_corrupt:{sha256}")
+        return content
+
     def verify(self, sha256: str) -> None:
         path = self.path_for(sha256)
         if not path.is_file():

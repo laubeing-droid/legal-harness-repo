@@ -1,0 +1,26 @@
+{
+  "wave": "U9",
+  "gates": [
+    "B-5 DeliveryProjection/Anti-redundancy QC"
+  ],
+  "modules": [
+    "src/legal_harness/delivery/projection.py",
+    "CASStore.read_once",
+    "ApplicationService._probe request-scoped cache"
+  ],
+  "sop": "docs/merge-sop.md source distillation rules (three audit questions)",
+  "performance_note": "profiling deferred to U11 benchmark; no model-inference-bound work was added",
+  "commands": [
+    {
+      "command": "python -B -m unittest tests.test_u9_projection",
+      "exit_code": 0,
+      "summary": "9 tests OK"
+    },
+    {
+      "command": "powershell -File verify.ps1 -Full",
+      "exit_code": 0,
+      "summary": "291 tests OK; blocking failures: 0"
+    }
+  ],
+  "conclusion": "B-5 PASS"
+}
