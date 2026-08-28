@@ -60,6 +60,20 @@ class RuntimeFixture:
             clock=lambda: self.now + timedelta(minutes=1),
         )
         self.broker = HostDispatchBroker(store, self.adapter, clock=lambda: self.now)
+        # Test composition declares provenance for its own synthetic CAS
+        # artifacts: any still-UNKNOWN ref crossing the egress gate from this
+        # fixture is test-owned and marked DERIVED_AGENT_OUTPUT. Existing
+        # (recorded) classifications such as UNSANITIZED_LOCAL_ONLY are never
+        # overridden — raw materials stay dispatch-ineligible.
+        original_prepare = self.broker.prepare
+
+        def prepare_with_provenance(run_id, node_id, *, input_refs):
+            for reference in input_refs or []:
+                if isinstance(reference, str) and reference.startswith("cas://")                         and store.provenance_of(reference) == "UNKNOWN":
+                    store.record_provenance(reference[6:], "DERIVED_AGENT_OUTPUT")
+            return original_prepare(run_id, node_id, input_refs=input_refs)
+
+        self.broker.prepare = prepare_with_provenance
         self.importer = HostEventImporter(
             store,
             broker_verification_key=BROKER_KEY,

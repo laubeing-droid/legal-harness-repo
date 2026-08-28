@@ -127,6 +127,13 @@ def local_knowledge_provider() -> Any | None:
     return LocalSignedSnapshotProvider(root, key)
 
 
+def sanitized_roots() -> tuple[Path, Path]:
+    """Explicit sanitization roots (never plugin/state/raw-material roots)."""
+    from legal_harness.sanitization.trust import safe_root
+
+    return safe_root("LH_SANITIZATION_TRUST_ROOT"), safe_root("LH_SANITIZED_BUNDLE_ROOT")
+
+
 def build_application() -> ApplicationService:
     """Compose the Core application with the WorkBuddy adapter and resolved config."""
     root = state_root()

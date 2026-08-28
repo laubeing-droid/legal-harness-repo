@@ -1,0 +1,19 @@
+{
+  "wave": "U6",
+  "gates": ["S-2 Sanitized Registration", "S-3 Matter Snapshot Binding", "S-4 Dispatch Egress Hard Gate"],
+  "schema": "v6 -> v7 (additive: cas_provenance, sanitization_bindings, sanitization_binding_history; provider_receipts operation enum extended with REGISTER_SANITIZED_BUNDLE via v6→v7 rebuild migration)",
+  "registration_chain": ["safe bundle path", "descriptor closed fields", "status/review match", "bundle hash", "mapping commitment-only", "Ed25519 signature + trusted/revoked signer", "artifact hashes", "sanitized-only CAS import (SANITIZED_SOURCE)", "Harness-built manifest", "structured object cross-binding", "atomic binding", "Core-accepted provider receipt"],
+  "egress_gate": {
+    "site": "RuntimeDispatchService.enforce_ref_provenance, before readable refs/ticket/canonical request",
+    "policy": "opaque handles pass; cas:// provenance must be in the output-type profile allowlist; UNSANITIZED_LOCAL_ONLY / PRIVATE_FORBIDDEN / UNKNOWN always rejected",
+    "legacy_shim": "HostDispatchBroker -> RuntimeDispatchService with store provenance resolver; no bypass",
+    "recording_points": ["provider receipts (by operation)", "knowledge snapshots (PUBLIC_KNOWLEDGE)", "node-result artifacts (DERIVED_AGENT_OUTPUT)", "dependency result refs + node input context", "contract refs at load_contract_ref (connection-aware, no nested transactions)"]
+  },
+  "negative_matrix": ["bad signature", "revoked signer", "schema drift", "path traversal", "artifact hash mismatch", "mapping leak", "status not ready", "review status mismatch", "raw ref dispatch", "private-forbidden dispatch for all 6 output types", "binding revocation + replay", "idempotent registration"],
+  "test_conversion": "s2 public-entry flows that previously dispatched raw-ingest manifests now register sanitized bundles via the production chain (tests/helpers/sanitized_fixture.py, test-owned keys, no committed secrets)",
+  "commands": [
+    {"command": "python -B -m unittest tests.test_u6_sanitization", "exit_code": 0, "summary": "12 tests OK"},
+    {"command": "powershell -File verify.ps1 -Full", "exit_code": 0, "summary": "258 tests OK; blocking failures: 0"}
+  ],
+  "conclusion": "S-2/S-3/S-4 PASS"
+}

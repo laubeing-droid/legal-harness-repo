@@ -45,7 +45,8 @@ class HostDispatchBroker:
         self.store = store
         self.adapter = adapter
         self.clock = clock or (lambda: datetime.now(UTC))
-        self._core = RuntimeDispatchService(store, clock=clock)
+        # sanitization egress gate: provenance is resolved from the single state authority
+        self._core = RuntimeDispatchService(store, clock=clock, provenance_resolver=store.provenance_of)
 
     def prepare(self, run_id: str, node_id: str, *, input_refs: list[str]) -> dict[str, Any]:
         probe = self.adapter.require_ready()

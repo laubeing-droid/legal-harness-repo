@@ -65,6 +65,27 @@
       "default_behavior": "workbuddy_external_state_root"
     },
     {
+      "name": "LH_SANITIZATION_PROVIDER_ALLOWLIST",
+      "value_kind": "absolute_file_path",
+      "required": false,
+      "consumer": "sanitization-registrar",
+      "default_behavior": "legal-cn-anonymizer"
+    },
+    {
+      "name": "LH_SANITIZATION_TRUST_ROOT",
+      "value_kind": "absolute_directory_path",
+      "required": false,
+      "consumer": "sanitization-registrar",
+      "default_behavior": "closed_block"
+    },
+    {
+      "name": "LH_SANITIZED_BUNDLE_ROOT",
+      "value_kind": "absolute_directory_path",
+      "required": false,
+      "consumer": "sanitization-registrar",
+      "default_behavior": "closed_block"
+    },
+    {
       "name": "LH_WORD_TEMPLATE_ROOT",
       "value_kind": "absolute_directory_path",
       "required": false,

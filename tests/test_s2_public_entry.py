@@ -29,6 +29,7 @@ from harness.host_adapter import (  # noqa: E402
     WorkBuddyHostAdapter,
 )
 from harness.matter_store import MatterConflictError, _hash  # noqa: E402
+from tests.helpers.sanitized_fixture import sanitized_bundle
 from tests.helpers.runtime_fixture import RuntimeFixture  # noqa: E402
 from activation_controller import (  # noqa: E402
     ActivationController,
@@ -192,6 +193,13 @@ class S2PublicEntryTests(unittest.TestCase):
         self.assertEqual(section["status"], "PASS")
         self.assertEqual(section["section_sha256"], search["candidates"][0]["section_sha256"])
         self.assertTrue(section["text"].startswith("#"))
+
+
+    def sanitized_manifest_ref(self, service: ApplicationService, matter_id: str) -> str:
+        context = sanitized_bundle(service.store, matter_id=matter_id)
+        manifest_ref = context.__enter__()
+        self.addCleanup(context.__exit__, None, None, None)
+        return manifest_ref
 
     def test_production_readiness_consumes_real_external_activation_and_host_identity(self) -> None:
         state_root = Path(self.temporary.name) / "activation-state"
@@ -422,17 +430,7 @@ class S2PublicEntryTests(unittest.TestCase):
         materials = materials_root / "benchmark-matter"
         materials.mkdir(parents=True)
         (materials / "record.txt").write_text("benchmark material", encoding="utf-8")
-        material = service.providers.execute(
-            task_id="benchmark-material-input", matter_id="benchmark-matter",
-            operation="MATERIAL_INGEST",
-            input_value={
-                "schema_version": "1.0",
-                "sources": [{
-                    "source_path": "record.txt", "media_type": "text/plain", "expected_pages": 1,
-                }],
-            },
-        )
-        manifest_ref = material["artifact_ref"]
+        manifest_ref = self.sanitized_manifest_ref(service, "benchmark-matter")
         benchmark = {
             "schema_version": "1.0", "execution_id": "benchmark-execution-1",
             "materials_manifest_ref": manifest_ref, "materials_manifest_hash": manifest_ref[6:],
@@ -579,7 +577,7 @@ class S2PublicEntryTests(unittest.TestCase):
         service = ApplicationService(Path(self.temporary.name) / "control", host_adapter=ReadyAdapter())
         service.manuals.readiness = lambda: {"status": "PASS"}  # type: ignore[method-assign]
         service.store.create_matter("control", "cas://matter")
-        manifest_ref = accepted_manifest(service, "control", [])
+        manifest_ref = self.sanitized_manifest_ref(service, "control")
         benchmark = {
             "schema_version": "1.0", "execution_id": "control-benchmark",
             "materials_manifest_ref": manifest_ref, "materials_manifest_hash": manifest_ref[6:],

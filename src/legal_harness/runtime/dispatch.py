@@ -62,9 +62,11 @@ class RuntimeDispatchService:
         allowed = set(profile.get("allowed_ref_provenance", []))
         for reference in readable_refs:
             provenance = self.provenance_resolver(reference)
-            if provenance is not None and provenance not in allowed:
+            if provenance is None:
+                continue  # opaque runtime handle (state://, broker://, test fixtures)
+            if provenance not in allowed:
                 raise PermissionError(
-                    f"EGRESS_GATE_REJECTED:ref_provenance_not_allowed:{provenance}"
+                    f"EGRESS_GATE_REJECTED:ref_provenance_not_allowed:{provenance}:{reference}"
                 )
 
     def prepare(

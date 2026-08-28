@@ -60,6 +60,7 @@ def parser() -> argparse.ArgumentParser:
     value = argparse.ArgumentParser(description=__doc__)
     commands = value.add_mutually_exclusive_group(required=True)
     commands.add_argument("--request-json", type=Path)
+    commands.add_argument("--register-sanitized-bundle-json", type=Path)
     commands.add_argument("--task-plan-decision-json", type=Path)
     commands.add_argument("--host-event-bundle", type=Path)
     commands.add_argument("--human-decision-receipt-json", type=Path)
@@ -85,6 +86,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.request_json:
             result = execute_public(json.loads(args.request_json.read_text(encoding="utf-8")))
+        elif args.register_sanitized_bundle_json:
+            from legal_harness.sanitization.registrar import register_sanitized_bundle
+
+            request = json.loads(args.register_sanitized_bundle_json.read_text(encoding="utf-8"))
+            result = register_sanitized_bundle(service().store, request) | {"schema_version": "1.0"}
         elif args.task_plan_decision_json:
             result = service().decide_task_plan(
                 json.loads(args.task_plan_decision_json.read_text(encoding="utf-8")),

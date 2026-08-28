@@ -18,6 +18,7 @@ from .state.matter_store import MatterConflictError, MatterStore, _canonical, _h
 
 TOOL_OPERATIONS = frozenset({
     "MATERIAL_INGEST", "KNOWLEDGE_QUERY", "CALCULATE_AMOUNT", "CALCULATE_STATUTORY_DEADLINE",
+    "REGISTER_SANITIZED_BUNDLE",
 })
 TEXT_MEDIA = {
     ".txt": "text/plain", ".md": "text/markdown", ".json": "application/json", ".csv": "text/csv",
@@ -252,6 +253,7 @@ class MaterialManifestBuilder:
                 raise ValueError("material_source_changed_during_read")
             source_artifact = self.store.cas.put_bytes(source_bytes)
             source_hash = str(source_artifact["sha256"])
+            self.store.record_provenance(source_hash, "UNSANITIZED_LOCAL_ONLY")
             source_hashes.append(source_hash)
             if path.suffix.lower() in TEXT_MEDIA:
                 if expected_pages not in {None, 1}:
@@ -738,6 +740,7 @@ class StatutoryDeadlineService:
             raise ValueError("knowledge_snapshot_artifact_invalid") from error
         if not isinstance(value, dict) or value.get("schema_version") != "1.0" or value.get("snapshot_hash") != _hash({key: item for key, item in value.items() if key != "snapshot_hash"}):
             raise ValueError("knowledge_snapshot_hash_invalid")
+        self.store.record_provenance(str(value["snapshot_hash"]), "PUBLIC_KNOWLEDGE")
         try:
             accepted = self.store.provider_receipt_by_artifact(artifact_hash)
         except KeyError as error:
@@ -812,6 +815,10 @@ class ProviderHub:
                 response["provider_runtime"] = self.knowledge.provider.provider_runtime
             return response
         try:
+            if operation == "REGISTER_SANITIZED_BUNDLE":
+                from .sanitization.registrar import register_sanitized_bundle
+
+                return register_sanitized_bundle(self.store, input_value)
             if operation == "MATERIAL_INGEST":
                 receipt = self.materials.build(matter_id, input_value)
             elif operation == "KNOWLEDGE_QUERY":
@@ -829,6 +836,11 @@ class ProviderHub:
             }
             receipt = {"receipt_id": "provider-block-" + _hash(seed)[:24]} | seed
         artifact_hash = str(self.store.cas.put_bytes(_canonical(receipt))["sha256"])
+        receipt_provenance = {
+            "MATERIAL_INGEST": "UNSANITIZED_LOCAL_ONLY",
+            "REGISTER_SANITIZED_BUNDLE": "SANITIZED_SOURCE",
+        }.get(operation, "PUBLIC_KNOWLEDGE")
+        self.store.record_provenance(artifact_hash, receipt_provenance)
         self.store.record_provider_receipt(
             task_id=task_id, matter_id=matter_id, operation=operation, input_hash=input_hash,
             artifact_hash=artifact_hash, outcome=outcome, receipt=receipt,

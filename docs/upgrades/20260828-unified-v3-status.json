@@ -55,7 +55,9 @@
     },
     "U6": {
       "gate": "S-2/S-3/S-4",
-      "status": "PENDING"
+      "status": "PASS_LOCAL",
+      "commit": "sanitization: verify and register sanitized bundle snapshots; enforce sanitized refs before canonical dispatch",
+      "summary": "MatterStore schema v7 (+cas_provenance/+sanitization_bindings/+history, v6→v7 migration incl. provider_receipts operation enum extension). Trust root (Ed25519, revocation, provider allowlist, fail-closed). Registration chain per ADR-0003 with sanitized-only CAS import, Harness-built manifest, structured object cross-binding, atomic binding; idempotent replay + revocation. REGISTER_SANITIZED_BUNDLE provider op + --register-sanitized-bundle-json (WorkBuddy wrapper + generic CLI). Egress hard gate active in RuntimeDispatchService: recorded provenance outside the profile allowlist (incl. UNSANITIZED_LOCAL_ONLY/PRIVATE_FORBIDDEN/UNKNOWN) rejects before readable refs are built; legacy broker shim routes through the same gate. Provenance recorded at Core acceptance points (provider receipts, knowledge snapshots, node-result artifacts, dependency result refs, contract refs). Negative matrix in tests/test_u6_sanitization.py; 12 U6 tests green."
     },
     "U7": {
       "gate": "B-1/B-2",

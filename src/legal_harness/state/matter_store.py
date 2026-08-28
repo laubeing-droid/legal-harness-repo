@@ -24,7 +24,7 @@ from ..contracts.generated_contracts import ROLE_CONTRACT_HASHES
 from ..orchestration.graph_compiler import CompiledGraph, GraphCompiler
 
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 MAX_ATTEMPTS = 2
 MAX_NO_PROGRESS_ROUNDS = 1
 NODE_RESULT_FIELDS = frozenset({
@@ -162,7 +162,7 @@ class MatterStore:
                     existing_version = connection.execute(
                         "SELECT value FROM metadata WHERE key='schema_version'"
                     ).fetchone()
-                    if existing_version is None or not str(existing_version[0]).isdigit() or int(existing_version[0]) not in {1, 2, 3, 4, 5, SCHEMA_VERSION}:
+                    if existing_version is None or not str(existing_version[0]).isdigit() or int(existing_version[0]) not in {1, 2, 3, 4, 5, 6, SCHEMA_VERSION}:
                         raise StoreCorruptionError(f"matter_store_schema_unsupported:{existing_version}")
                     if int(existing_version[0]) < SCHEMA_VERSION:
                         connection.execute("PRAGMA foreign_keys=OFF")
@@ -417,13 +417,36 @@ class MatterStore:
                     receipt_id TEXT PRIMARY KEY,
                     task_id TEXT NOT NULL UNIQUE,
                     matter_id TEXT NOT NULL,
-                    operation TEXT NOT NULL CHECK(operation IN ('MATERIAL_INGEST','KNOWLEDGE_QUERY','CALCULATE_AMOUNT','CALCULATE_STATUTORY_DEADLINE')),
+                    operation TEXT NOT NULL CHECK(operation IN ('MATERIAL_INGEST','KNOWLEDGE_QUERY','CALCULATE_AMOUNT','CALCULATE_STATUTORY_DEADLINE','REGISTER_SANITIZED_BUNDLE')),
                     input_hash TEXT NOT NULL,
                     artifact_hash TEXT NOT NULL,
                     outcome TEXT NOT NULL CHECK(outcome IN ('PASS','CLOSED_BLOCK')),
                     receipt_json TEXT NOT NULL,
                     created_at TEXT NOT NULL
                 ) STRICT;
+                CREATE TABLE IF NOT EXISTS cas_provenance (
+                    sha256 TEXT PRIMARY KEY,
+                    provenance TEXT NOT NULL,
+                    recorded_at TEXT NOT NULL
+                ) STRICT;
+                CREATE TABLE IF NOT EXISTS sanitization_bindings (
+                    binding_id TEXT PRIMARY KEY,
+                    matter_id TEXT NOT NULL,
+                    binding_hash TEXT NOT NULL,
+                    binding_json TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    registered_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                ) STRICT;
+                CREATE TABLE IF NOT EXISTS sanitization_binding_history (
+                    history_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    binding_id TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    reason TEXT,
+                    recorded_at TEXT NOT NULL
+                ) STRICT;
+                CREATE INDEX IF NOT EXISTS idx_sanitization_bindings_matter
+                    ON sanitization_bindings(matter_id);
                 CREATE TABLE IF NOT EXISTS activities (
                     sequence INTEGER PRIMARY KEY AUTOINCREMENT,
                     matter_id TEXT,
@@ -537,7 +560,7 @@ class MatterStore:
                     "SELECT value FROM metadata WHERE key='schema_version'",
                 ).fetchone()[0]) == 5:
                     self._migrate_v5_to_v6(connection)
-                elif current is not None and int(current[0]) not in {1, 2, 3, 4, SCHEMA_VERSION}:
+                elif current is not None and int(current[0]) not in {1, 2, 3, 4, 6, SCHEMA_VERSION}:
                     raise StoreCorruptionError(f"matter_store_schema_unsupported:{current[0]}")
                 missing_revision = connection.execute(
                     "SELECT run_id FROM runs WHERE NOT EXISTS "
@@ -1206,8 +1229,15 @@ class MatterStore:
                 raise KeyError(f"run_not_found:{run_id}")
             return dict(row)
 
-    def load_contract_ref(self, reference: str, schema_filename: str) -> dict[str, Any]:
+    def load_contract_ref(self, reference: str, schema_filename: str, *, connection: sqlite3.Connection | None = None) -> dict[str, Any]:
         sha256 = self._require_cas_ref(reference, schema_filename.removesuffix(".schema.json"))
+        # Core acceptance point: a contract ref the Core accepts is case-derived
+        # and therefore dispatch-eligible (benchmark inputs are public).
+        provenance = "PUBLIC_KNOWLEDGE" if schema_filename == "benchmark-execution.schema.json" else "DERIVED_AGENT_OUTPUT"
+        if connection is not None:
+            self._record_provenance_conn(connection, sha256, provenance)
+        else:
+            self.record_provenance(sha256, provenance)
         try:
             value = json.loads(self.cas.read_bytes(sha256).decode("utf-8", errors="strict"))
         except (UnicodeDecodeError, json.JSONDecodeError) as error:
@@ -1286,10 +1316,11 @@ class MatterStore:
                 "SELECT defect_json FROM defects WHERE matter_id=? ORDER BY defect_id", (node["matter_id"],),
             )]
 
-        dependency_result_refs = [
-            f"cas://{self.cas.put_bytes(_canonical(result))['sha256']}"
-            for result in dependency_results
-        ]
+        dependency_result_refs = []
+        for result in dependency_results:
+            result_sha256 = str(self.cas.put_bytes(_canonical(result))["sha256"])
+            self.record_provenance(result_sha256, "DERIVED_AGENT_OUTPUT")
+            dependency_result_refs.append(f"cas://{result_sha256}")
         for reference in dependency_artifacts:
             self.cas.verify(reference[6:])
         request = json.loads(node["request_json"])
@@ -1318,7 +1349,9 @@ class MatterStore:
             "dependency_result_refs": dependency_result_refs,
             "dependency_artifact_refs": dependency_artifacts,
         }
-        context_ref = f"cas://{self.cas.put_bytes(_canonical(context))['sha256']}"
+        context_sha256 = str(self.cas.put_bytes(_canonical(context))["sha256"])
+        self.record_provenance(context_sha256, "DERIVED_AGENT_OUTPUT")
+        context_ref = f"cas://{context_sha256}"
         direct_business_refs = [
             node["profile_ref"], request.get("materials_manifest_ref"), request.get("base_artifact_ref"),
             request.get("parent_output_contract_ref"), request.get("document_contract_ref"),
@@ -1677,6 +1710,13 @@ class MatterStore:
                     "INSERT INTO artifact_links(run_id,node_id,sha256) VALUES(?,?,?)",
                     (run_id, node["node_id"], sha256),
                 )
+                if not connection.execute(
+                    "SELECT 1 FROM cas_provenance WHERE sha256=?", (sha256,),
+                ).fetchone():
+                    connection.execute(
+                        "INSERT INTO cas_provenance(sha256,provenance,recorded_at) VALUES(?,?,?)",
+                        (sha256, "DERIVED_AGENT_OUTPUT", _now()),
+                    )
             accepted_at = datetime.now(UTC)
             if defect_opened_at:
                 latest_opened_at = max(datetime.fromisoformat(value) for value in defect_opened_at)
@@ -1992,6 +2032,12 @@ class MatterStore:
         receipt_id = str(receipt.get("receipt_id") or receipt.get("manifest_id") or receipt.get("snapshot_id") or "")
         if not receipt_id:
             raise ValueError("provider_receipt_id_missing")
+        # Core acceptance point for every provider artifact: classify its CAS
+        # provenance once (existing records are never overwritten).
+        receipt_provenance = {
+            "MATERIAL_INGEST": "UNSANITIZED_LOCAL_ONLY",
+            "REGISTER_SANITIZED_BUNDLE": "SANITIZED_SOURCE",
+        }.get(operation, "PUBLIC_KNOWLEDGE")
         with self.transaction() as connection:
             existing = connection.execute("SELECT * FROM provider_receipts WHERE task_id=?", (task_id,)).fetchone()
             if existing:
@@ -2004,6 +2050,7 @@ class MatterStore:
                 "INSERT INTO provider_receipts(receipt_id,task_id,matter_id,operation,input_hash,artifact_hash,outcome,receipt_json,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
                 (receipt_id, task_id, matter_id, operation, input_hash, artifact_hash, outcome, _canonical(receipt).decode("utf-8"), _now()),
             )
+            self._record_provenance_conn(connection, artifact_hash, receipt_provenance)
             self._activity(
                 connection, matter_id, None, "provider_receipt_recorded",
                 {"receipt_id": receipt_id, "task_id": task_id, "operation": operation, "outcome": outcome, "artifact_hash": artifact_hash},
@@ -2051,7 +2098,8 @@ class MatterStore:
             raise ValueError("materials_manifest_ref_not_accepted_by_core") from error
         receipt = accepted["receipt"]
         if (
-            accepted["operation"] != "MATERIAL_INGEST" or accepted["outcome"] != "PASS"
+            accepted["operation"] not in {"MATERIAL_INGEST", "REGISTER_SANITIZED_BUNDLE"}
+            or accepted["outcome"] != "PASS"
             or receipt.get("coverage_complete") is not True
         ):
             raise ValueError("materials_manifest_not_complete")
@@ -2399,10 +2447,123 @@ class MatterStore:
         return expires_at
 
     # ------------------------------------------------------------------
+    # Sanitization binding + CAS provenance authority (unified v3 U6).
+    # MatterStore is the single authority for bindings and provenance;
+    # raw values, mappings, original paths and original filenames cannot be
+    # represented in these closed records.
+    # ------------------------------------------------------------------
+
+    CAS_PROVENANCE_CLASSES = (
+        "SANITIZED_SOURCE", "SANITIZED_STRUCTURED_OBJECT", "DERIVED_AGENT_OUTPUT",
+        "PUBLIC_KNOWLEDGE", "QC_RECEIPT", "PRIVATE_FORBIDDEN", "UNSANITIZED_LOCAL_ONLY",
+        "UNKNOWN",
+    )
+
+    def record_provenance(self, sha256: str, provenance: str) -> None:
+        if provenance not in self.CAS_PROVENANCE_CLASSES:
+            raise ValueError(f"cas_provenance_invalid:{provenance}")
+        if len(sha256) != 64 or any(ch not in "0123456789abcdef" for ch in sha256):
+            raise ValueError("cas_sha256_invalid")
+        with self.transaction() as connection:
+            self._record_provenance_conn(connection, sha256, provenance)
+
+    def _record_provenance_conn(self, connection: sqlite3.Connection, sha256: str, provenance: str) -> None:
+        connection.execute(
+            "INSERT INTO cas_provenance(sha256,provenance,recorded_at) VALUES(?,?,?) "
+            "ON CONFLICT(sha256) DO NOTHING",
+            (sha256, provenance, _now()),
+        )
+
+    def provenance_of(self, reference: str) -> str | None:
+        """Resolve CAS provenance for a cas://<64hex> ref; None for opaque handles."""
+        if not reference.startswith("cas://"):
+            return None
+        digest = reference[len("cas://"):].lower()
+        if len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
+            return None
+        row = self._query(
+            "SELECT provenance FROM cas_provenance WHERE sha256=?", (digest,),
+        )
+        return str(row["provenance"]) if row else "UNKNOWN"
+
+    def register_sanitization_binding(self, record: dict[str, Any]) -> dict[str, Any]:
+        required = {
+            "schema_version", "binding_id", "matter_id", "receipt_id", "provider_id",
+            "provider_version", "provider_build_digest", "signer_key_id", "profile_id",
+            "scope", "sanitized_bundle_hash", "materials_manifest_ref", "matter_profile_ref",
+            "structured_object_refs", "review_status", "invariant_hash", "registered_at",
+            "expires_at", "status",
+        }
+        if set(record) != required:
+            raise MatterConflictError("sanitization_binding_fields_not_closed")
+        binding_hash = _hash(record)
+        now = _now()
+        with self.transaction() as connection:
+            existing = connection.execute(
+                "SELECT binding_hash,status FROM sanitization_bindings WHERE binding_id=?",
+                (record["binding_id"],),
+            ).fetchone()
+            if existing is not None:
+                if existing["binding_hash"] != binding_hash:
+                    raise MatterConflictError("sanitization_binding_replay_conflict")
+                if existing["status"] == "REVOKED":
+                    raise MatterConflictError("sanitization_binding_revoked")
+                return {"status": existing["status"], "binding_id": record["binding_id"], "replayed": True}
+            connection.execute(
+                "INSERT INTO sanitization_bindings(binding_id,matter_id,binding_hash,binding_json,status,registered_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+                (record["binding_id"], record["matter_id"], binding_hash,
+                 _canonical(record).decode("utf-8"), record["status"], now, now),
+            )
+            connection.execute(
+                "INSERT INTO sanitization_binding_history(binding_id,status,reason,recorded_at) VALUES(?,?,?,?)",
+                (record["binding_id"], record["status"], "registered", now),
+            )
+        return {"status": record["status"], "binding_id": record["binding_id"], "replayed": False}
+
+    def sanitization_binding(self, binding_id: str) -> dict[str, Any]:
+        row = self._query(
+            "SELECT binding_json,status FROM sanitization_bindings WHERE binding_id=?", (binding_id,),
+        )
+        if row is None:
+            raise KeyError(f"sanitization_binding_missing:{binding_id}")
+        return json.loads(str(row["binding_json"]))
+
+    def active_sanitization_binding(self, matter_id: str) -> dict[str, Any] | None:
+        row = self._query(
+            "SELECT binding_json FROM sanitization_bindings WHERE matter_id=? AND status='ACTIVE' "
+            "ORDER BY registered_at DESC LIMIT 1", (matter_id,),
+        )
+        return json.loads(str(row["binding_json"])) if row else None
+
+    def revoke_sanitization_binding(self, binding_id: str, reason: str) -> dict[str, Any]:
+        with self.transaction() as connection:
+            row = connection.execute(
+                "SELECT status FROM sanitization_bindings WHERE binding_id=?", (binding_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError(f"sanitization_binding_missing:{binding_id}")
+            if row["status"] == "REVOKED":
+                return {"status": "REVOKED", "binding_id": binding_id, "replayed": True}
+            now = _now()
+            connection.execute(
+                "UPDATE sanitization_bindings SET status='REVOKED',updated_at=? WHERE binding_id=?",
+                (now, binding_id),
+            )
+            connection.execute(
+                "INSERT INTO sanitization_binding_history(binding_id,status,reason,recorded_at) VALUES(?,?,?,?)",
+                (binding_id, "REVOKED", reason, now),
+            )
+        return {"status": "REVOKED", "binding_id": binding_id, "replayed": False}
+
+    # ------------------------------------------------------------------
     # Runtime-neutral aliases (unified v3 U2). Physical tables stay unchanged;
     # these names let the LHRP Core read/write the single state authority
     # without host vocabulary. They are direct delegates, not a second store.
     # ------------------------------------------------------------------
+
+    def _query(self, sql: str, parameters: tuple) -> Any:
+        with self.transaction() as connection:
+            return connection.execute(sql, parameters).fetchone()
 
     def register_dispatch(self, dispatch: dict[str, Any]) -> dict[str, Any]:
         return self.register_host_dispatch(dispatch)
@@ -2959,7 +3120,7 @@ class MatterStore:
         document_contract_ref = str(run["document_contract_ref"])
         try:
             document_contract = self.load_contract_ref(
-                document_contract_ref, "document-contract.schema.json",
+                document_contract_ref, "document-contract.schema.json", connection=connection,
             )
         except (OSError, ValueError) as error:
             raise ValueError("terminal_document_contract_invalid") from error

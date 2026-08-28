@@ -44,14 +44,14 @@ def main() -> int:
         errors.append("public_entry_not_single_core")
     store = (ROOT / "src/legal_harness/state/matter_store.py").read_text(encoding="utf-8")
     if (
-        "SCHEMA_VERSION = 6" not in store
+        "SCHEMA_VERSION = 7" not in store
         or "observation_events" not in store
         or "terminal_results" not in store
         or "task_plans" not in store
         or "task_plan_decisions" not in store
         or "graph_revisions" not in store
     ):
-        errors.append("matter_store_v6_contract_missing")
+        errors.append("matter_store_v7_contract_missing")
     ledger = ROOT / "docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl"
     if not ledger.is_file():
         errors.append("historical_source_ledger_archive_missing")

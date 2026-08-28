@@ -159,7 +159,7 @@ class S7ReleaseTests(unittest.TestCase):
         self.assertEqual(first.envelope.read_bytes(), second.envelope.read_bytes())
         receipt = verify(first.envelope, self.public_path)
         self.assertEqual(receipt["source_commit"], self.commit)
-        self.assertEqual((receipt["minimum_state_schema"], receipt["maximum_state_schema"]), (6, 6))
+        self.assertEqual((receipt["minimum_state_schema"], receipt["maximum_state_schema"]), (7, 7))
         self.assertNotIn(b"source_commit\":\"unknown", first.package.read_bytes())
         with zipfile.ZipFile(first.package) as archive:
             names = archive.namelist()
