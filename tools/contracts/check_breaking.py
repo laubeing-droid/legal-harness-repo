@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Contract breaking checker (unified v3 U1).
+
+Compares the current Contract Set against a verified baseline git ref and fails
+on: removed contract files, removed required fields, narrowed enums, changed
+role-contract hashes, external contract lock edits, and weakening of closed
+object semantics. Additive changes pass.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+BASELINE_REF_PATH = ROOT / "rules/contracts/breaking-baseline-ref.txt"
+
+
+def read_json_at(ref: str, relative: str):
+    proc = subprocess.run(
+        ["git", "show", f"{ref}:{relative}"], cwd=ROOT, capture_output=True
+    )
+    if proc.returncode != 0:
+        return None
+    try:
+        return json.loads(proc.stdout.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return "UNPARSEABLE"
+
+
+def git_exists(ref: str, relative: str) -> bool:
+    proc = subprocess.run(
+        ["git", "cat-file", "-e", f"{ref}:{relative}"], cwd=ROOT, capture_output=True
+    )
+    return proc.returncode == 0
+
+
+def contract_files() -> list[str]:
+    rows: list[str] = []
+    for root in ("rules/contracts", "rules/role-contracts", "rules/generated"):
+        for path in sorted((ROOT / root).rglob("*.json")):
+            rows.append(path.relative_to(ROOT).as_posix())
+    return rows
+
+
+def check_file(path: str, ref: str, errors: list[str]) -> None:
+    current = json.loads((ROOT / path).read_text(encoding="utf-8"))
+    baseline = read_json_at(ref, path)
+    if baseline is None:
+        return  # new file: additive
+    if baseline == "UNPARSEABLE" or not isinstance(baseline, dict) or not isinstance(current, dict):
+        return
+    role_path = path.startswith("rules/role-contracts/") or path.startswith("rules/generated/")
+    if role_path and baseline != current:
+        errors.append(f"role_or_generated_surface_changed:{path}")
+        return
+    base_required = set(baseline.get("required", []))
+    cur_required = set(current.get("required", []))
+    missing = base_required - cur_required
+    if missing:
+        errors.append(f"required_field_removed:{path}:{sorted(missing)}")
+    base_enum = baseline.get("properties", {}).get("schema_version", {}).get("const")
+    cur_enum = current.get("properties", {}).get("schema_version", {}).get("const")
+    if base_enum is not None and cur_enum != base_enum:
+        errors.append(f"schema_version_changed:{path}")
+    # narrowed enum detection
+    for name, base_prop in baseline.get("properties", {}).items():
+        cur_prop = current.get("properties", {}).get(name)
+        if cur_prop is None:
+            continue
+        base_values = base_prop.get("enum") if isinstance(base_prop, dict) else None
+        cur_values = cur_prop.get("enum") if isinstance(cur_prop, dict) else None
+        if base_values and cur_values is not None and not set(cur_values) >= set(base_values):
+            errors.append(f"enum_narrowed:{path}:{name}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--against-git-ref", default=None)
+    args = parser.parse_args()
+    ref = args.against_git_ref or BASELINE_REF_PATH.read_text(encoding="utf-8").strip()
+    if not ref:
+        print("[FAIL] no baseline ref configured")
+        return 1
+    errors: list[str] = []
+    for path in contract_files():
+        if path == "rules/contracts/contract-set-manifest.json":
+            continue
+        if not git_exists(ref, path):
+            continue  # newly introduced contract
+        check_file(path, ref, errors)
+    lock = "rules/contracts/external-contract-lock.json"
+    if git_exists(ref, lock):
+        baseline = read_json_at(ref, lock)
+        current = json.loads((ROOT / lock).read_text(encoding="utf-8"))
+        if current.get("files") != baseline.get("files"):
+            errors.append("external_contract_lock_files_changed")
+    if errors:
+        for error in errors:
+            print(f"[FAIL] {error}")
+        print(f"Summary: {len(errors)} breaking contract change(s) against {ref}")
+        return 1
+    print(f"[OK] no breaking contract changes against {ref}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

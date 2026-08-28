@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://legal-harness.local/schemas/runtime-probe-receipt.schema.json",
+  "title": "runtime-probe-receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "runtime_kind",
+    "status",
+    "reasons",
+    "observed_at",
+    "expires_at",
+    "adapter_signature"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "receipt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "runtime_kind": {
+      "enum": [
+        "workbuddy",
+        "mock"
+      ]
+    },
+    "status": {
+      "enum": [
+        "READY",
+        "CLOSED_BLOCK"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "adapter_signature": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "host_identity": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "release_envelope_hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "installed_tree_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "capability_lease_support": {
+      "type": "boolean"
+    }
+  },
+  "description": "Canonical runtime probe receipt; host-private hashes live only in optional identity fields supplied by the adapter."
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://legal-harness.local/schemas/runtime-metadata.schema.json",
+  "title": "runtime-metadata",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "adapter_id",
+    "adapter_version",
+    "runtime_kind",
+    "protocol_version",
+    "transport",
+    "capabilities"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "adapter_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "adapter_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "runtime_kind": {
+      "enum": [
+        "workbuddy",
+        "mock"
+      ]
+    },
+    "protocol_version": {
+      "const": "LHRP-1"
+    },
+    "transport": {
+      "type": "string",
+      "minLength": 1
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "dispatch",
+          "events",
+          "cancel",
+          "attestation"
+        ]
+      }
+    }
+  },
+  "description": "Adapter self-description returned by metadata(); LHRP-1 fixed protocol version."
+}

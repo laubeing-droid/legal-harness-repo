@@ -1,0 +1,21 @@
+{
+  "external_consumer": "legal-cn-anonymizer",
+  "files": {
+    "privacy-verification-receipt-v1.schema.json": {
+      "bytes": 2326,
+      "sha256": "1e4c1516931b3aea79c37f25dd4979d0b1870e1b76930f98b54508ff40d9e0d1"
+    },
+    "sanitization-receipt-v1.schema.json": {
+      "bytes": 4224,
+      "sha256": "3b34a1e14bfcda8abac5b27ec3850d5af03db3a75e52f2d02702c39e733e9bcc"
+    },
+    "sanitized-bundle-v1.schema.json": {
+      "bytes": 1714,
+      "sha256": "8508bfc07cc9bf9821a8d63dd9771c0bb2333bafa63b95043d56a0d412679b78"
+    }
+  },
+  "import_rule": "exact byte copy; manual edits forbidden; refresh only via re-import and lock update",
+  "schema_version": "1.0",
+  "source_commit": "3669b8a40b030f0b11479fd8cd67bf1b78f9e3be",
+  "source_repo": "legal-cn-anonymizer"
+}

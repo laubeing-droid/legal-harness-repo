@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://legal-harness.local/schemas/canonical-runtime-event.schema.json",
+  "title": "canonical-runtime-event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "dispatch_id",
+    "sequence",
+    "event_kind",
+    "outcome",
+    "role_id",
+    "child_session_id",
+    "ticket_hash",
+    "result_hash",
+    "transcript_hash",
+    "observed_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dispatch_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "event_kind": {
+      "enum": [
+        "DISPATCH_ACCEPTED",
+        "NODE_STARTED",
+        "NODE_FINISHED",
+        "NODE_FAILED",
+        "NODE_CANCELLED",
+        "DISPATCH_TIMEOUT"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "PASS",
+        "REJECT",
+        "FAIL",
+        "CANCEL",
+        "TIMEOUT",
+        "ERROR"
+      ]
+    },
+    "role_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "child_session_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "ticket_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "result_hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "transcript_hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "description": "Canonical runtime event vocabulary; adapters map raw host events into exactly these kinds."
+}

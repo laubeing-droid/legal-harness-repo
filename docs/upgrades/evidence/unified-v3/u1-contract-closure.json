@@ -1,0 +1,45 @@
+{
+  "wave": "U1",
+  "gates": ["U-1 Boundary/ADR Closure", "U-2 Unified Contract Closure", "S-1 External Protocol Lock/Trust"],
+  "adr_files": [
+    "docs/architecture/adr/0001-core-adapter-target-boundaries.md",
+    "docs/architecture/adr/0002-lhrp-runtime-port.md",
+    "docs/architecture/adr/0003-sanitization-trust-and-egress-gate.md",
+    "docs/architecture/adr/0004-behavior-v23-capability-routing.md",
+    "docs/architecture/adr/0005-config-and-state-roots.md",
+    "docs/architecture/adr/0006-contract-set-manifest-and-breaking.md"
+  ],
+  "contract_sources_added": {
+    "runtime_lhrp": 10,
+    "adapters_workbuddy_v1": 4,
+    "behavior_v23": 4,
+    "sanitization_harness": 3,
+    "external_legal_cn_anonymizer": 3,
+    "external_trust_example_key": 1
+  },
+  "external_protocol": {
+    "status": "VERIFIED_PRESENT",
+    "source_repo": "legal-cn-anonymizer",
+    "source_commit": "3669b8a40b030f0b11479fd8cd67bf1b78f9e3be",
+    "lock": "rules/contracts/external-contract-lock.json",
+    "note": "exact byte copies verified by tools/verify/verify-external-contracts.py; example Ed25519 public key marked EXAMPLE_ONLY_NOT_A_PRODUCTION_SIGNER; no private key material in repo"
+  },
+  "tools_added": [
+    "tools/contracts/generate_contract_set_manifest.py",
+    "tools/contracts/check_generated_clean.py",
+    "tools/contracts/check_breaking.py",
+    "tools/verify/verify-external-contracts.py",
+    "tools/verify/verify-boundaries.py"
+  ],
+  "breaking_baseline_ref": "rules/contracts/breaking-baseline-ref.txt = 095fd2d6 (U0 freeze commit)",
+  "commands": [
+    {"command": "python -B -m unittest tests.test_u1_contracts", "exit_code": 0, "summary": "10 tests OK"},
+    {"command": "powershell -File verify.ps1 -Full", "exit_code": 0, "summary": "189 tests OK; verifiers incl. boundaries/external/manifest/breaking; blocking failures: 0"}
+  ],
+  "allowlist": "26 new contract files + contract-set-manifest added to rules/package-allowlist.json exact_files (226 total)",
+  "s0_rebuild_note": "S0 fact-freeze rebuilt after staging (builder reads index blobs); 366 assets, 0 unclassified",
+  "deviations_recorded": [
+    "CRLF line endings from Windows writers normalized to LF; generators now write bytes explicitly"
+  ],
+  "conclusion": "U-1/U-2/S-1 PASS"
+}

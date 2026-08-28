@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://legal-harness.local/schemas/capability-gap.schema.json",
+  "title": "capability-gap",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "gap_kind",
+    "present",
+    "evidence_refs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "gap_kind": {
+      "enum": [
+        "need_fact",
+        "need_law",
+        "need_strategy",
+        "need_draft",
+        "need_review",
+        "need_document_check"
+      ]
+    },
+    "present": {
+      "type": "boolean"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "description": "The only six background capability gaps CapabilityResolver may compute; nothing else expands the DAG."
+}

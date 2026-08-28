@@ -7,7 +7,7 @@
   "production_readiness": {"status": "BLOCKED", "releaseable": false, "activation_performed": false},
   "waves": {
     "U0": {"gate": "U-0 Baseline Freeze", "status": "PASS_LOCAL", "commit": "see git log 'baseline: freeze unified v3 baseline and inventories'", "summary": "Baseline Full green (179 tests, 0 blocking failures); branch + status + 3 inventories frozen; readiness untouched."},
-    "U1": {"gate": "U-1/U-2/S-1", "status": "PENDING"},
+    "U1": {"gate": "U-1/U-2/S-1", "status": "PASS_LOCAL", "commit": "docs+contracts: resolve boundaries and add unified contract set", "summary": "6 ADRs; boundary verifier with shrinking legacy allowlist; LHRP 10 + WorkBuddy raw 4 + behavior 4 + sanitization 3 schemas; external anonymizer exact-copy schemas locked at source commit 3669b8a; contract-set manifest + generated-clean + breaking checker + example trust key; verify.ps1/affected_checks wired; 189 tests green."},
     "U2": {"gate": "RA-1", "status": "PENDING"},
     "U3": {"gate": "RA-2", "status": "PENDING"},
     "U4": {"gate": "RA-3/RA-4/RA-5", "status": "PENDING"},

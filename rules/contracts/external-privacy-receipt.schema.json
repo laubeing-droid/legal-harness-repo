@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://legal-harness.local/schemas/external-privacy-receipt.schema.json",
+  "title": "external-privacy-receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "run_id",
+    "matter_id",
+    "preparation_hmac",
+    "output_sha256",
+    "document_contract_hash",
+    "mapping_commitment",
+    "checked_value_count",
+    "critical_residual_count",
+    "signer_key_id",
+    "checked_at",
+    "signature"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "receipt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "matter_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "preparation_hmac": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "output_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "document_contract_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "mapping_commitment": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "checked_value_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "critical_residual_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "signer_key_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "description": "EXTERNAL_SIGNED_PRIVACY_RECEIPT binding; the Harness never receives real forbidden values — only counts, commitments and hashes; any later output change invalidates the receipt."
+}

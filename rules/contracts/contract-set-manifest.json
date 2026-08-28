@@ -1,0 +1,576 @@
+{
+  "description": "Unified v3 Contract Set Manifest: exact inventory of every contract source consumed by generation and verification.",
+  "file_count": 112,
+  "files": [
+    {
+      "bytes": 8847,
+      "path": "rules/contracts/acceptance-evidence.schema.json",
+      "sha256": "9c9aae8544e71ce2646ef8e2af5b0fe59e164114756ac754c123d1e433a1cd17"
+    },
+    {
+      "bytes": 1779,
+      "path": "rules/contracts/activation-authorization.schema.json",
+      "sha256": "a799ee3b0ef121c9fadae333a00f42c34642432cd84a2fae582f46bdeb7c6b7c"
+    },
+    {
+      "bytes": 2192,
+      "path": "rules/contracts/activation-command.schema.json",
+      "sha256": "f342e3f9fce63ed7dfeceaf312d68587492a9556f706a2ecc1799f5f987f88d1"
+    },
+    {
+      "bytes": 2828,
+      "path": "rules/contracts/activation-state-receipt.schema.json",
+      "sha256": "3cd0a301b173578e5645bd05da1b8d5c9b3f8e9c8d78fb3ef40229d6e7294542"
+    },
+    {
+      "bytes": 1073,
+      "path": "rules/contracts/adapters/workbuddy-v1/workbuddy-dispatch-envelope.schema.json",
+      "sha256": "b2514b287fb7fc8cd8974128a24753000e8535809c3acdac45c3170aba35a3c7"
+    },
+    {
+      "bytes": 2212,
+      "path": "rules/contracts/adapters/workbuddy-v1/workbuddy-probe-receipt.schema.json",
+      "sha256": "84561fc291a58133ff01a23da66995b37fc1a057514b3427bf17ea74f7a35725"
+    },
+    {
+      "bytes": 818,
+      "path": "rules/contracts/adapters/workbuddy-v1/workbuddy-raw-bundle.schema.json",
+      "sha256": "9e586061e49898fa91d0d67fba1bf5d70416182ed85f5a53defba005025038af"
+    },
+    {
+      "bytes": 2028,
+      "path": "rules/contracts/adapters/workbuddy-v1/workbuddy-raw-event.schema.json",
+      "sha256": "68419a5fd88c2b4d4ccbc49de7cf46379d96ef3ac4bdfa2568861243cbdc1d9d"
+    },
+    {
+      "bytes": 924,
+      "path": "rules/contracts/artifact-manifest.schema.json",
+      "sha256": "fee97253e2cb522d549792ed04a06159e7dd43e2f8babb47a6a069cefd0d2cd3"
+    },
+    {
+      "bytes": 1111,
+      "path": "rules/contracts/authorization-consumption-receipt.schema.json",
+      "sha256": "150d875cf70178875caa34e3f6cbe6ea53c0cbe03f06352c291b11b0d5d6f17d"
+    },
+    {
+      "bytes": 836,
+      "path": "rules/contracts/behavior/artifact-reuse-basis.schema.json",
+      "sha256": "ac8a8e713bbcbbdcd28c38c37fab3e1063ab01a93367adbc790a9b779244db55"
+    },
+    {
+      "bytes": 876,
+      "path": "rules/contracts/behavior/capability-gap.schema.json",
+      "sha256": "6752ad4d9f9a1eb779fa8efc58044b4daf81ac05057090c4c22286f251b6202c"
+    },
+    {
+      "bytes": 971,
+      "path": "rules/contracts/behavior/decision-brief-output.schema.json",
+      "sha256": "fe5d1f2c7d724a94cef6033b09cdd0f42dea235e05b63edf859b8412d3db0ce2"
+    },
+    {
+      "bytes": 1034,
+      "path": "rules/contracts/behavior/delivery-profile.schema.json",
+      "sha256": "e92cf0df7f4e6083ee032abf683fa88237592e52ddaaf1cf51850bbb85da7aff"
+    },
+    {
+      "bytes": 1124,
+      "path": "rules/contracts/benchmark-execution.schema.json",
+      "sha256": "9b1c079e4097d6966f4fc7e56ee9070f1bf7e5c63f3426eb9bf168ec3464bbcd"
+    },
+    {
+      "bytes": 1398,
+      "path": "rules/contracts/benchmark-gold.schema.json",
+      "sha256": "ac186c15e399065c43817ec8b5e389b2d6d36fc57dbb918b27e3687e69252580"
+    },
+    {
+      "bytes": 7096,
+      "path": "rules/contracts/benchmark-scenario.schema.json",
+      "sha256": "9f73f2b2a904479323ae9245c174053e31311434c8efcfdce66ec07e562b1b43"
+    },
+    {
+      "bytes": 1208,
+      "path": "rules/contracts/calculation-receipt.schema.json",
+      "sha256": "1b13e75eaeaae7ffc6f8093996df9e40c9807e1b29af4bd611e8a5faa8b92112"
+    },
+    {
+      "bytes": 964,
+      "path": "rules/contracts/claim.schema.json",
+      "sha256": "7ab8528e7728e1426e914c490346816509fe7b1d3dd5684b8ade59897d64b878"
+    },
+    {
+      "bytes": 33372,
+      "path": "rules/contracts/contract-catalog.json",
+      "sha256": "9456ef8dd70cf2fe5fcb5e4c1b0f834c6346708fc27fb390eaf9b9231029e555"
+    },
+    {
+      "bytes": 1487,
+      "path": "rules/contracts/defect.schema.json",
+      "sha256": "0b4e3a3494a95bf80632a40d3ccb0ce545cafaf1438a941a3d633cfadb2f95ed"
+    },
+    {
+      "bytes": 1211,
+      "path": "rules/contracts/document-contract.schema.json",
+      "sha256": "2f8db3714a359394e8613394dd1d3172efa4c7791c901e4725571417f1f31eba"
+    },
+    {
+      "bytes": 2221,
+      "path": "rules/contracts/document-receipt.schema.json",
+      "sha256": "f74dfa6c05525212bc1ee181a75d5912ea0e1e447bb3670ecb4af1966c6667fe"
+    },
+    {
+      "bytes": 1342,
+      "path": "rules/contracts/evolution-experiment.schema.json",
+      "sha256": "64c89fb106fd1d837666219cae36d6d230ae50d33a45768ba39ab3044ec75456"
+    },
+    {
+      "bytes": 4846,
+      "path": "rules/contracts/evolution-trajectory.schema.json",
+      "sha256": "9138066a19ce4ac26f560f1e0e7959caa47d009834754a8c581f3ec62072b68c"
+    },
+    {
+      "bytes": 772,
+      "path": "rules/contracts/external-contract-lock.json",
+      "sha256": "50a03335ac90dc8497ac18a11ab491bdfdc352074bd961edbc3c49a078cb97de"
+    },
+    {
+      "bytes": 1803,
+      "path": "rules/contracts/external-privacy-receipt.schema.json",
+      "sha256": "067a13f17ebfcfe4e212372050b8779030fe3f79f53893102f4ac1d158f9ea69"
+    },
+    {
+      "bytes": 373,
+      "path": "rules/contracts/external/legal-anonymizer/public-keys/610af9c5d61a4f3f.json",
+      "sha256": "be11e3cf9c22b6c77dda9de6debdd2847f2faae2610c1bb21897de0e09738ddf"
+    },
+    {
+      "bytes": 2326,
+      "path": "rules/contracts/external/legal-anonymizer/schemas/privacy-verification-receipt-v1.schema.json",
+      "sha256": "1e4c1516931b3aea79c37f25dd4979d0b1870e1b76930f98b54508ff40d9e0d1"
+    },
+    {
+      "bytes": 4224,
+      "path": "rules/contracts/external/legal-anonymizer/schemas/sanitization-receipt-v1.schema.json",
+      "sha256": "3b34a1e14bfcda8abac5b27ec3850d5af03db3a75e52f2d02702c39e733e9bcc"
+    },
+    {
+      "bytes": 1714,
+      "path": "rules/contracts/external/legal-anonymizer/schemas/sanitized-bundle-v1.schema.json",
+      "sha256": "8508bfc07cc9bf9821a8d63dd9771c0bb2333bafa63b95043d56a0d412679b78"
+    },
+    {
+      "bytes": 1390,
+      "path": "rules/contracts/host-dispatch.schema.json",
+      "sha256": "dc5a243e4909e7f57873c0b0f9bae86c949d3ffc6dd752efff3f9317068d2eea"
+    },
+    {
+      "bytes": 1845,
+      "path": "rules/contracts/host-event.schema.json",
+      "sha256": "e30402439bca672c1db5ebacebea2273179cbd10b9440812c6b4b990128e6881"
+    },
+    {
+      "bytes": 1658,
+      "path": "rules/contracts/host-evidence.schema.json",
+      "sha256": "509700f98c05136857244f582da498e2f3439355b24a6c3a47d9c02e9c7970b4"
+    },
+    {
+      "bytes": 2036,
+      "path": "rules/contracts/host-probe-receipt.schema.json",
+      "sha256": "6ff8febc6ce87abc29f822c9229cfacce0cf94702cdb2237f3d56a1c7383e94a"
+    },
+    {
+      "bytes": 1413,
+      "path": "rules/contracts/human-decision-receipt.schema.json",
+      "sha256": "90a78f67f7f83db9466c78d41b795c18216f02efa25cd1d02df84870045080f3"
+    },
+    {
+      "bytes": 1791,
+      "path": "rules/contracts/implementation-authorization.schema.json",
+      "sha256": "7333d52ab1480d96545c0aee9b78fcf0c77098cc90e5565e36874c7b878e9521"
+    },
+    {
+      "bytes": 869,
+      "path": "rules/contracts/improvement-decision.schema.json",
+      "sha256": "eeb0b843c15597498a35d5e84da923790f2966168f4ea7db137743bc2b0e0800"
+    },
+    {
+      "bytes": 872,
+      "path": "rules/contracts/improvement-proposal.schema.json",
+      "sha256": "778f728771f41721dd9d71f78011367e74edbab7c088737b47ba569b1dba3283"
+    },
+    {
+      "bytes": 1634,
+      "path": "rules/contracts/incident-signal.schema.json",
+      "sha256": "42649023e8e44b13409872ff88779a1eac2d5ddc7d9d3dd1c421e1da9122986d"
+    },
+    {
+      "bytes": 2012,
+      "path": "rules/contracts/incident-state-receipt.schema.json",
+      "sha256": "d97e9a85e0021d8c0b5cc3c6753c787342024d6437a56c5284e4f1f7c5b8ddc5"
+    },
+    {
+      "bytes": 1785,
+      "path": "rules/contracts/installation-authorization.schema.json",
+      "sha256": "61454868741ed2d444c2248aa4308e23ab9dac3352df7968619cc7ccfa1f9421"
+    },
+    {
+      "bytes": 1271,
+      "path": "rules/contracts/installation-receipt.schema.json",
+      "sha256": "625a00042089fb1522bc5f106f2f9c3dccd9d18bc141bddd8f30ee80f67ae1b9"
+    },
+    {
+      "bytes": 1065,
+      "path": "rules/contracts/issue.schema.json",
+      "sha256": "e7a547ab1b43a46dc00b9ef549d1f77a306a07cc36992eeb5f4fa9c31e1748c2"
+    },
+    {
+      "bytes": 4117,
+      "path": "rules/contracts/knowledge-snapshot.schema.json",
+      "sha256": "8334d4c000b9a9611d42707a1ee19d1678e4026b24e03e5ad6553a097d3e338f"
+    },
+    {
+      "bytes": 1142,
+      "path": "rules/contracts/leaf-policy.schema.json",
+      "sha256": "e8981389889d4375f7077ee35cf060935c7543e493d39b5ce8256d4d3cc8ba06"
+    },
+    {
+      "bytes": 912,
+      "path": "rules/contracts/manual-index-receipt.schema.json",
+      "sha256": "9b3badaafd99797045e8251e41ce05b6ad39d68d47291763acf7004d953797ed"
+    },
+    {
+      "bytes": 857,
+      "path": "rules/contracts/manual-locator.schema.json",
+      "sha256": "69f5fc0b76d64336ff1de801d7468e934e3070d8282a0822e20354bf55f7f273"
+    },
+    {
+      "bytes": 846,
+      "path": "rules/contracts/manual-read-result.schema.json",
+      "sha256": "8a6453a73f0916acd7fe59febf4f35d7dcd934d0f555097087a43909e6df8b66"
+    },
+    {
+      "bytes": 796,
+      "path": "rules/contracts/manual-search-request.schema.json",
+      "sha256": "8df6409cf6175022dbbd6d55a6ffdf6f4d4f3f5c81a85090063ba5aa593e8410"
+    },
+    {
+      "bytes": 1139,
+      "path": "rules/contracts/manual-search-result.schema.json",
+      "sha256": "57ea60129a9f416c16787429d2e4a9432852d92de3fb2e74421f28cea3d812b0"
+    },
+    {
+      "bytes": 1811,
+      "path": "rules/contracts/material-segment.schema.json",
+      "sha256": "b519a85ae59dd31ae284fc5c1cf8234814474cc082ada5746fef6502c98e1e5f"
+    },
+    {
+      "bytes": 1558,
+      "path": "rules/contracts/materials-manifest.schema.json",
+      "sha256": "9ead29b8ab6bc6817d207e600824574aef4e1a67c7bf3ac4fa227d0212ffc2e6"
+    },
+    {
+      "bytes": 948,
+      "path": "rules/contracts/matter-checkpoint.schema.json",
+      "sha256": "c6c55973d47f60d28582a1bc627cf7bad627176a241206ff2aeeaf04cdca6a7e"
+    },
+    {
+      "bytes": 1835,
+      "path": "rules/contracts/matter-profile.schema.json",
+      "sha256": "e804b60ea1988e2c22038f50a0481792ff1c1ae52a884f2bd9189b9eab05def5"
+    },
+    {
+      "bytes": 1820,
+      "path": "rules/contracts/mode-plan.schema.json",
+      "sha256": "b9a8012650d4064acb758fc97519f51726394b96e6b3dcb4236835c0e4e61271"
+    },
+    {
+      "bytes": 2826,
+      "path": "rules/contracts/node-results/decision_strategy.schema.json",
+      "sha256": "859dc16e31609f68444cf0223ce8fdf5eacdea019928cb03d477e3e63005d6f9"
+    },
+    {
+      "bytes": 2826,
+      "path": "rules/contracts/node-results/document_check_and_delivery.schema.json",
+      "sha256": "d2dd9ec12d50359376c2ae3ad1a14c9ff2f5aa4f49347fcdbac17f6fc011092e"
+    },
+    {
+      "bytes": 2826,
+      "path": "rules/contracts/node-results/draft.schema.json",
+      "sha256": "d2dd9ec12d50359376c2ae3ad1a14c9ff2f5aa4f49347fcdbac17f6fc011092e"
+    },
+    {
+      "bytes": 2826,
+      "path": "rules/contracts/node-results/issue_frame.schema.json",
+      "sha256": "859dc16e31609f68444cf0223ce8fdf5eacdea019928cb03d477e3e63005d6f9"
+    },
+    {
+      "bytes": 2847,
+      "path": "rules/contracts/node-results/material_coverage.schema.json",
+      "sha256": "0b8ae3286a7ed81f750d7e8755a54ff51b587894631d60c1b7ac903d7ccefde6"
+    },
+    {
+      "bytes": 2844,
+      "path": "rules/contracts/node-results/recover_law.schema.json",
+      "sha256": "e253f9f98cb1c3f747a45ee7e64c80955a49aee2ce4f0d00b7c800d9c4094a4c"
+    },
+    {
+      "bytes": 2856,
+      "path": "rules/contracts/node-results/substance_qc.schema.json",
+      "sha256": "d5cd62274a7959f9365e745bb14623323a69f81bd92c4c0ebc3f4f85260793ac"
+    },
+    {
+      "bytes": 2847,
+      "path": "rules/contracts/node-results/target_evidence.schema.json",
+      "sha256": "0b8ae3286a7ed81f750d7e8755a54ff51b587894631d60c1b7ac903d7ccefde6"
+    },
+    {
+      "bytes": 2844,
+      "path": "rules/contracts/node-results/target_law.schema.json",
+      "sha256": "e253f9f98cb1c3f747a45ee7e64c80955a49aee2ce4f0d00b7c800d9c4094a4c"
+    },
+    {
+      "bytes": 2826,
+      "path": "rules/contracts/node-results/targeted_revision.schema.json",
+      "sha256": "d2dd9ec12d50359376c2ae3ad1a14c9ff2f5aa4f49347fcdbac17f6fc011092e"
+    },
+    {
+      "bytes": 2844,
+      "path": "rules/contracts/node-results/unresolved_law.schema.json",
+      "sha256": "e253f9f98cb1c3f747a45ee7e64c80955a49aee2ce4f0d00b7c800d9c4094a4c"
+    },
+    {
+      "bytes": 1852,
+      "path": "rules/contracts/node-ticket.schema.json",
+      "sha256": "36809e9cb6eb4c5cbf613e99b1b7f47d2fef7cd99a04ca067594b601c94ddd76"
+    },
+    {
+      "bytes": 1387,
+      "path": "rules/contracts/observation-event.schema.json",
+      "sha256": "044f848f156660a6fd539d6431abb558e3d22b0bc8b6588243eeaa430791f713"
+    },
+    {
+      "bytes": 957,
+      "path": "rules/contracts/output-contract.schema.json",
+      "sha256": "178e7621bedfa33abd316bed0b7128d1af0fbaa59eb19d609c8433e7d4d628fe"
+    },
+    {
+      "bytes": 1346,
+      "path": "rules/contracts/party.schema.json",
+      "sha256": "be8ca6e454ecfc7a04741561330ff21cd6a2849cc03c184a4376ab7292b04f3c"
+    },
+    {
+      "bytes": 2455,
+      "path": "rules/contracts/procedural-context.schema.json",
+      "sha256": "48e80516ffefc4f661bb6e6927323be597ab701194917bfe0448fcd1b9efa9cd"
+    },
+    {
+      "bytes": 1219,
+      "path": "rules/contracts/procedural-event.schema.json",
+      "sha256": "5fcacbbe89db3e102435c9dcabba906a1860b0545229c62c939567091af5bfab"
+    },
+    {
+      "bytes": 1535,
+      "path": "rules/contracts/production-gate-report.schema.json",
+      "sha256": "72f16009432f7d0db5a1c9a941c60f67e39fcf294a12150d55b46ed3375d9afe"
+    },
+    {
+      "bytes": 1213,
+      "path": "rules/contracts/production-requirement-trace.schema.json",
+      "sha256": "e13aad4e8d40f92684fb48634b72bb32a967189eacfe6f932bccacd0c756f727"
+    },
+    {
+      "bytes": 968,
+      "path": "rules/contracts/provider-block-receipt.schema.json",
+      "sha256": "6102b688539f6099253149d310799ea2388e83a6a9174c6d3ef824f54ba716b3"
+    },
+    {
+      "bytes": 3765,
+      "path": "rules/contracts/public-request.schema.json",
+      "sha256": "1a8a838ad3a40fabb30b277b018a39a67414229060a4fdf9bd79c121788d4dfd"
+    },
+    {
+      "bytes": 1931,
+      "path": "rules/contracts/qc-receipt.schema.json",
+      "sha256": "56b031d8f5f1093e13defe0ce67322d30fbe9da28e25a2e83bfa1a6bab80b6ba"
+    },
+    {
+      "bytes": 1581,
+      "path": "rules/contracts/release-envelope.schema.json",
+      "sha256": "46c1abb928200a272d9dccaac1d8814e3b824c0419b751fc3050109d5a66c1b3"
+    },
+    {
+      "bytes": 969,
+      "path": "rules/contracts/repository-commit-receipt.schema.json",
+      "sha256": "096d0d072fa0f60802ede90e8e2e7b8ef33693a9b217013cec3b0809c8ca5a6c"
+    },
+    {
+      "bytes": 1281,
+      "path": "rules/contracts/representation-profile.schema.json",
+      "sha256": "adb23ac929758286684af213878f646dae6f8c766c8dafa42d82bf04f5a655f1"
+    },
+    {
+      "bytes": 2390,
+      "path": "rules/contracts/role-contract.schema.json",
+      "sha256": "7190afba21ffb651840f709397ba8e6a6862176fd1a3199882cf76bfd589187f"
+    },
+    {
+      "bytes": 778,
+      "path": "rules/contracts/run-control-response.schema.json",
+      "sha256": "b7da11bf113bca21c30464413a3c1dac1f7ef8909f824e3c07f789a75aa2c1b7"
+    },
+    {
+      "bytes": 1127,
+      "path": "rules/contracts/run-state.schema.json",
+      "sha256": "b0c363f694a8edc1c9ea79710fe7bf9fb022107362055a3e5293da341bfe21da"
+    },
+    {
+      "bytes": 1349,
+      "path": "rules/contracts/runtime/adapter-attestation.schema.json",
+      "sha256": "29a679027f21fb9f4b4993f880ee8092e117ff0aa6ad1470738cd8d7d0d61f50"
+    },
+    {
+      "bytes": 1634,
+      "path": "rules/contracts/runtime/canonical-dispatch-request.schema.json",
+      "sha256": "feaf44c11e9ce961b8ee4d4c6b7f3e24927f3615673194e7466aa8f37b9c291e"
+    },
+    {
+      "bytes": 1828,
+      "path": "rules/contracts/runtime/canonical-runtime-event.schema.json",
+      "sha256": "1d325cd74730a9fafb2cf1859484c7159f1be70529ebbbc99d0c0594544bdd14"
+    },
+    {
+      "bytes": 1615,
+      "path": "rules/contracts/runtime/capability-registry.schema.json",
+      "sha256": "6108181efb8d7a091701cde2438ad83252e05285cbbf932610f642acbfcee1fb"
+    },
+    {
+      "bytes": 1432,
+      "path": "rules/contracts/runtime/requirement-profile.schema.json",
+      "sha256": "441314eea5896aab0e0b9cc719ff9caa96b2e614193835f6bc30c778bd97892e"
+    },
+    {
+      "bytes": 1320,
+      "path": "rules/contracts/runtime/runtime-error.schema.json",
+      "sha256": "97b1feccbd7f83316b0f783ca388cee113fe8d92c72f4f39b756fd9b0c20a907"
+    },
+    {
+      "bytes": 1120,
+      "path": "rules/contracts/runtime/runtime-metadata.schema.json",
+      "sha256": "eedd7ee7698bf946fc0801d53ac8a47ded6d35fa553d846fd7cb0e00bfc32c7f"
+    },
+    {
+      "bytes": 932,
+      "path": "rules/contracts/runtime/runtime-outbound-envelope.schema.json",
+      "sha256": "07c9a730b9b9ffc6b4addf64594585ab0b3878fbf28286b4a9fc68253868f909"
+    },
+    {
+      "bytes": 1683,
+      "path": "rules/contracts/runtime/runtime-probe-receipt.schema.json",
+      "sha256": "69b9236648f1b19f541c4419aa8a81c74370e93bda3b0bbae6513c3f41d1acd0"
+    },
+    {
+      "bytes": 1220,
+      "path": "rules/contracts/runtime/runtime-result.schema.json",
+      "sha256": "f891f710e4de7ab4a90e9041963ca67c12179f4c3a114126c84ec6961f42cb38"
+    },
+    {
+      "bytes": 1494,
+      "path": "rules/contracts/s0-disposition-entry.schema.json",
+      "sha256": "ce629d2e5852624c614e5d8d9c555c8db4b81bab17c720d222b157cce604497e"
+    },
+    {
+      "bytes": 2408,
+      "path": "rules/contracts/sanitization-binding.schema.json",
+      "sha256": "b28c9bd9a186f602e02009c34789cdbbc037c439bd547f300b0e10db545dda7e"
+    },
+    {
+      "bytes": 1108,
+      "path": "rules/contracts/sanitized-bundle-registration.schema.json",
+      "sha256": "03bcc6c69bedbdcaecfc45df3e4d97d6ffd24bf341246dcb6f4e1a3610653092"
+    },
+    {
+      "bytes": 1513,
+      "path": "rules/contracts/sealed-diff-manifest.schema.json",
+      "sha256": "55eca39dc6a0b809656d8835ab5f838b2110a39a8f4edb3a148a21d6e351f48d"
+    },
+    {
+      "bytes": 2507,
+      "path": "rules/contracts/statutory-deadline-receipt.schema.json",
+      "sha256": "f7739c84847769ed3544d6957a2a0b42c5a0a6a40c32c6959ee9c5e4ab1ad88c"
+    },
+    {
+      "bytes": 1962,
+      "path": "rules/contracts/task-plan-decision-receipt.schema.json",
+      "sha256": "a58ec316eb7781fbb0d6abf1c2095c8fe6b9bc5a1f187c7c851fabbed093d52a"
+    },
+    {
+      "bytes": 2465,
+      "path": "rules/contracts/task-plan.schema.json",
+      "sha256": "4fa2c5d4e430657dd0f54d22695d6b0099e33b1187479840814e07e557e2437e"
+    },
+    {
+      "bytes": 1011,
+      "path": "rules/contracts/terminal-result.schema.json",
+      "sha256": "e0d003f7d79c31f51e8769f8e2464196d933a705362584a9c787c79fdd0155c6"
+    },
+    {
+      "bytes": 1755,
+      "path": "rules/contracts/visual-check-receipt.schema.json",
+      "sha256": "0b2520f9ac56769f30925795b040b433a1a20e8fd992b04c6fe004dbd38d8fc1"
+    },
+    {
+      "bytes": 119097,
+      "path": "rules/generated/mode-output-target-interaction-matrix.json",
+      "sha256": "62ad23efe2579f0ab125528759f981990e438b9e05efeda2634848031b532486"
+    },
+    {
+      "bytes": 10935,
+      "path": "rules/generated/role-contract-manifest.json",
+      "sha256": "951cfca87cdf81b79841d47ae131d646e04774b0d5deadc48398f086e4e92e64"
+    },
+    {
+      "bytes": 1164,
+      "path": "rules/generated/role-hook-policy.json",
+      "sha256": "9071c7ecf581254b8476e9de029b435f4ffca76dfc3ceffbcaeaa1b686239700"
+    },
+    {
+      "bytes": 1347,
+      "path": "rules/generated/role-tool-policy.json",
+      "sha256": "0a0992796a674cb20931650422adf020dbfaa5a6e2fa8fa8f3f267e991de5523"
+    },
+    {
+      "bytes": 983,
+      "path": "rules/role-contracts/adversarial-review-agent.json",
+      "sha256": "8e133ad2876b2c159207a4edbc60989f046f29394e9a14aa850fc0b8b1a822aa"
+    },
+    {
+      "bytes": 1024,
+      "path": "rules/role-contracts/case-conductor.json",
+      "sha256": "b1076fa52936310e067adccb3f2a3c3ab7a6a22008449400b7bfd716d506822e"
+    },
+    {
+      "bytes": 1152,
+      "path": "rules/role-contracts/drafting-agent.json",
+      "sha256": "002366bac01632a8a4761155339532de46ccee0e766f50f6cf7d1ecde3a40aa9"
+    },
+    {
+      "bytes": 1121,
+      "path": "rules/role-contracts/intake-evidence-agent.json",
+      "sha256": "c75c2b6646febb7ce4a53c09980c139a4b44db95435c284b4a48288d927a691a"
+    },
+    {
+      "bytes": 1067,
+      "path": "rules/role-contracts/legal-research-agent.json",
+      "sha256": "5cda79bb3477b79d5d33207f7d38b751728b999f4c4745e278a99bea09222951"
+    }
+  ],
+  "generators": [
+    "python -B tools/contracts/generate_contracts.py",
+    "python -B tools/contracts/generate_contract_set_manifest.py"
+  ],
+  "schema_version": "1.0",
+  "sources": [
+    "rules/contracts/**",
+    "rules/role-contracts/*.json",
+    "rules/generated/*.json"
+  ]
+}

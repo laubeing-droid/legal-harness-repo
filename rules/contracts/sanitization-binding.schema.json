@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://legal-harness.local/schemas/sanitization-binding.schema.json",
+  "title": "sanitization-binding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "binding_id",
+    "matter_id",
+    "receipt_id",
+    "provider_id",
+    "provider_version",
+    "provider_build_digest",
+    "signer_key_id",
+    "profile_id",
+    "scope",
+    "sanitized_bundle_hash",
+    "materials_manifest_ref",
+    "matter_profile_ref",
+    "structured_object_refs",
+    "review_status",
+    "invariant_hash",
+    "registered_at",
+    "expires_at",
+    "status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "binding_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "matter_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "receipt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_build_digest": {
+      "type": "string",
+      "minLength": 1
+    },
+    "signer_key_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "const": "EXTERNAL_MODEL_INPUT"
+    },
+    "sanitized_bundle_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "materials_manifest_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "matter_profile_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "structured_object_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "review_status": {
+      "enum": [
+        "AUTO_READY",
+        "READY_BY_HUMAN"
+      ]
+    },
+    "invariant_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "registered_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "ACTIVE",
+        "REVOKED",
+        "EXPIRED"
+      ]
+    }
+  },
+  "description": "MatterStore SanitizationBinding; closed fields only — raw values, mapping, original paths and original filenames are forbidden by construction."
+}
