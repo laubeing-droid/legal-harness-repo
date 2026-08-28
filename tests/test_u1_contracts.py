@@ -120,6 +120,7 @@ class U1ContractSetTests(unittest.TestCase):
         boundaries = _load(ROOT / "tools/verify/verify-boundaries.py", "boundaries_module")
         errors: list[str] = []
         saved_core = boundaries.CORE_ROOT
+        saved_src = boundaries.SRC_CORE_ROOT
         saved_root = boundaries.ROOT
         try:
             with tempfile.TemporaryDirectory() as temporary:
@@ -128,10 +129,12 @@ class U1ContractSetTests(unittest.TestCase):
                 fake_core.mkdir()
                 (fake_core / "rogue.py").write_text("import os\nX = os.environ.get('WORKBUDDY_PLUGIN_ROOT')\n", encoding="utf-8")
                 boundaries.CORE_ROOT = fake_core
+                boundaries.SRC_CORE_ROOT = fake_repo / "absent-src"
                 boundaries.ROOT = fake_repo
                 boundaries.check_core(errors)
         finally:
             boundaries.CORE_ROOT = saved_core
+            boundaries.SRC_CORE_ROOT = saved_src
             boundaries.ROOT = saved_root
         self.assertTrue(any("workbuddy_env_read" in error for error in errors))
 

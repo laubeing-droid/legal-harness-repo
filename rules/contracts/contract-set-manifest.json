@@ -433,9 +433,9 @@
       "sha256": "feaf44c11e9ce961b8ee4d4c6b7f3e24927f3615673194e7466aa8f37b9c291e"
     },
     {
-      "bytes": 1828,
+      "bytes": 1858,
       "path": "rules/contracts/runtime/canonical-runtime-event.schema.json",
-      "sha256": "1d325cd74730a9fafb2cf1859484c7159f1be70529ebbbc99d0c0594544bdd14"
+      "sha256": "58dc28b5ccea66bc78c49f8f4ab471152789b10841d8e126cc5a6b609832f230"
     },
     {
       "bytes": 1615,

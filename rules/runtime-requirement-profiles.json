@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "description": "Runtime requirement profiles: per output type, which CAS provenance classes a dispatch may expose as readable refs. Enforcement activates with CAS provenance in unified v3 U6; until then RuntimeDispatchService wires the profile and records provenance as unknown.",
+  "profiles": {
+    "fact_inventory": {
+      "profile_id": "fact_inventory",
+      "output_type": "fact_inventory",
+      "allowed_ref_provenance": ["SANITIZED_SOURCE", "SANITIZED_STRUCTURED_OBJECT", "DERIVED_AGENT_OUTPUT", "PUBLIC_KNOWLEDGE"]
+    },
+    "material_analysis": {
+      "profile_id": "material_analysis",
+      "output_type": "material_analysis",
+      "allowed_ref_provenance": ["SANITIZED_SOURCE", "SANITIZED_STRUCTURED_OBJECT", "DERIVED_AGENT_OUTPUT", "PUBLIC_KNOWLEDGE"]
+    },
+    "legal_research": {
+      "profile_id": "legal_research",
+      "output_type": "legal_research",
+      "allowed_ref_provenance": ["SANITIZED_SOURCE", "DERIVED_AGENT_OUTPUT", "PUBLIC_KNOWLEDGE"]
+    },
+    "formal_document": {
+      "profile_id": "formal_document",
+      "output_type": "formal_document",
+      "allowed_ref_provenance": ["SANITIZED_SOURCE", "DERIVED_AGENT_OUTPUT", "PUBLIC_KNOWLEDGE", "QC_RECEIPT"]
+    },
+    "decision_brief": {
+      "profile_id": "decision_brief",
+      "output_type": "decision_brief",
+      "allowed_ref_provenance": ["SANITIZED_SOURCE", "DERIVED_AGENT_OUTPUT", "PUBLIC_KNOWLEDGE"]
+    },
+    "tool_artifact": {
+      "profile_id": "tool_artifact",
+      "output_type": "tool_artifact",
+      "allowed_ref_provenance": ["SANITIZED_SOURCE", "SANITIZED_STRUCTURED_OBJECT", "DERIVED_AGENT_OUTPUT"]
+    }
+  }
+}

@@ -2398,6 +2398,39 @@ class MatterStore:
             raise ValueError("human_decision_signature_invalid")
         return expires_at
 
+    # ------------------------------------------------------------------
+    # Runtime-neutral aliases (unified v3 U2). Physical tables stay unchanged;
+    # these names let the LHRP Core read/write the single state authority
+    # without host vocabulary. They are direct delegates, not a second store.
+    # ------------------------------------------------------------------
+
+    def register_dispatch(self, dispatch: dict[str, Any]) -> dict[str, Any]:
+        return self.register_host_dispatch(dispatch)
+
+    def dispatch(self, dispatch_id: str) -> dict[str, Any]:
+        return self.host_dispatch(dispatch_id)
+
+    def evidence_for_dispatch(self, dispatch_id: str) -> dict[str, Any]:
+        return self.host_evidence_for_dispatch(dispatch_id)
+
+    def seal_evidence(
+        self, dispatch_id: str, events: list[tuple[str, dict[str, Any]]], receipt: dict[str, Any],
+    ) -> None:
+        self.seal_host_evidence(dispatch_id, events, receipt)
+
+    def record_terminal(
+        self, dispatch_id: str, events: list[tuple[str, dict[str, Any]]], *,
+        terminal_state: str, child_session_id: str | None,
+    ) -> dict[str, Any]:
+        return self.record_host_terminal(
+            dispatch_id, events, terminal_state=terminal_state, child_session_id=child_session_id,
+        )
+
+    def apply_node_result(
+        self, run_id: str, result: dict[str, Any], *, host_evidence_id: str,
+    ) -> dict[str, Any]:
+        return self.apply_node_result_to_matter(run_id, result, host_evidence_id=host_evidence_id)
+
     def record_human_decision(self, receipt: dict[str, Any]) -> dict[str, Any]:
         """Accept one authenticated host receipt into the authoritative decision queue."""
 

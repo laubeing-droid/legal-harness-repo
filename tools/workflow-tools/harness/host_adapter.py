@@ -17,6 +17,8 @@ from typing import Any, Callable
 from .generated_contracts import ROLE_CONTRACT_HASHES
 from .matter_store import MatterStore, _canonical, _hash
 
+from legal_harness.runtime.evidence import EvidenceRejected as HostEvidenceRejected  # noqa: E402,F401
+
 
 ROOT = Path(__file__).resolve().parents[3]
 EVENT_FIELDS = frozenset({
@@ -50,8 +52,8 @@ class HostAdapterUnavailable(RuntimeError):
     pass
 
 
-class HostEvidenceRejected(ValueError):
-    pass
+# HostEvidenceRejected is the Core EvidenceRejected alias (imported above); the
+# legacy class body was removed so raw and canonical paths share one taxonomy.
 
 
 def _has_link_component(path: Path) -> bool:
@@ -236,70 +238,49 @@ class WorkBuddyHostAdapter:
 
 
 class HostDispatchBroker:
-    """Core-side dispatch/ticket boundary; external broker transport is supplied in S7."""
+    """Legacy shim over the Core RuntimeDispatchService (unified v3 U2).
+
+    Core dispatch construction lives in src/legal_harness/runtime/dispatch.py;
+    this class only performs the WorkBuddy probe and forwards. Direct legacy
+    callers cannot bypass the sanitization egress hook — it runs inside
+    RuntimeDispatchService.prepare before readable refs are constructed.
+    """
 
     def __init__(self, store: MatterStore, adapter: WorkBuddyHostAdapter, *, clock: Callable[[], datetime] | None = None) -> None:
         self.store = store
         self.adapter = adapter
         self.clock = clock or (lambda: datetime.now(UTC))
+        from legal_harness.runtime import RuntimeDispatchService
+
+        self._core = RuntimeDispatchService(store, clock=clock)
 
     def prepare(self, run_id: str, node_id: str, *, input_refs: list[str]) -> dict[str, Any]:
         probe = self.adapter.require_ready()
-        run = self.store.run(run_id)
-        knowledge_provider_handle = self.store.knowledge_provider_handle(run["matter_id"])
-        if knowledge_provider_handle is not None and knowledge_provider_handle not in input_refs:
-            input_refs = [*input_refs, knowledge_provider_handle]
-        node = next((value for value in self.store.nodes(run_id) if value["node_id"] == node_id), None)
-        if node is None:
-            raise KeyError(f"node_not_found:{node_id}")
-        if node["role_id"] not in ROLE_CONTRACT_HASHES:
-            raise ValueError("host_dispatch_role_not_registered")
-        lease = secrets.token_hex(32)
-        dispatch_id = "dispatch-" + secrets.token_hex(16)
-        policy_source = self._tool_policy(node["role_id"])
-        leaf_policy = {
-            "schema_version": "1.0", "role_id": node["role_id"],
-            "allowed_tools": policy_source["allowed"], "denied_tools": policy_source["denied"],
-            "readable_refs": input_refs, "writable_root": f"broker://leaf-output/{dispatch_id}",
-            "network_access": False, "spawn_agents": False,
-        }
-        leaf_policy_hash = str(self.store.cas.put_bytes(_canonical(leaf_policy))["sha256"])
-        ticket = {
-            "schema_version": "1.0", "ticket_id": "ticket-" + secrets.token_hex(16),
-            "run_id": run_id, "node_id": node_id, "node_type": node["node_type"],
-            "capability": node["capability"], "role_id": node["role_id"],
-            "role_contract_hash": node["role_contract_hash"], "input_refs": input_refs,
-            "required_outputs": json.loads(node["required_outputs_json"]),
-            "allowed_tools": policy_source["allowed"], "leaf_policy_ref": f"cas://{leaf_policy_hash}",
-            "knowledge_provider_handle": knowledge_provider_handle,
-            "status": "dispatched",
-        }
-        ticket_hash = _hash(ticket)
-        expires_at = (self.clock() + timedelta(minutes=30)).isoformat()
-        self.store.register_host_dispatch({
-            "dispatch_id": dispatch_id, "run_id": run_id, "node_id": node_id,
-            "role_id": node["role_id"], "role_contract_hash": node["role_contract_hash"],
-            "ticket_hash": ticket_hash, "leaf_policy_hash": leaf_policy_hash,
-            "capability_lease_hash": hashlib.sha256(lease.encode("ascii")).hexdigest(),
-            "ticket": ticket, "expires_at": expires_at,
-        })
+        response = self._core.prepare(run_id, node_id, input_refs=input_refs, probe_dict=probe.as_dict())
+        # legacy wire shape: exact host-dispatch surface without LHRP extras
         return {
-            "schema_version": "1.0", "dispatch_id": dispatch_id, "ticket": ticket,
-            "ticket_hash": ticket_hash, "capability_lease": lease, "expires_at": expires_at,
-            "leaf_policy": leaf_policy, "host_probe": probe.as_dict(),
-        }
-
-    @staticmethod
-    def _tool_policy(role_id: str) -> dict[str, list[str]]:
-        policy = json.loads((ROOT / "rules/generated/role-tool-policy.json").read_text(encoding="utf-8"))
-        return {
-            "allowed": list(policy["roles"][role_id]["allowed"]),
-            "denied": list(policy["roles"][role_id]["denied"]),
+            key: value for key, value in response.items()
+            if key not in {"protocol_version", "canonical_request"}
         }
 
 
 class HostEventImporter:
-    """Verify broker-authenticated host events, seal evidence, then atomically consume NodeResult."""
+    """WorkBuddy raw→canonical shim over the Core RuntimeEvidenceImporter (U2).
+
+    Raw-vocabulary duties (broker HMAC verification, raw sequence
+    classification, raw→canonical mapping) stay here. Core duties (dispatch
+    open state, lease, canonical invariants, triangle, sealing, result
+    application) live in src/legal_harness/runtime/evidence.py.
+    """
+
+    RAW_TO_CANONICAL_KIND = {
+        "PreToolUse": "DISPATCH_ACCEPTED",
+        "SubagentStart": "NODE_STARTED",
+        "SubagentStop": "NODE_FINISHED",
+        "PostToolUse": "DISPATCH_CONFIRMED",
+        "SessionStart": "NODE_STARTED",
+        "SessionEnd": "NODE_FAILED",
+    }
 
     def __init__(
         self, store: MatterStore, *, broker_verification_key: bytes, core_seal_key: bytes,
@@ -311,84 +292,38 @@ class HostEventImporter:
         self.broker_verification_key = broker_verification_key
         self.core_seal_key = core_seal_key
         self.clock = clock or (lambda: datetime.now(UTC))
+        from legal_harness.runtime import RuntimeEvidenceImporter
+
+        self._core = RuntimeEvidenceImporter(store, core_seal_key=core_seal_key, clock=self.clock)
 
     def accept(self, bundle: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(bundle, dict) or set(bundle) != BUNDLE_FIELDS or bundle.get("schema_version") != "1.0":
             raise HostEvidenceRejected("host_bundle_fields_not_closed")
-        dispatch = self.store.host_dispatch(str(bundle["dispatch_id"]))
-        if dispatch["state"] not in {
-            "DISPATCHED", "EVIDENCE_READY", "REJECTED", "CANCELLED", "TIMED_OUT",
-        }:
-            raise HostEvidenceRejected(f"host_dispatch_not_open:{dispatch['state']}")
-        expires_at = datetime.fromisoformat(dispatch["expires_at"])
-        if dispatch["state"] == "DISPATCHED" and self.clock() > expires_at:
-            raise HostEvidenceRejected("host_result_late")
-        try:
-            lease_bytes = str(bundle["capability_lease"]).encode("ascii", errors="strict")
-        except UnicodeEncodeError as error:
-            raise HostEvidenceRejected("capability_lease_invalid") from error
-        lease_hash = hashlib.sha256(lease_bytes).hexdigest()
-        if not hmac.compare_digest(lease_hash, dispatch["capability_lease_hash"]):
-            raise HostEvidenceRejected("capability_lease_invalid")
-        events = self._verify_events(dispatch, bundle["events"])
-        sequence = tuple((event[1]["event_type"], event[1]["outcome"]) for event in events)
-        child_session_id = self._child_session(events)
+        dispatch = self._core.open_dispatch(str(bundle["dispatch_id"]), str(bundle["capability_lease"]))
+        verified = self._verify_events(dispatch, bundle["events"])
+        canonical_events = [self._canonical_event(event) for _, event in verified]
+        self._core.verify_canonical_events(dispatch, canonical_events)
+        sequence = tuple((event[1]["event_type"], event[1]["outcome"]) for event in verified)
         if sequence != SUCCESS_SEQUENCE:
             terminal = self._terminal_state(sequence)
-            self.store.record_host_terminal(
-                dispatch["dispatch_id"], events, terminal_state=terminal, child_session_id=child_session_id,
+            child_session_id = self._child_session(verified)
+            return self._core.record_terminal(
+                dispatch, verified, terminal_state=terminal, child_session_id=child_session_id,
             )
-            return {"status": terminal, "accepted": False, "dispatch_id": dispatch["dispatch_id"]}
-        if dispatch["state"] not in {"DISPATCHED", "EVIDENCE_READY"}:
-            raise HostEvidenceRejected(f"host_dispatch_not_open:{dispatch['state']}")
-        child_session_id = self._success_child_session(events)
-        result_hash = _hash(result)
-        final_event = events[-1][1]
-        if final_event["result_hash"] != result_hash or not final_event["transcript_hash"]:
-            raise HostEvidenceRejected("result_transcript_ticket_triangle_invalid")
-        self.store.cas.verify(final_event["transcript_hash"])
-        event_hashes = [event_hash for event_hash, _ in events]
-        if dispatch["state"] == "EVIDENCE_READY":
-            evidence = self.store.host_evidence_for_dispatch(dispatch["dispatch_id"])
-            receipt = evidence["receipt"]
-            unsigned_receipt = {key: value for key, value in receipt.items() if key != "core_signature"}
-            expected_signature = hmac.new(self.core_seal_key, _canonical(unsigned_receipt), hashlib.sha256).hexdigest()
-            bindings = (
-                evidence["run_id"], evidence["node_id"], evidence["role_id"], evidence["contract_hash"],
-                evidence["ticket_hash"], evidence["result_hash"], evidence["transcript_hash"],
-                evidence["child_session_id"], receipt.get("host_event_hashes"), evidence["core_signature"],
-            )
-            expected_bindings = (
-                dispatch["run_id"], dispatch["node_id"], dispatch["role_id"], dispatch["role_contract_hash"],
-                dispatch["ticket_hash"], result_hash, final_event["transcript_hash"], child_session_id,
-                event_hashes, expected_signature,
-            )
-            if bindings != expected_bindings:
-                raise HostEvidenceRejected("sealed_host_evidence_binding_invalid")
-            accepted = self.store.apply_node_result_to_matter(
-                dispatch["run_id"], result, host_evidence_id=receipt["receipt_id"],
-            )
-            return {"status": "ACCEPTED", "accepted": True, "receipt": receipt, "result": accepted, "resumed": True}
-        receipt_without_signature = {
-            "schema_version": "1.0", "receipt_id": "evidence-" + secrets.token_hex(16),
-            "run_id": dispatch["run_id"], "node_id": dispatch["node_id"], "role_id": dispatch["role_id"],
-            "contract_hash": dispatch["role_contract_hash"], "ticket_hash": dispatch["ticket_hash"],
-            "result_hash": result_hash, "transcript_hash": final_event["transcript_hash"],
-            "host_event_hashes": event_hashes,
-            "child_session_id": child_session_id, "issued_by": "LegalHarnessHostBroker",
-            "issued_at": self.clock().isoformat(),
-        }
-        receipt = receipt_without_signature | {
-            "core_signature": hmac.new(self.core_seal_key, _canonical(receipt_without_signature), hashlib.sha256).hexdigest()
-        }
-        try:
-            self.store.seal_host_evidence(dispatch["dispatch_id"], events, receipt)
-        except sqlite3.IntegrityError as error:
-            raise HostEvidenceRejected("host_evidence_replay_or_session_reuse") from error
-        accepted = self.store.apply_node_result_to_matter(
-            dispatch["run_id"], result, host_evidence_id=receipt["receipt_id"],
+        return self._core.accept_canonical(dispatch, canonical_events, verified, result)
+
+    def _canonical_event(self, event: dict[str, Any]) -> Any:
+        from legal_harness.runtime import CanonicalRuntimeEvent
+
+        return CanonicalRuntimeEvent(
+            event_id=str(event["event_id"]), dispatch_id=str(event["dispatch_id"]),
+            sequence=int(event["sequence"]),
+            event_kind=self.RAW_TO_CANONICAL_KIND[str(event["event_type"])],
+            outcome=str(event["outcome"]), role_id=str(event["role_id"]),
+            child_session_id=event["child_session_id"], ticket_hash=str(event["ticket_hash"]),
+            result_hash=event["result_hash"], transcript_hash=event["transcript_hash"],
+            observed_at=str(event["observed_at"]),
         )
-        return {"status": "ACCEPTED", "accepted": True, "receipt": receipt, "result": accepted}
 
     def _verify_events(self, dispatch: dict[str, Any], raw_events: Any) -> list[tuple[str, dict[str, Any]]]:
         if not isinstance(raw_events, list) or not raw_events:

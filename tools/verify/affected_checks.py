@@ -39,7 +39,7 @@ VALIDATORS = {
 GROUPS = {
     "harness": {
         "validators": {"harness", "agents", "connectors", "s1", "s2", "s3", "s4", "s5", "s6", "boundaries", "external"},
-        "tests": {"tests.test_s1_contracts", "tests.test_s2_matter_store", "tests.test_s2_public_entry", "tests.test_s3_host_adapter", "tests.test_s4_providers", "tests.test_s5_manuals_observer", "tests.test_s6_qc_finalization", "tests.test_workbuddy_yaml", "tests.test_u1_contracts"},
+        "tests": {"tests.test_s1_contracts", "tests.test_s2_matter_store", "tests.test_s2_public_entry", "tests.test_s3_host_adapter", "tests.test_s4_providers", "tests.test_s5_manuals_observer", "tests.test_s6_qc_finalization", "tests.test_workbuddy_yaml", "tests.test_u1_contracts", "tests.test_u2_runtime"},
     },
     "manuals": {"validators": {"s1", "s5", "traceability"}, "tests": {"tests.test_s1_contracts", "tests.test_s5_manuals_observer"}},
     "knowledge": {"validators": {"s4"}, "tests": {"tests.test_s4_providers"}},

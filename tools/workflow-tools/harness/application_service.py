@@ -45,9 +45,14 @@ class ApplicationService:
         material_root: Path | None = None,
         knowledge_provider: KnowledgeProviderPort | None = None,
         holiday_calendar: HolidayCalendarPort | None = None,
+        runtime_adapter: Any | None = None,
     ) -> None:
         self.store = MatterStore(state_root)
         self.host_adapter = host_adapter or WorkBuddyHostAdapter(state_root)
+        # Runtime Adapter Port injection point (LHRP-1). None until a runtime
+        # adapter (mock or WorkBuddy) is composed in; the legacy host_adapter
+        # surface above remains the WorkBuddy path until U4 replaces it.
+        self.runtime_adapter = runtime_adapter
         self.host_broker = HostDispatchBroker(self.store, self.host_adapter)
         self.providers = ProviderHub(
             self.store, material_root=material_root, knowledge_provider=knowledge_provider,
@@ -218,25 +223,60 @@ class ApplicationService:
 
     def _run_execution_readiness(self, run: dict[str, Any]) -> dict[str, Any]:
         probe = self.host_adapter.probe()
-        manual_readiness = self.manuals.readiness()
-        finalization_readiness = self.finalization.readiness()
-        production_readiness = self._production_readiness(probe)
+        manual_readiness = self._core_readiness(run)
+        runtime_readiness = self._runtime_readiness(probe)
+        deployment_readiness = self._deployment_readiness(run, probe)
         activation_required = run["interaction_mode"] != "BENCHMARK"
         blockers = list(dict.fromkeys([
-            *([] if probe.ready else ["no_qualified_workbuddy_host"]),
-            *([] if manual_readiness["status"] == "PASS" else [manual_readiness["reason"]]),
-            *([] if run["output_type"] != "formal_document" or finalization_readiness["status"] == "PASS" else [finalization_readiness["reason"]]),
-            *([] if not activation_required or production_readiness["status"] == "PASS" else [production_readiness["reason"]]),
+            *runtime_readiness["blockers"],
+            *manual_readiness["blockers"],
+            *([] if not activation_required else deployment_readiness["blockers"]),
         ]))
         return {
             "status": "PASS" if not blockers else "CLOSED_BLOCK",
             "reason": blockers[0] if blockers else None,
             "run_id": run.get("run_id"), "interaction_mode": run["interaction_mode"],
             "activation_required": activation_required,
-            "production_ready": not blockers and production_readiness["status"] == "PASS",
-            "host_probe": probe.as_dict(), "manual_readiness": manual_readiness,
-            "finalization_readiness": finalization_readiness,
-            "production_readiness": production_readiness, "blockers": blockers,
+            "production_ready": not blockers and deployment_readiness["detail"]["status"] == "PASS",
+            "host_probe": probe.as_dict(), "manual_readiness": manual_readiness["detail"]["manual_readiness"],
+            "finalization_readiness": manual_readiness["detail"]["finalization_readiness"],
+            "production_readiness": deployment_readiness["detail"], "blockers": blockers,
+        }
+
+    def _core_readiness(self, run: dict[str, Any]) -> dict[str, Any]:
+        manual_readiness = self.manuals.readiness()
+        finalization_readiness = self.finalization.readiness()
+        blockers = [
+            *([] if manual_readiness["status"] == "PASS" else [manual_readiness["reason"]]),
+            *([] if run["output_type"] != "formal_document" or finalization_readiness["status"] == "PASS" else [finalization_readiness["reason"]]),
+        ]
+        return {
+            "status": "PASS" if not blockers else "CLOSED_BLOCK",
+            "blockers": blockers,
+            "detail": {
+                "manual_readiness": manual_readiness,
+                "finalization_readiness": finalization_readiness,
+            },
+        }
+
+    def _runtime_readiness(self, probe: Any) -> dict[str, Any]:
+        return {
+            "status": "PASS" if probe.ready else "CLOSED_BLOCK",
+            "blockers": [] if probe.ready else ["no_qualified_workbuddy_host"],
+        }
+
+    def _deployment_readiness(self, run: dict[str, Any], probe: Any) -> dict[str, Any]:
+        production_readiness = self._production_readiness(probe)
+        activation_required = run["interaction_mode"] != "BENCHMARK"
+        blockers = (
+            [] if not activation_required or production_readiness["status"] == "PASS"
+            else [production_readiness["reason"]]
+        )
+        return {
+            "status": "PASS" if not blockers else "CLOSED_BLOCK",
+            "blockers": blockers,
+            "activation_required": activation_required,
+            "detail": production_readiness,
         }
 
     def _incident_new_task_gate(

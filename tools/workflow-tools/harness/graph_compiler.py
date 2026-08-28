@@ -66,9 +66,14 @@ class GraphNode:
 class CompiledGraph:
     nodes: tuple[GraphNode, ...]
     graph_hash: str
+    ir_version: str = "LHRP-1"
 
     def as_dict(self) -> dict[str, Any]:
         return {"schema_version": "1.0", "graph_hash": self.graph_hash, "nodes": [node.as_dict() for node in self.nodes]}
+
+    def runtime_requirement_profile(self, output_type: str) -> str:
+        """Runtime requirement profile id for this graph's output (LHRP-1)."""
+        return output_type
 
 
 class GraphCompiler:

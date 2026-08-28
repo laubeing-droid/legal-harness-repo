@@ -1,0 +1,29 @@
+{
+  "wave": "U2",
+  "gate": "RA-1 Runtime Protocol/Core Import Boundary",
+  "new_package": "src/legal_harness (runtime/, contracts/role_contracts.py, __main__.py generic CLI)",
+  "port_surface": ["metadata", "probe", "encode_dispatch", "verify_and_normalize", "cancel", "shutdown"],
+  "canonical_contracts": [
+    "RuntimeMetadata", "RuntimeProbeReceipt", "CanonicalDispatchRequest",
+    "CanonicalRuntimeEvent (+DISPATCH_CONFIRMED additive kind)", "RuntimeResult",
+    "RuntimeOutboundEnvelope", "AdapterAttestation", "RuntimeErrorCode (12 codes)"
+  ],
+  "migrations": {
+    "dispatch": "HostDispatchBroker.prepare -> RuntimeDispatchService.prepare (Core); shim keeps legacy wire shape minus LHRP extras",
+    "evidence": "HostEventImporter -> raw verification + raw→canonical mapping (adapter side); dispatch open-state/lease/canonical invariants/triangle/sealing/result application -> RuntimeEvidenceImporter (Core)",
+    "exceptions": "single EvidenceRejected taxonomy; legacy HostEvidenceRejected is an alias",
+    "store": "runtime-neutral aliases register_dispatch/dispatch/evidence_for_dispatch/seal_evidence/record_terminal/apply_node_result; schema v6 tables untouched",
+    "readiness": "_run_execution_readiness split into _core_readiness/_runtime_readiness/_deployment_readiness; response bytes identical (incl. benchmark production_ready=False semantics)",
+    "graph": "CompiledGraph.ir_version=LHRP-1 + runtime_requirement_profile(); payload unchanged"
+  },
+  "requirement_profiles": "rules/runtime-requirement-profiles.json covers all 6 output types; provenance resolver hook wired in RuntimeDispatchService.enforce_ref_provenance; UNSANITIZED_LOCAL_ONLY/PRIVATE_FORBIDDEN excluded everywhere; full enforcement activates in U6 with CAS provenance",
+  "commands": [
+    {"command": "python -B -m unittest tests.test_u2_runtime", "exit_code": 0, "summary": "9 tests OK"},
+    {"command": "powershell -File verify.ps1 -Full", "exit_code": 0, "summary": "198 tests OK; blocking failures: 0"}
+  ],
+  "deviations_recorded": [
+    "harness package __init__ temporarily inserts src/ onto sys.path until the U5 physical move (documented in-file)",
+    "verify-boundaries allows the src __main__.py launcher to forward to the legacy mechanical entry until U5"
+  ],
+  "conclusion": "RA-1 PASS"
+}

@@ -39,6 +39,7 @@
         "DISPATCH_ACCEPTED",
         "NODE_STARTED",
         "NODE_FINISHED",
+        "DISPATCH_CONFIRMED",
         "NODE_FAILED",
         "NODE_CANCELLED",
         "DISPATCH_TIMEOUT"
