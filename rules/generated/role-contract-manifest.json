@@ -56,13 +56,13 @@
     "rules/contracts/node-results/unresolved_law.schema.json": "e253f9f98cb1c3f747a45ee7e64c80955a49aee2ce4f0d00b7c800d9c4094a4c",
     "rules/contracts/node-ticket.schema.json": "36809e9cb6eb4c5cbf613e99b1b7f47d2fef7cd99a04ca067594b601c94ddd76",
     "rules/contracts/observation-event.schema.json": "044f848f156660a6fd539d6431abb558e3d22b0bc8b6588243eeaa430791f713",
-    "rules/contracts/output-contract.schema.json": "178e7621bedfa33abd316bed0b7128d1af0fbaa59eb19d609c8433e7d4d628fe",
+    "rules/contracts/output-contract.schema.json": "fefe42774dcaa090b4be05e5f6db159a7160f6c1c2bbd2c4262af4bacece5c91",
     "rules/contracts/party.schema.json": "be8ca6e454ecfc7a04741561330ff21cd6a2849cc03c184a4376ab7292b04f3c",
     "rules/contracts/procedural-context.schema.json": "48e80516ffefc4f661bb6e6927323be597ab701194917bfe0448fcd1b9efa9cd",
     "rules/contracts/procedural-event.schema.json": "5fcacbbe89db3e102435c9dcabba906a1860b0545229c62c939567091af5bfab",
     "rules/contracts/production-gate-report.schema.json": "72f16009432f7d0db5a1c9a941c60f67e39fcf294a12150d55b46ed3375d9afe",
     "rules/contracts/provider-block-receipt.schema.json": "6102b688539f6099253149d310799ea2388e83a6a9174c6d3ef824f54ba716b3",
-    "rules/contracts/public-request.schema.json": "1a8a838ad3a40fabb30b277b018a39a67414229060a4fdf9bd79c121788d4dfd",
+    "rules/contracts/public-request.schema.json": "f08c8d182c55b9c6bfc09486586b3f04463b43997a05eb7ba2e56eb4757525e1",
     "rules/contracts/qc-receipt.schema.json": "56b031d8f5f1093e13defe0ce67322d30fbe9da28e25a2e83bfa1a6bab80b6ba",
     "rules/contracts/release-envelope.schema.json": "46c1abb928200a272d9dccaac1d8814e3b824c0419b751fc3050109d5a66c1b3",
     "rules/contracts/repository-commit-receipt.schema.json": "096d0d072fa0f60802ede90e8e2e7b8ef33693a9b217013cec3b0809c8ca5a6c",
@@ -76,11 +76,11 @@
     "rules/contracts/task-plan.schema.json": "4fa2c5d4e430657dd0f54d22695d6b0099e33b1187479840814e07e557e2437e",
     "rules/contracts/terminal-result.schema.json": "e0d003f7d79c31f51e8769f8e2464196d933a705362584a9c787c79fdd0155c6",
     "rules/contracts/visual-check-receipt.schema.json": "0b2520f9ac56769f30925795b040b433a1a20e8fd992b04c6fe004dbd38d8fc1",
-    "rules/generated/mode-output-target-interaction-matrix.json": "62ad23efe2579f0ab125528759f981990e438b9e05efeda2634848031b532486",
+    "rules/generated/mode-output-target-interaction-matrix.json": "137b2516772962cad3000aaed9d5e5964845a71f9d8b953a254cf69bff1d5660",
     "rules/generated/role-hook-policy.json": "9071c7ecf581254b8476e9de029b435f4ffca76dfc3ceffbcaeaa1b686239700",
     "rules/generated/role-tool-policy.json": "0a0992796a674cb20931650422adf020dbfaa5a6e2fa8fa8f3f267e991de5523",
-    "src/legal_harness/contracts/generated_contracts.py": "52597cc169982893151d35baa9183096a8442794ccbf476f0ca39c4250779c7f",
-    "tools/workflow-tools/harness/generated-contracts.ts": "4fb697ca00f0639fb354044b9fae6b289542c73e6ab6dfd2755ad18c65931312"
+    "src/legal_harness/contracts/generated_contracts.py": "045869e97b6e0372ad293db1cfa93ed58cf1ca6dbf9c7ba79fb111db49488c36",
+    "tools/workflow-tools/harness/generated-contracts.ts": "69347a76f4d9eedfba3f143148b4b7014b88e7df53d6bfc9d9fc36090c4f4216"
   },
   "roles": {
     "adversarial-review-agent": {
@@ -105,5 +105,5 @@
     }
   },
   "schema_version": "1.0",
-  "source_catalog_sha256": "9456ef8dd70cf2fe5fcb5e4c1b0f834c6346708fc27fb390eaf9b9231029e555"
+  "source_catalog_sha256": "0c0701cfebc20947239cea78f2d4df78818e5d76cf2cf3b2db7fb3d76a7a34ef"
 }

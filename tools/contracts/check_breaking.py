@@ -55,6 +55,13 @@ def check_file(path: str, ref: str, errors: list[str]) -> None:
     role_path = path.startswith("rules/role-contracts/") or path.startswith("rules/generated/")
     if path == "rules/generated/role-contract-manifest.json":
         return  # derived hash inventory; its contents follow the generator inputs checked above
+    if path == "rules/generated/mode-output-target-interaction-matrix.json":
+        # additive capability routing may extend the matrix; removals break
+        base_cases = {row.get("case_id") for row in baseline.get("cases", [])}
+        cur_cases = {row.get("case_id") for row in current.get("cases", [])}
+        if not base_cases <= cur_cases:
+            errors.append(f"matrix_case_removed:{sorted(base_cases - cur_cases)[:5]}")
+        return
     if role_path and baseline != current:
         errors.append(f"role_or_generated_surface_changed:{path}")
         return

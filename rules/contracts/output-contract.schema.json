@@ -16,6 +16,7 @@
         "legal_research",
         "material_analysis",
         "formal_document",
+        "decision_brief",
         "tool_artifact"
       ]
     },
@@ -26,7 +27,8 @@
       "enum": [
         "intake-evidence-agent",
         "legal-research-agent",
-        "drafting-agent"
+        "drafting-agent",
+        "case-conductor"
       ]
     },
     "tool_whitelist_id": {

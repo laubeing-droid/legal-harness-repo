@@ -1,0 +1,26 @@
+{
+  "wave": "U7",
+  "gates": [
+    "B-1 decision_brief",
+    "B-2 CapabilityResolver/Minimal DAG"
+  ],
+  "additive_contracts": "matrix 360 rows (additive; removals still break), decision_brief enum in public-request/output-contract, terminal owner case-conductor",
+  "minimal_dag_examples": {
+    "all inputs present": "issue_frame -> decision_strategy (2 nodes, conductor only)",
+    "facts+law missing": "issue_frame -> {brief_facts||brief_law} -> decision_strategy (parallel siblings)",
+    "drafting requested for brief": "fail closed (decision_brief_drafting_forbidden)"
+  },
+  "commands": [
+    {
+      "command": "python -B -m unittest tests.test_u7_behavior",
+      "exit_code": 0,
+      "summary": "15 tests OK"
+    },
+    {
+      "command": "powershell -File verify.ps1 -Full",
+      "exit_code": 0,
+      "summary": "273 tests OK; blocking failures: 0"
+    }
+  ],
+  "conclusion": "B-1/B-2 PASS"
+}

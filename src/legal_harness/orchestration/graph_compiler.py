@@ -87,6 +87,7 @@ class GraphCompiler:
         target_kind: str | None,
         open_issues: Iterable[dict[str, Any]],
         parent_output_type: str | None = None,
+        capability_gaps: dict[str, bool] | None = None,
     ) -> CompiledGraph:
         issues = [issue for issue in open_issues if issue.get("status") in {"OPEN", "BLOCKED"}]
         issue_ids = tuple(sorted(str(issue["issue_id"]) for issue in issues))
@@ -94,8 +95,20 @@ class GraphCompiler:
         effective_output = parent_output_type if work_mode == "RECOVER_RUN" else output_type
         if work_mode == "RECOVER_RUN" and not effective_output:
             raise ValueError("recover_parent_output_missing")
-        if effective_output not in {"fact_inventory", "legal_research", "material_analysis", "formal_document"}:
+        if effective_output not in {"fact_inventory", "legal_research", "material_analysis", "formal_document", "decision_brief"}:
             raise ValueError("graph_output_type_invalid")
+        if effective_output == "decision_brief":
+            if capability_gaps is None:
+                raise ValueError("capability_gaps_required_for_decision_brief")
+            if capability_gaps.get("need_draft") or capability_gaps.get("need_document_check"):
+                raise ValueError("decision_brief_drafting_forbidden")
+            nodes = self._minimal_brief(issue_ids, capability_gaps)
+            self._validate(nodes)
+            payload = [node.as_dict() for node in nodes]
+            graph_hash = hashlib.sha256(
+                json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            ).hexdigest()
+            return CompiledGraph(tuple(nodes), graph_hash, ir_version="LHRP-1")
         if work_mode == "TARGETED_ISSUE":
             nodes = self._targeted(effective_output, target_kind, issue_ids, rule_ids)
         else:
@@ -184,6 +197,27 @@ class GraphCompiler:
             json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
         ).hexdigest()
         return CompiledGraph(tuple(nodes), graph_hash)
+
+    def _minimal_brief(
+        self, issue_ids: tuple[str, ...], gaps: dict[str, bool],
+    ) -> list[GraphNode]:
+        """Minimal on-demand DAG for decision_brief (unified v3 U7).
+
+        need_fact -> material_coverage (intake); need_law -> unresolved_law
+        (research); both are independent siblings under issue_frame and run in
+        parallel. decision_strategy (conductor) is the single terminal owner.
+        No drafting / document check nodes are ever produced.
+        """
+        nodes = [self._node("issue_frame", "issue_frame", (), issue_ids, ("issue_frame",))]
+        inputs: list[str] = ["issue_frame"]
+        if gaps.get("need_fact"):
+            nodes.append(self._node("brief_facts", "material_coverage", ("issue_frame",), issue_ids, ("fact_inventory",)))
+            inputs.append("brief_facts")
+        if gaps.get("need_law"):
+            nodes.append(self._node("brief_law", "unresolved_law", ("issue_frame",), issue_ids, ("legal_research",)))
+            inputs.append("brief_law")
+        nodes.append(self._node("decision_strategy", "decision_strategy", tuple(inputs), issue_ids, ("decision_strategy",)))
+        return nodes
 
     def _targeted(
         self, output_type: str, target_kind: str | None, issue_ids: tuple[str, ...], rule_ids: tuple[str, ...]

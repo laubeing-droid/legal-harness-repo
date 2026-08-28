@@ -1,5 +1,5 @@
 {
-  "case_count": 288,
+  "case_count": 360,
   "cases": [
     {
       "case_id": "FULL_CASE:fact_inventory:issue:GUIDED",
@@ -867,6 +867,216 @@
       "required_refs": [
         "benchmark_execution_ref",
         "document_contract_ref"
+      ],
+      "target_kind": "claim",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "issue",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "issue",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "issue",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "amount",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "amount",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "amount",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "evidence",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "evidence",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "document",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "document",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "document",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "paragraph",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "paragraph",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "claim",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "claim",
+      "work_mode": "FULL_CASE"
+    },
+    {
+      "case_id": "FULL_CASE:decision_brief:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
       ],
       "target_kind": "claim",
       "work_mode": "FULL_CASE"
@@ -1859,6 +2069,246 @@
       "work_mode": "TARGETED_ISSUE"
     },
     {
+      "case_id": "TARGETED_ISSUE:decision_brief:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "issue",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:decision_brief:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "issue",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:decision_brief:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "issue",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:decision_brief:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "amount",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:decision_brief:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "amount",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:decision_brief:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "amount",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:decision_brief:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:decision_brief:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:decision_brief:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:decision_brief:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "document",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:decision_brief:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "document",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:decision_brief:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "document",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:decision_brief:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:decision_brief:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:decision_brief:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:decision_brief:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "claim",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:decision_brief:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "target_scope"
+      ],
+      "target_kind": "claim",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
+      "case_id": "TARGETED_ISSUE:decision_brief:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "target_scope"
+      ],
+      "target_kind": "claim",
+      "work_mode": "TARGETED_ISSUE"
+    },
+    {
       "case_id": "FAST_DELIVERY:fact_inventory:issue:GUIDED",
       "expected_valid": true,
       "interaction_mode": "GUIDED",
@@ -2724,6 +3174,216 @@
       "required_refs": [
         "benchmark_execution_ref",
         "document_contract_ref"
+      ],
+      "target_kind": "claim",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "issue",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "issue",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "issue",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "amount",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "amount",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "amount",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "evidence",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "evidence",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "document",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "document",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "document",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "paragraph",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "paragraph",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "claim",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "inject_forbidden_external_field",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [],
+      "target_kind": "claim",
+      "work_mode": "FAST_DELIVERY"
+    },
+    {
+      "case_id": "FAST_DELIVERY:decision_brief:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref"
       ],
       "target_kind": "claim",
       "work_mode": "FAST_DELIVERY"
@@ -3777,6 +4437,264 @@
       ],
       "target_kind": "claim",
       "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:issue:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "issue",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:issue:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "issue",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:issue:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "issue",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:amount:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "amount",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:amount:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "amount",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:amount:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "amount",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:evidence:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:evidence:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:evidence:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "evidence",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:document:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "document",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:document:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "document",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:document:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "document",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:paragraph:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:paragraph:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:paragraph:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "paragraph",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:claim:GUIDED",
+      "expected_valid": true,
+      "interaction_mode": "GUIDED",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "claim",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:claim:RUN_TO_COMPLETE",
+      "expected_valid": true,
+      "interaction_mode": "RUN_TO_COMPLETE",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "claim",
+      "work_mode": "RECOVER_RUN"
+    },
+    {
+      "case_id": "RECOVER_RUN:decision_brief:claim:BENCHMARK",
+      "expected_valid": true,
+      "interaction_mode": "BENCHMARK",
+      "negative_mutation": "remove_required_ref",
+      "output_type": "decision_brief",
+      "reason": "allowed",
+      "required_refs": [
+        "benchmark_execution_ref",
+        "parent_output_contract_ref",
+        "resume_run_id"
+      ],
+      "target_kind": "claim",
+      "work_mode": "RECOVER_RUN"
     }
   ],
   "dimensions": {
@@ -3795,7 +4713,8 @@
       "fact_inventory",
       "legal_research",
       "material_analysis",
-      "formal_document"
+      "formal_document",
+      "decision_brief"
     ],
     "targeted_formal_targets": [
       "document",

@@ -73,6 +73,7 @@
         "legal_research",
         "material_analysis",
         "formal_document",
+        "decision_brief",
         "tool_artifact"
       ]
     },

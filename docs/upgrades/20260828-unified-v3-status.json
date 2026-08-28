@@ -61,7 +61,9 @@
     },
     "U7": {
       "gate": "B-1/B-2",
-      "status": "PENDING"
+      "status": "PASS_LOCAL",
+      "commit": "behavior: add decision brief capability resolver and minimal dag",
+      "summary": "decision_brief output type added additively (catalog enums, validation, matrix 288→360, output-contract terminal owner case-conductor). CapabilityResolver computes exactly six gaps with fail-closed truth table; GraphCompiler builds the minimal brief DAG (issue_frame + optional parallel facts/law siblings + decision_strategy terminal owner; drafting/document_check in a brief fail closed; review node only via targeted defect pass). FAST_DELIVERY brief stays 2 nodes. Runtime wires resolver into start_run from matter state (facts from accepted sanitized/raw manifests, law from knowledge handle)."
     },
     "U8": {
       "gate": "B-3/B-4",

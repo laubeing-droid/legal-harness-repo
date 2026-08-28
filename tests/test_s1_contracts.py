@@ -113,8 +113,8 @@ class TargetRequestTests(unittest.TestCase):
 
     def test_matrix_is_complete(self) -> None:
         matrix = json.loads((ROOT / "rules/generated/mode-output-target-interaction-matrix.json").read_text(encoding="utf-8"))
-        self.assertEqual(matrix["case_count"], 4 * 4 * 6 * 3)
-        self.assertEqual(len({row["case_id"] for row in matrix["cases"]}), 288)
+        self.assertEqual(matrix["case_count"], 4 * 5 * 6 * 3)
+        self.assertEqual(len({row["case_id"] for row in matrix["cases"]}), 360)
 
 
 if __name__ == "__main__":

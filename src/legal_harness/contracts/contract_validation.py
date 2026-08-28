@@ -33,7 +33,7 @@ NODE_RESULT_SCHEMA_PATHS = {
 }
 FORBIDDEN_EXTERNAL_FIELDS = frozenset({"PASS", "pass", "HostEvidence", "host_evidence", "FIXED", "fixed", "active"})
 TOOL_OUTPUT = "tool_artifact"
-LEGAL_OUTPUTS = frozenset({"fact_inventory", "legal_research", "material_analysis", "formal_document"})
+LEGAL_OUTPUTS = frozenset({"fact_inventory", "legal_research", "material_analysis", "formal_document", "decision_brief"})
 TARGET_KINDS = frozenset({"issue", "amount", "evidence", "document", "paragraph", "claim"})
 
 

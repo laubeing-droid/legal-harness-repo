@@ -98,9 +98,9 @@
       "sha256": "7ab8528e7728e1426e914c490346816509fe7b1d3dd5684b8ade59897d64b878"
     },
     {
-      "bytes": 33372,
+      "bytes": 45351,
       "path": "rules/contracts/contract-catalog.json",
-      "sha256": "9456ef8dd70cf2fe5fcb5e4c1b0f834c6346708fc27fb390eaf9b9231029e555"
+      "sha256": "0c0701cfebc20947239cea78f2d4df78818e5d76cf2cf3b2db7fb3d76a7a34ef"
     },
     {
       "bytes": 1487,
@@ -348,9 +348,9 @@
       "sha256": "044f848f156660a6fd539d6431abb558e3d22b0bc8b6588243eeaa430791f713"
     },
     {
-      "bytes": 957,
+      "bytes": 1009,
       "path": "rules/contracts/output-contract.schema.json",
-      "sha256": "178e7621bedfa33abd316bed0b7128d1af0fbaa59eb19d609c8433e7d4d628fe"
+      "sha256": "fefe42774dcaa090b4be05e5f6db159a7160f6c1c2bbd2c4262af4bacece5c91"
     },
     {
       "bytes": 1346,
@@ -383,9 +383,9 @@
       "sha256": "6102b688539f6099253149d310799ea2388e83a6a9174c6d3ef824f54ba716b3"
     },
     {
-      "bytes": 3765,
+      "bytes": 3791,
       "path": "rules/contracts/public-request.schema.json",
-      "sha256": "1a8a838ad3a40fabb30b277b018a39a67414229060a4fdf9bd79c121788d4dfd"
+      "sha256": "f08c8d182c55b9c6bfc09486586b3f04463b43997a05eb7ba2e56eb4757525e1"
     },
     {
       "bytes": 1931,
@@ -518,14 +518,14 @@
       "sha256": "0b2520f9ac56769f30925795b040b433a1a20e8fd992b04c6fe004dbd38d8fc1"
     },
     {
-      "bytes": 119097,
+      "bytes": 147891,
       "path": "rules/generated/mode-output-target-interaction-matrix.json",
-      "sha256": "62ad23efe2579f0ab125528759f981990e438b9e05efeda2634848031b532486"
+      "sha256": "137b2516772962cad3000aaed9d5e5964845a71f9d8b953a254cf69bff1d5660"
     },
     {
       "bytes": 10934,
       "path": "rules/generated/role-contract-manifest.json",
-      "sha256": "0dbb6fc29ee89db3068bbdd024f9710917eee98bb95a9fc08ac6f27981d1da2e"
+      "sha256": "769e29c8ea9f5db5d100ca660b5bc2ea464537b250d1f3845df353e6be801767"
     },
     {
       "bytes": 1164,

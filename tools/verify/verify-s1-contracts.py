@@ -156,7 +156,7 @@ def main() -> int:
 
     matrix = json.loads((ROOT / "rules/generated/mode-output-target-interaction-matrix.json").read_text(encoding="utf-8"))
     rows = matrix.get("cases", [])
-    if matrix.get("case_count") != 288 or len(rows) != 288 or len({row.get("case_id") for row in rows}) != 288:
+    if matrix.get("case_count") != 360 or len(rows) != 360 or len({row.get("case_id") for row in rows}) != 360:
         errors.append("matrix_cardinality_invalid")
     for row in rows:
         request = _request_for(row)
@@ -231,7 +231,7 @@ def main() -> int:
     if errors:
         print(f"Summary: {len(errors)} blocking error(s)")
         return 1
-    print(f"[OK] {len(schema_paths)} closed schemas; 5 RoleContracts; 288 positive/negative matrix rows")
+    print(f"[OK] {len(schema_paths)} closed schemas; 5 RoleContracts; 360 positive/negative matrix rows")
     return 0
 
 

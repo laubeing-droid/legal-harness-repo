@@ -1111,10 +1111,21 @@ class MatterStore:
             if request["output_type"] != parent_output or request["document_contract_ref"] != parent["document_contract_ref"]:
                 raise MatterConflictError("recover_output_contract_mismatch")
         self._validate_run_business_refs(request, parent)
+        capability_gaps = None
+        if request["output_type"] == "decision_brief":
+            from ..orchestration.capability_resolver import CapabilityResolver
+
+            resolver = CapabilityResolver()
+            capability_gaps = resolver.resolve(
+                has_facts=self._matter_has_facts(matter_id),
+                has_law=self.knowledge_provider_handle(matter_id) is not None,
+                output_type="decision_brief", work_mode=request["work_mode"],
+            )
         graph = compiler.compile(
             work_mode=request["work_mode"], output_type=request["output_type"],
             target_kind=(request["target_scope"] or {}).get("kind"),
             open_issues=self.open_issues(matter_id), parent_output_type=parent_output,
+            capability_gaps=capability_gaps,
         )
         if parent:
             recovery_fingerprint = self.recovery_fingerprint(
@@ -1261,6 +1272,20 @@ class MatterStore:
         with contextlib.closing(self._connect()) as connection:
             rows = connection.execute("SELECT * FROM graph_nodes WHERE run_id=? ORDER BY rowid", (run_id,)).fetchall()
         return [dict(row) for row in rows]
+
+    def _matter_has_facts(self, matter_id: str) -> bool:
+        manifest = self._accepted_manifest_record(matter_id)
+        return bool(manifest and manifest.get("usable_count", 0) > 0)
+
+    def _accepted_manifest_record(self, matter_id: str) -> dict[str, Any] | None:
+        with contextlib.closing(self._connect()) as connection:
+            row = connection.execute(
+                "SELECT receipt_json FROM provider_receipts WHERE matter_id=? "
+                "AND operation IN ('MATERIAL_INGEST','REGISTER_SANITIZED_BUNDLE') "
+                "AND outcome='PASS' ORDER BY created_at DESC, rowid DESC LIMIT 1",
+                (matter_id,),
+            ).fetchone()
+        return json.loads(row["receipt_json"]) if row else None
 
     def node_input_refs(self, run_id: str, node_id: str) -> list[str]:
         """Build one CAS-bound business context plus direct dependency outputs."""

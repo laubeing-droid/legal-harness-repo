@@ -1,79 +1,1617 @@
 {
-  "schema_version": "1.0",
-  "json_schema_draft": "https://json-schema.org/draft/2020-12/schema",
-  "deliverable_owners": {
-    "fact_inventory": ["material_coverage", "intake"],
-    "legal_research": ["unresolved_law", "research"],
-    "material_analysis": ["material_coverage", "intake"],
-    "formal_document": ["document_check_and_delivery", "delivery", "answer"]
-  },
-  "matrix_policy": {
-    "modes": ["FULL_CASE", "TARGETED_ISSUE", "FAST_DELIVERY", "RECOVER_RUN"],
-    "outputs": ["fact_inventory", "legal_research", "material_analysis", "formal_document"],
-    "targets": ["issue", "amount", "evidence", "document", "paragraph", "claim"],
-    "interactions": ["GUIDED", "RUN_TO_COMPLETE", "BENCHMARK"],
-    "targeted_formal_targets": ["document", "paragraph", "claim"]
-  },
   "contracts": {
-    "public-request.schema.json": {"required": ["schema_version", "task_id", "matter_id", "task_type", "work_mode", "output_type", "interaction_mode", "objective", "matter_profile_ref", "materials_manifest_ref", "target_scope", "base_artifact_ref", "resume_run_id", "parent_output_contract_ref", "document_contract_ref", "benchmark_execution_ref", "deadline_at", "delivery_reserve_minutes", "tool_operation", "tool_input_ref"], "properties": {"schema_version": "version", "task_id": "id", "matter_id": "id", "task_type": "enum:legal,tool", "work_mode": "enum:FULL_CASE,TARGETED_ISSUE,FAST_DELIVERY,RECOVER_RUN", "output_type": "enum:fact_inventory,legal_research,material_analysis,formal_document,tool_artifact", "interaction_mode": "enum:GUIDED,RUN_TO_COMPLETE,BENCHMARK", "objective": "str", "matter_profile_ref": "nullable_ref", "materials_manifest_ref": "nullable_ref", "target_scope": "nullable_target", "base_artifact_ref": "nullable_ref", "resume_run_id": "nullable_id", "parent_output_contract_ref": "nullable_ref", "document_contract_ref": "nullable_ref", "benchmark_execution_ref": "nullable_ref", "deadline_at": "nullable_datetime", "delivery_reserve_minutes": "nullable_positive_int", "tool_operation": "nullable_tool_operation", "tool_input_ref": "nullable_ref"}},
-    "mode-plan.schema.json": {"required": ["schema_version", "work_mode", "output_contract_ref", "target_scope", "resume_run_id", "parent_run_fingerprint", "releaseable"], "properties": {"schema_version": "version", "work_mode": "enum:FULL_CASE,TARGETED_ISSUE,FAST_DELIVERY,RECOVER_RUN", "output_contract_ref": "ref", "target_scope": "nullable_target", "resume_run_id": "nullable_id", "parent_run_fingerprint": "nullable_hash", "releaseable": "false"}},
-    "output-contract.schema.json": {"required": ["schema_version", "output_type", "terminal_owner", "document_contract_ref", "tool_whitelist_id"], "properties": {"schema_version": "version", "output_type": "enum:fact_inventory,legal_research,material_analysis,formal_document,tool_artifact", "terminal_owner": "enum:intake-evidence-agent,legal-research-agent,drafting-agent", "document_contract_ref": "nullable_ref", "tool_whitelist_id": "nullable_id"}},
-    "document-contract.schema.json": {"required": ["schema_version", "document_type", "content_contract_ref", "expression_profile_key", "template_id", "slot_schema_ref", "terminal_owner", "qc_rule_ids"], "properties": {"schema_version": "version", "document_type": "str", "content_contract_ref": "nullable_ref", "expression_profile_key": "nullable_id", "template_id": "nullable_id", "slot_schema_ref": "nullable_ref", "terminal_owner": "const:drafting-agent", "qc_rule_ids": "str_list"}},
-    "matter-profile.schema.json": {"required": ["schema_version", "matter_id", "title", "client_objectives", "party_refs", "representation_profile_ref", "procedural_context_ref", "procedural_event_refs", "open_gaps"], "properties": {"schema_version": "version", "matter_id": "id", "title": "unknown_str", "client_objectives": "unknown_str_list", "party_refs": "ref_list", "representation_profile_ref": "nullable_ref", "procedural_context_ref": "nullable_ref", "procedural_event_refs": "ref_list", "open_gaps": "str_list"}},
-    "party.schema.json": {"required": ["schema_version", "party_id", "name", "party_type", "procedural_role", "source_refs", "open_gaps"], "properties": {"schema_version": "version", "party_id": "id", "name": "unknown_str", "party_type": "enum:person,organization,unknown", "procedural_role": "unknown_str", "source_refs": "ref_list", "open_gaps": "str_list"}},
-    "representation-profile.schema.json": {"required": ["schema_version", "representation_id", "represented_party_ids", "scope", "authority_basis_refs", "confirmed", "open_gaps"], "properties": {"schema_version": "version", "representation_id": "id", "represented_party_ids": "id_list", "scope": "unknown_str", "authority_basis_refs": "ref_list", "confirmed": "bool", "open_gaps": "str_list"}},
-    "procedural-context.schema.json": {"required": ["schema_version", "context_id", "jurisdiction", "court", "region", "stage", "claim_scope", "defense_scope", "source_refs", "open_gaps"], "properties": {"schema_version": "version", "context_id": "id", "jurisdiction": "unknown_str", "court": "unknown_str", "region": "unknown_str", "stage": "unknown_str", "claim_scope": "unknown_str_list", "defense_scope": "unknown_str_list", "source_refs": "ref_list", "open_gaps": "str_list"}},
-    "procedural-event.schema.json": {"required": ["schema_version", "event_id", "event_type", "occurred_at", "served_at", "source_refs", "open_gaps"], "properties": {"schema_version": "version", "event_id": "id", "event_type": "str", "occurred_at": "unknown_datetime", "served_at": "unknown_datetime", "source_refs": "ref_list", "open_gaps": "str_list"}},
-    "materials-manifest.schema.json": {"required": ["schema_version", "manifest_id", "matter_id", "source_hashes", "segments", "expected_count", "accounted_count", "usable_count", "unusable_count", "coverage_complete", "open_gaps", "manifest_hash"], "properties": {"schema_version": "version", "manifest_id": "id", "matter_id": "id", "source_hashes": "hash_list", "segments": "array_ref:material-segment.schema.json", "expected_count": "uint", "accounted_count": "uint", "usable_count": "uint", "unusable_count": "uint", "coverage_complete": "bool", "open_gaps": "str_list", "manifest_hash": "hash"}},
-    "material-segment.schema.json": {"required": ["schema_version", "segment_id", "artifact_ref", "source_hash", "media_type", "page_number", "page_locator", "extraction_method", "provider_id", "text_hash", "ocr_confidence", "usable", "open_gaps"], "properties": {"schema_version": "version", "segment_id": "id", "artifact_ref": "ref", "source_hash": "hash", "media_type": "str", "page_number": "nullable_positive_int", "page_locator": "unknown_str", "extraction_method": "enum:DIGITAL_TEXT,OCR,NONE", "provider_id": "id", "text_hash": "nullable_hash", "ocr_confidence": "nullable_number", "usable": "bool", "open_gaps": "str_list"}},
-    "role-contract.schema.json": {"required": ["schema_version", "role_id", "description", "node_types", "inputs", "outputs", "allowed_tools", "denied_tools", "hook_policy", "max_turns", "instructions"], "properties": {"schema_version": "version", "role_id": "enum:case-conductor,intake-evidence-agent,legal-research-agent,drafting-agent,adversarial-review-agent", "description": "str", "node_types": "str_list_nonempty", "inputs": "str_list_nonempty", "outputs": "str_list_nonempty", "allowed_tools": "str_list", "denied_tools": "str_list", "hook_policy": "hook_policy", "max_turns": "positive_int", "instructions": "str_list_nonempty"}},
-    "host-probe-receipt.schema.json": {"required": ["schema_version", "receipt_id", "status", "build", "executable_hash", "plugin_root_hash", "release_envelope_hash", "installed_tree_sha256", "qualified_for_production", "registry_qualified", "hooks_complete", "hooks_fail_closed", "restricted_leaf", "exact_agent_runtime", "reasons", "observed_at", "expires_at", "host_signature"], "properties": {"schema_version": "version", "receipt_id": "id", "status": "enum:READY,CLOSED_BLOCK", "build": "str", "executable_hash": "hash", "plugin_root_hash": "hash", "release_envelope_hash": "hash", "installed_tree_sha256": "hash", "qualified_for_production": "bool", "registry_qualified": "bool", "hooks_complete": "bool", "hooks_fail_closed": "bool", "restricted_leaf": "bool", "exact_agent_runtime": "bool", "reasons": "str_list", "observed_at": "datetime", "expires_at": "datetime", "host_signature": "hash"}},
-    "host-dispatch.schema.json": {"required": ["schema_version", "dispatch_id", "run_id", "node_id", "role_id", "role_contract_hash", "ticket_hash", "leaf_policy_hash", "capability_lease_hash", "state", "expires_at"], "properties": {"schema_version": "version", "dispatch_id": "id", "run_id": "id", "node_id": "id", "role_id": "id", "role_contract_hash": "hash", "ticket_hash": "hash", "leaf_policy_hash": "hash", "capability_lease_hash": "hash", "state": "enum:DISPATCHED,EVIDENCE_READY,ACCEPTED,REJECTED,CANCELLED,TIMED_OUT", "expires_at": "datetime"}},
-    "leaf-policy.schema.json": {"required": ["schema_version", "role_id", "allowed_tools", "denied_tools", "readable_refs", "writable_root", "network_access", "spawn_agents"], "properties": {"schema_version": "version", "role_id": "id", "allowed_tools": "str_list", "denied_tools": "str_list", "readable_refs": "ref_list", "writable_root": "ref", "network_access": "false", "spawn_agents": "false"}},
-    "host-event.schema.json": {"required": ["schema_version", "event_id", "dispatch_id", "sequence", "event_type", "outcome", "role_id", "agent_type", "child_session_id", "ticket_hash", "result_hash", "transcript_hash", "observed_at", "broker_signature"], "properties": {"schema_version": "version", "event_id": "id", "dispatch_id": "id", "sequence": "uint", "event_type": "enum:PreToolUse,SubagentStart,SubagentStop,PostToolUse,SessionStart,SessionEnd", "outcome": "enum:PASS,REJECT,FAIL,CANCEL,TIMEOUT,ERROR", "role_id": "id", "agent_type": "id", "child_session_id": "nullable_id", "ticket_hash": "hash", "result_hash": "nullable_hash", "transcript_hash": "nullable_hash", "observed_at": "datetime", "broker_signature": "hash"}},
-    "host-evidence.schema.json": {"required": ["schema_version", "receipt_id", "run_id", "node_id", "role_id", "contract_hash", "ticket_hash", "result_hash", "transcript_hash", "host_event_hashes", "child_session_id", "issued_by", "issued_at", "core_signature"], "properties": {"schema_version": "version", "receipt_id": "id", "run_id": "id", "node_id": "id", "role_id": "id", "contract_hash": "hash", "ticket_hash": "hash", "result_hash": "hash", "transcript_hash": "hash", "host_event_hashes": "hash_list", "child_session_id": "id", "issued_by": "const:LegalHarnessHostBroker", "issued_at": "datetime", "core_signature": "hash"}},
-    "node-ticket.schema.json": {"required": ["schema_version", "ticket_id", "run_id", "node_id", "node_type", "capability", "role_id", "role_contract_hash", "input_refs", "required_outputs", "allowed_tools", "leaf_policy_ref", "knowledge_provider_handle", "status"], "properties": {"schema_version": "version", "ticket_id": "id", "run_id": "id", "node_id": "id", "node_type": "str", "capability": "str", "role_id": "id", "role_contract_hash": "hash", "input_refs": "ref_list", "required_outputs": "str_list_nonempty", "allowed_tools": "str_list", "leaf_policy_ref": "ref", "knowledge_provider_handle": "nullable_ref", "status": "enum:pending,dispatched,cancelled"}},
-    "claim.schema.json": {"required": ["schema_version", "claim_id", "claim_type", "proposition", "source_refs", "confidence", "status"], "properties": {"schema_version": "version", "claim_id": "id", "claim_type": "enum:fact,legal,calculation,deadline", "proposition": "str", "source_refs": "ref_list_nonempty", "confidence": "number01", "status": "const:OPEN"}},
-    "issue.schema.json": {"required": ["schema_version", "issue_id", "question", "impact_axis", "status", "source_refs", "resolution_ref"], "properties": {"schema_version": "version", "issue_id": "id", "question": "str", "impact_axis": "enum:FACT,RULE,LIABILITY_REMEDY,STRATEGY,LOW_IMPACT", "status": "enum:OPEN,BLOCKED,RESOLVED,DEFERRED", "source_refs": "ref_list", "resolution_ref": "nullable_ref"}},
-    "defect.schema.json": {"required": ["schema_version", "defect_id", "defect_type", "severity", "plane", "target_ref", "evidence_refs", "owner_capability", "status", "detected_by", "fix_artifact_ref"], "properties": {"schema_version": "version", "defect_id": "id", "defect_type": "str", "severity": "enum:BLOCKER,REPAIR,NOTE", "plane": "enum:runtime_integrity,substance_qc,document_check", "target_ref": "ref", "evidence_refs": "ref_list", "owner_capability": "str", "status": "enum:OPEN,IN_REPAIR,FIXED,ACCEPTED_GAP", "detected_by": "enum:host_tool,adversarial-review-agent", "fix_artifact_ref": "nullable_ref"}},
-    "qc-receipt.schema.json": {"required": ["schema_version", "receipt_id", "matter_id", "run_id", "plane", "output_type", "graph_hash", "status", "blocking_defect_ids", "checked_defect_ids", "artifact_refs", "qc_basis_hash", "receipt_hmac", "checked_at"], "properties": {"schema_version": "version", "receipt_id": "id", "matter_id": "id", "run_id": "id", "plane": "enum:runtime_integrity,substance_qc,document_check", "output_type": "enum:fact_inventory,legal_research,material_analysis,formal_document", "graph_hash": "hash", "status": "enum:PASS,CLOSED_BLOCK", "blocking_defect_ids": "id_list", "checked_defect_ids": "id_list", "artifact_refs": "ref_list", "qc_basis_hash": "hash", "receipt_hmac": "hash", "checked_at": "datetime"}},
-    "visual-check-receipt.schema.json": {"required": ["schema_version", "receipt_id", "run_id", "preparation_hmac", "privacy_check_hash", "document_contract_hash", "status", "application", "application_version", "output_sha256", "render_sha256", "page_count", "repair_prompt", "receipt_hmac", "checked_at"], "properties": {"schema_version": "version", "receipt_id": "id", "run_id": "id", "preparation_hmac": "hash", "privacy_check_hash": "hash", "document_contract_hash": "hash", "status": "enum:PASS,CLOSED_BLOCK", "application": "enum:Microsoft Word,WPS Writer", "application_version": "str", "output_sha256": "hash", "render_sha256": "hash", "page_count": "positive_int", "repair_prompt": "false", "receipt_hmac": "hash", "checked_at": "datetime"}},
-    "document-receipt.schema.json": {"required": ["schema_version", "receipt_id", "run_id", "document_type", "document_contract_ref", "document_contract_hash", "template_id", "template_sha256", "output_sha256", "render_sha256", "slot_names", "qc_receipt_refs", "privacy_passed", "privacy_check_hash", "privacy_checked_value_count", "placeholder_zero", "receipt_hmac", "created_at"], "properties": {"schema_version": "version", "receipt_id": "id", "run_id": "id", "document_type": "str", "document_contract_ref": "ref", "document_contract_hash": "hash", "template_id": "id", "template_sha256": "hash", "output_sha256": "hash", "render_sha256": "hash", "slot_names": "str_list_nonempty", "qc_receipt_refs": "ref_list_nonempty", "privacy_passed": "true", "privacy_check_hash": "hash", "privacy_checked_value_count": "uint", "placeholder_zero": "true", "receipt_hmac": "hash", "created_at": "datetime"}},
-    "artifact-manifest.schema.json": {"required": ["schema_version", "artifact_id", "path", "sha256", "bytes", "media_type", "producer", "created_at"], "properties": {"schema_version": "version", "artifact_id": "id", "path": "str", "sha256": "hash", "bytes": "uint", "media_type": "str", "producer": "str", "created_at": "datetime"}},
-    "acceptance-evidence.schema.json": {"required": ["schema_version", "release_envelope_hash", "package_sha256", "gate_report_hashes", "inputs", "business_coverage", "target_host_performance", "model_cost", "independent_review"], "properties": {"schema_version": "version", "release_envelope_hash": "hash", "package_sha256": "hash", "gate_report_hashes": "gate_report_hashes_44", "inputs": "acceptance_input_rows", "business_coverage": "acceptance_business_rows", "target_host_performance": "acceptance_performance_receipt", "model_cost": "acceptance_cost_receipt", "independent_review": "acceptance_independent_review"}},
-    "knowledge-snapshot.schema.json": {"required": ["schema_version", "snapshot_id", "provider_id", "provider_version", "holiday_calendar_version", "as_of", "jurisdiction", "query_hash", "provider_receipt_hash", "claim_refs", "current_claim_refs", "historical_claim_refs", "source_hashes", "deadline_rules", "open_gaps", "snapshot_hash"], "properties": {"schema_version": "version", "snapshot_id": "id", "provider_id": "id", "provider_version": "id", "holiday_calendar_version": "id", "as_of": "datetime", "jurisdiction": "str", "query_hash": "hash", "provider_receipt_hash": "hash", "claim_refs": "ref_list", "current_claim_refs": "ref_list", "historical_claim_refs": "ref_list", "source_hashes": "hash_list", "deadline_rules": "deadline_rule_list", "open_gaps": "str_list", "snapshot_hash": "hash"}},
-    "calculation-receipt.schema.json": {"required": ["schema_version", "receipt_id", "formula", "inputs", "rounding", "amount_minor_units", "currency", "source_refs", "result_hash"], "properties": {"schema_version": "version", "receipt_id": "id", "formula": "enum:SUM_MINOR_UNITS,SIMPLE_INTEREST_DAILY", "inputs": "str_array_nonempty", "rounding": "const:ROUND_HALF_UP_TO_MINOR_UNIT", "amount_minor_units": "int", "currency": "const:CNY", "source_refs": "ref_list_nonempty", "result_hash": "hash"}},
-    "statutory-deadline-receipt.schema.json": {"required": ["schema_version", "receipt_id", "rule_claim_ref", "rule_version", "knowledge_snapshot_ref", "trigger_event_ref", "trigger_at", "event_time_field", "starts_at", "expires_at", "timezone", "counting_mode", "duration_days", "start_offset_days", "boundary_inclusive", "holiday_calendar_version", "authority_source_refs", "calculation_steps", "calculation_hash", "open_gaps"], "properties": {"schema_version": "version", "receipt_id": "id", "rule_claim_ref": "ref", "rule_version": "id", "knowledge_snapshot_ref": "ref", "trigger_event_ref": "ref", "trigger_at": "datetime", "event_time_field": "const:served_at", "starts_at": "datetime", "expires_at": "datetime", "timezone": "str", "counting_mode": "enum:CALENDAR_DAYS,BUSINESS_DAYS", "duration_days": "positive_int", "start_offset_days": "uint", "boundary_inclusive": "bool", "holiday_calendar_version": "id", "authority_source_refs": "ref_list_nonempty", "calculation_steps": "str_list_nonempty", "calculation_hash": "hash", "open_gaps": "str_list"}},
-    "provider-block-receipt.schema.json": {"required": ["schema_version", "receipt_id", "operation", "reason", "input_hash", "open_gaps"], "properties": {"schema_version": "version", "receipt_id": "id", "operation": "enum:MATERIAL_INGEST,KNOWLEDGE_QUERY,CALCULATE_AMOUNT,CALCULATE_STATUTORY_DEADLINE", "reason": "str", "input_hash": "hash", "open_gaps": "str_list_nonempty"}},
-    "matter-checkpoint.schema.json": {"required": ["schema_version", "checkpoint_id", "matter_id", "run_id", "state_hash", "artifact_refs", "created_at"], "properties": {"schema_version": "version", "checkpoint_id": "id", "matter_id": "id", "run_id": "id", "state_hash": "hash", "artifact_refs": "ref_list", "created_at": "datetime"}},
-    "run-state.schema.json": {"required": ["schema_version", "run_id", "matter_id", "phase", "status", "mode_plan_ref", "checkpoint_ref", "open_gaps"], "properties": {"schema_version": "version", "run_id": "id", "matter_id": "id", "phase": "str", "status": "enum:CREATED,RUNNING,WAITING_USER,PAUSED,STALLED_RECOVERABLE,TERMINAL", "mode_plan_ref": "ref", "checkpoint_ref": "nullable_ref", "open_gaps": "str_list"}},
-    "run-control-response.schema.json": {"required": ["schema_version", "run_id", "command", "accepted", "reason", "state_hash"], "properties": {"schema_version": "version", "run_id": "id", "command": "enum:pause,resume,cancel,status", "accepted": "bool", "reason": "str", "state_hash": "hash"}},
-    "task-plan.schema.json": {"required": ["schema_version", "plan_id", "matter_id", "plan_kind", "source_run_id", "plan_revision", "graph_revision", "task_items", "proposed_tasks", "proposed_tasks_hash", "status", "created_at"], "properties": {"schema_version": "version", "plan_id": "id", "matter_id": "id", "plan_kind": "enum:initial,expansion", "source_run_id": "nullable_id", "plan_revision": "positive_int", "graph_revision": "uint", "task_items": "task_plan_items", "proposed_tasks": "str_array_nonempty", "proposed_tasks_hash": "hash", "status": "enum:proposed_task,approved,rejected,consumed", "created_at": "datetime"}},
-    "task-plan-decision-receipt.schema.json": {"required": ["schema_version", "receipt_id", "plan_id", "matter_id", "run_id", "plan_revision", "graph_revision", "proposed_tasks_hash", "decision", "revised_tasks", "user_message_hash", "user_subject", "nonce", "decided_at", "expires_at", "decision_signature"], "properties": {"schema_version": "version", "receipt_id": "id", "plan_id": "id", "matter_id": "id", "run_id": "nullable_id", "plan_revision": "positive_int", "graph_revision": "uint", "proposed_tasks_hash": "hash", "decision": "enum:CONFIRM_INITIAL,ACCEPT,REJECT,REVISE", "revised_tasks": "str_list", "user_message_hash": "hash", "user_subject": "id", "nonce": "nonce", "decided_at": "datetime", "expires_at": "datetime", "decision_signature": "hash"}},
-    "human-decision-receipt.schema.json": {"required": ["schema_version", "receipt_id", "decision_kind", "matter_id", "run_id", "defect_id", "decision", "user_message_hash", "nonce", "issued_at", "expires_at", "single_use", "host_signature"], "properties": {"schema_version": "version", "receipt_id": "id", "decision_kind": "const:DEFECT_GAP_ACCEPTANCE", "matter_id": "id", "run_id": "id", "defect_id": "id", "decision": "const:ACCEPTED_GAP", "user_message_hash": "hash", "nonce": "nonce", "issued_at": "datetime", "expires_at": "datetime", "single_use": "true", "host_signature": "hash"}},
-    "implementation-authorization.schema.json": {"authorization": "implementation"},
-    "installation-authorization.schema.json": {"authorization": "installation"},
-    "activation-authorization.schema.json": {"authorization": "activation"},
-    "authorization-consumption-receipt.schema.json": {"required": ["schema_version", "receipt_id", "authorization_id", "authorization_hash", "nonce", "consumed_at", "consumer", "operation_hash", "status"], "properties": {"schema_version": "version", "receipt_id": "id", "authorization_id": "id", "authorization_hash": "hash", "nonce": "nonce", "consumed_at": "datetime", "consumer": "str", "operation_hash": "hash", "status": "const:CONSUMED"}},
-    "sealed-diff-manifest.schema.json": {"required": ["schema_version", "manifest_id", "base_commit", "entries", "manifest_hash"], "properties": {"schema_version": "version", "manifest_id": "id", "base_commit": "git_hash", "entries": "diff_entries", "manifest_hash": "hash"}},
-    "repository-commit-receipt.schema.json": {"required": ["schema_version", "receipt_id", "authorization_consumption_ref", "sealed_diff_hash", "base_commit", "commit_hash", "created_at"], "properties": {"schema_version": "version", "receipt_id": "id", "authorization_consumption_ref": "ref", "sealed_diff_hash": "hash", "base_commit": "git_hash", "commit_hash": "git_hash", "created_at": "datetime"}},
-    "activation-command.schema.json": {"required": ["schema_version", "command_id", "idempotency_key", "cutover_id", "window_id", "window_starts_at", "window_expires_at", "release_envelope_hash", "profile_hash", "manual_bundle_generation", "manual_bundle_hash", "authorization_consumption_ref", "authorization_consumption_hash", "expected_installed_tree_sha256", "publisher", "expected_state", "issued_at", "publisher_signature"], "properties": {"schema_version": "version", "command_id": "id", "idempotency_key": "nonce", "cutover_id": "id", "window_id": "id", "window_starts_at": "datetime", "window_expires_at": "datetime", "release_envelope_hash": "hash", "profile_hash": "hash", "manual_bundle_generation": "positive_int", "manual_bundle_hash": "hash", "authorization_consumption_ref": "ref", "authorization_consumption_hash": "hash", "expected_installed_tree_sha256": "hash", "publisher": "id", "expected_state": "const:ACTIVATION_READY", "issued_at": "datetime", "publisher_signature": "hash"}},
-    "activation-state-receipt.schema.json": {"required": ["schema_version", "receipt_id", "command_id", "command_hash", "idempotency_key", "cutover_id", "window_id", "window_starts_at", "window_expires_at", "previous_state", "new_state", "release_envelope_hash", "profile_hash", "manual_bundle_generation", "manual_bundle_hash", "authorization_consumption_ref", "authorization_consumption_hash", "installed_tree_sha256", "publisher", "gate_report_hashes", "host_receipt_hash", "observed_at", "controller_signature"], "properties": {"schema_version": "version", "receipt_id": "id", "command_id": "id", "command_hash": "hash", "idempotency_key": "nonce", "cutover_id": "id", "window_id": "id", "window_starts_at": "datetime", "window_expires_at": "datetime", "previous_state": "const:ACTIVATION_READY", "new_state": "const:ACTIVATED_OBSERVING", "release_envelope_hash": "hash", "profile_hash": "hash", "manual_bundle_generation": "positive_int", "manual_bundle_hash": "hash", "authorization_consumption_ref": "ref", "authorization_consumption_hash": "hash", "installed_tree_sha256": "hash", "publisher": "id", "gate_report_hashes": "gate_report_hashes_44", "host_receipt_hash": "hash", "observed_at": "datetime", "controller_signature": "hash"}},
-    "incident-signal.schema.json": {"required": ["schema_version", "signal_id", "release_envelope_hash", "installed_tree_sha256", "capability", "severity", "evidence_hashes", "observed_at", "expires_at", "requested_action", "issuer", "issuer_key_id", "issuer_signature"], "properties": {"schema_version": "version", "signal_id": "id", "release_envelope_hash": "hash", "installed_tree_sha256": "hash", "capability": "str", "severity": "enum:P0,P1,P2", "evidence_hashes": "hash_list_nonempty", "observed_at": "datetime", "expires_at": "datetime", "requested_action": "const:STOP_NEW_TASKS", "issuer": "const:IncidentAuthority/v1", "issuer_key_id": "hash", "issuer_signature": "hash"}},
-    "incident-state-receipt.schema.json": {"required": ["schema_version", "receipt_id", "signal_id", "signal_hash", "previous_state", "new_state", "release_envelope_hash", "installed_tree_sha256", "capability", "severity", "evidence_hashes", "requested_action", "issuer", "issuer_key_id", "observed_at", "degraded_at", "controller_signature"], "properties": {"schema_version": "version", "receipt_id": "id", "signal_id": "id", "signal_hash": "hash", "previous_state": "const:ACTIVATED_OBSERVING", "new_state": "const:DEGRADED", "release_envelope_hash": "hash", "installed_tree_sha256": "hash", "capability": "str", "severity": "enum:P0,P1,P2", "evidence_hashes": "hash_list_nonempty", "requested_action": "const:STOP_NEW_TASKS", "issuer": "const:IncidentAuthority/v1", "issuer_key_id": "hash", "observed_at": "datetime", "degraded_at": "datetime", "controller_signature": "hash"}},
-    "terminal-result.schema.json": {"required": ["schema_version", "run_id", "release_status", "output_artifact_refs", "open_gaps", "terminal_at"], "properties": {"schema_version": "version", "run_id": "id", "release_status": "enum:DRAFT_READY,DRAFT_READY_WITH_RESERVATIONS,STALLED_RECOVERABLE", "output_artifact_refs": "ref_list", "open_gaps": "str_list", "terminal_at": "datetime"}},
-    "benchmark-execution.schema.json": {"required": ["schema_version", "execution_id", "materials_manifest_ref", "materials_manifest_hash", "work_mode", "document_type", "public_constraints"], "properties": {"schema_version": "version", "execution_id": "id", "materials_manifest_ref": "ref", "materials_manifest_hash": "hash", "work_mode": "enum:FULL_CASE,TARGETED_ISSUE,FAST_DELIVERY,RECOVER_RUN", "document_type": "nullable_str", "public_constraints": "str_list"}},
-    "benchmark-gold.schema.json": {"required": ["schema_version", "gold_id", "execution_hash", "provider_gold_refs", "expected_claims", "expected_issues", "expected_defects", "reference_docx_ref", "rubric_ref", "gold_hash"], "properties": {"schema_version": "version", "gold_id": "id", "execution_hash": "hash", "provider_gold_refs": "ref_list", "expected_claims": "array_ref:claim.schema.json", "expected_issues": "array_ref:issue.schema.json", "expected_defects": "array_ref:defect.schema.json", "reference_docx_ref": "ref", "rubric_ref": "ref", "gold_hash": "hash"}},
-    "manual-index-receipt.schema.json": {"required": ["schema_version", "routing_hash", "index_hash", "document_hashes", "document_count", "status"], "properties": {"schema_version": "version", "routing_hash": "hash", "index_hash": "hash", "document_hashes": "hash_list", "document_count": "uint", "status": "enum:PASS,CLOSED_BLOCK"}},
-    "manual-locator.schema.json": {"required": ["schema_version", "path", "document_sha256", "title", "section_sha256", "start_byte", "end_byte"], "properties": {"schema_version": "version", "path": "str", "document_sha256": "hash", "title": "str", "section_sha256": "hash", "start_byte": "uint", "end_byte": "positive_int"}},
-    "manual-search-request.schema.json": {"required": ["schema_version", "request_id", "node_ticket_ref", "query", "business_area", "budget"], "properties": {"schema_version": "version", "request_id": "id", "node_ticket_ref": "ref", "query": "str", "business_area": "nullable_str", "budget": "positive_int"}},
-    "manual-search-result.schema.json": {"required": ["schema_version", "request_id", "index_hash", "candidate_refs", "search_receipt_hash", "status", "open_gaps"], "properties": {"schema_version": "version", "request_id": "id", "index_hash": "nullable_hash", "candidate_refs": "ref_list", "search_receipt_hash": "nullable_hash", "status": "enum:PASS,CLOSED_BLOCK", "open_gaps": "str_list"}},
-    "manual-read-result.schema.json": {"required": ["schema_version", "locator_ref", "document_sha256", "section_sha256", "text_artifact_ref", "read_receipt_hash"], "properties": {"schema_version": "version", "locator_ref": "ref", "document_sha256": "hash", "section_sha256": "hash", "text_artifact_ref": "ref", "read_receipt_hash": "hash"}},
-    "observation-event.schema.json": {"required": ["schema_version", "event_id", "matter_id", "run_id", "event_code", "capability", "outcome", "metric_name", "metric_value", "observed_at"], "properties": {"schema_version": "version", "event_id": "id", "matter_id": "id", "run_id": "nullable_id", "event_code": "enum:NODE_RETRY,NO_PROGRESS_STOP,HOST_REJECTION,PROVIDER_BLOCK,QC_DEFECT,USER_FEEDBACK_SIGNAL", "capability": "str", "outcome": "enum:PASS,CLOSED_BLOCK,FAIL", "metric_name": "enum:attempt_count,gap_count,defect_count,elapsed_seconds", "metric_value": "uint", "observed_at": "datetime"}},
-    "improvement-proposal.schema.json": {"required": ["schema_version", "proposal_id", "based_on_event_hashes", "suggestion", "status", "created_at"], "properties": {"schema_version": "version", "proposal_id": "id", "based_on_event_hashes": "hash_list", "suggestion": "str", "status": "const:PENDING_USER_DECISION", "created_at": "datetime"}},
-    "improvement-decision.schema.json": {"required": ["schema_version", "proposal_id", "decision", "user_message_hash", "decided_at", "redirect_note"], "properties": {"schema_version": "version", "proposal_id": "id", "decision": "enum:ACCEPT,REJECT,REDIRECT", "user_message_hash": "hash", "decided_at": "datetime", "redirect_note": "nullable_str"}},
-    "release-envelope.schema.json": {"required": ["schema_version", "release_identity", "release_epoch", "previous_release_envelope_hash", "package_file", "package_sha256", "source_commit", "source_tree", "key_id", "minimum_state_schema", "maximum_state_schema", "gate_registry_sha256", "signature"], "properties": {"schema_version": "version", "release_identity": "id", "release_epoch": "positive_int", "previous_release_envelope_hash": "hash", "package_file": "str", "package_sha256": "hash", "source_commit": "git_hash", "source_tree": "git_hash", "key_id": "id", "minimum_state_schema": "positive_int", "maximum_state_schema": "positive_int", "gate_registry_sha256": "hash", "signature": "str"}},
-    "production-gate-report.schema.json": {"required": ["schema_version", "gate_id", "phase", "status", "skip_allowed", "release_envelope_hash", "evaluator_owner", "evaluator_key_id", "evidence_hashes", "evaluated_at", "expires_at", "evaluator_signature"], "properties": {"schema_version": "version", "gate_id": "id", "phase": "enum:PRE,LIVE", "status": "enum:PASS,CLOSED_BLOCK,FAIL", "skip_allowed": "false", "release_envelope_hash": "hash", "evaluator_owner": "id", "evaluator_key_id": "id", "evidence_hashes": "hash_list_nonempty", "evaluated_at": "datetime", "expires_at": "datetime", "evaluator_signature": "hash"}},
-    "installation-receipt.schema.json": {"required": ["schema_version", "status", "cleanup_pending", "operation", "release_epoch", "envelope_sha256", "package_sha256", "installed_tree_sha256", "authorization_id", "nonce", "recorded_at"], "properties": {"schema_version": "version", "status": "const:INSTALLED", "cleanup_pending": "bool", "operation": "const:install", "release_epoch": "positive_int", "envelope_sha256": "hash", "package_sha256": "hash", "installed_tree_sha256": "hash", "authorization_id": "id", "nonce": "nonce", "recorded_at": "datetime"}}
-  }
+    "acceptance-evidence.schema.json": {
+      "properties": {
+        "business_coverage": "acceptance_business_rows",
+        "gate_report_hashes": "gate_report_hashes_44",
+        "independent_review": "acceptance_independent_review",
+        "inputs": "acceptance_input_rows",
+        "model_cost": "acceptance_cost_receipt",
+        "package_sha256": "hash",
+        "release_envelope_hash": "hash",
+        "schema_version": "version",
+        "target_host_performance": "acceptance_performance_receipt"
+      },
+      "required": [
+        "schema_version",
+        "release_envelope_hash",
+        "package_sha256",
+        "gate_report_hashes",
+        "inputs",
+        "business_coverage",
+        "target_host_performance",
+        "model_cost",
+        "independent_review"
+      ]
+    },
+    "activation-authorization.schema.json": {
+      "authorization": "activation"
+    },
+    "activation-command.schema.json": {
+      "properties": {
+        "authorization_consumption_hash": "hash",
+        "authorization_consumption_ref": "ref",
+        "command_id": "id",
+        "cutover_id": "id",
+        "expected_installed_tree_sha256": "hash",
+        "expected_state": "const:ACTIVATION_READY",
+        "idempotency_key": "nonce",
+        "issued_at": "datetime",
+        "manual_bundle_generation": "positive_int",
+        "manual_bundle_hash": "hash",
+        "profile_hash": "hash",
+        "publisher": "id",
+        "publisher_signature": "hash",
+        "release_envelope_hash": "hash",
+        "schema_version": "version",
+        "window_expires_at": "datetime",
+        "window_id": "id",
+        "window_starts_at": "datetime"
+      },
+      "required": [
+        "schema_version",
+        "command_id",
+        "idempotency_key",
+        "cutover_id",
+        "window_id",
+        "window_starts_at",
+        "window_expires_at",
+        "release_envelope_hash",
+        "profile_hash",
+        "manual_bundle_generation",
+        "manual_bundle_hash",
+        "authorization_consumption_ref",
+        "authorization_consumption_hash",
+        "expected_installed_tree_sha256",
+        "publisher",
+        "expected_state",
+        "issued_at",
+        "publisher_signature"
+      ]
+    },
+    "activation-state-receipt.schema.json": {
+      "properties": {
+        "authorization_consumption_hash": "hash",
+        "authorization_consumption_ref": "ref",
+        "command_hash": "hash",
+        "command_id": "id",
+        "controller_signature": "hash",
+        "cutover_id": "id",
+        "gate_report_hashes": "gate_report_hashes_44",
+        "host_receipt_hash": "hash",
+        "idempotency_key": "nonce",
+        "installed_tree_sha256": "hash",
+        "manual_bundle_generation": "positive_int",
+        "manual_bundle_hash": "hash",
+        "new_state": "const:ACTIVATED_OBSERVING",
+        "observed_at": "datetime",
+        "previous_state": "const:ACTIVATION_READY",
+        "profile_hash": "hash",
+        "publisher": "id",
+        "receipt_id": "id",
+        "release_envelope_hash": "hash",
+        "schema_version": "version",
+        "window_expires_at": "datetime",
+        "window_id": "id",
+        "window_starts_at": "datetime"
+      },
+      "required": [
+        "schema_version",
+        "receipt_id",
+        "command_id",
+        "command_hash",
+        "idempotency_key",
+        "cutover_id",
+        "window_id",
+        "window_starts_at",
+        "window_expires_at",
+        "previous_state",
+        "new_state",
+        "release_envelope_hash",
+        "profile_hash",
+        "manual_bundle_generation",
+        "manual_bundle_hash",
+        "authorization_consumption_ref",
+        "authorization_consumption_hash",
+        "installed_tree_sha256",
+        "publisher",
+        "gate_report_hashes",
+        "host_receipt_hash",
+        "observed_at",
+        "controller_signature"
+      ]
+    },
+    "artifact-manifest.schema.json": {
+      "properties": {
+        "artifact_id": "id",
+        "bytes": "uint",
+        "created_at": "datetime",
+        "media_type": "str",
+        "path": "str",
+        "producer": "str",
+        "schema_version": "version",
+        "sha256": "hash"
+      },
+      "required": [
+        "schema_version",
+        "artifact_id",
+        "path",
+        "sha256",
+        "bytes",
+        "media_type",
+        "producer",
+        "created_at"
+      ]
+    },
+    "authorization-consumption-receipt.schema.json": {
+      "properties": {
+        "authorization_hash": "hash",
+        "authorization_id": "id",
+        "consumed_at": "datetime",
+        "consumer": "str",
+        "nonce": "nonce",
+        "operation_hash": "hash",
+        "receipt_id": "id",
+        "schema_version": "version",
+        "status": "const:CONSUMED"
+      },
+      "required": [
+        "schema_version",
+        "receipt_id",
+        "authorization_id",
+        "authorization_hash",
+        "nonce",
+        "consumed_at",
+        "consumer",
+        "operation_hash",
+        "status"
+      ]
+    },
+    "benchmark-execution.schema.json": {
+      "properties": {
+        "document_type": "nullable_str",
+        "execution_id": "id",
+        "materials_manifest_hash": "hash",
+        "materials_manifest_ref": "ref",
+        "public_constraints": "str_list",
+        "schema_version": "version",
+        "work_mode": "enum:FULL_CASE,TARGETED_ISSUE,FAST_DELIVERY,RECOVER_RUN"
+      },
+      "required": [
+        "schema_version",
+        "execution_id",
+        "materials_manifest_ref",
+        "materials_manifest_hash",
+        "work_mode",
+        "document_type",
+        "public_constraints"
+      ]
+    },
+    "benchmark-gold.schema.json": {
+      "properties": {
+        "execution_hash": "hash",
+        "expected_claims": "array_ref:claim.schema.json",
+        "expected_defects": "array_ref:defect.schema.json",
+        "expected_issues": "array_ref:issue.schema.json",
+        "gold_hash": "hash",
+        "gold_id": "id",
+        "provider_gold_refs": "ref_list",
+        "reference_docx_ref": "ref",
+        "rubric_ref": "ref",
+        "schema_version": "version"
+      },
+      "required": [
+        "schema_version",
+        "gold_id",
+        "execution_hash",
+        "provider_gold_refs",
+        "expected_claims",
+        "expected_issues",
+        "expected_defects",
+        "reference_docx_ref",
+        "rubric_ref",
+        "gold_hash"
+      ]
+    },
+    "calculation-receipt.schema.json": {
+      "properties": {
+        "amount_minor_units": "int",
+        "currency": "const:CNY",
+        "formula": "enum:SUM_MINOR_UNITS,SIMPLE_INTEREST_DAILY",
+        "inputs": "str_array_nonempty",
+        "receipt_id": "id",
+        "result_hash": "hash",
+        "rounding": "const:ROUND_HALF_UP_TO_MINOR_UNIT",
+        "schema_version": "version",
+        "source_refs": "ref_list_nonempty"
+      },
+      "required": [
+        "schema_version",
+        "receipt_id",
+        "formula",
+        "inputs",
+        "rounding",
+        "amount_minor_units",
+        "currency",
+        "source_refs",
+        "result_hash"
+      ]
+    },
+    "claim.schema.json": {
+      "properties": {
+        "claim_id": "id",
+        "claim_type": "enum:fact,legal,calculation,deadline",
+        "confidence": "number01",
+        "proposition": "str",
+        "schema_version": "version",
+        "source_refs": "ref_list_nonempty",
+        "status": "const:OPEN"
+      },
+      "required": [
+        "schema_version",
+        "claim_id",
+        "claim_type",
+        "proposition",
+        "source_refs",
+        "confidence",
+        "status"
+      ]
+    },
+    "defect.schema.json": {
+      "properties": {
+        "defect_id": "id",
+        "defect_type": "str",
+        "detected_by": "enum:host_tool,adversarial-review-agent",
+        "evidence_refs": "ref_list",
+        "fix_artifact_ref": "nullable_ref",
+        "owner_capability": "str",
+        "plane": "enum:runtime_integrity,substance_qc,document_check",
+        "schema_version": "version",
+        "severity": "enum:BLOCKER,REPAIR,NOTE",
+        "status": "enum:OPEN,IN_REPAIR,FIXED,ACCEPTED_GAP",
+        "target_ref": "ref"
+      },
+      "required": [
+        "schema_version",
+        "defect_id",
+        "defect_type",
+        "severity",
+        "plane",
+        "target_ref",
+        "evidence_refs",
+        "owner_capability",
+        "status",
+        "detected_by",
+        "fix_artifact_ref"
+      ]
+    },
+    "document-contract.schema.json": {
+      "properties": {
+        "content_contract_ref": "nullable_ref",
+        "document_type": "str",
+        "expression_profile_key": "nullable_id",
+        "qc_rule_ids": "str_list",
+        "schema_version": "version",
+        "slot_schema_ref": "nullable_ref",
+        "template_id": "nullable_id",
+        "terminal_owner": "const:drafting-agent"
+      },
+      "required": [
+        "schema_version",
+        "document_type",
+        "content_contract_ref",
+        "expression_profile_key",
+        "template_id",
+        "slot_schema_ref",
+        "terminal_owner",
+        "qc_rule_ids"
+      ]
+    },
+    "document-receipt.schema.json": {
+      "properties": {
+        "created_at": "datetime",
+        "document_contract_hash": "hash",
+        "document_contract_ref": "ref",
+        "document_type": "str",
+        "output_sha256": "hash",
+        "placeholder_zero": "true",
+        "privacy_check_hash": "hash",
+        "privacy_checked_value_count": "uint",
+        "privacy_passed": "true",
+        "qc_receipt_refs": "ref_list_nonempty",
+        "receipt_hmac": "hash",
+        "receipt_id": "id",
+        "render_sha256": "hash",
+        "run_id": "id",
+        "schema_version": "version",
+        "slot_names": "str_list_nonempty",
+        "template_id": "id",
+        "template_sha256": "hash"
+      },
+      "required": [
+        "schema_version",
+        "receipt_id",
+        "run_id",
+        "document_type",
+        "document_contract_ref",
+        "document_contract_hash",
+        "template_id",
+        "template_sha256",
+        "output_sha256",
+        "render_sha256",
+        "slot_names",
+        "qc_receipt_refs",
+        "privacy_passed",
+        "privacy_check_hash",
+        "privacy_checked_value_count",
+        "placeholder_zero",
+        "receipt_hmac",
+        "created_at"
+      ]
+    },
+    "host-dispatch.schema.json": {
+      "properties": {
+        "capability_lease_hash": "hash",
+        "dispatch_id": "id",
+        "expires_at": "datetime",
+        "leaf_policy_hash": "hash",
+        "node_id": "id",
+        "role_contract_hash": "hash",
+        "role_id": "id",
+        "run_id": "id",
+        "schema_version": "version",
+        "state": "enum:DISPATCHED,EVIDENCE_READY,ACCEPTED,REJECTED,CANCELLED,TIMED_OUT",
+        "ticket_hash": "hash"
+      },
+      "required": [
+        "schema_version",
+        "dispatch_id",
+        "run_id",
+        "node_id",
+        "role_id",
+        "role_contract_hash",
+        "ticket_hash",
+        "leaf_policy_hash",
+        "capability_lease_hash",
+        "state",
+        "expires_at"
+      ]
+    },
+    "host-event.schema.json": {
+      "properties": {
+        "agent_type": "id",
+        "broker_signature": "hash",
+        "child_session_id": "nullable_id",
+        "dispatch_id": "id",
+        "event_id": "id",
+        "event_type": "enum:PreToolUse,SubagentStart,SubagentStop,PostToolUse,SessionStart,SessionEnd",
+        "observed_at": "datetime",
+        "outcome": "enum:PASS,REJECT,FAIL,CANCEL,TIMEOUT,ERROR",
+        "result_hash": "nullable_hash",
+        "role_id": "id",
+        "schema_version": "version",
+        "sequence": "uint",
+        "ticket_hash": "hash",
+        "transcript_hash": "nullable_hash"
+      },
+      "required": [
+        "schema_version",
+        "event_id",
+        "dispatch_id",
+        "sequence",
+        "event_type",
+        "outcome",
+        "role_id",
+        "agent_type",
+        "child_session_id",
+        "ticket_hash",
+        "result_hash",
+        "transcript_hash",
+        "observed_at",
+        "broker_signature"
+      ]
+    },
+    "host-evidence.schema.json": {
+      "properties": {
+        "child_session_id": "id",
+        "contract_hash": "hash",
+        "core_signature": "hash",
+        "host_event_hashes": "hash_list",
+        "issued_at": "datetime",
+        "issued_by": "const:LegalHarnessHostBroker",
+        "node_id": "id",
+        "receipt_id": "id",
+        "result_hash": "hash",
+        "role_id": "id",
+        "run_id": "id",
+        "schema_version": "version",
+        "ticket_hash": "hash",
+        "transcript_hash": "hash"
+      },
+      "required": [
+        "schema_version",
+        "receipt_id",
+        "run_id",
+        "node_id",
+        "role_id",
+        "contract_hash",
+        "ticket_hash",
+        "result_hash",
+        "transcript_hash",
+        "host_event_hashes",
+        "child_session_id",
+        "issued_by",
+        "issued_at",
+        "core_signature"
+      ]
+    },
+    "host-probe-receipt.schema.json": {
+      "properties": {
+        "build": "str",
+        "exact_agent_runtime": "bool",
+        "executable_hash": "hash",
+        "expires_at": "datetime",
+        "hooks_complete": "bool",
+        "hooks_fail_closed": "bool",
+        "host_signature": "hash",
+        "installed_tree_sha256": "hash",
+        "observed_at": "datetime",
+        "plugin_root_hash": "hash",
+        "qualified_for_production": "bool",
+        "reasons": "str_list",
+        "receipt_id": "id",
+        "registry_qualified": "bool",
+        "release_envelope_hash": "hash",
+        "restricted_leaf": "bool",
+        "schema_version": "version",
+        "status": "enum:READY,CLOSED_BLOCK"
+      },
+      "required": [
+        "schema_version",
+        "receipt_id",
+        "status",
+        "build",
+        "executable_hash",
+        "plugin_root_hash",
+        "release_envelope_hash",
+        "installed_tree_sha256",
+        "qualified_for_production",
+        "registry_qualified",
+        "hooks_complete",
+        "hooks_fail_closed",
+        "restricted_leaf",
+        "exact_agent_runtime",
+        "reasons",
+        "observed_at",
+        "expires_at",
+        "host_signature"
+      ]
+    },
+    "human-decision-receipt.schema.json": {
+      "properties": {
+        "decision": "const:ACCEPTED_GAP",
+        "decision_kind": "const:DEFECT_GAP_ACCEPTANCE",
+        "defect_id": "id",
+        "expires_at": "datetime",
+        "host_signature": "hash",
+        "issued_at": "datetime",
+        "matter_id": "id",
+        "nonce": "nonce",
+        "receipt_id": "id",
+        "run_id": "id",
+        "schema_version": "version",
+        "single_use": "true",
+        "user_message_hash": "hash"
+      },
+      "required": [
+        "schema_version",
+        "receipt_id",
+        "decision_kind",
+        "matter_id",
+        "run_id",
+        "defect_id",
+        "decision",
+        "user_message_hash",
+        "nonce",
+        "issued_at",
+        "expires_at",
+        "single_use",
+        "host_signature"
+      ]
+    },
+    "implementation-authorization.schema.json": {
+      "authorization": "implementation"
+    },
+    "improvement-decision.schema.json": {
+      "properties": {
+        "decided_at": "datetime",
+        "decision": "enum:ACCEPT,REJECT,REDIRECT",
+        "proposal_id": "id",
+        "redirect_note": "nullable_str",
+        "schema_version": "version",
+        "user_message_hash": "hash"
+      },
+      "required": [
+        "schema_version",
+        "proposal_id",
+        "decision",
+        "user_message_hash",
+        "decided_at",
+        "redirect_note"
+      ]
+    },
+    "improvement-proposal.schema.json": {
+      "properties": {
+        "based_on_event_hashes": "hash_list",
+        "created_at": "datetime",
+        "proposal_id": "id",
+        "schema_version": "version",
+        "status": "const:PENDING_USER_DECISION",
+        "suggestion": "str"
+      },
+      "required": [
+        "schema_version",
+        "proposal_id",
+        "based_on_event_hashes",
+        "suggestion",
+        "status",
+        "created_at"
+      ]
+    },
+    "incident-signal.schema.json": {
+      "properties": {
+        "capability": "str",
+        "evidence_hashes": "hash_list_nonempty",
+        "expires_at": "datetime",
+        "installed_tree_sha256": "hash",
+        "issuer": "const:IncidentAuthority/v1",
+        "issuer_key_id": "hash",
+        "issuer_signature": "hash",
+        "observed_at": "datetime",
+        "release_envelope_hash": "hash",
+        "requested_action": "const:STOP_NEW_TASKS",
+        "schema_version": "version",
+        "severity": "enum:P0,P1,P2",
+        "signal_id": "id"
+      },
+      "required": [
+        "schema_version",
+        "signal_id",
+        "release_envelope_hash",
+        "installed_tree_sha256",
+        "capability",
+        "severity",
+        "evidence_hashes",
+        "observed_at",
+        "expires_at",
+        "requested_action",
+        "issuer",
+        "issuer_key_id",
+        "issuer_signature"
+      ]
+    },
+    "incident-state-receipt.schema.json": {
+      "properties": {
+        "capability": "str",
+        "controller_signature": "hash",
+        "degraded_at": "datetime",
+        "evidence_hashes": "hash_list_nonempty",
+        "installed_tree_sha256": "hash",
+        "issuer": "const:IncidentAuthority/v1",
+        "issuer_key_id": "hash",
+        "new_state": "const:DEGRADED",
+        "observed_at": "datetime",
+        "previous_state": "const:ACTIVATED_OBSERVING",
+        "receipt_id": "id",
+        "release_envelope_hash": "hash",
+        "requested_action": "const:STOP_NEW_TASKS",
+        "schema_version": "version",
+        "severity": "enum:P0,P1,P2",
+        "signal_hash": "hash",
+        "signal_id": "id"
+      },
+      "required": [
+        "schema_version",
+        "receipt_id",
+        "signal_id",
+        "signal_hash",
+        "previous_state",
+        "new_state",
+        "release_envelope_hash",
+        "installed_tree_sha256",
+        "capability",
+        "severity",
+        "evidence_hashes",
+        "requested_action",
+        "issuer",
+        "issuer_key_id",
+        "observed_at",
+        "degraded_at",
+        "controller_signature"
+      ]
+    },
+    "installation-authorization.schema.json": {
+      "authorization": "installation"
+    },
+    "installation-receipt.schema.json": {
+      "properties": {
+        "authorization_id": "id",
+        "cleanup_pending": "bool",
+        "envelope_sha256": "hash",
+        "installed_tree_sha256": "hash",
+        "nonce": "nonce",
+        "operation": "const:install",
+        "package_sha256": "hash",
+        "recorded_at": "datetime",
+        "release_epoch": "positive_int",
+        "schema_version": "version",
+        "status": "const:INSTALLED"
+      },
+      "required": [
+        "schema_version",
+        "status",
+        "cleanup_pending",
+        "operation",
+        "release_epoch",
+        "envelope_sha256",
+        "package_sha256",
+        "installed_tree_sha256",
+        "authorization_id",
+        "nonce",
+        "recorded_at"
+      ]
+    },
+    "issue.schema.json": {
+      "properties": {
+        "impact_axis": "enum:FACT,RULE,LIABILITY_REMEDY,STRATEGY,LOW_IMPACT",
+        "issue_id": "id",
+        "question": "str",
+        "resolution_ref": "nullable_ref",
+        "schema_version": "version",
+        "source_refs": "ref_list",
+        "status": "enum:OPEN,BLOCKED,RESOLVED,DEFERRED"
+      },
+      "required": [
+        "schema_version",
+        "issue_id",
+        "question",
+        "impact_axis",
+        "status",
+        "source_refs",
+        "resolution_ref"
+      ]
+    },
+    "knowledge-snapshot.schema.json": {
+      "properties": {
+        "as_of": "datetime",
+        "claim_refs": "ref_list",
+        "current_claim_refs": "ref_list",
+        "deadline_rules": "deadline_rule_list",
+        "historical_claim_refs": "ref_list",
+        "holiday_calendar_version": "id",
+        "jurisdiction": "str",
+        "open_gaps": "str_list",
+        "provider_id": "id",
+        "provider_receipt_hash": "hash",
+        "provider_version": "id",
+        "query_hash": "hash",
+        "schema_version": "version",
+        "snapshot_hash": "hash",
+        "snapshot_id": "id",
+        "source_hashes": "hash_list"
+      },
+      "required": [
+        "schema_version",
+        "snapshot_id",
+        "provider_id",
+        "provider_version",
+        "holiday_calendar_version",
+        "as_of",
+        "jurisdiction",
+        "query_hash",
+        "provider_receipt_hash",
+        "claim_refs",
+        "current_claim_refs",
+        "historical_claim_refs",
+        "source_hashes",
+        "deadline_rules",
+        "open_gaps",
+        "snapshot_hash"
+      ]
+    },
+    "leaf-policy.schema.json": {
+      "properties": {
+        "allowed_tools": "str_list",
+        "denied_tools": "str_list",
+        "network_access": "false",
+        "readable_refs": "ref_list",
+        "role_id": "id",
+        "schema_version": "version",
+        "spawn_agents": "false",
+        "writable_root": "ref"
+      },
+      "required": [
+        "schema_version",
+        "role_id",
+        "allowed_tools",
+        "denied_tools",
+        "readable_refs",
+        "writable_root",
+        "network_access",
+        "spawn_agents"
+      ]
+    },
+    "manual-index-receipt.schema.json": {
+      "properties": {
+        "document_count": "uint",
+        "document_hashes": "hash_list",
+        "index_hash": "hash",
+        "routing_hash": "hash",
+        "schema_version": "version",
+        "status": "enum:PASS,CLOSED_BLOCK"
+      },
+      "required": [
+        "schema_version",
+        "routing_hash",
+        "index_hash",
+        "document_hashes",
+        "document_count",
+        "status"
+      ]
+    },
+    "manual-locator.schema.json": {
+      "properties": {
+        "document_sha256": "hash",
+        "end_byte": "positive_int",
+        "path": "str",
+        "schema_version": "version",
+        "section_sha256": "hash",
+        "start_byte": "uint",
+        "title": "str"
+      },
+      "required": [
+        "schema_version",
+        "path",
+        "document_sha256",
+        "title",
+        "section_sha256",
+        "start_byte",
+        "end_byte"
+      ]
+    },
+    "manual-read-result.schema.json": {
+      "properties": {
+        "document_sha256": "hash",
+        "locator_ref": "ref",
+        "read_receipt_hash": "hash",
+        "schema_version": "version",
+        "section_sha256": "hash",
+        "text_artifact_ref": "ref"
+      },
+      "required": [
+        "schema_version",
+        "locator_ref",
+        "document_sha256",
+        "section_sha256",
+        "text_artifact_ref",
+        "read_receipt_hash"
+      ]
+    },
+    "manual-search-request.schema.json": {
+      "properties": {
+        "budget": "positive_int",
+        "business_area": "nullable_str",
+        "node_ticket_ref": "ref",
+        "query": "str",
+        "request_id": "id",
+        "schema_version": "version"
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "node_ticket_ref",
+        "query",
+        "business_area",
+        "budget"
+      ]
+    },
+    "manual-search-result.schema.json": {
+      "properties": {
+        "candidate_refs": "ref_list",
+        "index_hash": "nullable_hash",
+        "open_gaps": "str_list",
+        "request_id": "id",
+        "schema_version": "version",
+        "search_receipt_hash": "nullable_hash",
+        "status": "enum:PASS,CLOSED_BLOCK"
+      },
+      "required": [
+        "schema_version",
+        "request_id",
+        "index_hash",
+        "candidate_refs",
+        "search_receipt_hash",
+        "status",
+        "open_gaps"
+      ]
+    },
+    "material-segment.schema.json": {
+      "properties": {
+        "artifact_ref": "ref",
+        "extraction_method": "enum:DIGITAL_TEXT,OCR,NONE",
+        "media_type": "str",
+        "ocr_confidence": "nullable_number",
+        "open_gaps": "str_list",
+        "page_locator": "unknown_str",
+        "page_number": "nullable_positive_int",
+        "provider_id": "id",
+        "schema_version": "version",
+        "segment_id": "id",
+        "source_hash": "hash",
+        "text_hash": "nullable_hash",
+        "usable": "bool"
+      },
+      "required": [
+        "schema_version",
+        "segment_id",
+        "artifact_ref",
+        "source_hash",
+        "media_type",
+        "page_number",
+        "page_locator",
+        "extraction_method",
+        "provider_id",
+        "text_hash",
+        "ocr_confidence",
+        "usable",
+        "open_gaps"
+      ]
+    },
+    "materials-manifest.schema.json": {
+      "properties": {
+        "accounted_count": "uint",
+        "coverage_complete": "bool",
+        "expected_count": "uint",
+        "manifest_hash": "hash",
+        "manifest_id": "id",
+        "matter_id": "id",
+        "open_gaps": "str_list",
+        "schema_version": "version",
+        "segments": "array_ref:material-segment.schema.json",
+        "source_hashes": "hash_list",
+        "unusable_count": "uint",
+        "usable_count": "uint"
+      },
+      "required": [
+        "schema_version",
+        "manifest_id",
+        "matter_id",
+        "source_hashes",
+        "segments",
+        "expected_count",
+        "accounted_count",
+        "usable_count",
+        "unusable_count",
+        "coverage_complete",
+        "open_gaps",
+        "manifest_hash"
+      ]
+    },
+    "matter-checkpoint.schema.json": {
+      "properties": {
+        "artifact_refs": "ref_list",
+        "checkpoint_id": "id",
+        "created_at": "datetime",
+        "matter_id": "id",
+        "run_id": "id",
+        "schema_version": "version",
+        "state_hash": "hash"
+      },
+      "required": [
+        "schema_version",
+        "checkpoint_id",
+        "matter_id",
+        "run_id",
+        "state_hash",
+        "artifact_refs",
+        "created_at"
+      ]
+    },
+    "matter-profile.schema.json": {
+      "properties": {
+        "client_objectives": "unknown_str_list",
+        "matter_id": "id",
+        "open_gaps": "str_list",
+        "party_refs": "ref_list",
+        "procedural_context_ref": "nullable_ref",
+        "procedural_event_refs": "ref_list",
+        "representation_profile_ref": "nullable_ref",
+        "schema_version": "version",
+        "title": "unknown_str"
+      },
+      "required": [
+        "schema_version",
+        "matter_id",
+        "title",
+        "client_objectives",
+        "party_refs",
+        "representation_profile_ref",
+        "procedural_context_ref",
+        "procedural_event_refs",
+        "open_gaps"
+      ]
+    },
+    "mode-plan.schema.json": {
+      "properties": {
+        "output_contract_ref": "ref",
+        "parent_run_fingerprint": "nullable_hash",
+        "releaseable": "false",
+        "resume_run_id": "nullable_id",
+        "schema_version": "version",
+        "target_scope": "nullable_target",
+        "work_mode": "enum:FULL_CASE,TARGETED_ISSUE,FAST_DELIVERY,RECOVER_RUN"
+      },
+      "required": [
+        "schema_version",
+        "work_mode",
+        "output_contract_ref",
+        "target_scope",
+        "resume_run_id",
+        "parent_run_fingerprint",
+        "releaseable"
+      ]
+    },
+    "node-ticket.schema.json": {
+      "properties": {
+        "allowed_tools": "str_list",
+        "capability": "str",
+        "input_refs": "ref_list",
+        "knowledge_provider_handle": "nullable_ref",
+        "leaf_policy_ref": "ref",
+        "node_id": "id",
+        "node_type": "str",
+        "required_outputs": "str_list_nonempty",
+        "role_contract_hash": "hash",
+        "role_id": "id",
+        "run_id": "id",
+        "schema_version": "version",
+        "status": "enum:pending,dispatched,cancelled",
+        "ticket_id": "id"
+      },
+      "required": [
+        "schema_version",
+        "ticket_id",
+        "run_id",
+        "node_id",
+        "node_type",
+        "capability",
+        "role_id",
+        "role_contract_hash",
+        "input_refs",
+        "required_outputs",
+        "allowed_tools",
+        "leaf_policy_ref",
+        "knowledge_provider_handle",
+        "status"
+      ]
+    },
+    "observation-event.schema.json": {
+      "properties": {
+        "capability": "str",
+        "event_code": "enum:NODE_RETRY,NO_PROGRESS_STOP,HOST_REJECTION,PROVIDER_BLOCK,QC_DEFECT,USER_FEEDBACK_SIGNAL",
+        "event_id": "id",
+        "matter_id": "id",
+        "metric_name": "enum:attempt_count,gap_count,defect_count,elapsed_seconds",
+        "metric_value": "uint",
+        "observed_at": "datetime",
+        "outcome": "enum:PASS,CLOSED_BLOCK,FAIL",
+        "run_id": "nullable_id",
+        "schema_version": "version"
+      },
+      "required": [
+        "schema_version",
+        "event_id",
+        "matter_id",
+        "run_id",
+        "event_code",
+        "capability",
+        "outcome",
+        "metric_name",
+        "metric_value",
+        "observed_at"
+      ]
+    },
+    "output-contract.schema.json": {
+      "properties": {
+        "document_contract_ref": "nullable_ref",
+        "output_type": "enum:fact_inventory,legal_research,material_analysis,formal_document,decision_brief,tool_artifact",
+        "schema_version": "version",
+        "terminal_owner": "enum:intake-evidence-agent,legal-research-agent,drafting-agent,case-conductor",
+        "tool_whitelist_id": "nullable_id"
+      },
+      "required": [
+        "schema_version",
+        "output_type",
+        "terminal_owner",
+        "document_contract_ref",
+        "tool_whitelist_id"
+      ]
+    },
+    "party.schema.json": {
+      "properties": {
+        "name": "unknown_str",
+        "open_gaps": "str_list",
+        "party_id": "id",
+        "party_type": "enum:person,organization,unknown",
+        "procedural_role": "unknown_str",
+        "schema_version": "version",
+        "source_refs": "ref_list"
+      },
+      "required": [
+        "schema_version",
+        "party_id",
+        "name",
+        "party_type",
+        "procedural_role",
+        "source_refs",
+        "open_gaps"
+      ]
+    },
+    "procedural-context.schema.json": {
+      "properties": {
+        "claim_scope": "unknown_str_list",
+        "context_id": "id",
+        "court": "unknown_str",
+        "defense_scope": "unknown_str_list",
+        "jurisdiction": "unknown_str",
+        "open_gaps": "str_list",
+        "region": "unknown_str",
+        "schema_version": "version",
+        "source_refs": "ref_list",
+        "stage": "unknown_str"
+      },
+      "required": [
+        "schema_version",
+        "context_id",
+        "jurisdiction",
+        "court",
+        "region",
+        "stage",
+        "claim_scope",
+        "defense_scope",
+        "source_refs",
+        "open_gaps"
+      ]
+    },
+    "procedural-event.schema.json": {
+      "properties": {
+        "event_id": "id",
+        "event_type": "str",
+        "occurred_at": "unknown_datetime",
+        "open_gaps": "str_list",
+        "schema_version": "version",
+        "served_at": "unknown_datetime",
+        "source_refs": "ref_list"
+      },
+      "required": [
+        "schema_version",
+        "event_id",
+        "event_type",
+        "occurred_at",
+        "served_at",
+        "source_refs",
+        "open_gaps"
+      ]
+    },
+    "production-gate-report.schema.json": {
+      "properties": {
+        "evaluated_at": "datetime",
+        "evaluator_key_id": "id",
+        "evaluator_owner": "id",
+        "evaluator_signature": "hash",
+        "evidence_hashes": "hash_list_nonempty",
+        "expires_at": "datetime",
+        "gate_id": "id",
+        "phase": "enum:PRE,LIVE",
+        "release_envelope_hash": "hash",
+        "schema_version": "version",
+        "skip_allowed": "false",
+        "status": "enum:PASS,CLOSED_BLOCK,FAIL"
+      },
+      "required": [
+        "schema_version",
+        "gate_id",
+        "phase",
+        "status",
+        "skip_allowed",
+        "release_envelope_hash",
+        "evaluator_owner",
+        "evaluator_key_id",
+        "evidence_hashes",
+        "evaluated_at",
+        "expires_at",
+        "evaluator_signature"
+      ]
+    },
+    "provider-block-receipt.schema.json": {
+      "properties": {
+        "input_hash": "hash",
+        "open_gaps": "str_list_nonempty",
+        "operation": "enum:MATERIAL_INGEST,KNOWLEDGE_QUERY,CALCULATE_AMOUNT,CALCULATE_STATUTORY_DEADLINE",
+        "reason": "str",
+        "receipt_id": "id",
+        "schema_version": "version"
+      },
+      "required": [
+        "schema_version",
+        "receipt_id",
+        "operation",
+        "reason",
+        "input_hash",
+        "open_gaps"
+      ]
+    },
+    "public-request.schema.json": {
+      "properties": {
+        "base_artifact_ref": "nullable_ref",
+        "benchmark_execution_ref": "nullable_ref",
+        "deadline_at": "nullable_datetime",
+        "delivery_reserve_minutes": "nullable_positive_int",
+        "document_contract_ref": "nullable_ref",
+        "interaction_mode": "enum:GUIDED,RUN_TO_COMPLETE,BENCHMARK",
+        "materials_manifest_ref": "nullable_ref",
+        "matter_id": "id",
+        "matter_profile_ref": "nullable_ref",
+        "objective": "str",
+        "output_type": "enum:fact_inventory,legal_research,material_analysis,formal_document,decision_brief,tool_artifact",
+        "parent_output_contract_ref": "nullable_ref",
+        "resume_run_id": "nullable_id",
+        "schema_version": "version",
+        "target_scope": "nullable_target",
+        "task_id": "id",
+        "task_type": "enum:legal,tool",
+        "tool_input_ref": "nullable_ref",
+        "tool_operation": "nullable_tool_operation",
+        "work_mode": "enum:FULL_CASE,TARGETED_ISSUE,FAST_DELIVERY,RECOVER_RUN"
+      },
+      "required": [
+        "schema_version",
+        "task_id",
+        "matter_id",
+        "task_type",
+        "work_mode",
+        "output_type",
+        "interaction_mode",
+        "objective",
+        "matter_profile_ref",
+        "materials_manifest_ref",
+        "target_scope",
+        "base_artifact_ref",
+        "resume_run_id",
+        "parent_output_contract_ref",
+        "document_contract_ref",
+        "benchmark_execution_ref",
+        "deadline_at",
+        "delivery_reserve_minutes",
+        "tool_operation",
+        "tool_input_ref"
+      ]
+    },
+    "qc-receipt.schema.json": {
+      "properties": {
+        "artifact_refs": "ref_list",
+        "blocking_defect_ids": "id_list",
+        "checked_at": "datetime",
+        "checked_defect_ids": "id_list",
+        "graph_hash": "hash",
+        "matter_id": "id",
+        "output_type": "enum:fact_inventory,legal_research,material_analysis,formal_document",
+        "plane": "enum:runtime_integrity,substance_qc,document_check",
+        "qc_basis_hash": "hash",
+        "receipt_hmac": "hash",
+        "receipt_id": "id",
+        "run_id": "id",
+        "schema_version": "version",
+        "status": "enum:PASS,CLOSED_BLOCK"
+      },
+      "required": [
+        "schema_version",
+        "receipt_id",
+        "matter_id",
+        "run_id",
+        "plane",
+        "output_type",
+        "graph_hash",
+        "status",
+        "blocking_defect_ids",
+        "checked_defect_ids",
+        "artifact_refs",
+        "qc_basis_hash",
+        "receipt_hmac",
+        "checked_at"
+      ]
+    },
+    "release-envelope.schema.json": {
+      "properties": {
+        "gate_registry_sha256": "hash",
+        "key_id": "id",
+        "maximum_state_schema": "positive_int",
+        "minimum_state_schema": "positive_int",
+        "package_file": "str",
+        "package_sha256": "hash",
+        "previous_release_envelope_hash": "hash",
+        "release_epoch": "positive_int",
+        "release_identity": "id",
+        "schema_version": "version",
+        "signature": "str",
+        "source_commit": "git_hash",
+        "source_tree": "git_hash"
+      },
+      "required": [
+        "schema_version",
+        "release_identity",
+        "release_epoch",
+        "previous_release_envelope_hash",
+        "package_file",
+        "package_sha256",
+        "source_commit",
+        "source_tree",
+        "key_id",
+        "minimum_state_schema",
+        "maximum_state_schema",
+        "gate_registry_sha256",
+        "signature"
+      ]
+    },
+    "repository-commit-receipt.schema.json": {
+      "properties": {
+        "authorization_consumption_ref": "ref",
+        "base_commit": "git_hash",
+        "commit_hash": "git_hash",
+        "created_at": "datetime",
+        "receipt_id": "id",
+        "schema_version": "version",
+        "sealed_diff_hash": "hash"
+      },
+      "required": [
+        "schema_version",
+        "receipt_id",
+        "authorization_consumption_ref",
+        "sealed_diff_hash",
+        "base_commit",
+        "commit_hash",
+        "created_at"
+      ]
+    },
+    "representation-profile.schema.json": {
+      "properties": {
+        "authority_basis_refs": "ref_list",
+        "confirmed": "bool",
+        "open_gaps": "str_list",
+        "representation_id": "id",
+        "represented_party_ids": "id_list",
+        "schema_version": "version",
+        "scope": "unknown_str"
+      },
+      "required": [
+        "schema_version",
+        "representation_id",
+        "represented_party_ids",
+        "scope",
+        "authority_basis_refs",
+        "confirmed",
+        "open_gaps"
+      ]
+    },
+    "role-contract.schema.json": {
+      "properties": {
+        "allowed_tools": "str_list",
+        "denied_tools": "str_list",
+        "description": "str",
+        "hook_policy": "hook_policy",
+        "inputs": "str_list_nonempty",
+        "instructions": "str_list_nonempty",
+        "max_turns": "positive_int",
+        "node_types": "str_list_nonempty",
+        "outputs": "str_list_nonempty",
+        "role_id": "enum:case-conductor,intake-evidence-agent,legal-research-agent,drafting-agent,adversarial-review-agent",
+        "schema_version": "version"
+      },
+      "required": [
+        "schema_version",
+        "role_id",
+        "description",
+        "node_types",
+        "inputs",
+        "outputs",
+        "allowed_tools",
+        "denied_tools",
+        "hook_policy",
+        "max_turns",
+        "instructions"
+      ]
+    },
+    "run-control-response.schema.json": {
+      "properties": {
+        "accepted": "bool",
+        "command": "enum:pause,resume,cancel,status",
+        "reason": "str",
+        "run_id": "id",
+        "schema_version": "version",
+        "state_hash": "hash"
+      },
+      "required": [
+        "schema_version",
+        "run_id",
+        "command",
+        "accepted",
+        "reason",
+        "state_hash"
+      ]
+    },
+    "run-state.schema.json": {
+      "properties": {
+        "checkpoint_ref": "nullable_ref",
+        "matter_id": "id",
+        "mode_plan_ref": "ref",
+        "open_gaps": "str_list",
+        "phase": "str",
+        "run_id": "id",
+        "schema_version": "version",
+        "status": "enum:CREATED,RUNNING,WAITING_USER,PAUSED,STALLED_RECOVERABLE,TERMINAL"
+      },
+      "required": [
+        "schema_version",
+        "run_id",
+        "matter_id",
+        "phase",
+        "status",
+        "mode_plan_ref",
+        "checkpoint_ref",
+        "open_gaps"
+      ]
+    },
+    "sealed-diff-manifest.schema.json": {
+      "properties": {
+        "base_commit": "git_hash",
+        "entries": "diff_entries",
+        "manifest_hash": "hash",
+        "manifest_id": "id",
+        "schema_version": "version"
+      },
+      "required": [
+        "schema_version",
+        "manifest_id",
+        "base_commit",
+        "entries",
+        "manifest_hash"
+      ]
+    },
+    "statutory-deadline-receipt.schema.json": {
+      "properties": {
+        "authority_source_refs": "ref_list_nonempty",
+        "boundary_inclusive": "bool",
+        "calculation_hash": "hash",
+        "calculation_steps": "str_list_nonempty",
+        "counting_mode": "enum:CALENDAR_DAYS,BUSINESS_DAYS",
+        "duration_days": "positive_int",
+        "event_time_field": "const:served_at",
+        "expires_at": "datetime",
+        "holiday_calendar_version": "id",
+        "knowledge_snapshot_ref": "ref",
+        "open_gaps": "str_list",
+        "receipt_id": "id",
+        "rule_claim_ref": "ref",
+        "rule_version": "id",
+        "schema_version": "version",
+        "start_offset_days": "uint",
+        "starts_at": "datetime",
+        "timezone": "str",
+        "trigger_at": "datetime",
+        "trigger_event_ref": "ref"
+      },
+      "required": [
+        "schema_version",
+        "receipt_id",
+        "rule_claim_ref",
+        "rule_version",
+        "knowledge_snapshot_ref",
+        "trigger_event_ref",
+        "trigger_at",
+        "event_time_field",
+        "starts_at",
+        "expires_at",
+        "timezone",
+        "counting_mode",
+        "duration_days",
+        "start_offset_days",
+        "boundary_inclusive",
+        "holiday_calendar_version",
+        "authority_source_refs",
+        "calculation_steps",
+        "calculation_hash",
+        "open_gaps"
+      ]
+    },
+    "task-plan-decision-receipt.schema.json": {
+      "properties": {
+        "decided_at": "datetime",
+        "decision": "enum:CONFIRM_INITIAL,ACCEPT,REJECT,REVISE",
+        "decision_signature": "hash",
+        "expires_at": "datetime",
+        "graph_revision": "uint",
+        "matter_id": "id",
+        "nonce": "nonce",
+        "plan_id": "id",
+        "plan_revision": "positive_int",
+        "proposed_tasks_hash": "hash",
+        "receipt_id": "id",
+        "revised_tasks": "str_list",
+        "run_id": "nullable_id",
+        "schema_version": "version",
+        "user_message_hash": "hash",
+        "user_subject": "id"
+      },
+      "required": [
+        "schema_version",
+        "receipt_id",
+        "plan_id",
+        "matter_id",
+        "run_id",
+        "plan_revision",
+        "graph_revision",
+        "proposed_tasks_hash",
+        "decision",
+        "revised_tasks",
+        "user_message_hash",
+        "user_subject",
+        "nonce",
+        "decided_at",
+        "expires_at",
+        "decision_signature"
+      ]
+    },
+    "task-plan.schema.json": {
+      "properties": {
+        "created_at": "datetime",
+        "graph_revision": "uint",
+        "matter_id": "id",
+        "plan_id": "id",
+        "plan_kind": "enum:initial,expansion",
+        "plan_revision": "positive_int",
+        "proposed_tasks": "str_array_nonempty",
+        "proposed_tasks_hash": "hash",
+        "schema_version": "version",
+        "source_run_id": "nullable_id",
+        "status": "enum:proposed_task,approved,rejected,consumed",
+        "task_items": "task_plan_items"
+      },
+      "required": [
+        "schema_version",
+        "plan_id",
+        "matter_id",
+        "plan_kind",
+        "source_run_id",
+        "plan_revision",
+        "graph_revision",
+        "task_items",
+        "proposed_tasks",
+        "proposed_tasks_hash",
+        "status",
+        "created_at"
+      ]
+    },
+    "terminal-result.schema.json": {
+      "properties": {
+        "open_gaps": "str_list",
+        "output_artifact_refs": "ref_list",
+        "release_status": "enum:DRAFT_READY,DRAFT_READY_WITH_RESERVATIONS,STALLED_RECOVERABLE",
+        "run_id": "id",
+        "schema_version": "version",
+        "terminal_at": "datetime"
+      },
+      "required": [
+        "schema_version",
+        "run_id",
+        "release_status",
+        "output_artifact_refs",
+        "open_gaps",
+        "terminal_at"
+      ]
+    },
+    "visual-check-receipt.schema.json": {
+      "properties": {
+        "application": "enum:Microsoft Word,WPS Writer",
+        "application_version": "str",
+        "checked_at": "datetime",
+        "document_contract_hash": "hash",
+        "output_sha256": "hash",
+        "page_count": "positive_int",
+        "preparation_hmac": "hash",
+        "privacy_check_hash": "hash",
+        "receipt_hmac": "hash",
+        "receipt_id": "id",
+        "render_sha256": "hash",
+        "repair_prompt": "false",
+        "run_id": "id",
+        "schema_version": "version",
+        "status": "enum:PASS,CLOSED_BLOCK"
+      },
+      "required": [
+        "schema_version",
+        "receipt_id",
+        "run_id",
+        "preparation_hmac",
+        "privacy_check_hash",
+        "document_contract_hash",
+        "status",
+        "application",
+        "application_version",
+        "output_sha256",
+        "render_sha256",
+        "page_count",
+        "repair_prompt",
+        "receipt_hmac",
+        "checked_at"
+      ]
+    }
+  },
+  "deliverable_owners": {
+    "decision_brief": [
+      "decision_strategy",
+      "conductor"
+    ],
+    "fact_inventory": [
+      "material_coverage",
+      "intake"
+    ],
+    "formal_document": [
+      "document_check_and_delivery",
+      "delivery",
+      "answer"
+    ],
+    "legal_research": [
+      "unresolved_law",
+      "research"
+    ],
+    "material_analysis": [
+      "material_coverage",
+      "intake"
+    ]
+  },
+  "json_schema_draft": "https://json-schema.org/draft/2020-12/schema",
+  "matrix_policy": {
+    "interactions": [
+      "GUIDED",
+      "RUN_TO_COMPLETE",
+      "BENCHMARK"
+    ],
+    "modes": [
+      "FULL_CASE",
+      "TARGETED_ISSUE",
+      "FAST_DELIVERY",
+      "RECOVER_RUN"
+    ],
+    "outputs": [
+      "fact_inventory",
+      "legal_research",
+      "material_analysis",
+      "formal_document",
+      "decision_brief"
+    ],
+    "targeted_formal_targets": [
+      "document",
+      "paragraph",
+      "claim"
+    ],
+    "targets": [
+      "issue",
+      "amount",
+      "evidence",
+      "document",
+      "paragraph",
+      "claim"
+    ]
+  },
+  "schema_version": "1.0"
 }
