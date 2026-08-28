@@ -79,8 +79,8 @@
     "rules/generated/mode-output-target-interaction-matrix.json": "62ad23efe2579f0ab125528759f981990e438b9e05efeda2634848031b532486",
     "rules/generated/role-hook-policy.json": "9071c7ecf581254b8476e9de029b435f4ffca76dfc3ceffbcaeaa1b686239700",
     "rules/generated/role-tool-policy.json": "0a0992796a674cb20931650422adf020dbfaa5a6e2fa8fa8f3f267e991de5523",
-    "tools/workflow-tools/harness/generated-contracts.ts": "4fb697ca00f0639fb354044b9fae6b289542c73e6ab6dfd2755ad18c65931312",
-    "tools/workflow-tools/harness/generated_contracts.py": "52597cc169982893151d35baa9183096a8442794ccbf476f0ca39c4250779c7f"
+    "src/legal_harness/contracts/generated_contracts.py": "52597cc169982893151d35baa9183096a8442794ccbf476f0ca39c4250779c7f",
+    "tools/workflow-tools/harness/generated-contracts.ts": "4fb697ca00f0639fb354044b9fae6b289542c73e6ab6dfd2755ad18c65931312"
   },
   "roles": {
     "adversarial-review-agent": {

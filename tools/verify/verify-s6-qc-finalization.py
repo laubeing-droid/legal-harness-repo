@@ -48,7 +48,7 @@ def main() -> int:
     for relative in legacy:
         if (ROOT / relative).exists():
             errors.append(f"legacy_surface_present:{relative}")
-    word = (ROOT / "tools/workflow-tools/harness/word_template.py").read_text(encoding="utf-8")
+    word = (ROOT / "src/legal_harness/word_template.py").read_text(encoding="utf-8")
     for marker in (
         "CONTENT_KINDS", "protected_fingerprint", "template_hash_drift", "privacy_violation",
         "output_exists_refused", "ElementTree.fromstring", "unicodedata.normalize", "root.itertext",
@@ -58,7 +58,7 @@ def main() -> int:
             errors.append(f"word_contract_marker_missing:{marker}")
     if "unique_text_placeholder" in word or "_fill_bookmark" in word:
         errors.append("legacy_text_or_bookmark_slot_still_reachable")
-    finalization = (ROOT / "tools/workflow-tools/harness/finalization.py").read_text(encoding="utf-8")
+    finalization = (ROOT / "src/legal_harness/finalization.py").read_text(encoding="utf-8")
     for marker in (
         "visual_receipt_hmac_invalid", "finalize_run_atomic", "word_wps_visual_inspector_missing",
         "document_contract_hash", "preparation_hmac", "authoritative_run_open_gaps",
@@ -73,11 +73,11 @@ def main() -> int:
     ):
         if marker not in finalization:
             errors.append(f"finalization_marker_missing:{marker}")
-    qc_source = (ROOT / "tools/workflow-tools/harness/qc.py").read_text(encoding="utf-8")
+    qc_source = (ROOT / "src/legal_harness/qc.py").read_text(encoding="utf-8")
     for marker in ("qc_basis_hash", "receipt_hmac", "qc-receipt-verification.key"):
         if marker not in qc_source:
             errors.append(f"qc_authority_marker_missing:{marker}")
-    store_source = (ROOT / "tools/workflow-tools/harness/matter_store.py").read_text(encoding="utf-8")
+    store_source = (ROOT / "src/legal_harness/state/matter_store.py").read_text(encoding="utf-8")
     for marker in (
         "human_decision_receipts", "human_decision_signature_invalid",
         "human_decision_already_consumed", "defect_fix_proof_required",

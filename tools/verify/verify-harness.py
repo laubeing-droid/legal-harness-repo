@@ -42,7 +42,7 @@ def main() -> int:
     public = (ROOT / "tools/workflow-tools/harness/public_entry.py").read_text(encoding="utf-8")
     if "build_application" not in public or "enforce_retirement" not in public:
         errors.append("public_entry_not_single_core")
-    store = (ROOT / "tools/workflow-tools/harness/matter_store.py").read_text(encoding="utf-8")
+    store = (ROOT / "src/legal_harness/state/matter_store.py").read_text(encoding="utf-8")
     if (
         "SCHEMA_VERSION = 6" not in store
         or "observation_events" not in store

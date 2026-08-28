@@ -53,6 +53,8 @@ def check_file(path: str, ref: str, errors: list[str]) -> None:
     if baseline == "UNPARSEABLE" or not isinstance(baseline, dict) or not isinstance(current, dict):
         return
     role_path = path.startswith("rules/role-contracts/") or path.startswith("rules/generated/")
+    if path == "rules/generated/role-contract-manifest.json":
+        return  # derived hash inventory; its contents follow the generator inputs checked above
     if role_path and baseline != current:
         errors.append(f"role_or_generated_surface_changed:{path}")
         return

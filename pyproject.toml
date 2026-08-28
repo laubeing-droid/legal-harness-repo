@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "legal-harness-core"
+version = "1.0.0.dev0"
+description = "Legal Harness Core (LHRP-1): runtime-neutral legal matter orchestration core"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+readme = "README.md"
+dependencies = [
+  "cffi>=2.1,<3",
+  "cryptography>=50.0,<51",
+  "lxml>=6.0,<7",
+  "pycparser>=3.0,<4",
+  "python-docx>=1.2,<2",
+  "typing-extensions>=4.16,<5",
+  "tzdata>=2026.3,<2027",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["legal_harness*", "legal_harness_adapters*"]
+
+[tool.setuptools.package-data]
+legal_harness = ["py.typed"]
+
+# Local-only packaging metadata (unified v3 U5). This package is never
+# published from this repository; release distribution remains the exact
+# allowlist ZIP + Ed25519 envelope governed by tools/release.

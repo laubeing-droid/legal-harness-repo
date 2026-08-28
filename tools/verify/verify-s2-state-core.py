@@ -31,7 +31,10 @@ def main() -> int:
         if (HARNESS / relative).exists():
             errors.append(f"retired_runtime_present:{relative}")
     compiler_classes = 0
-    for path in HARNESS.rglob("*.py"):
+    core_files = list(HARNESS.rglob("*.py")) + [
+        ROOT / "src/legal_harness/orchestration/graph_compiler.py",
+    ]
+    for path in core_files:
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in ast.walk(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
@@ -48,12 +51,12 @@ def main() -> int:
         errors.append("public_entry_not_s2_application_boundary")
     if "ApplicationService" not in composition:
         errors.append("workbuddy_target_composition_missing_core")
-    generated = (HARNESS / "generated_contracts.py").read_text(encoding="utf-8")
+    generated = (ROOT / "src/legal_harness/contracts/generated_contracts.py").read_text(encoding="utf-8")
     if "LEGACY_RUNTIME" in generated:
         errors.append("legacy_runtime_contract_generated")
-    store_source = (HARNESS / "matter_store.py").read_text(encoding="utf-8")
-    graph_source = (HARNESS / "graph_compiler.py").read_text(encoding="utf-8")
-    application_source = (HARNESS / "application_service.py").read_text(encoding="utf-8")
+    store_source = (ROOT / "src/legal_harness/state/matter_store.py").read_text(encoding="utf-8")
+    graph_source = (ROOT / "src/legal_harness/orchestration/graph_compiler.py").read_text(encoding="utf-8")
+    application_source = (ROOT / "src/legal_harness/application/service.py").read_text(encoding="utf-8")
     for marker in (
         "node_result_required_outputs_mismatch", "artifact_refs_for_node_output",
         "_propose_expansion_task_plan_tx", "after_task_plan",

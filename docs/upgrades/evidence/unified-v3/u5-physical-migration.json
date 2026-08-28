@@ -1,0 +1,27 @@
+{
+  "wave": "U5",
+  "gate": "RA-6 Replay/Breaking/Portability (import & boundary portion)",
+  "physical_layout": {
+    "src/legal_harness": [
+      "application/service.py (host-free Core; probe_provider/event_importer_factory/dispatch_broker injection)",
+      "state/matter_store.py", "state/cas_store.py",
+      "orchestration/graph_compiler.py",
+      "contracts/generated_contracts.py (generator output)", "contracts/contract_validation.py",
+      "contracts/contracts.py", "contracts/role_contracts.py",
+      "providers.py", "manuals.py", "qc.py", "finalization.py",
+      "word_template.py", "workbuddy_yaml.py",
+      "governance/activation_controller.py", "governance/keys.py (Core-owned read_protected_key)",
+      "runtime/** (U2)", "__main__.py generic CLI"
+    ],
+    "shims_no_fallback": "tools/workflow-tools/harness/{cas_store,matter_store,graph_compiler,generated_contracts,contract_validation,contracts,providers,manuals,qc,finalization,word_template,workbuddy_yaml}.py are module-alias shims (sys.modules[__name__]=_impl); tools/activation/activation_controller.py likewise; harness/application_service.py is a composition subclass that re-attaches the WorkBuddy host surface (probe/broker/importer) with late binding"
+  },
+  "packaging": "pyproject.toml (local-only, never published; exact-allowlist ZIP + Ed25519 envelope remains the release authority)",
+  "generator": "generate_contracts.py now emits src/legal_harness/contracts/generated_contracts.py; two-run diff clean",
+  "verifier_repoints": ["verify-harness", "verify-s2", "verify-s3", "verify-s4", "verify-s6", "verify-s9", "verify-s10", "verify-runtime-environment (RUNTIME_FILES + read_protected_key helper recognition)", "check_breaking (role-contract-manifest exempt as derived hash inventory)"],
+  "boundary_proof": "tools/verify/verify-boundaries.py: Core (src + legacy shims) has no WorkBuddy/DSH import outside the two allowed legacy entry files; adapters do not import state/QC/providers; targets do not read legal rule sources",
+  "commands": [
+    {"command": "powershell -File verify.ps1 -Full", "exit_code": 0, "summary": "245 tests OK; blocking failures: 0"},
+    {"command": "python -B tools/contracts/check_generated_clean.py", "exit_code": 0, "summary": "114 generated files, two-run diff clean"}
+  ],
+  "conclusion": "RA-6 import/boundary PASS; replay/breaking/portability remainder lands in U11"
+}

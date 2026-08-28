@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GENERATORS = ["tools/contracts/generate_contracts.py", "tools/contracts/generate_contract_set_manifest.py"]
 WATCHED = [
-    "tools/workflow-tools/harness/generated_contracts.py",
+    "src/legal_harness/contracts/generated_contracts.py",
     "tools/workflow-tools/harness/generated-contracts.ts",
     "rules/generated/mode-output-target-interaction-matrix.json",
     "rules/generated/role-hook-policy.json",

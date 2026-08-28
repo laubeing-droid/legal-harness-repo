@@ -14,7 +14,7 @@ CATALOG_PATH = ROOT / "rules/contracts/contract-catalog.json"
 ROLE_ROOT = ROOT / "rules/role-contracts"
 GENERATED_ROOT = ROOT / "rules/generated"
 SCHEMA_ROOT = ROOT / "rules/contracts"
-PYTHON_OUTPUT = ROOT / "tools/workflow-tools/harness/generated_contracts.py"
+PYTHON_OUTPUT = ROOT / "src/legal_harness/contracts/generated_contracts.py"
 TYPESCRIPT_OUTPUT = ROOT / "tools/workflow-tools/harness/generated-contracts.ts"
 MATRIX_OUTPUT = ROOT / "rules/generated/mode-output-target-interaction-matrix.json"
 

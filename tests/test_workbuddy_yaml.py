@@ -21,8 +21,10 @@ class WorkBuddyYAMLTest(unittest.TestCase):
     def test_runtime_module_is_the_only_yaml_reader_source(self) -> None:
         self.assertEqual(
             Path(YAML.__file__).resolve(),
-            (ROOT / "tools/workflow-tools/harness/workbuddy_yaml.py").resolve(),
+            (ROOT / "src/legal_harness/workbuddy_yaml.py").resolve(),
         )
+        legacy = (ROOT / "tools/workflow-tools/harness/workbuddy_yaml.py").read_text(encoding="utf-8")
+        self.assertIn("sys.modules[__name__] = _impl", legacy)
         self.assertFalse((ROOT / "tools/verify/workbuddy_yaml.py").exists())
 
     def test_quoted_version_and_unquoted_decimal_scientific_types(self) -> None:

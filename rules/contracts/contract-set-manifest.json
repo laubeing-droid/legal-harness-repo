@@ -523,9 +523,9 @@
       "sha256": "62ad23efe2579f0ab125528759f981990e438b9e05efeda2634848031b532486"
     },
     {
-      "bytes": 10935,
+      "bytes": 10934,
       "path": "rules/generated/role-contract-manifest.json",
-      "sha256": "951cfca87cdf81b79841d47ae131d646e04774b0d5deadc48398f086e4e92e64"
+      "sha256": "0dbb6fc29ee89db3068bbdd024f9710917eee98bb95a9fc08ac6f27981d1da2e"
     },
     {
       "bytes": 1164,

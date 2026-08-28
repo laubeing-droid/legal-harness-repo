@@ -20,6 +20,9 @@ RUNTIME_FILES = [
     ROOT / "skills/legal-harness/run_harness.py",
     ROOT / "tools/workflow-tools/automation_retirement_guard.py",
     ROOT / "targets/workbuddy/composition.py",
+    ROOT / "src/legal_harness/governance/keys.py",
+    ROOT / "src/legal_harness/application/service.py",
+    ROOT / "src/legal_harness/word_template.py",
     *sorted((ROOT / "src/legal_harness_adapters/workbuddy_v1").glob("*.py")),
     *sorted((ROOT / "tools/workflow-tools/harness").glob("*.py")),
 ]
@@ -75,7 +78,7 @@ def environment_reads(path: Path) -> set[str]:
         (node.lineno, node.end_lineno or node.lineno)
         for node in ast.walk(tree)
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-        and node.name in {"load_protected_key", "_environment_file"}
+        and node.name in {"load_protected_key", "read_protected_key", "_environment_file"}
     ]
     constants: dict[str, str] = {}
     for node in ast.walk(tree):
@@ -103,7 +106,7 @@ def environment_reads(path: Path) -> set[str]:
         )
         is_contract_helper = (
             isinstance(node.func, ast.Name)
-            and node.func.id in {"load_protected_key", "_environment_file"}
+            and node.func.id in {"load_protected_key", "read_protected_key", "_environment_file"}
         )
         if not (is_environment_get or is_contract_helper):
             continue
@@ -271,7 +274,7 @@ source_markers = {
         "candidate.is_absolute()", "_has_link_component(candidate)",
         "plugin_and_state_roots_must_be_physically_separate",
     ),
-    "tools/workflow-tools/harness/word_template.py": (
+    "src/legal_harness/word_template.py": (
         "candidate.is_absolute()", "_has_link_component(candidate)", "candidate.is_dir()",
     ),
     "targets/workbuddy/composition.py": (

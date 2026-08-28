@@ -104,7 +104,7 @@ def main() -> int:
     ):
         if marker not in adapter_source:
             errors.append(f"host_freshness_or_evidence_gate_missing:{marker}")
-    store_source = (HARNESS / "matter_store.py").read_text(encoding="utf-8")
+    store_source = (ROOT / "src/legal_harness/state/matter_store.py").read_text(encoding="utf-8")
     for marker in (
         "direct_business_refs", "base_artifact_ref", "parent_output_contract_ref",
         "document_contract_ref", "benchmark_execution_ref",

@@ -40,7 +40,7 @@ def tool_request(input_ref: str) -> dict[str, object]:
 
 def main() -> int:
     errors: list[str] = []
-    provider_path = ROOT / "tools/workflow-tools/harness/providers.py"
+    provider_path = ROOT / "src/legal_harness/providers.py"
     provider_text = provider_path.read_text(encoding="utf-8") if provider_path.is_file() else ""
     for identity in (
         "MaterialManifestBuilder", "KnowledgeProviderPort", "KnowledgeSnapshotService",

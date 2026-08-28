@@ -20,7 +20,7 @@ if sorted(assigned) != sorted(expected) or len(assigned) != len(set(assigned)):
     errors.append("P0_P1_P2_closure_denominator_drift")
 if not set(closure["external_closed_block"]) <= set(assigned):
     errors.append("external_closure_unknown_requirement")
-text = (ROOT / "tools/activation/activation_controller.py").read_text(encoding="utf-8")
+text = (ROOT / "src/legal_harness/governance/activation_controller.py").read_text(encoding="utf-8")
 for marker in [
     "all PRE/LIVE gates must pass", "publisher-signed activation command invalid",
     "activation authorization consumption replay", "formal host activation callback required",
@@ -77,7 +77,7 @@ for marker in (
 ):
     if marker not in test_text:
         errors.append(f"activation_negative_test_missing:{marker}")
-application = (ROOT / "tools/workflow-tools/harness/application_service.py").read_text(encoding="utf-8")
+application = (ROOT / "src/legal_harness/application/service.py").read_text(encoding="utf-8")
 public_entry = (ROOT / "tools/workflow-tools/harness/public_entry.py").read_text(encoding="utf-8")
 for marker in (
     "production_incident_degraded", "HUMAN_TAKEOVER", "LH_INCIDENT_AUTHORITY_VERIFY_KEY",

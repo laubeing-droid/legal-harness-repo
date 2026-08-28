@@ -76,7 +76,7 @@ for marker in (
         errors.append(f"acceptance_runtime_marker_missing:{marker}")
 if '"security_contracts": {"status": "PASS"' in runner:
     errors.append("acceptance_security_contracts_frozen_to_static_pass")
-activation = (ROOT / "tools/activation/activation_controller.py").read_text(encoding="utf-8")
+activation = (ROOT / "src/legal_harness/governance/activation_controller.py").read_text(encoding="utf-8")
 for marker in (
     "evaluator_owner", "evaluator_key_id", "verification keys must be independent across owners",
     "expires_at", "invalid_time_window", "phase_time_reversed",
