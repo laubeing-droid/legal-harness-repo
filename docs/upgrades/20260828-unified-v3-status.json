@@ -79,7 +79,9 @@
     },
     "U10": {
       "gate": "S-5",
-      "status": "PENDING"
+      "status": "PASS_LOCAL",
+      "commit": "finalization: add signed external privacy receipt mode",
+      "summary": "EXTERNAL_SIGNED_PRIVACY_RECEIPT: accept_external_privacy_receipt binds the signed receipt to the sealed preparation (preparation HMAC, output hash, document contract hash), requires zero critical residuals, commitment-only mapping, Ed25519 trust-root verification; accepted receipt persisted atomically; Word/WPS visual receipt remains mandatory for commit; inline mode fully retained; CLI --record-external-privacy-receipt-json (WB wrapper forwards; generic CLI same command)."
     },
     "U11": {
       "gate": "RA-6/B-6/U-3",

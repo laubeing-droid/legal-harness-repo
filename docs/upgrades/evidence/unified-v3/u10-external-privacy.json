@@ -1,0 +1,20 @@
+{
+  "wave": "U10",
+  "gate": "S-5 External Privacy Finalization",
+  "binding": "preparation_hmac + output_sha256 + document_contract_hash + mapping commitment + zero residuals + trust-root signature; output drift invalidates",
+  "no_real_forbidden_values": "receipt carries counts/commitments only; any extra field (e.g. forbidden values) fails closed",
+  "inline_mode": "unchanged (test_s6 suite green)",
+  "commands": [
+    {
+      "command": "python -B -m unittest tests.test_u10_external_privacy",
+      "exit_code": 0,
+      "summary": "6 tests OK"
+    },
+    {
+      "command": "powershell -File verify.ps1 -Full",
+      "exit_code": 0,
+      "summary": "297 tests OK; blocking failures: 0"
+    }
+  ],
+  "conclusion": "S-5 PASS"
+}

@@ -500,6 +500,52 @@ class FinalizationService:
             raise FinalizationError(str(error)) from error
         return run
 
+    EXTERNAL_RECEIPT_FIELDS = frozenset({
+        "schema_version", "receipt_id", "run_id", "matter_id", "preparation_hmac",
+        "output_sha256", "document_contract_hash", "mapping_commitment",
+        "checked_value_count", "critical_residual_count", "signer_key_id",
+        "checked_at", "signature",
+    })
+
+    def accept_external_privacy_receipt(self, run_id: str, receipt: dict[str, Any],
+                                        *, trust: Any = None) -> dict[str, Any]:
+        """EXTERNAL_SIGNED_PRIVACY_RECEIPT binding (unified v3 U10).
+
+        The Harness never receives real forbidden values — only counts,
+        commitments and hashes. The signed receipt is verified against the
+        sealed preparation (preparation HMAC, output hash, document contract
+        hash); the Word/WPS visual receipt remains mandatory for commit.
+        """
+        if not isinstance(receipt, dict) or set(receipt) != self.EXTERNAL_RECEIPT_FIELDS                 or receipt.get("schema_version") != "1.0" or receipt.get("run_id") != run_id:
+            raise FinalizationError("external_privacy_receipt_fields_not_closed")
+        if receipt["critical_residual_count"] != 0:
+            raise FinalizationError("external_privacy_residual_not_zero")
+        mapping = receipt["mapping_commitment"]
+        if not isinstance(mapping, dict) or set(mapping) != {"algorithm", "digest"}:
+            raise FinalizationError("external_privacy_mapping_not_commitment_only")
+        preparation_path = self.store.state_root / "finalization" / run_id / "preparation.json"
+        try:
+            preparation = json.loads(preparation_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            raise FinalizationError("external_privacy_preparation_missing") from error
+        if receipt["preparation_hmac"] != preparation["preparation_hmac"]                 or receipt["output_sha256"] != preparation["output_sha256"]                 or receipt["document_contract_hash"] != preparation["document_contract_hash"]:
+            raise FinalizationError("external_privacy_receipt_binding_invalid")
+        if trust is None:
+            from .sanitization.trust import TrustRoot
+
+            trust = TrustRoot.from_environment()
+        trust.verify("legal-cn-anonymizer", str(receipt["signer_key_id"]),
+                     receipt, str(receipt["signature"]))
+        accepted_path = preparation_path.parent / "external-privacy-receipt.json"
+        temporary = accepted_path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(receipt, ensure_ascii=False, sort_keys=True), encoding="utf-8")
+        os.replace(temporary, accepted_path)
+        return {
+            "schema_version": "1.0", "status": "ACCEPTED", "run_id": run_id,
+            "receipt_id": receipt["receipt_id"], "mode": "EXTERNAL_SIGNED_PRIVACY_RECEIPT",
+            "visual_receipt_still_required": True,
+        }
+
     def prepare_formal(
         self,
         run_id: str,

@@ -61,6 +61,7 @@ def parser() -> argparse.ArgumentParser:
     commands = value.add_mutually_exclusive_group(required=True)
     commands.add_argument("--request-json", type=Path)
     commands.add_argument("--register-sanitized-bundle-json", type=Path)
+    commands.add_argument("--record-external-privacy-receipt-json", type=Path)
     commands.add_argument("--task-plan-decision-json", type=Path)
     commands.add_argument("--host-event-bundle", type=Path)
     commands.add_argument("--human-decision-receipt-json", type=Path)
@@ -86,6 +87,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.request_json:
             result = execute_public(json.loads(args.request_json.read_text(encoding="utf-8")))
+        elif args.record_external_privacy_receipt_json:
+            request = json.loads(args.record_external_privacy_receipt_json.read_text(encoding="utf-8"))
+            result = service().finalization.accept_external_privacy_receipt(
+                request["run_id"], request["receipt"],
+            )
         elif args.register_sanitized_bundle_json:
             from legal_harness.sanitization.registrar import register_sanitized_bundle
 
