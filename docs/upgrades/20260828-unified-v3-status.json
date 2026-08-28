@@ -91,7 +91,9 @@
     },
     "U12": {
       "gate": "U-4/U-5",
-      "status": "PENDING"
+      "status": "PASS_LOCAL",
+      "commit": "release: freeze unified integration-ready local candidate",
+      "summary": "Final freeze: README/HANDOFF/CHANGELOG aligned with the delivered architecture; Unified Integration Certification issued from actual command outputs; readiness remains BLOCKED, activation_performed=false; not pushed."
     }
   },
   "external_blockers": [

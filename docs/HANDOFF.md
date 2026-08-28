@@ -11,6 +11,15 @@
 - 激活：`rules/production-gates.yaml` 的 G-1、WB-0～WB-10、G0～G9 均禁止 skip；当前全部不得折算为 PASS。
 - 禁止：自动自进化、旧 decoder/v1、general-purpose 冒充、手改宿主 registry、旧架构 fallback、JC、DSH。
 
-S0–S10 本地施工已完成。下一执行面不是继续改代码，而是由对应 owner 补齐
-`rules/current-readiness.json` 所列外部证据；全部 44 份 PRE/LIVE 报告签名通过后状态才可到
-`ACTIVATION_READY`，用户另行签发绑定最终 envelope hash 的授权后才能激活。
+S0–S10 本地施工已完成。unified v3（U0–U12，分支 `refactor/legal-harness-v3-unified`）
+已完成运行时无关化、脱敏准入与出域硬门、v2.3 行为升级的本地工程：Core 在
+`src/legal_harness`（LHRP-1 Runtime Port、CapabilityResolver 最小 DAG、ReuseBasis、
+ManualBundle、DeliveryProjection），Adapter 在 `src/legal_harness_adapters`（mock/workbuddy
+统一 Conformance 与 legacy parity），Target 在 `targets/workbuddy`；脱敏材料必须经签名
+SanitizedBundle 注册链，出域前 RuntimeDispatchService 硬门按 requirement profile 校验
+CAS provenance。合同、replay、breaking、benchmark、release 组件清单见
+`docs/upgrades/20260828-unified-v3-status.json` 与 `docs/upgrades/evidence/unified-v3/`。
+
+下一执行面仍是由对应 owner 补齐外部证据（qualified WorkBuddy、外部 KnowledgeProvider、
+十类真实模板、外部 gold/rubric、独立盲审、44 份 PRE/LIVE 签名报告、生产 signer 授权、
+最终激活授权）；这些未闭合前生产保持 BLOCKED，不得以本地工程结论替代。

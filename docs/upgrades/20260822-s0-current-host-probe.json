@@ -44,7 +44,7 @@
     "safe raw samples for every required host event and child-session terminal result",
     "fail-closed hook error/timeout and restricted-leaf mechanical negative tests"
   ],
-  "observed_at": "2026-08-28T21:32:50.466264+00:00",
+  "observed_at": "2026-08-28T21:40:28.499755+00:00",
   "official_registry": {
     "enabled_legal_harness_keys": [],
     "legal_harness_keys": [],
@@ -58,9 +58,9 @@
     "category_counts": {
       "generated": 21,
       "ignored": 17,
-      "tracked": 435
+      "tracked": 437
     },
-    "entries": 452,
+    "entries": 454,
     "unclassified": 0
   },
   "repo_plugin_declaration": {
@@ -79,7 +79,7 @@
     "sha256": "6915a6799e7656f76847962a433cc645e245e8193c585a2c8dd6e78c54849a72"
   },
   "schema_version": "1.0",
-  "source_head": "4a9d01d683b318d441acbad84b955a114c0064d6",
+  "source_head": "b64a6a0ad9aef1d8a68fbdd5c28cdbb9bf596d3a",
   "state": {
     "artifacts": 0,
     "matters": 0,

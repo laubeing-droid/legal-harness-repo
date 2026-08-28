@@ -38,6 +38,25 @@ Core 只记录脱敏枚举 ObservationEvent。外置 Observer 只能把已导出
 - 正式 DOCX 只用外置 hash-bound content control 模板，并要求 Word/WPS 无修复打开、render hash、视觉回执 HMAC 和原子终局。
 - 十类真实用户模板和四类表达语料尚未提供，formal readiness 为 `CLOSED_BLOCK`；仓库不保留 Markdown 或伪 DOCX fallback。
 
+## 统一 v3 架构（runtime 无关化 + 脱敏出域硬门 + v2.3 行为）
+
+```text
+Core src/legal_harness（ApplicationService + MatterStore/CAS 唯一状态权威；
+  orchestration: GraphCompiler/CapabilityResolver/ReuseBasis/ManualBundle；
+  runtime: LHRP-1 RuntimeDispatchService/RuntimeEvidenceImporter；
+  sanitization: 信任根/注册链/binding；delivery: DeliveryProjection）
+  → Runtime Adapter Port（LHRP-1）
+  → legal_harness_adapters/{mock_v1, workbuddy_v1}（统一 Conformance）
+  → targets/workbuddy（组合 + 1 Command / 5 Agents / 0 Skills）
+```
+
+- 脱敏材料必须经签名 SanitizedBundle 注册链进入 CAS（SANITIZED_SOURCE），
+  raw ingest 为 UNSANITIZED_LOCAL_ONLY，出域前由 RuntimeDispatchService 硬门按
+  requirement profile 校验 provenance，legacy shim 不可绕过。
+- decision_brief 由 case-conductor 终局负责，最小 DAG 按六个能力缺口按需编译；
+  正式文书链保持 legacy parity 不变。
+- 通用入口：`python -m legal_harness`；WorkBuddy 机械入口为 thin wrapper。
+
 ## 验证
 
 ```powershell

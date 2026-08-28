@@ -3,6 +3,7 @@
 ## 当前索引
 
 - 当前事实入口：本文件。
+- 2026-08-29：unified v3 U0–U12 本地工程闭合（见下方该日记录）；生产状态仍 BLOCKED。
 - 当前生产状态：`BLOCKED / releaseable=false / activation_performed=false`。
 - 当前代码状态：原 S0-S10 “离线门禁闭合”结论已被 2026-08-23 独立审计撤回；R1-R2、R4-R7 已完成，R3 本地实现已完成但真实 provider 验收未完成；真实宿主、业务验收、安装和激活均未执行。
 - 唯一公共入口：`/legal-harness:legal-harness`，机械入口为 `tools/workflow-tools/harness/public_entry.py`。
@@ -11,6 +12,13 @@
 - 当前权威：合同目录、五份 RoleContract、MatterStore/CAS、静态生产门禁注册表、外置签封激活 ledger、当前 readiness 和 exact package allowlist。
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
+
+## 2026-08-29 — unified v3 三线合一全量落地（U0–U12 本地工程闭合）
+
+- 分支 `refactor/legal-harness-v3-unified` 连续 13 个原子提交完成运行时无关化（Core/Adapter/Target、LHRP-1 Runtime Port、Mock+WorkBuddy 统一 Conformance 与 legacy parity）、脱敏准入与出域硬门（schema v7、签名 SanitizedBundle 注册链、CAS provenance、RuntimeDispatchService 硬门）与 v2.3 行为升级（decision_brief、六能力缺口最小 DAG、reuse basis、ManualBundle、DeliveryProjection、反冗余缺陷、external signed privacy receipt）。
+- 契约面新增 LHRP/runtime、workbuddy raw、behavior、sanitization 与 exact-copy 锁定的 anonymizer 公开 schema；breaking checker 以 095fd2d6 为基线，矩阵扩至 360 行仅允许增量。
+- 本地验证：Windows Full 全绿（296 tests + 全部 verifier，含 golden replay 与 A/B benchmark）；Linux core-portability 与 unified-v3 CI 工作流就绪；272 组件确定性候选清单已生成，release envelope 按边界不签署。
+- 生产状态不变：`BLOCKED / releaseable=false / activation_performed=false`；外部证据（qualified WorkBuddy、外部知识源、真实模板、gold/rubric、盲审、44 份 PRE/LIVE、生产 signer、激活授权）未闭合前不得视为可投产。
 
 ## 2026-08-24 — 外部书籍与技能包统一并入 SOP 第四版
 
