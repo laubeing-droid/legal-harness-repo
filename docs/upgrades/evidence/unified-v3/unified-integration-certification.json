@@ -1,9 +1,10 @@
 {
-  "schema_version": "1.0",
-  "certification": "Legal Harness Unified v3 Integration Certification (local)",
-  "issued_for": "branch refactor/legal-harness-v3-unified at the U12 freeze commit",
   "authority": "《Legal Harness 三线合一全量一次性落地施工总方案 v3.0》",
-  "baseline": {"commit": "ac6b044e7a8c7161174bde5f65264d911ae86bc1", "tree": "93b3d5e084b7696605d6ec012d9461ad46414d50"},
+  "baseline": {
+    "commit": "ac6b044e7a8c7161174bde5f65264d911ae86bc1",
+    "tree": "93b3d5e084b7696605d6ec012d9461ad46414d50"
+  },
+  "certification": "Legal Harness Unified v3 Integration Certification (local)",
   "commit_chain": [
     "095fd2d6 baseline: freeze unified v3 baseline and inventories",
     "9722e486 docs+contracts: resolve boundaries and add unified contract set",
@@ -17,40 +18,52 @@
     "f870fcac delivery: add decision brief projection anti-redundancy defects and hot paths",
     "4a9d01d6 finalization: add signed external privacy receipt mode",
     "b64a6a0a test: add replay breaking sanitization and behavior benchmarks",
-    "<u12> release: freeze unified integration-ready local candidate"
+    "7c41c1a2 release: freeze unified integration-ready local candidate",
+    "f8ece94b build: pin s0 probe timestamp to freeze commit time"
+  ],
+  "determinism_note": "S0 host probe observed_at is now derived from the freeze commit time, so rebuilds are byte-stable per source_head.",
+  "forbidden_claims": [
+    "WorkBuddy 已投产",
+    "生产 signer 已获准",
+    "外部 KnowledgeProvider 已就绪",
+    "真实 DOCX/WPS 已验收",
+    "独立律师盲审已通过",
+    "44 份 PRE/LIVE 已通过",
+    "Legal Harness 已激活生产"
   ],
   "internal_gates": {
-    "U-0 Baseline Freeze": "PASS (Full green at baseline; 179 tests)",
-    "U-1 Boundary/ADR Closure": "PASS (6 ADRs, boundary verifier, shrinking legacy allowlist)",
-    "U-2 Unified Contract Closure": "PASS (manifest + generated-clean + breaking checker, baseline 095fd2d6)",
-    "S-1 External Protocol Lock/Trust": "PASS (anonymizer schemas exact-copy locked at source 3669b8a; example trust key marked non-production)",
-    "RA-1 Runtime Protocol/Core Import Boundary": "PASS (LHRP-1 port; Core host-free)",
-    "RA-2 Mock Conformance": "PASS (synthetic-only scope gate; shared negative matrix)",
-    "RA-3 WorkBuddy Conformance": "PASS (same suite via workbuddy env)",
-    "RA-4 Legacy Parity": "PASS (shim vs adapter+Core importer: identical terminal/status/receipt bindings/state; replay rejected both)",
-    "RA-5 Target Isolation": "PASS (composition owns env resolution only; no legal rules)",
-    "RA-6 Replay/Breaking/Portability": "PASS_LOCAL (2 golden traces 0 drift; intentional v2.3 DAG drift documented; Linux CI core-portability)",
-    "S-2 Sanitized Registration": "PASS (fail-closed chain per ADR-0003)",
-    "S-3 Matter Snapshot Binding": "PASS (schema v7; idempotency/revocation/replay)",
-    "S-4 Dispatch Egress Hard Gate": "PASS (provenance enforced before readable refs; no shim bypass)",
-    "S-5 External Privacy Finalization": "PASS (signed receipt bound to preparation; visual receipt still mandatory; inline retained)",
     "B-1 decision_brief": "PASS (case-conductor terminal owner; no drafting/document check)",
     "B-2 CapabilityResolver/Minimal DAG": "PASS (six gaps; parallel siblings; FAST_DELIVERY short graph)",
     "B-3 Artifact/QC Reuse": "PASS (per-scope basis; scoped invalidation)",
     "B-4 ManualBundle/Handoff": "PASS (immutable run bundle; verbatim read reuse)",
     "B-5 DeliveryProjection/Anti-redundancy QC": "PASS (basis/projection split; additive defects)",
     "B-6 Performance/Benchmark": "PASS_LOCAL (brief median agents 1 <= 2; manual search -50%; formal unchanged; recall evidence BLOCKED external)",
+    "RA-1 Runtime Protocol/Core Import Boundary": "PASS (LHRP-1 port; Core host-free)",
+    "RA-2 Mock Conformance": "PASS (synthetic-only scope gate; shared negative matrix)",
+    "RA-3 WorkBuddy Conformance": "PASS (same suite via workbuddy env)",
+    "RA-4 Legacy Parity": "PASS (shim vs adapter+Core importer: identical terminal/status/receipt bindings/state; replay rejected both)",
+    "RA-5 Target Isolation": "PASS (composition owns env resolution only; no legal rules)",
+    "RA-6 Replay/Breaking/Portability": "PASS_LOCAL (2 golden traces 0 drift; intentional v2.3 DAG drift documented; Linux CI core-portability)",
+    "S-1 External Protocol Lock/Trust": "PASS (anonymizer schemas exact-copy locked at source 3669b8a; example trust key marked non-production)",
+    "S-2 Sanitized Registration": "PASS (fail-closed chain per ADR-0003)",
+    "S-3 Matter Snapshot Binding": "PASS (schema v7; idempotency/revocation/replay)",
+    "S-4 Dispatch Egress Hard Gate": "PASS (provenance enforced before readable refs; no shim bypass)",
+    "S-5 External Privacy Finalization": "PASS (signed receipt bound to preparation; visual receipt still mandatory; inline retained)",
+    "U-0 Baseline Freeze": "PASS (Full green at baseline; 179 tests)",
+    "U-1 Boundary/ADR Closure": "PASS (6 ADRs, boundary verifier, shrinking legacy allowlist)",
+    "U-2 Unified Contract Closure": "PASS (manifest + generated-clean + breaking checker, baseline 095fd2d6)",
     "U-3 Package/Release Integrity": "PASS_LOCAL (272-component deterministic manifest; envelope intentionally unsigned)",
     "U-4 Unified Full Verification": "PASS (Windows Full: 296 tests + all verifiers incl. replay/benchmark, 0 blocking)",
     "U-5 Unified Integration Certification": "PASS (this document, from actual outputs only)"
   },
+  "issued_for": "branch refactor/legal-harness-v3-unified at the U12 freeze commit",
   "production_status": {
+    "activation_performed": false,
+    "installed": false,
+    "pushed": false,
     "readiness": "BLOCKED (unchanged, rules/current-readiness.json)",
     "releaseable": false,
-    "activation_performed": false,
-    "pushed": false,
-    "released": false,
-    "installed": false
+    "released": false
   },
   "remaining_external_blockers": [
     "qualified_workbuddy",
@@ -70,9 +83,5 @@
     "breaking checker baseline ref: rules/contracts/breaking-baseline-ref.txt = 095fd2d6",
     "state schema v7 -> v6: restore from pre-U6 MatterStore file backup; v7 is additive and does not rewrite v6 tables"
   ],
-  "forbidden_claims": [
-    "WorkBuddy 已投产", "生产 signer 已获准", "外部 KnowledgeProvider 已就绪",
-    "真实 DOCX/WPS 已验收", "独立律师盲审已通过", "44 份 PRE/LIVE 已通过",
-    "Legal Harness 已激活生产"
-  ]
+  "schema_version": "1.0"
 }
