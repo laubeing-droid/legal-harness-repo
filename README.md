@@ -2,6 +2,9 @@
 
 WorkBuddy 法律办案插件。唯一用户入口：`/legal-harness:legal-harness`；唯一机械入口：`tools/workflow-tools/harness/public_entry.py`。
 
+> 当前仅完成本地工程闭合；[`rules/current-readiness.json`](rules/current-readiness.json) 仍为
+> `BLOCKED / releaseable=false / activation_performed=false`，不得视为已发布、已安装或已启用。
+
 ## 当前架构
 
 ```text
@@ -57,12 +60,23 @@ Core src/legal_harness（ApplicationService + MatterStore/CAS 唯一状态权威
   正式文书链保持 legacy parity 不变。
 - 通用入口：`python -m legal_harness`；WorkBuddy 机械入口为 thin wrapper。
 
-## 验证
+## 文档导航
+
+- [用户手册](docs/USER-MANUAL.md)：入口、五个 Agent、输入边界与阻断条件。
+- [安装指南](docs/installation-guide.md)：安装、升级、回滚和外部授权边界。
+- [Unified v3 状态](docs/upgrades/20260828-unified-v3-status.md)：U0–U12 本地工程状态与外部阻断。
+- [文档索引](docs/INDEX.md)：架构、协议、维护和历史证据的完整阅读入口。
+
+## 本地验证（最快开始）
+
+前提为 Windows PowerShell、Python 3.12+，并按 `requirements.txt` 的 hash 锁安装依赖。
+先检查环境，再执行对应门禁；成功结果为 `blocking failures: 0`，但不会改变生产 `BLOCKED` 状态。
 
 ```powershell
+python -m pip install --require-hashes -r requirements.txt
+.\verify.ps1 -CheckEnv
 .\verify.ps1 -Targeted
 .\verify.ps1 -Full
-.\verify.ps1 -CheckEnv
 python -B tools/verify/verify-skill-asset-traceability.py
 ```
 

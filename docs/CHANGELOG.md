@@ -13,6 +13,13 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-08-29 — 发布前文档语义自愈
+
+- 修正 unified v3 人类可读状态页仍把 U1–U12 标为 `PENDING` 的漂移；状态严格回填自同名 JSON、集成认证和现有提交链，生产 readiness 未改变。
+- 将 HANDOFF 检查点同步为 S0–S10 与 U0–U12 本地闭合；README 增加明确 `BLOCKED` 警告、最快本地验证和按读者任务组织的文档导航。
+- 新增 `docs/INDEX.md` 作为文档单一导航页并刷新 S0 跟踪清册；未新增第二状态库，动态生产状态仍只以 `rules/current-readiness.json` 为权威。
+- 修复 S3 测试夹具沿用模块导入时钟导致长时 Full 运行误报 `host_event_outside_dispatch_window`；每个测试在 `setUp` 获取独立当前时钟，生产验收窗口未放宽。
+
 ## 2026-08-29 — 两份独立审计整改闭环
 
 - 收口只读代码审计的确定项：核心 canonical JSON 与路径 link 检查各归一到单一实现；删除 runtime errors、ActivityStore、无主 dashboard/vault/benchmark/research 工具；pyproject 只保留四个直接依赖；WorkBuddy composition 复用单一 local knowledge provider。

@@ -242,7 +242,7 @@ class S3HostAdapterTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.store = MatterStore(Path(self.temporary.name) / "state")
         self.store.create_matter("matter-1", "cas://profile")
-        self.runtime = RuntimeFixture(self.store, now=NOW)
+        self.runtime = RuntimeFixture(self.store, now=datetime.now(UTC) + timedelta(seconds=1))
         self.run = self.runtime.start(request())
         self.node = self.store.nodes(self.run["run_id"])[0]
         self.adapter = self.runtime.adapter

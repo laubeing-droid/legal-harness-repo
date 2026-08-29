@@ -1,6 +1,6 @@
 # Legal Harness 当前交接
 
-- 当前实现检查点：S7 本地工程完成后待提交；生产状态仍为 `BLOCKED`。
+- 当前实现检查点：S0–S10 与 unified v3 U0–U12 本地工程已闭合；生产状态仍为 `BLOCKED`。
 - 唯一公共入口：`commands/legal-harness.md` → `ApplicationService`。
 - 唯一运行 Core：同一 SQLite 事务控制 MatterStore 及活动日志；CAS 保存不可变 artifact。
 - 运行身份：5 个 RoleContract / 5 个 Agent 文件；无公共 Skill；真实独立 child session 仍须目标 WorkBuddy 验证。
