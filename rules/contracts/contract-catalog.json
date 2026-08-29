@@ -1205,7 +1205,7 @@
         "checked_defect_ids": "id_list",
         "graph_hash": "hash",
         "matter_id": "id",
-        "output_type": "enum:fact_inventory,legal_research,material_analysis,formal_document",
+        "output_type": "enum:fact_inventory,legal_research,material_analysis,formal_document,decision_brief",
         "plane": "enum:runtime_integrity,substance_qc,document_check",
         "qc_basis_hash": "hash",
         "receipt_hmac": "hash",

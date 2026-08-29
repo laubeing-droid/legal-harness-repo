@@ -7,10 +7,15 @@ import argparse
 import hashlib
 import json
 import os
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+
+from legal_harness.runtime.protocol import canonical_json as _canonical  # noqa: E402
 
 SUGGESTIONS = {
     "NODE_RETRY": "该能力出现重复尝试。建议人工检查任务边界、输入完整性和停止条件，再决定是否立项修改。",
@@ -20,10 +25,6 @@ SUGGESTIONS = {
     "QC_DEFECT": "质控发现可定位缺陷。建议人工按缺陷类型复查事实、依据、论证或文档检查，再决定修订范围。",
     "USER_FEEDBACK_SIGNAL": "收到用户反馈信号。建议人工回看对应能力的可观察结果，确认问题后再决定是否形成工程任务。",
 }
-
-
-def _canonical(value: Any) -> bytes:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
 def build(input_path: Path, output_path: Path, repository_root: Path) -> dict[str, Any]:

@@ -16,9 +16,10 @@ existing BLOCKER/planes/formal gates:
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 from typing import Any
+
+from ..runtime.protocol import canonical_json
 
 BASIS_FIELDS = {
     "schema_version", "matter_id", "run_id", "key_questions", "decisions",
@@ -90,7 +91,7 @@ class DeliveryProjection:
 
         main_body = self._render_main_body()
         appendix = self._render_appendix()
-        basis_sha256 = hashlib.sha256(canonical_bytes(self.basis)).hexdigest()
+        basis_sha256 = hashlib.sha256(canonical_json(self.basis)).hexdigest()
         brief = {
             "schema_version": "1.0", "matter_id": basis["matter_id"], "run_id": basis["run_id"],
             "decision_basis_ref": f"cas://{basis_sha256}",
@@ -147,7 +148,3 @@ class DeliveryProjection:
         for detail in b["evidence_details"]:
             lines.append(f"- {detail}")
         return "\n".join(lines) + "\n"
-
-
-def canonical_bytes(value: Any) -> bytes:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")

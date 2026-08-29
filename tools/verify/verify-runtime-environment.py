@@ -282,14 +282,14 @@ source_markers = {
         "plugin_and_state_roots_must_be_physically_separate",
     ),
     "src/legal_harness/word_template.py": (
-        "candidate.is_absolute()", "_has_link_component(candidate)", "candidate.is_dir()",
+        "candidate.is_absolute()", "has_link_component(candidate)", "candidate.is_dir()",
     ),
     "targets/workbuddy/composition.py": (
         "candidate.is_absolute()", "_has_link_component(candidate)",
         "legal_state_root_not_physically_separated",
     ),
     "src/legal_harness_adapters/workbuddy_v1/adapter.py": (
-        "candidate.is_absolute()", "_has_link_component(candidate)",
+        "candidate.is_absolute()", "has_link_component(candidate)",
         "outside_protected_credentials",
     ),
     "tools/workflow-tools/automation_retirement_guard.py": (

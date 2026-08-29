@@ -8,17 +8,17 @@ that scope's results — never the whole case.
 
 from __future__ import annotations
 
-import hashlib
-import json
 from typing import Any
+
+from ..runtime.protocol import canonical_json
 
 REUSE_SCOPES = ("FACTS", "LAW", "STRATEGY", "DOCUMENT", "QC")
 
 
 def _hash(value: Any) -> str:
-    return hashlib.sha256(
-        json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8"),
-    ).hexdigest()
+    import hashlib
+
+    return hashlib.sha256(canonical_json(value)).hexdigest()
 
 
 class ReuseBasis:
@@ -32,8 +32,7 @@ class ReuseBasis:
             raise ValueError(f"reuse_scope_invalid:{scope}")
         if scope == "FACTS":
             manifest = self.store._accepted_manifest_record(matter_id)
-            artifacts = self.store.artifact_links_for_run(run_id)
-            basis = {"manifest": manifest and manifest.get("manifest_hash"), "fact_artifacts": artifacts}
+            basis = {"manifest": manifest and manifest.get("manifest_hash")}
         elif scope == "LAW":
             handle = self.store.knowledge_provider_handle(matter_id)
             basis = {"knowledge_handle": handle}

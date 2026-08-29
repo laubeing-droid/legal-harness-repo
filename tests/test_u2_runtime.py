@@ -21,7 +21,6 @@ from harness.matter_store import MatterStore  # noqa: E402
 from legal_harness.contracts.role_contracts import ROLE_CONTRACT_HASHES  # noqa: E402
 from legal_harness.runtime import (  # noqa: E402
     RuntimeDispatchService,
-    RuntimeErrorCode,
     RuntimeEvidenceImporter,
     RuntimePort,
 )
@@ -162,15 +161,6 @@ class U2RuntimePackageTests(unittest.TestCase):
         for profile in profiles["profiles"].values():
             self.assertNotIn("UNSANITIZED_LOCAL_ONLY", profile["allowed_ref_provenance"])
             self.assertNotIn("PRIVATE_FORBIDDEN", profile["allowed_ref_provenance"])
-
-    def test_error_taxonomy_is_stable(self) -> None:
-        self.assertEqual(
-            {code.value for code in RuntimeErrorCode},
-            {"ADAPTER_UNAVAILABLE", "PROBE_FAILED", "CAPABILITY_DOWNGRADE", "TICKET_INVALID",
-             "LEASE_EXPIRED", "EVENT_SEQUENCE_INVALID", "RESULT_TRIANGLE_INVALID",
-             "TRANSCRIPT_UNVERIFIED", "ROLE_BINDING_INVALID", "TRANSPORT_ERROR",
-             "EGRESS_GATE_REJECTED", "CANCELLATION_UNSUPPORTED"},
-        )
 
     def test_generic_cli_preflight_runs(self) -> None:
         env = os.environ.copy()

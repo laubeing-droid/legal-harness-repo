@@ -149,7 +149,7 @@ def main(argv: list[str] | None = None) -> int:
                 business_area=request.get("business_area"),
             )
         elif args.read_manual_section_json:
-            result = service().manuals.read_section(
+            result = service().read_manual_section(
                 json.loads(args.read_manual_section_json.read_text(encoding="utf-8")),
             )
         else:

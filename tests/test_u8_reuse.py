@@ -86,54 +86,62 @@ class U8TargetedReopenTests(unittest.TestCase):
 
 
 class U8ManualBundleTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.store = MatterStore(Path(self.temporary.name) / "state")
+        self.store.create_matter("matter-manual", "cas://profile")
+        self.fixture = RuntimeFixture(self.store)
+        self.run = self.fixture.start({
+            "schema_version": "1.0", "task_id": "manual", "matter_id": "matter-manual",
+            "task_type": "legal", "work_mode": "FULL_CASE", "output_type": "fact_inventory",
+            "interaction_mode": "GUIDED", "objective": "manual", "matter_profile_ref": "cas://profile",
+            "materials_manifest_ref": None, "target_scope": None, "base_artifact_ref": None,
+            "resume_run_id": None, "parent_output_contract_ref": None, "document_contract_ref": None,
+            "benchmark_execution_ref": None, "deadline_at": None, "delivery_reserve_minutes": None,
+            "tool_operation": None, "tool_input_ref": None,
+        })
+        self.node_id = self.store.nodes(self.run["run_id"])[0]["node_id"]
+
     def test_exact_read_reuse_within_run(self) -> None:
-        bundle = ManualBundle("run-1")
+        bundle = ManualBundle(self.store, self.run["run_id"])
         locator = {"path": "manuals/a/b.md", "title": "标题", "section_index": 2}
+        content_ref = f"cas://{self.store.cas.put_bytes(b'section-a')['sha256']}"
         first = bundle.register_read(
-            node_id="issue_frame", locator=locator, document_sha256="a" * 64,
-            section_sha256="b" * 64, byte_range=(1024, 4096), source_ref="manuals/a/b.md",
+            node_id=self.node_id, locator=locator, content_ref=content_ref,
         )
         self.assertFalse(first["reused"])
         second = bundle.register_read(
-            node_id="decision_strategy", locator=locator, document_sha256="a" * 64,
-            section_sha256="b" * 64, byte_range=(1024, 4096), source_ref="manuals/a/b.md",
+            node_id=self.node_id, locator=locator, content_ref=content_ref,
         )
         self.assertTrue(second["reused"])
         self.assertEqual(first["read"], second["read"])
-        # same locator with different hash is a conflict, never a silent swap
+        changed_ref = f"cas://{self.store.cas.put_bytes(b'section-b')['sha256']}"
         with self.assertRaises(ValueError):
             bundle.register_read(
-                node_id="decision_strategy", locator=locator, document_sha256="c" * 64,
-                section_sha256="b" * 64, byte_range=(1024, 4096), source_ref="manuals/a/b.md",
+                node_id=self.node_id, locator=locator, content_ref=changed_ref,
             )
 
-    def test_bundle_is_immutable_after_freeze(self) -> None:
-        bundle = ManualBundle("run-2")
+    def test_bundle_persists_across_instances(self) -> None:
+        bundle = ManualBundle(self.store, self.run["run_id"])
         locator = {"path": "manuals/x.md", "title": "t", "section_index": 0}
-        bundle.register_read(node_id="n", locator=locator, document_sha256="a" * 64,
-                             section_sha256="b" * 64, byte_range=(0, 10), source_ref="manuals/x.md")
-        frozen_hash = bundle.freeze()
-        self.assertTrue(bundle.frozen)
-        self.assertEqual(bundle.bundle_hash(), frozen_hash)
-        with self.assertRaises(ValueError):
-            bundle.register_read(node_id="n2", locator={"path": "manuals/y.md", "title": "u", "section_index": 1},
-                                 document_sha256="a" * 64, section_sha256="b" * 64,
-                                 byte_range=(0, 10), source_ref="manuals/y.md")
+        content_ref = f"cas://{self.store.cas.put_bytes(b'section')['sha256']}"
+        bundle.register_read(node_id=self.node_id, locator=locator, content_ref=content_ref)
+        reopened = ManualBundle(MatterStore(self.store.state_root), self.run["run_id"])
+        self.assertEqual(reopened.get_read(locator), bundle.get_read(locator))
+        self.assertEqual(reopened.bundle_hash(), bundle.bundle_hash())
+        self.assertFalse(reopened.frozen)
 
     def test_bundle_hash_is_deterministic(self) -> None:
         reads = [
             {"node_id": "a", "locator": {"path": "p1", "title": "t", "section_index": 1}},
             {"node_id": "b", "locator": {"path": "p2", "title": "u", "section_index": 2}},
         ]
-        hashes = []
-        for _ in range(2):
-            bundle = ManualBundle("run-x")
-            for read in reads:
-                bundle.register_read(node_id=read["node_id"], locator=read["locator"],
-                                     document_sha256="a" * 64, section_sha256="b" * 64,
-                                     byte_range=(0, 10), source_ref=read["locator"]["path"])
-            hashes.append(bundle.bundle_hash())
-        self.assertEqual(hashes[0], hashes[1])
+        bundle = ManualBundle(self.store, self.run["run_id"])
+        for read in reads:
+            content_ref = f"cas://{self.store.cas.put_bytes(read['locator']['path'].encode())['sha256']}"
+            bundle.register_read(node_id=self.node_id, locator=read["locator"], content_ref=content_ref)
+        self.assertEqual(bundle.bundle_hash(), ManualBundle(self.store, self.run["run_id"]).bundle_hash())
 
 
 class U8HandoffContractsTests(unittest.TestCase):

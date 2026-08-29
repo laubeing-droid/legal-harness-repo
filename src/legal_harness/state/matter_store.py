@@ -1,4 +1,4 @@
-"""SQLite WAL MatterStore, ActivityStore view, transactional NodeResult intake."""
+"""SQLite WAL MatterStore and transactional NodeResult intake."""
 
 from __future__ import annotations
 
@@ -21,10 +21,13 @@ from typing import Any, Callable, Iterator
 from .cas_store import CASStore
 from ..contracts.contract_validation import validate_contract_payload, validate_node_result
 from ..contracts.generated_contracts import ROLE_CONTRACT_HASHES
+from ..delivery.projection import DeliveryProjection
 from ..orchestration.graph_compiler import CompiledGraph, GraphCompiler
+from ..orchestration.reuse import ReuseBasis
+from ..runtime.protocol import canonical_json as _canonical
 
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 MAX_ATTEMPTS = 2
 MAX_NO_PROGRESS_ROUNDS = 1
 NODE_RESULT_FIELDS = frozenset({
@@ -71,6 +74,7 @@ REQUIRED_QC_PLANES = {
     "legal_research": ("runtime_integrity", "substance_qc"),
     "material_analysis": ("runtime_integrity", "substance_qc"),
     "formal_document": ("runtime_integrity", "substance_qc", "document_check"),
+    "decision_brief": ("runtime_integrity", "substance_qc"),
 }
 QC_RECEIPT_MAX_FUTURE_SKEW = timedelta(minutes=1)
 TERMINAL_MAX_AGE = timedelta(minutes=5)
@@ -79,6 +83,16 @@ OUTPUT_CONTRACT_OWNERS = {
     "legal_research": "legal-research-agent",
     "material_analysis": "intake-evidence-agent",
     "formal_document": "drafting-agent",
+    "decision_brief": "case-conductor",
+}
+REUSE_SCOPE_BY_CAPABILITY = {
+    "MATERIAL_COVERAGE": "FACTS",
+    "LEGAL_RESEARCH": "LAW",
+    "ISSUE_FRAME": "STRATEGY",
+    "DECISION_STRATEGY": "STRATEGY",
+    "DRAFTING": "DOCUMENT",
+    "DOCUMENT_CHECK": "DOCUMENT",
+    "SUBSTANCE_QC": "QC",
 }
 
 
@@ -92,10 +106,6 @@ class AttemptCapReached(ValueError):
 
 class StoreCorruptionError(ValueError):
     pass
-
-
-def _canonical(value: Any) -> bytes:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
 def _hash(value: Any) -> str:
@@ -162,7 +172,7 @@ class MatterStore:
                     existing_version = connection.execute(
                         "SELECT value FROM metadata WHERE key='schema_version'"
                     ).fetchone()
-                    if existing_version is None or not str(existing_version[0]).isdigit() or int(existing_version[0]) not in {1, 2, 3, 4, 5, 6, SCHEMA_VERSION}:
+                    if existing_version is None or not str(existing_version[0]).isdigit() or int(existing_version[0]) not in {1, 2, 3, 4, 5, 6, 7, SCHEMA_VERSION}:
                         raise StoreCorruptionError(f"matter_store_schema_unsupported:{existing_version}")
                     if int(existing_version[0]) < SCHEMA_VERSION:
                         connection.execute("PRAGMA foreign_keys=OFF")
@@ -413,6 +423,48 @@ class MatterStore:
                     PRIMARY KEY(run_id,node_id,sha256),
                     FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
                 ) STRICT;
+                CREATE TABLE IF NOT EXISTS node_reuse_bases (
+                    run_id TEXT NOT NULL,
+                    node_id TEXT NOT NULL,
+                    scope TEXT NOT NULL CHECK(scope IN ('FACTS','LAW','STRATEGY','DOCUMENT','QC')),
+                    basis_hash TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    PRIMARY KEY(run_id,node_id),
+                    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
+                ) STRICT;
+                CREATE TABLE IF NOT EXISTS artifact_reuse_bases (
+                    sha256 TEXT NOT NULL,
+                    run_id TEXT NOT NULL,
+                    node_id TEXT NOT NULL,
+                    scope TEXT NOT NULL CHECK(scope IN ('FACTS','LAW','STRATEGY','DOCUMENT','QC')),
+                    basis_hash TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    PRIMARY KEY(sha256,run_id,node_id),
+                    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
+                ) STRICT;
+                CREATE TABLE IF NOT EXISTS delivery_projections (
+                    run_id TEXT PRIMARY KEY REFERENCES runs(run_id) ON DELETE CASCADE,
+                    node_id TEXT NOT NULL,
+                    decision_basis_sha256 TEXT NOT NULL,
+                    projection_sha256 TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
+                ) STRICT;
+                CREATE TABLE IF NOT EXISTS manual_reads (
+                    run_id TEXT NOT NULL,
+                    locator_hash TEXT NOT NULL,
+                    node_id TEXT NOT NULL,
+                    locator_json TEXT NOT NULL,
+                    content_sha256 TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    PRIMARY KEY(run_id,locator_hash),
+                    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
+                ) STRICT;
+                CREATE TABLE IF NOT EXISTS manual_bundles (
+                    run_id TEXT PRIMARY KEY REFERENCES runs(run_id) ON DELETE CASCADE,
+                    bundle_hash TEXT NOT NULL,
+                    frozen_at TEXT NOT NULL
+                ) STRICT;
                 CREATE TABLE IF NOT EXISTS provider_receipts (
                     receipt_id TEXT PRIMARY KEY,
                     task_id TEXT NOT NULL UNIQUE,
@@ -560,8 +612,14 @@ class MatterStore:
                     "SELECT value FROM metadata WHERE key='schema_version'",
                 ).fetchone()[0]) == 5:
                     self._migrate_v5_to_v6(connection)
-                elif current is not None and int(current[0]) not in {1, 2, 3, 4, 6, SCHEMA_VERSION}:
-                    raise StoreCorruptionError(f"matter_store_schema_unsupported:{current[0]}")
+                if current is not None:
+                    current_version = int(connection.execute(
+                        "SELECT value FROM metadata WHERE key='schema_version'",
+                    ).fetchone()[0])
+                    if current_version in {6, 7}:
+                        self._migrate_v6_or_v7_to_v8(connection)
+                    elif current_version != SCHEMA_VERSION:
+                        raise StoreCorruptionError(f"matter_store_schema_unsupported:{current_version}")
                 missing_revision = connection.execute(
                     "SELECT run_id FROM runs WHERE NOT EXISTS "
                     "(SELECT 1 FROM graph_revisions WHERE graph_revisions.run_id=runs.run_id) LIMIT 1",
@@ -648,6 +706,13 @@ class MatterStore:
         foreign_key_error = connection.execute("PRAGMA foreign_key_check").fetchone()
         if foreign_key_error is not None:
             raise StoreCorruptionError(f"schema_v6_foreign_key_conflict:{foreign_key_error[0]}")
+
+    @staticmethod
+    def _migrate_v6_or_v7_to_v8(connection: sqlite3.Connection) -> None:
+        connection.execute("UPDATE metadata SET value='8' WHERE key='schema_version'")
+        foreign_key_error = connection.execute("PRAGMA foreign_key_check").fetchone()
+        if foreign_key_error is not None:
+            raise StoreCorruptionError(f"schema_v8_foreign_key_conflict:{foreign_key_error[0]}")
 
     def create_matter(self, matter_id: str, profile_ref: str) -> dict[str, Any]:
         if not matter_id or not profile_ref:
@@ -1395,6 +1460,25 @@ class MatterStore:
             ).fetchone()
         return json.loads(row["receipt_json"]) if row else None
 
+    def artifact_reuse_basis(self, reference: str | None) -> dict[str, str] | None:
+        if not isinstance(reference, str) or not re.fullmatch(r"cas://[0-9a-f]{64}", reference):
+            return None
+        with contextlib.closing(self._connect()) as connection:
+            row = connection.execute(
+                "SELECT scope,basis_hash FROM artifact_reuse_bases WHERE sha256=? "
+                "ORDER BY created_at DESC,rowid DESC LIMIT 1",
+                (reference[6:],),
+            ).fetchone()
+        return {"scope": row["scope"], "basis_hash": row["basis_hash"]} if row else None
+
+    def record_node_reuse_basis(self, run_id: str, node_id: str, scope: str, basis_hash: str) -> None:
+        with self.transaction() as connection:
+            connection.execute(
+                "INSERT INTO node_reuse_bases(run_id,node_id,scope,basis_hash,created_at) VALUES(?,?,?,?,?) "
+                "ON CONFLICT(run_id,node_id) DO UPDATE SET scope=excluded.scope,basis_hash=excluded.basis_hash,created_at=excluded.created_at",
+                (run_id, node_id, scope, basis_hash, _now()),
+            )
+
     def node_input_refs(self, run_id: str, node_id: str) -> list[str]:
         """Build one CAS-bound business context plus direct dependency outputs."""
 
@@ -1459,6 +1543,18 @@ class MatterStore:
         request = json.loads(node["request_json"])
         self.validate_request_business_refs(request)
         self.verify_material_manifest_ref(request.get("materials_manifest_ref"), str(node["matter_id"]))
+        reuse = None
+        scope = REUSE_SCOPE_BY_CAPABILITY.get(str(node["capability"]))
+        if scope is not None:
+            basis_hash = ReuseBasis(self).compute(str(node["matter_id"]), run_id, scope)
+            prior = self.artifact_reuse_basis(request.get("base_artifact_ref"))
+            reuse = {
+                "scope": scope,
+                "current_basis_hash": basis_hash,
+                "prior_basis_hash": prior and prior["basis_hash"],
+                "reusable": bool(prior and prior["scope"] == scope and prior["basis_hash"] == basis_hash),
+            }
+            self.record_node_reuse_basis(run_id, node_id, scope, basis_hash)
         context = {
             "schema_version": "1.0", "kind": "node_input_context",
             "run_id": run_id, "node_id": node_id,
@@ -1479,6 +1575,7 @@ class MatterStore:
                 "dependencies": dependencies,
             },
             "approved_task": approved_task,
+            "reuse": reuse,
             "dependency_result_refs": dependency_result_refs,
             "dependency_artifact_refs": dependency_artifacts,
         }
@@ -1549,6 +1646,85 @@ class MatterStore:
                 if output.get("output_kind") == output_kind:
                     references.add(f"cas://{output['artifact_sha256']}")
         return references
+
+    def delivery_projection_ref(self, run_id: str) -> str | None:
+        with contextlib.closing(self._connect()) as connection:
+            row = connection.execute(
+                "SELECT projection_sha256 FROM delivery_projections WHERE run_id=?", (run_id,),
+            ).fetchone()
+        return f"cas://{row['projection_sha256']}" if row else None
+
+    def manual_read(self, run_id: str, locator: dict[str, Any]) -> dict[str, Any] | None:
+        locator_hash = _hash(locator)
+        with contextlib.closing(self._connect()) as connection:
+            row = connection.execute(
+                "SELECT node_id,locator_json,content_sha256 FROM manual_reads WHERE run_id=? AND locator_hash=?",
+                (run_id, locator_hash),
+            ).fetchone()
+        if row is None:
+            return None
+        return {
+            "node_id": row["node_id"], "locator": json.loads(row["locator_json"]),
+            "content_ref": f"cas://{row['content_sha256']}",
+        }
+
+    def register_manual_read(
+        self, run_id: str, node_id: str, locator: dict[str, Any], content_ref: str,
+    ) -> dict[str, Any]:
+        self._require_cas_ref(content_ref, "manual_content")
+        locator_hash = _hash(locator)
+        record = {"node_id": node_id, "locator": locator, "content_ref": content_ref}
+        with self.transaction() as connection:
+            node = connection.execute(
+                "SELECT n.state,r.phase FROM graph_nodes n JOIN runs r USING(run_id) "
+                "WHERE n.run_id=? AND n.node_id=?", (run_id, node_id),
+            ).fetchone()
+            if node is None:
+                raise ValueError("manual_bundle_node_unknown")
+            if node["state"] not in {"PENDING", "DISPATCHED"} or node["phase"] == "TERMINAL":
+                raise ValueError("manual_bundle_read_phase_invalid")
+            if connection.execute(
+                "SELECT 1 FROM manual_bundles WHERE run_id=?", (run_id,),
+            ).fetchone() is not None:
+                raise ValueError("manual_bundle_frozen")
+            existing = connection.execute(
+                "SELECT node_id,locator_json,content_sha256 FROM manual_reads WHERE run_id=? AND locator_hash=?",
+                (run_id, locator_hash),
+            ).fetchone()
+            if existing is not None:
+                existing_record = {
+                    "node_id": existing["node_id"], "locator": json.loads(existing["locator_json"]),
+                    "content_ref": f"cas://{existing['content_sha256']}",
+                }
+                if existing_record["locator"] != locator or existing_record["content_ref"] != content_ref:
+                    raise ValueError("manual_bundle_read_conflict")
+                return {"read": existing_record, "reused": True}
+            connection.execute(
+                "INSERT INTO manual_reads(run_id,locator_hash,node_id,locator_json,content_sha256,created_at) "
+                "VALUES(?,?,?,?,?,?)",
+                (run_id, locator_hash, node_id, _canonical(locator).decode("utf-8"), content_ref[6:], _now()),
+            )
+        return {"read": record, "reused": False}
+
+    def manual_bundle_state(self, run_id: str) -> dict[str, Any]:
+        with contextlib.closing(self._connect()) as connection:
+            frozen = connection.execute(
+                "SELECT bundle_hash FROM manual_bundles WHERE run_id=?", (run_id,),
+            ).fetchone()
+            reads = [
+                {
+                    "node_id": row["node_id"], "locator": json.loads(row["locator_json"]),
+                    "content_ref": f"cas://{row['content_sha256']}",
+                }
+                for row in connection.execute(
+                    "SELECT node_id,locator_json,content_sha256 FROM manual_reads "
+                    "WHERE run_id=? ORDER BY locator_hash", (run_id,),
+                )
+            ]
+        bundle_hash = _hash({"run_id": run_id, "reads": reads})
+        if frozen is not None and frozen["bundle_hash"] != bundle_hash:
+            raise StoreCorruptionError("manual_bundle_hash_mismatch")
+        return {"run_id": run_id, "reads": reads, "bundle_hash": bundle_hash, "frozen": frozen is not None}
 
     @staticmethod
     def _run_ancestor_ids_tx(
@@ -1774,7 +1950,7 @@ class MatterStore:
         result_hash = _hash(result)
         with self.transaction() as connection:
             node = connection.execute(
-                "SELECT n.*,r.matter_id,r.status AS run_status FROM graph_nodes n JOIN runs r USING(run_id) WHERE n.run_id=? AND n.node_id=?",
+                "SELECT n.*,r.matter_id,r.output_type,r.status AS run_status FROM graph_nodes n JOIN runs r USING(run_id) WHERE n.run_id=? AND n.node_id=?",
                 (run_id, result["node_id"]),
             ).fetchone()
             if node is None:
@@ -1794,6 +1970,34 @@ class MatterStore:
             output_hashes = [str(output["artifact_sha256"]) for output in declared_outputs]
             for sha256 in output_hashes:
                 self.cas.verify(sha256)
+            projection_sha256 = None
+            decision_basis_sha256 = None
+            if node["output_type"] == "decision_brief" and node["node_type"] == "decision_strategy":
+                decision_basis_sha256 = next(
+                    str(output["artifact_sha256"])
+                    for output in declared_outputs
+                    if output["output_kind"] == "decision_strategy"
+                )
+                raw_basis = self.cas.read_bytes(decision_basis_sha256)
+                try:
+                    decision_basis = json.loads(raw_basis.decode("utf-8", errors="strict"))
+                except (UnicodeDecodeError, json.JSONDecodeError) as error:
+                    raise ValueError("decision_basis_json_invalid") from error
+                if raw_basis != _canonical(decision_basis):
+                    raise ValueError("decision_basis_not_canonical")
+                if decision_basis.get("matter_id") != node["matter_id"] or decision_basis.get("run_id") != run_id:
+                    raise ValueError("decision_basis_run_binding_mismatch")
+                projection = DeliveryProjection(decision_basis).project()
+                if projection["projection_defects"]:
+                    defect_types = ",".join(sorted({
+                        str(defect["defect_type"]) for defect in projection["projection_defects"]
+                    }))
+                    raise ValueError(f"delivery_projection_defects:{defect_types}")
+                projection_sha256 = str(self.cas.put_bytes(_canonical(projection))["sha256"])
+            linked_hashes = list(dict.fromkeys([
+                *result["artifacts"], *output_hashes,
+                *([projection_sha256] if projection_sha256 is not None else []),
+            ]))
             evidence = connection.execute(
                 "SELECT e.*,d.ticket_json FROM host_evidence e "
                 "JOIN host_dispatches d ON d.dispatch_id=e.dispatch_id "
@@ -1814,7 +2018,7 @@ class MatterStore:
             ticket = json.loads(evidence["ticket_json"])
             readable_refs = set(ticket["input_refs"])
             current_result_refs = {
-                f"cas://{sha256}" for sha256 in dict.fromkeys([*result["artifacts"], *output_hashes])
+                f"cas://{sha256}" for sha256 in linked_hashes
             }
             for claim in result["claims"]:
                 for reference in claim["source_refs"]:
@@ -1838,7 +2042,11 @@ class MatterStore:
             ]
             for task in payload.get("proposed_tasks", []):
                 self._apply_proposed_task(connection, matter_id, node["node_id"], task)
-            for sha256 in dict.fromkeys([*result["artifacts"], *output_hashes]):
+            reuse_basis = connection.execute(
+                "SELECT scope,basis_hash FROM node_reuse_bases WHERE run_id=? AND node_id=?",
+                (run_id, node["node_id"]),
+            ).fetchone()
+            for sha256 in linked_hashes:
                 connection.execute(
                     "INSERT INTO artifact_links(run_id,node_id,sha256) VALUES(?,?,?)",
                     (run_id, node["node_id"], sha256),
@@ -1850,6 +2058,16 @@ class MatterStore:
                         "INSERT INTO cas_provenance(sha256,provenance,recorded_at) VALUES(?,?,?)",
                         (sha256, "DERIVED_AGENT_OUTPUT", _now()),
                     )
+                if reuse_basis is not None:
+                    connection.execute(
+                        "INSERT INTO artifact_reuse_bases(sha256,run_id,node_id,scope,basis_hash,created_at) VALUES(?,?,?,?,?,?)",
+                        (sha256, run_id, node["node_id"], reuse_basis["scope"], reuse_basis["basis_hash"], _now()),
+                    )
+            if projection_sha256 is not None and decision_basis_sha256 is not None:
+                connection.execute(
+                    "INSERT INTO delivery_projections(run_id,node_id,decision_basis_sha256,projection_sha256,created_at) VALUES(?,?,?,?,?)",
+                    (run_id, node["node_id"], decision_basis_sha256, projection_sha256, _now()),
+                )
             accepted_at = datetime.now(UTC)
             if defect_opened_at:
                 latest_opened_at = max(datetime.fromisoformat(value) for value in defect_opened_at)
@@ -1885,6 +2103,8 @@ class MatterStore:
         }
         if task_plan is not None:
             response["task_plan"] = task_plan
+        if projection_sha256 is not None:
+            response["delivery_projection_ref"] = f"cas://{projection_sha256}"
         return response
 
     def advance_round(self, run_id: str, *, now: datetime | None = None) -> dict[str, Any]:
@@ -3041,29 +3261,38 @@ class MatterStore:
         ]
         if not artifact_refs:
             blocking.append(f"{plane}:artifact_missing")
-        plane_contract = {
-            "substance_qc": ("substance_qc", "defects"),
-            "document_check": ("document_check_and_delivery", "template_fills"),
-        }.get(plane)
-        if plane_contract is None:
-            authoritative_artifacts = self._node_output_refs_tx(
-                connection, str(run["run_id"]),
-            )
-            if not integrity_snapshot["ok"]:
-                blocking.append("runtime_integrity:store_integrity_failed")
-        else:
-            node_type, output_kind = plane_contract
-            authoritative_artifacts = self._node_output_refs_tx(
-                connection, str(run["run_id"]), node_type=node_type, output_kind=output_kind,
-            )
+        if plane == "substance_qc" and run["output_type"] == "decision_brief":
+            authoritative_artifacts = {
+                f"cas://{row['projection_sha256']}" for row in connection.execute(
+                    "SELECT projection_sha256 FROM delivery_projections WHERE run_id=?", (run["run_id"],),
+                )
+            }
             if set(artifact_refs) != authoritative_artifacts:
                 blocking.append(f"{plane}:authoritative_artifact_set_mismatch")
-            plane_nodes = connection.execute(
-                "SELECT state FROM graph_nodes WHERE run_id=? AND node_type=?",
-                (run["run_id"], node_type),
-            ).fetchall()
-            if not plane_nodes or any(row["state"] != "RESULT_ACCEPTED" for row in plane_nodes):
-                blocking.append(f"{plane}:agent_node_not_accepted")
+        else:
+            plane_contract = {
+                "substance_qc": ("substance_qc", "defects"),
+                "document_check": ("document_check_and_delivery", "template_fills"),
+            }.get(plane)
+            if plane_contract is None:
+                authoritative_artifacts = self._node_output_refs_tx(
+                    connection, str(run["run_id"]),
+                )
+                if not integrity_snapshot["ok"]:
+                    blocking.append("runtime_integrity:store_integrity_failed")
+            else:
+                node_type, output_kind = plane_contract
+                authoritative_artifacts = self._node_output_refs_tx(
+                    connection, str(run["run_id"]), node_type=node_type, output_kind=output_kind,
+                )
+                if set(artifact_refs) != authoritative_artifacts:
+                    blocking.append(f"{plane}:authoritative_artifact_set_mismatch")
+                plane_nodes = connection.execute(
+                    "SELECT state FROM graph_nodes WHERE run_id=? AND node_type=?",
+                    (run["run_id"], node_type),
+                ).fetchall()
+                if not plane_nodes or any(row["state"] != "RESULT_ACCEPTED" for row in plane_nodes):
+                    blocking.append(f"{plane}:agent_node_not_accepted")
         node_basis = [
             {
                 "node_id": str(row["node_id"]),
@@ -3401,6 +3630,20 @@ class MatterStore:
                 }
                 if not set(terminal_result["output_artifact_refs"]).issubset(linked):
                     raise ValueError("terminal_artifact_not_linked_to_run")
+            manual_reads = [
+                {
+                    "node_id": row["node_id"], "locator": json.loads(row["locator_json"]),
+                    "content_ref": f"cas://{row['content_sha256']}",
+                }
+                for row in connection.execute(
+                    "SELECT node_id,locator_json,content_sha256 FROM manual_reads "
+                    "WHERE run_id=? ORDER BY locator_hash", (run["run_id"],),
+                )
+            ]
+            connection.execute(
+                "INSERT INTO manual_bundles(run_id,bundle_hash,frozen_at) VALUES(?,?,?)",
+                (run["run_id"], _hash({"run_id": run["run_id"], "reads": manual_reads}), _now()),
+            )
             result_hash = _hash(terminal_result)
             connection.execute(
                 "INSERT INTO terminal_results(run_id,matter_id,result_hash,result_json,document_receipt_json,created_at) VALUES(?,?,?,?,?,?)",
@@ -3434,13 +3677,3 @@ class MatterStore:
             "artifacts": [tuple(row) for row in connection.execute("SELECT node_id,sha256 FROM artifact_links WHERE run_id=? ORDER BY node_id,sha256", (run_id,))],
         }
         return _hash(payload)
-
-
-class ActivityStore:
-    """Read-only activity projection over the same transactional database."""
-
-    def __init__(self, matter_store: MatterStore) -> None:
-        self.matter_store = matter_store
-
-    def list(self, *, matter_id: str | None = None, run_id: str | None = None) -> list[dict[str, Any]]:
-        return self.matter_store.activities(matter_id=matter_id, run_id=run_id)

@@ -13,6 +13,14 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-08-29 — 两份独立审计整改闭环
+
+- 收口只读代码审计的确定项：核心 canonical JSON 与路径 link 检查各归一到单一实现；删除 runtime errors、ActivityStore、无主 dashboard/vault/benchmark/research 工具；pyproject 只保留四个直接依赖；WorkBuddy composition 复用单一 local knowledge provider。
+- 把 v2.3 的 ReuseBasis、ManualBundle、DeliveryProjection 接入真实 production path：MatterStore schema 升至 v8，持久化 scoped node/artifact reuse basis、首次 manual read 与冻结 bundle、decision_brief projection；终结只接受 QC 通过且 CAS 绑定的投影，不接受内部 decision basis 冒充交付物。
+- installer/repository commit broker 的安全原语、LHRP-1 compatibility shims 与 runtime-neutral MatterStore aliases 按边界有意保留：前者属于不同授权域，后两者仍被现行协议、入口、allowlist 和 conformance 合同锚定，只能在 future major cutover 同步移除。
+- 联网核查报告已改用官方法源，并按 2026-03-01 已施行的修订《仲裁法》第七十一条、第七十六条纠正旧法条号与“即将施行”时态；66 篇生产 manuals 正文无需改动。
+- Windows Targeted 因系统级变更自动升级 Full，296 tests / 20 skipped / 0 blocking；显式 Full 复验同样通过。生产状态仍为 `BLOCKED / releaseable=false / activation_performed=false`，未执行发布、安装、激活或 push。
+
 ## 2026-08-29 — unified v3 三线合一全量落地（U0–U12 本地工程闭合）
 
 - 分支 `refactor/legal-harness-v3-unified` 连续 13 个原子提交完成运行时无关化（Core/Adapter/Target、LHRP-1 Runtime Port、Mock+WorkBuddy 统一 Conformance 与 legacy parity）、脱敏准入与出域硬门（schema v7、签名 SanitizedBundle 注册链、CAS provenance、RuntimeDispatchService 硬门）与 v2.3 行为升级（decision_brief、六能力缺口最小 DAG、reuse basis、ManualBundle、DeliveryProjection、反冗余缺陷、external signed privacy receipt）。

@@ -16,17 +16,11 @@ import sqlite3
 from datetime import UTC, datetime
 from typing import Any, Callable
 
-from .protocol import CANONICAL_EVENT_KINDS, CANONICAL_OUTCOMES, CanonicalRuntimeEvent
+from .protocol import CANONICAL_EVENT_KINDS, CANONICAL_OUTCOMES, CanonicalRuntimeEvent, canonical_json as _canonical
 
 
 class EvidenceRejected(ValueError):
     pass
-
-
-def _canonical(value: Any) -> bytes:
-    import json
-
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
 def _aware_utc(value: datetime) -> datetime:

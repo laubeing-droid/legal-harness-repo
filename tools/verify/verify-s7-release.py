@@ -163,7 +163,7 @@ installer_text = (ROOT / "tools/release/installer_service.py").read_text(encodin
 broker_text = (ROOT / "tools/release/repository_commit_broker.py").read_text(encoding="utf-8")
 for marker in ["Ed25519PrivateKey", "previous_release_envelope_hash", "source_commit", "SHA256SUMS.json", "SBOM.cdx.json", "PROVENANCE.json",
                '"ls-tree", "-r", "-z", "--full-tree"', "package allowlist must be exact-only", "_verify_archive_contract",
-               "RUNTIME_STATE_SCHEMA = 7", "release envelope contract is not closed", "_canonical_envelope",
+               "RUNTIME_STATE_SCHEMA = 8", "release envelope contract is not closed", "_canonical_envelope",
                "object_pairs_hook=reject_duplicate_keys", "release envelope must use canonical JSON bytes",
                "gate registry digest mismatch", "WINDOWS_FORBIDDEN_PATH_CHARS", "release_key_id",
                "key_id does not match trust key identity", "case-insensitive archive member collision",

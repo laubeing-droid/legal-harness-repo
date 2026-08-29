@@ -1,6 +1,6 @@
 # 论文研究候选处置与实验索引
 
-> 本文件记录 2026-08-04 回补的 8 篇论文的处置终局。R0 清理后，固定论文 registry、fixture、runner 和 schema 已删除；已晋升机制的回归测试保留在 `tests/test_research_landing.py`，`reconciliation.py` 作为独立模块保留。本文件为历史记录，不再承载运行时合同。
+> 本文件记录 2026-08-04 回补的 8 篇论文的历史处置。固定论文 registry、fixture、runner、schema、已失去调用方的 `reconciliation.py` 及其已不存在的测试说明均已退出；本文件不承载运行时合同。
 
 ## 固定准入规则
 

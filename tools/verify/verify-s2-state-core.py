@@ -98,7 +98,7 @@ def main() -> int:
         for error in errors:
             print(f"[FAIL] {error}")
         return 1
-    print("[PASS] S2 single compiler, WAL MatterStore/ActivityStore, CAS, and retirement gates")
+    print("[PASS] S2 single compiler, WAL MatterStore, CAS, and retirement gates")
     return 0
 
 

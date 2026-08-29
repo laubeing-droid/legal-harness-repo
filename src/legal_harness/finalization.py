@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .contracts.contract_validation import validate_contract_payload
+from .runtime.protocol import canonical_json as _canonical
 from .state.matter_store import MatterStore
 from .qc import QCService
 from .word_template import WordTemplateError, apply_external_template, load_template_map, template_root_from_env
@@ -58,10 +59,6 @@ VisualInspector = Callable[[Path], dict[str, Any]]
 
 def _now() -> str:
     return datetime.now(UTC).isoformat()
-
-
-def _canonical(value: Any) -> bytes:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
 def _sha256(path: Path) -> str:
@@ -334,8 +331,10 @@ class FinalizationService:
             "fact_inventory": {"material_coverage", "target_evidence"},
             "material_analysis": {"material_coverage", "target_evidence"},
             "legal_research": {"unresolved_law", "target_law", "recover_law"},
+            "decision_brief": set(),
         }[run["output_type"]]
-        accepted_outputs: set[str] = set()
+        projection_ref = self.store.delivery_projection_ref(run_id)
+        accepted_outputs = {projection_ref} if run["output_type"] == "decision_brief" and projection_ref else set()
         for node_type in output_node_types:
             accepted_outputs.update(self.store.artifact_refs_for_node_output(
                 run_id, node_type, run["output_type"],

@@ -148,12 +148,13 @@ def build_application() -> ApplicationService:
         verification_key=broker_key,
         plugin_root=workbuddy_plugin_root(_REPO_ROOT),
     )
+    knowledge_provider = local_knowledge_provider()
     application = ApplicationService(
         root,
         host_adapter=adapter,
         material_root=material_root(),
-        knowledge_provider=local_knowledge_provider(),
-        holiday_calendar=local_knowledge_provider(),
+        knowledge_provider=knowledge_provider,
+        holiday_calendar=knowledge_provider,
         broker_verification_key=broker_key,
     )
     return application

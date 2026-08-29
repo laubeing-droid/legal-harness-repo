@@ -7,6 +7,7 @@ the Core never imports host or adapter modules.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any, Callable
@@ -24,8 +25,10 @@ from ..governance.activation_controller import (
 from ..governance.keys import read_protected_key
 from ..state.matter_store import MatterStore
 from ..manuals import ManualService
+from ..orchestration.manual_bundle import ManualBundle
 from ..providers import HolidayCalendarPort, KnowledgeProviderPort, ProviderHub, load_cas_json
 from ..qc import DefectRegistry, QCService
+from ..runtime.protocol import canonical_json
 from ..workbuddy_yaml import safe_load_path
 
 
@@ -510,6 +513,35 @@ class ApplicationService:
         if blocked is not None:
             return blocked
         return self.qc.evaluate(command["run_id"], command["plane"], command["artifact_refs"])
+
+    def read_manual_section(self, command: dict[str, Any]) -> dict[str, Any]:
+        expected = {"schema_version", "run_id", "node_id", "locator"}
+        if not isinstance(command, dict) or set(command) != expected or command.get("schema_version") != "1.0":
+            raise ValueError("manual_read_command_fields_not_closed")
+        bundle = ManualBundle(self.store, command["run_id"])
+        locator = command["locator"]
+        existing = bundle.get_read(locator)
+        if existing is None:
+            result = self.manuals.read_section(locator)
+            content_sha256 = str(self.store.cas.put_bytes(result["text"].encode("utf-8"))["sha256"])
+            self.store.record_provenance(content_sha256, "PUBLIC_KNOWLEDGE")
+            registered = bundle.register_read(
+                node_id=command["node_id"], locator=locator, content_ref=f"cas://{content_sha256}",
+            )
+            return result | {
+                "manual_bundle_hash": bundle.bundle_hash(), "manual_bundle_reused": registered["reused"],
+            }
+        text = self.store.cas.read_bytes(existing["content_ref"][6:]).decode("utf-8", errors="strict")
+        receipt = {
+            "path": locator["path"], "title": locator["title"],
+            "document_sha256": locator["document_sha256"], "section_sha256": locator["section_sha256"],
+            "start_byte": locator["start_byte"], "end_byte": locator["end_byte"],
+        }
+        return {
+            "status": "PASS", "text": text, **receipt,
+            "read_receipt_sha256": hashlib.sha256(canonical_json(receipt)).hexdigest(),
+            "manual_bundle_hash": bundle.bundle_hash(), "manual_bundle_reused": True,
+        }
 
     def finalize_nonformal(self, command: dict[str, Any]) -> dict[str, Any]:
         expected = {"schema_version", "run_id", "artifact_ref", "open_gaps"}

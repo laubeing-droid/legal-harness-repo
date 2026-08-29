@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 
 
-def _has_link_component(path: Path) -> bool:
+def has_link_component(path: Path) -> bool:
     current = path
     while True:
         if current.is_symlink() or bool(getattr(current, "is_junction", lambda: False)()):
@@ -25,7 +25,7 @@ def default_state_root() -> Path:
     configured = os.environ.get("LH_LEGAL_STATE_ROOT")
     if configured:
         candidate = Path(configured)
-        if not candidate.is_absolute() or _has_link_component(candidate):
+        if not candidate.is_absolute() or has_link_component(candidate):
             raise RuntimeError("lh_legal_state_root_not_absolute_regular_path")
         return candidate.resolve()
     return (Path.home() / ".workbuddy/state/legal-harness").resolve()
@@ -36,7 +36,7 @@ def read_protected_key(environment_name: str, state_root: Path | None = None) ->
     if not path_value:
         raise RuntimeError(f"{environment_name.lower()}_missing")
     candidate = Path(path_value)
-    if not candidate.is_absolute() or _has_link_component(candidate):
+    if not candidate.is_absolute() or has_link_component(candidate):
         raise RuntimeError(f"{environment_name.lower()}_not_absolute_protected_file")
     root = (state_root or default_state_root()).resolve()
     path = candidate.resolve()

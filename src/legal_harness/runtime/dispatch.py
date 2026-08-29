@@ -15,7 +15,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Callable
 
-from .protocol import PROTOCOL_VERSION, CanonicalDispatchRequest
+from .protocol import PROTOCOL_VERSION, CanonicalDispatchRequest, canonical_json as canonical_json_bytes
 
 ROOT = Path(__file__).resolve().parents[3]
 REQUIREMENT_PROFILES_PATH = ROOT / "rules/runtime-requirement-profiles.json"
@@ -143,7 +143,3 @@ class RuntimeDispatchService:
             "allowed": list(policy["roles"][role_id]["allowed"]),
             "denied": list(policy["roles"][role_id]["denied"]),
         }
-
-
-def canonical_json_bytes(value: Any) -> bytes:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")

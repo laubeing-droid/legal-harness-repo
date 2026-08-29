@@ -153,6 +153,7 @@ class RuntimeFixture:
             "legal_research": "legal-research-agent",
             "material_analysis": "intake-evidence-agent",
             "formal_document": "drafting-agent",
+            "decision_brief": "case-conductor",
         }[output_type]
         contract = {
             "schema_version": "1.0", "output_type": output_type, "terminal_owner": owner,
@@ -365,15 +366,25 @@ class RuntimeFixture:
         artifacts = node_result.get("artifacts")
         if not isinstance(artifacts, list):
             raise AssertionError("fixture result artifacts must be a list")
-        if artifacts:
-            output_hashes = [str(artifacts[min(index, len(artifacts) - 1)]) for index in range(len(required))]
-        else:
-            output_hashes = [
-                str(self.store.cas.put_bytes(
+        output_hashes = []
+        run = self.store.run(run_id)
+        for index, kind in enumerate(required):
+            if kind == "decision_strategy" and run["output_type"] == "decision_brief":
+                decision_basis = {
+                    "schema_version": "1.0", "matter_id": run["matter_id"], "run_id": run_id,
+                    "key_questions": ["本案下一步应采取什么行动？"],
+                    "decisions": ["按现有证据与法源确定下一步方案"],
+                    "actions": ["执行决策简报所列行动"], "major_risks": [],
+                    "user_decisions": [], "blockers": [], "responsibility_scope": "仅限本次委托范围",
+                    "passed_checks": [], "evidence_details": [], "open_gaps": [],
+                }
+                output_hashes.append(str(self.store.cas.put_bytes(canonical(decision_basis))["sha256"]))
+            elif artifacts:
+                output_hashes.append(str(artifacts[min(index, len(artifacts) - 1)]))
+            else:
+                output_hashes.append(str(self.store.cas.put_bytes(
                     f"fixture output:{run_id}:{node_result['node_id']}:{kind}".encode("utf-8"),
-                )["sha256"])
-                for kind in required
-            ]
+                )["sha256"]))
         node_result["outputs"] = [
             {"output_kind": kind, "artifact_sha256": sha256}
             for kind, sha256 in zip(required, output_hashes, strict=True)

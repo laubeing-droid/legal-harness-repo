@@ -44,7 +44,7 @@ def main() -> int:
         errors.append("public_entry_not_single_core")
     store = (ROOT / "src/legal_harness/state/matter_store.py").read_text(encoding="utf-8")
     if (
-        "SCHEMA_VERSION = 7" not in store
+        "SCHEMA_VERSION = 8" not in store
         or "observation_events" not in store
         or "terminal_results" not in store
         or "task_plans" not in store

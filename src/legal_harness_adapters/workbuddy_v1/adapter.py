@@ -19,6 +19,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Callable
 
+from legal_harness.governance.keys import has_link_component
 from legal_harness.runtime.protocol import (
     AdapterAttestation,
     CanonicalDispatchRequest,
@@ -27,6 +28,7 @@ from legal_harness.runtime.protocol import (
     RuntimeOutboundEnvelope,
     RuntimePort,
     RuntimeProbeReceipt,
+    canonical_json as _canonical,
 )
 from legal_harness.runtime.evidence import EvidenceRejected
 
@@ -77,16 +79,6 @@ class HostAdapterUnavailable(RuntimeError):
 HostEvidenceRejected = EvidenceRejected
 
 
-def _has_link_component(path: Path) -> bool:
-    current = path
-    while True:
-        if current.is_symlink() or bool(getattr(current, "is_junction", lambda: False)()):
-            return True
-        if current.parent == current:
-            return False
-        current = current.parent
-
-
 @dataclass(frozen=True)
 class HostProbe:
     status: str
@@ -110,10 +102,6 @@ class HostProbe:
             "installed_tree_sha256": self.installed_tree_sha256,
             "reasons": list(self.reasons), "evidence_ref": self.evidence_ref,
         }
-
-
-def _canonical(value: Any) -> bytes:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
 def _aware_utc(value: datetime) -> datetime:
@@ -187,7 +175,7 @@ class WorkBuddyHostAdapter:
             configured = os.environ.get("LH_LEGAL_STATE_ROOT")
             if configured:
                 candidate = Path(configured)
-                if not candidate.is_absolute() or _has_link_component(candidate):
+                if not candidate.is_absolute() or has_link_component(candidate):
                     raise HostAdapterUnavailable("lh_legal_state_root_not_absolute_regular_path")
                 state_root = candidate
             else:
@@ -199,7 +187,7 @@ class WorkBuddyHostAdapter:
         configured_plugin = os.environ.get("WORKBUDDY_PLUGIN_ROOT")
         if configured_plugin:
             configured_path = Path(configured_plugin)
-            if not configured_path.is_absolute() or _has_link_component(configured_path):
+            if not configured_path.is_absolute() or has_link_component(configured_path):
                 raise HostAdapterUnavailable("workbuddy_plugin_root_not_absolute_regular_directory")
         self.plugin_root = (
             plugin_root or (Path(configured_plugin) if configured_plugin else _default_plugin_root())
@@ -336,12 +324,12 @@ def load_protected_key(environment_name: str) -> bytes:
     if not path_value:
         raise HostAdapterUnavailable(f"{environment_name.lower()}_missing")
     candidate = Path(path_value)
-    if not candidate.is_absolute() or _has_link_component(candidate):
+    if not candidate.is_absolute() or has_link_component(candidate):
         raise HostAdapterUnavailable(f"{environment_name.lower()}_not_absolute_protected_file")
     configured_root = os.environ.get("LH_LEGAL_STATE_ROOT")
     if configured_root:
         state_candidate = Path(configured_root)
-        if not state_candidate.is_absolute() or _has_link_component(state_candidate):
+        if not state_candidate.is_absolute() or has_link_component(state_candidate):
             raise HostAdapterUnavailable("lh_legal_state_root_not_absolute_regular_path")
         state_root = state_candidate.resolve()
     else:

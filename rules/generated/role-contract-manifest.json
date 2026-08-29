@@ -63,7 +63,7 @@
     "rules/contracts/production-gate-report.schema.json": "72f16009432f7d0db5a1c9a941c60f67e39fcf294a12150d55b46ed3375d9afe",
     "rules/contracts/provider-block-receipt.schema.json": "6102b688539f6099253149d310799ea2388e83a6a9174c6d3ef824f54ba716b3",
     "rules/contracts/public-request.schema.json": "f08c8d182c55b9c6bfc09486586b3f04463b43997a05eb7ba2e56eb4757525e1",
-    "rules/contracts/qc-receipt.schema.json": "56b031d8f5f1093e13defe0ce67322d30fbe9da28e25a2e83bfa1a6bab80b6ba",
+    "rules/contracts/qc-receipt.schema.json": "70812b4e828117b54282138ebf3ad84a27fb1bb58d77cacbc3ab728029be5763",
     "rules/contracts/release-envelope.schema.json": "46c1abb928200a272d9dccaac1d8814e3b824c0419b751fc3050109d5a66c1b3",
     "rules/contracts/repository-commit-receipt.schema.json": "096d0d072fa0f60802ede90e8e2e7b8ef33693a9b217013cec3b0809c8ca5a6c",
     "rules/contracts/representation-profile.schema.json": "adb23ac929758286684af213878f646dae6f8c766c8dafa42d82bf04f5a655f1",
@@ -105,5 +105,5 @@
     }
   },
   "schema_version": "1.0",
-  "source_catalog_sha256": "0c0701cfebc20947239cea78f2d4df78818e5d76cf2cf3b2db7fb3d76a7a34ef"
+  "source_catalog_sha256": "2241662c3ef642d4360f16309c2821af9ac1742b8907b6ef365a21e3aa8b86f6"
 }

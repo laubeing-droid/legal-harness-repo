@@ -8,6 +8,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from .runtime.protocol import canonical_json as _canonical
+
 
 ROOT = Path(__file__).resolve().parents[2]
 ROUTING_FIELDS = frozenset({
@@ -33,10 +35,6 @@ PRIVACY_PATTERN = re.compile(
     r"(?:[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<!\d)1[3-9]\d{9}(?!\d)|"
     r"(?<!\d)\d{17}[\dXx](?!\d)|\b(?:10|127|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){1,2}\b)"
 )
-
-
-def _canonical(value: Any) -> bytes:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
 def _hash(value: bytes) -> str:

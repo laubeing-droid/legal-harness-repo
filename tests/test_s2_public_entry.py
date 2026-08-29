@@ -184,8 +184,16 @@ class S2PublicEntryTests(unittest.TestCase):
         self.assertEqual(search["status"], "PASS")
         self.assertTrue(search["candidates"])
 
+        self.service.store.create_matter("manual-entry", "cas://matter")
+        run = RuntimeFixture(self.service.store).start(request(
+            task_id="manual-entry", matter_id="manual-entry", objective="manual read",
+        ))
+        node_id = self.service.store.nodes(run["run_id"])[0]["node_id"]
         locator_path = Path(self.temporary.name) / "locator.json"
-        locator_path.write_text(json.dumps(search["candidates"][0], ensure_ascii=False), encoding="utf-8")
+        locator_path.write_text(json.dumps({
+            "schema_version": "1.0", "run_id": run["run_id"], "node_id": node_id,
+            "locator": search["candidates"][0],
+        }, ensure_ascii=False), encoding="utf-8")
         output = io.StringIO()
         with patch.object(public_entry, "service", return_value=self.service), redirect_stdout(output):
             self.assertEqual(public_entry.main(["--read-manual-section-json", str(locator_path)]), 0)

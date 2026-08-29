@@ -500,7 +500,7 @@ class S4ProviderTests(unittest.TestCase):
             connection.commit()
         migrated = MatterStore(migration_root)
         with contextlib.closing(sqlite3.connect(migrated.database_path)) as connection:
-            self.assertEqual(connection.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone(), ("6",))
+            self.assertEqual(connection.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone(), ("8",))
             self.assertIsNotNone(connection.execute("SELECT name FROM sqlite_master WHERE name='provider_receipts'").fetchone())
             self.assertIsNotNone(connection.execute("SELECT name FROM sqlite_master WHERE name='observation_events'").fetchone())
             self.assertIsNotNone(connection.execute("SELECT name FROM sqlite_master WHERE name='task_plans'").fetchone())

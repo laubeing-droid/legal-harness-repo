@@ -9,8 +9,8 @@ and HMAC-signed with a caller-supplied conformance key.
 from __future__ import annotations
 
 import hashlib
-import hmac
 import json
+import hmac
 import secrets
 from datetime import UTC, datetime
 from typing import Any
@@ -25,6 +25,7 @@ from legal_harness.runtime.protocol import (
     RuntimePort,
     RuntimeProbeReceipt,
     RuntimeResult,
+    canonical_json,
 )
 from legal_harness.runtime.evidence import EvidenceRejected
 
@@ -49,10 +50,6 @@ KIND_TO_CANONICAL = {
     "mock.node_cancel": "NODE_CANCELLED",
     "mock.dispatch_timeout": "DISPATCH_TIMEOUT",
 }
-
-
-def mock_canonical(value: Any) -> bytes:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
 class MockAdapterRejected(EvidenceRejected):
@@ -112,7 +109,7 @@ class MockAdapter(RuntimePort):
             if not isinstance(event, dict) or set(event) != MOCK_RAW_EVENT_FIELDS:
                 raise MockAdapterRejected("mock_event_fields_not_closed")
             unsigned = {key: value for key, value in event.items() if key != "mock_signature"}
-            expected = hmac.new(self.verify_key, mock_canonical(unsigned), hashlib.sha256).hexdigest()
+            expected = hmac.new(self.verify_key, canonical_json(unsigned), hashlib.sha256).hexdigest()
             if not hmac.compare_digest(str(event["mock_signature"]), expected):
                 raise MockAdapterRejected("mock_event_signature_invalid")
             if event["kind"] not in MOCK_RAW_KINDS:
@@ -122,7 +119,7 @@ class MockAdapter(RuntimePort):
             if previous_observed is not None and str(event["observed_at"]) <= previous_observed:
                 raise MockAdapterRejected("mock_event_time_not_monotonic")
             previous_observed = str(event["observed_at"])
-            event_hash = hashlib.sha256(mock_canonical(event)).hexdigest()
+            event_hash = hashlib.sha256(canonical_json(event)).hexdigest()
             verified.append((event_hash, event))
             canonical_events.append(CanonicalRuntimeEvent(
                 event_id=str(event["event_id"]), dispatch_id=str(event["dispatch_id"]),
@@ -135,7 +132,7 @@ class MockAdapter(RuntimePort):
         attestation = AdapterAttestation(
             attestation_id="mock-attest-" + secrets.token_hex(8),
             dispatch_id=str(raw_bundle["dispatch_id"]), adapter_id=self.adapter_id,
-            raw_bundle_hash=hashlib.sha256(mock_canonical(raw_bundle)).hexdigest(),
+            raw_bundle_hash=hashlib.sha256(canonical_json(raw_bundle)).hexdigest(),
             canonical_event_hashes=tuple(event_hash for event_hash, _ in verified),
             mapping_version="mock-v1", signed_at=self.clock().isoformat(),
         )
@@ -155,7 +152,7 @@ def build_mock_success_bundle(
     """Build one signed synthetic success bundle for a dispatch built by Core."""
     now = (clock or (lambda: datetime.now(UTC)))()
     ticket = dispatch["ticket"]
-    result_hash = hashlib.sha256(mock_canonical(result)).hexdigest()
+    result_hash = hashlib.sha256(canonical_json(result)).hexdigest()
     kinds = ("mock.pre_dispatch", "mock.node_start", "mock.node_finish", "mock.node_confirm")
     events: list[dict[str, Any]] = []
     for sequence, kind in enumerate(kinds):
@@ -172,7 +169,7 @@ def build_mock_success_bundle(
             "observed_at": (now + __import__("datetime").timedelta(seconds=sequence)).isoformat(),
         }
         events.append(unsigned | {
-            "mock_signature": hmac.new(verify_key, mock_canonical(unsigned), hashlib.sha256).hexdigest(),
+            "mock_signature": hmac.new(verify_key, canonical_json(unsigned), hashlib.sha256).hexdigest(),
         })
     return {
         "schema_version": "1.0", "dispatch_id": dispatch["dispatch_id"],

@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from . import workbuddy_yaml
+from .governance.keys import has_link_component
 
 ENV_TEMPLATE_ROOT = "LH_WORD_TEMPLATE_ROOT"
 TEMPLATE_MAP_NAME = "template-map.yaml"
@@ -23,16 +24,6 @@ UNRESOLVED = re.compile(r"\{\{[^{}]+\}\}|【[^】]+】")
 
 class WordTemplateError(RuntimeError):
     pass
-
-
-def _has_link_component(path: Path) -> bool:
-    current = path
-    while True:
-        if current.is_symlink() or bool(getattr(current, "is_junction", lambda: False)()):
-            return True
-        if current.parent == current:
-            return False
-        current = current.parent
 
 
 def _sha256(path: Path) -> str:
@@ -50,7 +41,7 @@ def template_root_from_env() -> Path | None:
     candidate = Path(raw)
     if not candidate.is_absolute():
         raise WordTemplateError("open_gap/template_root_invalid:absolute_required")
-    if _has_link_component(candidate):
+    if has_link_component(candidate):
         raise WordTemplateError("open_gap/template_root_invalid:symlink_forbidden")
     if not candidate.is_dir():
         raise WordTemplateError("open_gap/template_root_invalid:directory_required")

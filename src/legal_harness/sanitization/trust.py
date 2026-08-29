@@ -19,18 +19,11 @@ from typing import Any
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
+from ..governance.keys import has_link_component
+from ..runtime.protocol import canonical_json as canonical_json_bytes
+
 TRUST_ROOT_ENV = "LH_SANITIZATION_TRUST_ROOT"
 BUNDLE_ROOT_ENV = "LH_SANITIZED_BUNDLE_ROOT"
-
-
-def _has_link_component(path: Path) -> bool:
-    current = path
-    while True:
-        if current.is_symlink() or bool(getattr(current, "is_junction", lambda: False)()):
-            return True
-        if current.parent == current:
-            return False
-        current = current.parent
 
 
 def safe_root(env_name: str) -> Path:
@@ -50,13 +43,13 @@ def safe_root(env_name: str) -> Path:
 
 def _check_root_value(env_name: str, value: str) -> None:
     candidate = Path(value)
-    if not candidate.is_absolute() or _has_link_component(candidate):
+    if not candidate.is_absolute() or has_link_component(candidate):
         raise PermissionError(f"{env_name.lower()}_not_absolute_regular_directory")
 
 
 def _resolve_root(env_name: str, value: str) -> Path:
     candidate = Path(value)
-    if not candidate.is_absolute() or _has_link_component(candidate):
+    if not candidate.is_absolute() or has_link_component(candidate):
         raise PermissionError(f"{env_name.lower()}_not_absolute_regular_directory")
     resolved = candidate.resolve()
     if not resolved.is_dir() or resolved.is_symlink():
@@ -103,14 +96,8 @@ class TrustRoot:
         if key is None:
             raise PermissionError("sanitization_signer_not_trusted")
         unsigned = {k: v for k, v in payload.items() if k != "signature"}
-        digest = hashlib.sha256(
-            json.dumps(unsigned, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8"),
-        ).digest()
+        digest = hashlib.sha256(canonical_json_bytes(unsigned)).digest()
         try:
             Ed25519PublicKey.from_public_bytes(key).verify(bytes.fromhex(signature_hex), digest)
         except (InvalidSignature, ValueError) as error:
             raise PermissionError("sanitization_signature_invalid") from error
-
-
-def canonical_json_bytes(value: Any) -> bytes:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")

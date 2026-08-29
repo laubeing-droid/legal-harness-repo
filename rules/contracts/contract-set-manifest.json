@@ -98,9 +98,9 @@
       "sha256": "7ab8528e7728e1426e914c490346816509fe7b1d3dd5684b8ade59897d64b878"
     },
     {
-      "bytes": 45351,
+      "bytes": 45366,
       "path": "rules/contracts/contract-catalog.json",
-      "sha256": "0c0701cfebc20947239cea78f2d4df78818e5d76cf2cf3b2db7fb3d76a7a34ef"
+      "sha256": "2241662c3ef642d4360f16309c2821af9ac1742b8907b6ef365a21e3aa8b86f6"
     },
     {
       "bytes": 1487,
@@ -388,9 +388,9 @@
       "sha256": "f08c8d182c55b9c6bfc09486586b3f04463b43997a05eb7ba2e56eb4757525e1"
     },
     {
-      "bytes": 1931,
+      "bytes": 1957,
       "path": "rules/contracts/qc-receipt.schema.json",
-      "sha256": "56b031d8f5f1093e13defe0ce67322d30fbe9da28e25a2e83bfa1a6bab80b6ba"
+      "sha256": "70812b4e828117b54282138ebf3ad84a27fb1bb58d77cacbc3ab728029be5763"
     },
     {
       "bytes": 1581,
@@ -525,7 +525,7 @@
     {
       "bytes": 10934,
       "path": "rules/generated/role-contract-manifest.json",
-      "sha256": "769e29c8ea9f5db5d100ca660b5bc2ea464537b250d1f3845df353e6be801767"
+      "sha256": "22d2b5d38f62fc3b1936031f215bb8f2d84e025f0a79e5bbea496fd63f780d95"
     },
     {
       "bytes": 1164,

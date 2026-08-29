@@ -316,7 +316,7 @@ class S2MatterStoreTests(unittest.TestCase):
         with contextlib.closing(sqlite3.connect(migrated.database_path)) as connection:
             self.assertEqual(connection.execute(
                 "SELECT value FROM metadata WHERE key='schema_version'",
-            ).fetchone()[0], "6")
+            ).fetchone()[0], "8")
             graph_sql = connection.execute(
                 "SELECT sql FROM sqlite_master WHERE type='table' AND name='graph_nodes'",
             ).fetchone()[0]

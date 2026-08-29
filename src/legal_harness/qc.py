@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from .runtime.protocol import canonical_json
 from .state.matter_store import MatterStore
 
 
@@ -21,8 +22,7 @@ def _now() -> str:
 
 
 def _id(prefix: str, value: dict[str, Any]) -> str:
-    encoded = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    return f"{prefix}-{hashlib.sha256(encoded).hexdigest()[:24]}"
+    return f"{prefix}-{hashlib.sha256(canonical_json(value)).hexdigest()[:24]}"
 
 
 def load_qc_policy() -> dict[str, Any]:
