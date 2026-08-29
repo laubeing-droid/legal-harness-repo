@@ -16,6 +16,15 @@
     "releaseable": false,
     "activation_performed": false
   },
+  "repository_integration": {
+    "branch": "master",
+    "commit": "8462a825e252694dbd7d9ffefb82f59cea47f0f2",
+    "remote": "https://github.com/laubeing-droid/legal-harness-repo.git",
+    "source_push_completed": true,
+    "production_release_performed": false,
+    "installation_performed": false,
+    "activation_performed": false
+  },
   "waves": {
     "U0": {
       "gate": "U-0 Baseline Freeze",
@@ -93,7 +102,7 @@
       "gate": "U-4/U-5",
       "status": "PASS_LOCAL",
       "commit": "release: freeze unified integration-ready local candidate",
-      "summary": "Final freeze: README/HANDOFF/CHANGELOG aligned with the delivered architecture; Unified Integration Certification issued from actual command outputs; readiness remains BLOCKED, activation_performed=false; not pushed."
+      "summary": "Final freeze: README/HANDOFF/CHANGELOG aligned with the delivered architecture; Unified Integration Certification issued from actual command outputs; readiness remains BLOCKED, activation_performed=false; source was not pushed at the U12 freeze."
     }
   },
   "external_blockers": [

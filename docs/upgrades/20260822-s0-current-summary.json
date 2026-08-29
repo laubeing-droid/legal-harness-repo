@@ -10,11 +10,11 @@
     "generated": 4,
     "tracked": 427
   },
-  "generated_at": "2026-08-29T11:04:01+00:00",
+  "generated_at": "2026-08-29T14:44:41+00:00",
   "host_status": "CLOSED_BLOCK",
   "releaseable": false,
   "schema_version": "1.0",
-  "source_head": "eaf59e67592531cb8fa07bf10d5b4df35c21ba47",
+  "source_head": "8462a825e252694dbd7d9ffefb82f59cea47f0f2",
   "traceability_rows": 132,
   "unclassified": 0
 }

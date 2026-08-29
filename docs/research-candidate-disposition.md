@@ -44,3 +44,8 @@ python -B -m unittest tests.test_research_landing -v
 | restatedev/ai-examples | 无 LICENSE | 禁止抄码，仅保留 durable-execution 研究线索 |
 | temporalio/samples-python | MIT | 仅参考 replay 幂等设计 |
 | open-compass/AgentCompass | 无 LICENSE | 只采用评测隔离思想，不复制实现 |
+
+## 相关文档
+
+- [Changelog](CHANGELOG.md)：查看已晋升机制进入当前代码的时间边界。
+- [文档索引](INDEX.md)：返回全部文档入口。

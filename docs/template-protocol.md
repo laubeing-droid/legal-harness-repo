@@ -40,3 +40,8 @@
 ## 表达语料
 
 四类为 `litigation_document / legal_analysis / evidence_trial / lawyer_letter`。只有用户提供 before/after/final、作者与隐私授权并完成独立验证后，对应 document type 才可进入生产 enum。旧七类自动表达画像和内置伪模板已外置归档并退出生产树。
+
+## 相关文档
+
+- [安装合同](installation-guide.md)：正式包、授权和目标宿主安装边界。
+- [当前生产状态](../rules/current-readiness.json)：确认模板与外部证据阻断。

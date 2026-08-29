@@ -2,7 +2,7 @@
 
 WorkBuddy 法律办案插件。唯一用户入口：`/legal-harness:legal-harness`；唯一机械入口：`tools/workflow-tools/harness/public_entry.py`。
 
-> 当前仅完成本地工程闭合；[`rules/current-readiness.json`](rules/current-readiness.json) 仍为
+> 当前源码已进入 `master`，但能力仅完成工程闭合；[`rules/current-readiness.json`](rules/current-readiness.json) 仍为
 > `BLOCKED / releaseable=false / activation_performed=false`，不得视为已发布、已安装或已启用。
 
 ## 当前架构

@@ -5,13 +5,19 @@
 - 当前事实入口：本文件。
 - 2026-08-29：unified v3 U0–U12 本地工程闭合（见下方该日记录）；生产状态仍 BLOCKED。
 - 当前生产状态：`BLOCKED / releaseable=false / activation_performed=false`。
-- 当前代码状态：原 S0-S10 “离线门禁闭合”结论已被 2026-08-23 独立审计撤回；R1-R2、R4-R7 已完成，R3 本地实现已完成但真实 provider 验收未完成；真实宿主、业务验收、安装和激活均未执行。
+- 当前代码状态：两份 2026-08-29 独立审计指出的可本地修复项已闭合；S0–S10 与 unified v3 U0–U12 本地工程门禁已完成，真实宿主、外部 provider、业务验收、安装和激活仍未完成。
 - 唯一公共入口：`/legal-harness:legal-harness`，机械入口为 `tools/workflow-tools/harness/public_entry.py`。
 - WorkBuddy 暴露面：1 Command / 5 Agents / 0 Skills；内部模块不作为公共路由。
 - 运行模式：`FULL_CASE`、`TARGETED_ISSUE`、`FAST_DELIVERY`、`RECOVER_RUN`。
 - 当前权威：合同目录、五份 RoleContract、MatterStore/CAS、静态生产门禁注册表、外置签封激活 ledger、当前 readiness 和 exact package allowlist。
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
+
+## 2026-08-29 — master 源码集成与文档状态同步
+
+- unified v3 功能代码已快进合并至 `master`，源码集成提交 `8462a825` 已推送至 `origin/master`；该动作不等于生产 release、安装或激活。
+- 同步 README、HANDOFF 与 Unified v3 状态页，明确区分施工分支、源码仓库集成和生产 readiness；历史施工结论保持原时间边界。
+- 文档索引补齐工具绕过白名单与研究候选处置入口；动态生产状态继续只以 `rules/current-readiness.json` 为权威。
 
 ## 2026-08-29 — 发布前文档语义自愈
 

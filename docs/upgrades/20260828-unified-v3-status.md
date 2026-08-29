@@ -1,7 +1,8 @@
 # Unified v3 施工状态（唯一总状态）
 
 权威方案：《Legal Harness 三线合一全量一次性落地施工总方案 v3.0》。
-分支：`refactor/legal-harness-v3-unified`；基线 commit `ac6b044e`，tree `93b3d5e0`。
+施工分支：`refactor/legal-harness-v3-unified`；基线 commit `ac6b044e`，tree `93b3d5e0`。
+U0–U12 完成后已合并至 `master`，源码集成提交 `8462a825` 已推送至 `origin/master`。
 机器可读状态：`docs/upgrades/20260828-unified-v3-status.json`；证据根：`docs/upgrades/evidence/unified-v3/`。
 
 ## 当前状态总览
@@ -25,7 +26,7 @@
 ## 生产状态（不因本工程改变）
 
 `rules/current-readiness.json`：`BLOCKED / releaseable=false / activation_performed=false`。
-本工程不 push、不 release、不安装、不激活。
+源码推送只完成仓库集成，不构成生产 release；未签 release envelope，未安装、未激活。
 
 ## 外部阻断（保持记录，不伪造）
 

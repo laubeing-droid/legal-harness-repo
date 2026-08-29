@@ -44,3 +44,8 @@ python -B tools/release/production_release.py verify `
 
 `.git`、`.codegraph`、测试、fixture、验证器、迁移器、历史文档、案件材料、用户 profile、
 evaluator gold、私钥和本机路径。权威清单为 `rules/package-allowlist.json`。
+
+## 相关文档
+
+- [文档索引](INDEX.md)：返回全部用户、开发与维护入口。
+- [当前生产状态](../rules/current-readiness.json)：确认安装和激活是否仍被阻断。
