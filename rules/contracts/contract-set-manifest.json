@@ -1,6 +1,6 @@
 {
   "description": "Unified v3 Contract Set Manifest: exact inventory of every contract source consumed by generation and verification.",
-  "file_count": 112,
+  "file_count": 108,
   "files": [
     {
       "bytes": 8847,
@@ -98,9 +98,9 @@
       "sha256": "7ab8528e7728e1426e914c490346816509fe7b1d3dd5684b8ade59897d64b878"
     },
     {
-      "bytes": 45366,
+      "bytes": 43012,
       "path": "rules/contracts/contract-catalog.json",
-      "sha256": "2241662c3ef642d4360f16309c2821af9ac1742b8907b6ef365a21e3aa8b86f6"
+      "sha256": "60409bd44583988a2ca8383ccf6f8c9257c1e0936b7f496b5d767298a7db0ae3"
     },
     {
       "bytes": 1487,
@@ -236,26 +236,6 @@
       "bytes": 912,
       "path": "rules/contracts/manual-index-receipt.schema.json",
       "sha256": "9b3badaafd99797045e8251e41ce05b6ad39d68d47291763acf7004d953797ed"
-    },
-    {
-      "bytes": 857,
-      "path": "rules/contracts/manual-locator.schema.json",
-      "sha256": "69f5fc0b76d64336ff1de801d7468e934e3070d8282a0822e20354bf55f7f273"
-    },
-    {
-      "bytes": 846,
-      "path": "rules/contracts/manual-read-result.schema.json",
-      "sha256": "8a6453a73f0916acd7fe59febf4f35d7dcd934d0f555097087a43909e6df8b66"
-    },
-    {
-      "bytes": 796,
-      "path": "rules/contracts/manual-search-request.schema.json",
-      "sha256": "8df6409cf6175022dbbd6d55a6ffdf6f4d4f3f5c81a85090063ba5aa593e8410"
-    },
-    {
-      "bytes": 1139,
-      "path": "rules/contracts/manual-search-result.schema.json",
-      "sha256": "57ea60129a9f416c16787429d2e4a9432852d92de3fb2e74421f28cea3d812b0"
     },
     {
       "bytes": 1811,
@@ -523,9 +503,9 @@
       "sha256": "5417add7031dc374dfd5cd973137123b74f6bb0c7c7fe22fe281630926a5ea1b"
     },
     {
-      "bytes": 10934,
+      "bytes": 10445,
       "path": "rules/generated/role-contract-manifest.json",
-      "sha256": "cb06ff3e678110808ba8b2150048283cd9801c49efbee4d6453f072e649c9cd0"
+      "sha256": "5f33c5bc2c68229461ae2d2712f6c267d5cdfec6b6da0af84c995b6ffb819a04"
     },
     {
       "bytes": 1164,

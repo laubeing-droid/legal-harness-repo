@@ -34,10 +34,6 @@
     "rules/contracts/knowledge-snapshot.schema.json": "8334d4c000b9a9611d42707a1ee19d1678e4026b24e03e5ad6553a097d3e338f",
     "rules/contracts/leaf-policy.schema.json": "e8981389889d4375f7077ee35cf060935c7543e493d39b5ce8256d4d3cc8ba06",
     "rules/contracts/manual-index-receipt.schema.json": "9b3badaafd99797045e8251e41ce05b6ad39d68d47291763acf7004d953797ed",
-    "rules/contracts/manual-locator.schema.json": "69f5fc0b76d64336ff1de801d7468e934e3070d8282a0822e20354bf55f7f273",
-    "rules/contracts/manual-read-result.schema.json": "8a6453a73f0916acd7fe59febf4f35d7dcd934d0f555097087a43909e6df8b66",
-    "rules/contracts/manual-search-request.schema.json": "8df6409cf6175022dbbd6d55a6ffdf6f4d4f3f5c81a85090063ba5aa593e8410",
-    "rules/contracts/manual-search-result.schema.json": "57ea60129a9f416c16787429d2e4a9432852d92de3fb2e74421f28cea3d812b0",
     "rules/contracts/material-segment.schema.json": "b519a85ae59dd31ae284fc5c1cf8234814474cc082ada5746fef6502c98e1e5f",
     "rules/contracts/materials-manifest.schema.json": "9ead29b8ab6bc6817d207e600824574aef4e1a67c7bf3ac4fa227d0212ffc2e6",
     "rules/contracts/matter-checkpoint.schema.json": "c6c55973d47f60d28582a1bc627cf7bad627176a241206ff2aeeaf04cdca6a7e",
@@ -105,5 +101,5 @@
     }
   },
   "schema_version": "1.0",
-  "source_catalog_sha256": "2241662c3ef642d4360f16309c2821af9ac1742b8907b6ef365a21e3aa8b86f6"
+  "source_catalog_sha256": "60409bd44583988a2ca8383ccf6f8c9257c1e0936b7f496b5d767298a7db0ae3"
 }

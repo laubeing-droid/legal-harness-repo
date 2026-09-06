@@ -41,9 +41,7 @@ EXPECTED_SCHEMAS = {
     "activation-state-receipt.schema.json", "incident-signal.schema.json",
     "incident-state-receipt.schema.json",
     "terminal-result.schema.json", "benchmark-execution.schema.json", "benchmark-gold.schema.json",
-    "manual-index-receipt.schema.json", "manual-locator.schema.json",
-    "manual-search-request.schema.json", "manual-search-result.schema.json",
-    "manual-read-result.schema.json",
+    "manual-index-receipt.schema.json",
     "observation-event.schema.json", "improvement-proposal.schema.json",
     "improvement-decision.schema.json",
     "qc-receipt.schema.json", "visual-check-receipt.schema.json",
@@ -256,7 +254,7 @@ def main() -> int:
     if errors:
         print(f"Summary: {len(errors)} blocking error(s)")
         return 1
-    print(f"[OK] {len(schema_paths)} closed schemas; 5 RoleContracts; 360 positive/negative matrix rows")
+    print(f"[OK] {len(schema_paths)} closed schemas; 5 RoleContracts; {matrix.get("case_count", 0)} pinned routing cases replayed from matrix_policy")
     return 0
 
 

@@ -14,6 +14,14 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-09-06 — D 线 D6：合同面登记层收敛（零行为变化，含审计更正）
+
+- **审计更正**：原评估称 `contract-catalog.json`（1,617 行）"把 schema 摘要再抄一遍"属方向性误判——catalog 是生成器 `generate_contracts.py` 的**输入权威**（`catalog["contracts"]` 驱动 schema 生成），`.schema.json` 文件才是派生物（由 `check_generated_clean` 锁定）。catalog 不得按原计划瘦身；真正可去重的是其内部死键与无消费合同。
+- 删除死键 `deliverable_owners`（D1 停止产出后全仓零消费方）；删除四个**零运行时消费**的手册家族 schema（`manual-locator/manual-search-request/manual-search-result/manual-read-result`，runtime 仅 `finalization.py:249` 消费 `manual-index-receipt`，保留）：catalog -99 行、schema 文件 -4 个（67 closed schemas）；verify-s1 闭合清单同步、过期输出文案改为"360 pinned routing cases replayed from matrix_policy"。
+- 保留为候选：node-results 11→5 收敛（生成器已模板化、哈希锁定，映射改动风险大于收益）；三个授权 schema 的共享 definitions（需生成器支持跨文件 $ref）；catalog 真正的减量路径是"生成器内联规则"，属未来 major cutover。
+- 同步  exact_files 移除四个已删 schema（S7 exact package 门复验通过）。
+- 验证：生成器两轮 diff 干净、contract set manifest 108 文件重锁、check_breaking 对 095fd2d6 通过、全套 294 tests OK / 0 blocking；S0 定点同步。
+
 ## 2026-09-06 — D 线 D5：交互矩阵去物化（零行为变化，与 D7 互换顺序，二者独立）
 
 - 依据方案 D5 停止线检查：`check_breaking.py:58` 对矩阵有专门分支（case_id 只增不减），且基线刷新即 `--against-git-ref`/`breaking-baseline-ref.txt` 文档化机制，未触发停止线。

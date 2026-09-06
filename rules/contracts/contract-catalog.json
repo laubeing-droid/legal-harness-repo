@@ -759,82 +759,6 @@
         "status"
       ]
     },
-    "manual-locator.schema.json": {
-      "properties": {
-        "document_sha256": "hash",
-        "end_byte": "positive_int",
-        "path": "str",
-        "schema_version": "version",
-        "section_sha256": "hash",
-        "start_byte": "uint",
-        "title": "str"
-      },
-      "required": [
-        "schema_version",
-        "path",
-        "document_sha256",
-        "title",
-        "section_sha256",
-        "start_byte",
-        "end_byte"
-      ]
-    },
-    "manual-read-result.schema.json": {
-      "properties": {
-        "document_sha256": "hash",
-        "locator_ref": "ref",
-        "read_receipt_hash": "hash",
-        "schema_version": "version",
-        "section_sha256": "hash",
-        "text_artifact_ref": "ref"
-      },
-      "required": [
-        "schema_version",
-        "locator_ref",
-        "document_sha256",
-        "section_sha256",
-        "text_artifact_ref",
-        "read_receipt_hash"
-      ]
-    },
-    "manual-search-request.schema.json": {
-      "properties": {
-        "budget": "positive_int",
-        "business_area": "nullable_str",
-        "node_ticket_ref": "ref",
-        "query": "str",
-        "request_id": "id",
-        "schema_version": "version"
-      },
-      "required": [
-        "schema_version",
-        "request_id",
-        "node_ticket_ref",
-        "query",
-        "business_area",
-        "budget"
-      ]
-    },
-    "manual-search-result.schema.json": {
-      "properties": {
-        "candidate_refs": "ref_list",
-        "index_hash": "nullable_hash",
-        "open_gaps": "str_list",
-        "request_id": "id",
-        "schema_version": "version",
-        "search_receipt_hash": "nullable_hash",
-        "status": "enum:PASS,CLOSED_BLOCK"
-      },
-      "required": [
-        "schema_version",
-        "request_id",
-        "index_hash",
-        "candidate_refs",
-        "search_receipt_hash",
-        "status",
-        "open_gaps"
-      ]
-    },
     "material-segment.schema.json": {
       "properties": {
         "artifact_ref": "ref",
@@ -1555,29 +1479,6 @@
         "checked_at"
       ]
     }
-  },
-  "deliverable_owners": {
-    "decision_brief": [
-      "decision_strategy",
-      "conductor"
-    ],
-    "fact_inventory": [
-      "material_coverage",
-      "intake"
-    ],
-    "formal_document": [
-      "document_check_and_delivery",
-      "delivery",
-      "answer"
-    ],
-    "legal_research": [
-      "unresolved_law",
-      "research"
-    ],
-    "material_analysis": [
-      "material_coverage",
-      "intake"
-    ]
   },
   "json_schema_draft": "https://json-schema.org/draft/2020-12/schema",
   "matrix_policy": {
