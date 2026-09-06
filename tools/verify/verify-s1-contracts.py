@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import importlib.util
+import hashlib
 import json
 import re
 import sys
@@ -155,19 +156,43 @@ def main() -> int:
             errors.append(f"generic_agent_transport_in_role:{path.stem}")
 
     matrix = json.loads((ROOT / "rules/generated/mode-output-target-interaction-matrix.json").read_text(encoding="utf-8"))
-    rows = matrix.get("cases", [])
-    if matrix.get("case_count") != 360 or len(rows) != 360 or len({row.get("case_id") for row in rows}) != 360:
+    catalog = json.loads((ROOT / "rules/contracts/contract-catalog.json").read_text(encoding="utf-8"))
+    policy = catalog["matrix_policy"]
+    policy_sha256 = hashlib.sha256(json.dumps(
+        policy, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+    ).encode("utf-8")).hexdigest()
+    if matrix.get("policy_sha256") != policy_sha256:
+        errors.append("matrix_policy_binding_drift")
+    expected_cases = {
+        f"{mode}:{output}:{target}:{interaction}"
+        for mode in policy["modes"] for output in policy["outputs"]
+        for target in policy["targets"] for interaction in policy["interactions"]
+    }
+    case_ids = matrix.get("case_ids", [])
+    negatives = {row["case_id"]: row["reason"] for row in matrix.get("negative_cases", [])}
+    if (
+        matrix.get("case_count") != len(expected_cases)
+        or len(case_ids) != len(expected_cases)
+        or set(case_ids) != expected_cases
+        or set(negatives) - expected_cases
+    ):
         errors.append("matrix_cardinality_invalid")
-    for row in rows:
+    for case_id in case_ids:
+        mode, output, target, interaction = case_id.split(":")
+        row = {
+            "work_mode": mode, "output_type": output,
+            "target_kind": target, "interaction_mode": interaction,
+        }
         request = _request_for(row)
         rejected = False
         try:
             validate_target_public_request(request)
         except ValueError:
             rejected = True
-        if rejected == bool(row["expected_valid"]):
-            errors.append(f"matrix_expectation_mismatch:{row['case_id']}")
-        if row["expected_valid"]:
+        expected_rejected = case_id in negatives
+        if rejected != expected_rejected:
+            errors.append(f"matrix_expectation_mismatch:{case_id}")
+        if not expected_rejected:
             negative = dict(request)
             negative["PASS"] = True
             try:
@@ -175,7 +200,7 @@ def main() -> int:
             except ValueError:
                 pass
             else:
-                errors.append(f"matrix_negative_accepted:{row['case_id']}")
+                errors.append(f"matrix_negative_accepted:{case_id}")
 
     benchmark_execution = (ROOT / "rules/contracts/benchmark-execution.schema.json").read_text(encoding="utf-8")
     benchmark_gold = (ROOT / "rules/contracts/benchmark-gold.schema.json").read_text(encoding="utf-8")

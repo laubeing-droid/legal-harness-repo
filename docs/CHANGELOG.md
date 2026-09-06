@@ -14,6 +14,14 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-09-06 — D 线 D5：交互矩阵去物化（零行为变化，与 D7 互换顺序，二者独立）
+
+- 依据方案 D5 停止线检查：`check_breaking.py:58` 对矩阵有专门分支（case_id 只增不减），且基线刷新即 `--against-git-ref`/`breaking-baseline-ref.txt` 文档化机制，未触发停止线。
+- `rules/generated/mode-output-target-interaction-matrix.json` 从 4,734 行物化降为 405 行：路由规则唯一权威保留在 `contract-catalog.json` 的 `matrix_policy`，物化文件只承载**钉住的能力路由面**——360 个 case_id 集合 + 9 条真负例（case_id + reason）+ `policy_sha256` 绑定；351 条 `expected_valid=true/reason="allowed"` 的常量正例行不再物化。
+- `verify-s1-contracts` 改为从 `matrix_policy` 实时重放全叉积：校验 case_id 集合与 policy 绑定哈希、逐 case 以 live `validate_target_public_request` 复核期望、allowed 行保留 PASS 注入负例测试；`check_breaking` 分支支持新旧两种格式的 case_id 提取，对基线 `095fd2d6` 通过（case 集合只增不减合同完整保留）。
+- 生成器两轮 diff 干净、contract set manifest 重锁；test_s1 `test_matrix_is_complete` 改断言 case_id 集合与负例计数公式 `(targets−targeted_formal_targets)×interactions`。
+- 验证：全套 294 tests OK / 0 blocking；S0 定点同步；提交过全量门禁。
+
 ## 2026-09-06 — D 线 D4：同栈重复校验收敛（零行为变化）
 
 - `CASStore.read_bytes` 委托 `read_once`：同一文件读两次哈希两次的旧路径消除，每份 CAS 读取 I/O 减半；`_require_cas_ref`/合同加载链随之受益。

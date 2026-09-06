@@ -347,6 +347,12 @@ def _agent_markdown(role: dict[str, Any], role_hash: str) -> str:
 
 
 def _matrix(catalog: dict[str, Any]) -> dict[str, Any]:
+    """Capability-routing surface: pinned case ids + true negatives.
+
+    The routing rule lives in catalog["matrix_policy"]; allowed verdicts are
+    rule-derived and never materialized. Verifiers replay the cross-product
+    against the live request validator.
+    """
     policy = catalog["matrix_policy"]
     cases: list[dict[str, Any]] = []
     for mode in policy["modes"]:
@@ -358,32 +364,24 @@ def _matrix(catalog: dict[str, Any]) -> dict[str, Any]:
                         and output == "formal_document"
                         and target not in policy["targeted_formal_targets"]
                     )
-                    reason = "allowed"
-                    if not valid:
-                        reason = "targeted_formal_target_forbidden"
-                    required = []
-                    if mode == "TARGETED_ISSUE":
-                        required.append("target_scope")
-                        if output == "formal_document" and valid:
-                            required.append("base_artifact_ref")
-                    if mode == "RECOVER_RUN":
-                        required.extend(["resume_run_id", "parent_output_contract_ref"])
-                    if output == "formal_document":
-                        required.append("document_contract_ref")
-                    if interaction == "BENCHMARK":
-                        required.append("benchmark_execution_ref")
                     cases.append({
                         "case_id": f"{mode}:{output}:{target}:{interaction}",
-                        "work_mode": mode,
-                        "output_type": output,
-                        "target_kind": target,
-                        "interaction_mode": interaction,
-                        "expected_valid": valid,
-                        "required_refs": sorted(set(required)),
-                        "negative_mutation": "remove_required_ref" if valid and required else "inject_forbidden_external_field" if valid else "satisfy_forbidden_combination",
-                        "reason": reason,
+                        "reason": "allowed" if valid else "targeted_formal_target_forbidden",
                     })
-    return {"schema_version": "1.0", "dimensions": policy, "case_count": len(cases), "cases": cases}
+    policy_sha256 = hashlib.sha256(json.dumps(
+        policy, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+    ).encode("utf-8")).hexdigest()
+    return {
+        "schema_version": "1.0",
+        "policy_sha256": policy_sha256,
+        "case_count": len(cases),
+        "case_ids": sorted(case["case_id"] for case in cases),
+        "negative_cases": sorted(
+            ({"case_id": case["case_id"], "reason": case["reason"]}
+             for case in cases if case["reason"] != "allowed"),
+            key=lambda row: row["case_id"],
+        ),
+    }
 
 
 def build_outputs() -> dict[Path, bytes]:

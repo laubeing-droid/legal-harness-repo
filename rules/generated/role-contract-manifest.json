@@ -76,7 +76,7 @@
     "rules/contracts/task-plan.schema.json": "4fa2c5d4e430657dd0f54d22695d6b0099e33b1187479840814e07e557e2437e",
     "rules/contracts/terminal-result.schema.json": "e0d003f7d79c31f51e8769f8e2464196d933a705362584a9c787c79fdd0155c6",
     "rules/contracts/visual-check-receipt.schema.json": "0b2520f9ac56769f30925795b040b433a1a20e8fd992b04c6fe004dbd38d8fc1",
-    "rules/generated/mode-output-target-interaction-matrix.json": "137b2516772962cad3000aaed9d5e5964845a71f9d8b953a254cf69bff1d5660",
+    "rules/generated/mode-output-target-interaction-matrix.json": "5417add7031dc374dfd5cd973137123b74f6bb0c7c7fe22fe281630926a5ea1b",
     "rules/generated/role-hook-policy.json": "9071c7ecf581254b8476e9de029b435f4ffca76dfc3ceffbcaeaa1b686239700",
     "rules/generated/role-tool-policy.json": "0a0992796a674cb20931650422adf020dbfaa5a6e2fa8fa8f3f267e991de5523",
     "src/legal_harness/contracts/generated_contracts.py": "df7c242ce07124a211e46f1a66134e071e3da8b12e7b9538ea838e119f7f54dd",
