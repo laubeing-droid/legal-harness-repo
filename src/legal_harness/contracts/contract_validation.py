@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from .generated_contracts import PUBLIC_REQUEST_FIELDS
+from .generated_contracts import OUTPUT_TYPES as LEGAL_OUTPUTS
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -32,7 +33,6 @@ NODE_RESULT_SCHEMA_PATHS = {
     )
 }
 TOOL_OUTPUT = "tool_artifact"
-LEGAL_OUTPUTS = frozenset({"fact_inventory", "legal_research", "material_analysis", "formal_document", "decision_brief"})
 TARGET_KINDS = frozenset({"issue", "amount", "evidence", "document", "paragraph", "claim"})
 
 

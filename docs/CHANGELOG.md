@@ -14,6 +14,17 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-09-06 — D 线 D3：原语归一（零行为变化）
+
+- 新增共享原语于两个既有权威家（**零新建生产文件**）：`runtime/protocol.py` 增加 `sha256_hex / canonical_hash / sha256_file / is_sha256_hex / parse_utc / receipt_hmac / atomic_write_bytes`；`governance/keys.py` 继续作为 key/路径原语家。
+- 别名化收敛（调用点名称不变、语义逐字等价）：`manuals._hash→sha256_hex`、`reuse._hash→canonical_hash`、`matter_store._hash→canonical_hash`、`word_template._sha256 / finalization._sha256 / adapter._sha256_file→sha256_file`（后两者读整文件改分块，内容哈希等价）、`activation_controller.sha256→sha256_hex`、`_is_hash→is_sha256_hex`。
+- 时间解析：matter_store 13 处、finalization 6 处、activation `_datetime` 内部 1 处的 `fromisoformat(str(x).replace("Z","+00:00"))` 内联表达式统一为 `parse_utc(x)`；各站自有的 tz 校验与错误类型/消息逐字保留。
+- HMAC：qc 的 receipt HMAC 内联 `hmac.new(...json.dumps...)` → `receipt_hmac(key, payload)`（protocol canonical 域）；**activation_controller 的 8 处 seal 点保留自有实现**——其 `canonical()` 为带尾换行的 ledger 格式，与 protocol canonical 字节不同，二者加互指注释并声明不得合并（历史账本钉住字节）。key 加载的 7 处副本判定为**合法错误域差异**（ValueError/FinalizationError/RuntimeError 各异）保留，仅 adapter 的 `load_protected_key` 改为委托 `keys.read_protected_key`（异常类型映射 HostAdapterUnavailable，消息逐字相同）。
+- adapter 两棵树哈希合并为 `_hash_tree(root, serialize)`：plugin 树用 protocol canonical，installer 树保持 `json.dumps+\n` 逐字节兼容 `installer_service._safe_extract`。
+- 漂移消除：`contract_validation.LEGAL_OUTPUTS` 手抄五元组 → 从 `generated_contracts.OUTPUT_TYPES` 导入；composition 与 automation_retirement_guard 的 `_has_link_component` 逐字拷贝 → 从 `governance.keys` 导入（retirement_guard 增加 src 路径引导）。
+- 施工事故留痕：composition 删除边界曾误吞 `_WORKBUDDY_ENV_PAIRS` 常量，已从上一提交恢复并以定义存在性守卫重放；全套 294 tests 修复后全绿。
+- 验证：全套 294 tests OK / 20 skipped / 0 blocking；S0 定点同步；提交过全量门禁。
+
 ## 2026-09-06 — D 线 D2：LHRP 端口投机面收缩（零行为变化）
 
 - **D1 更正**：D1 记录中声称已删除的 `success_child_session_of` 与 `PROTOCOL_VERSION_LHRP` 实际未删除（当时 workbuddy adapter 的 cancel/shutdown 删除脚本断言失败、整段未写盘，而 CHANGELOG 先行写入；`success_child_session_of` 的 verify-s3 标记已先行移除导致该函数变为无锚死代码）。本波补删二者及 `workbuddy_v1/__init__` 导出，过程偏差在此留痕。

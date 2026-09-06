@@ -24,7 +24,7 @@ from ..contracts.generated_contracts import ROLE_CONTRACT_HASHES
 from ..delivery.projection import DeliveryProjection
 from ..orchestration.graph_compiler import CompiledGraph, GraphCompiler
 from ..orchestration.reuse import ReuseBasis
-from ..runtime.protocol import canonical_json as _canonical
+from ..runtime.protocol import canonical_hash as _hash, canonical_json as _canonical, parse_utc
 
 
 SCHEMA_VERSION = 8
@@ -106,10 +106,6 @@ class AttemptCapReached(ValueError):
 
 class StoreCorruptionError(ValueError):
     pass
-
-
-def _hash(value: Any) -> str:
-    return hashlib.sha256(_canonical(value)).hexdigest()
 
 
 def _now() -> str:
@@ -1106,8 +1102,8 @@ class MatterStore:
         if not re.fullmatch(r"[A-Za-z0-9_-]{16,128}", str(decision.get("nonce", ""))):
             raise ValueError("task_plan_decision_nonce_invalid")
         try:
-            decided_at = datetime.fromisoformat(str(decision["decided_at"]).replace("Z", "+00:00"))
-            expires_at = datetime.fromisoformat(str(decision["expires_at"]).replace("Z", "+00:00"))
+            decided_at = parse_utc(decision["decided_at"])
+            expires_at = parse_utc(decision["expires_at"])
         except (TypeError, ValueError) as error:
             raise ValueError("task_plan_decision_time_invalid") from error
         now = datetime.now(UTC)
@@ -1637,7 +1633,7 @@ class MatterStore:
             if not all(isinstance(value, str) and value for value in (source_run_id, source_node_id, opened_at)):
                 raise StoreCorruptionError(f"defect_origin_missing:{row['defect_id']}")
             try:
-                opened = datetime.fromisoformat(str(opened_at).replace("Z", "+00:00"))
+                opened = parse_utc(opened_at)
             except ValueError as error:
                 raise StoreCorruptionError(f"defect_opened_at_invalid:{row['defect_id']}") from error
             if opened.tzinfo is None or connection.execute(
@@ -1687,7 +1683,7 @@ class MatterStore:
             return []
         if run["deadline_at"] is None:
             raise ValueError("terminal_cancelled_node_not_authorized")
-        deadline = datetime.fromisoformat(str(run["deadline_at"]).replace("Z", "+00:00"))
+        deadline = parse_utc(run["deadline_at"])
         if deadline.tzinfo is None:
             raise StoreCorruptionError("deadline_cancellation_evidence_invalid")
         reserve_minutes = int(run["reserve_minutes"] or 15)
@@ -1702,7 +1698,7 @@ class MatterStore:
             }:
                 raise StoreCorruptionError("deadline_cancellation_evidence_invalid")
             try:
-                triggered_at = datetime.fromisoformat(str(payload["triggered_at"]).replace("Z", "+00:00"))
+                triggered_at = parse_utc(payload["triggered_at"])
             except ValueError as error:
                 raise StoreCorruptionError("deadline_cancellation_evidence_invalid") from error
             node_ids = payload["node_ids"]
@@ -2649,8 +2645,8 @@ class MatterStore:
             raise ValueError("human_decision_fields_not_closed")
         validate_contract_payload("human-decision-receipt.schema.json", receipt)
         try:
-            issued_at = datetime.fromisoformat(str(receipt["issued_at"]).replace("Z", "+00:00"))
-            expires_at = datetime.fromisoformat(str(receipt["expires_at"]).replace("Z", "+00:00"))
+            issued_at = parse_utc(receipt["issued_at"])
+            expires_at = parse_utc(receipt["expires_at"])
         except (TypeError, ValueError) as error:
             raise ValueError("human_decision_time_invalid") from error
         now = datetime.now(UTC)
@@ -3010,7 +3006,7 @@ class MatterStore:
                 for reference in final_evidence_refs:
                     self.cas.verify(reference[6:])
                 try:
-                    opened_at = datetime.fromisoformat(str(defect["opened_at"]).replace("Z", "+00:00"))
+                    opened_at = parse_utc(defect["opened_at"])
                 except (KeyError, ValueError) as error:
                     raise StoreCorruptionError(f"defect_opened_at_invalid:{defect_id}") from error
                 if opened_at.tzinfo is None:
@@ -3020,7 +3016,7 @@ class MatterStore:
                     "SELECT result_json,accepted_at FROM node_results WHERE run_id=? ORDER BY accepted_at,result_hash",
                     (run_id,),
                 ):
-                    accepted_at = datetime.fromisoformat(str(result_row["accepted_at"]).replace("Z", "+00:00"))
+                    accepted_at = parse_utc(result_row["accepted_at"])
                     if accepted_at.tzinfo is None:
                         raise StoreCorruptionError("node_result_accepted_at_invalid")
                     result = json.loads(result_row["result_json"])
@@ -3244,7 +3240,7 @@ class MatterStore:
             raise ValueError("qc_run_not_in_finalization")
         validate_contract_payload("qc-receipt.schema.json", receipt)
         try:
-            checked_at = datetime.fromisoformat(str(receipt["checked_at"]).replace("Z", "+00:00"))
+            checked_at = parse_utc(receipt["checked_at"])
         except ValueError as error:
             raise ValueError("qc_receipt_time_invalid") from error
         if checked_at.tzinfo is None or checked_at > datetime.now(UTC) + QC_RECEIPT_MAX_FUTURE_SKEW:
@@ -3260,7 +3256,7 @@ class MatterStore:
             ).fetchone()[0]
             not_before = max(
                 (
-                    datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+                    parse_utc(value)
                     for value in (latest_node_at, latest_cancel_at) if value is not None
                 ),
                 default=datetime.min.replace(tzinfo=UTC),
@@ -3331,7 +3327,7 @@ class MatterStore:
             raise ValueError("terminal_document_receipt_fields_invalid")
         validate_contract_payload("document-receipt.schema.json", receipt)
         try:
-            created_at = datetime.fromisoformat(str(receipt["created_at"]).replace("Z", "+00:00"))
+            created_at = parse_utc(receipt["created_at"])
         except ValueError as error:
             raise ValueError("terminal_document_receipt_time_invalid") from error
         if (
@@ -3445,7 +3441,7 @@ class MatterStore:
                 )
             )
             if latest_node_values and terminal_at < max(
-                datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+                parse_utc(value)
                 for value in latest_node_values
             ):
                 raise ValueError("terminal_at_precedes_authoritative_state")

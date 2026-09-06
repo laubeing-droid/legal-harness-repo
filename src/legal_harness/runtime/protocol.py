@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
+import os
+import re
+import tempfile
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Any
+from datetime import datetime
+from pathlib import Path
+from typing import Any, BinaryIO
 
 PROTOCOL_VERSION = "LHRP-1"
 
@@ -26,7 +32,59 @@ CAS_PROVENANCE_CLASSES = (
 
 
 def canonical_json(value: Any) -> bytes:
+    # Core canonical form. governance.activation_controller.canonical is the same
+    # bytes plus a trailing newline (ledger format); never merge them silently.
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+# --- Shared integrity primitives (D-line consolidation) ---------------------
+# These are the single authoritative implementations; per-module copies were
+# removed in the 2026-09-06 dedup wave. Error semantics stay at the call site.
+
+
+def sha256_hex(value: bytes) -> str:
+    return hashlib.sha256(value).hexdigest()
+
+
+def canonical_hash(value: Any) -> str:
+    return sha256_hex(canonical_json(value))
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def is_sha256_hex(value: object) -> bool:
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+
+def parse_utc(value: object) -> datetime:
+    """Parse RFC3339-ish timestamps, tolerating a trailing Z like the legacy inline form."""
+    return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+
+
+def receipt_hmac(key: bytes, unsigned_payload: Any) -> str:
+    return hmac.new(key, canonical_json(unsigned_payload), hashlib.sha256).hexdigest()
+
+
+def atomic_write_bytes(path: Path, data: bytes) -> None:
+    staging = path.parent
+    staging.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(prefix=path.name + "-", suffix=".tmp", dir=staging)
+    temporary = Path(temporary_name)
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
 
 
 @dataclass(frozen=True)

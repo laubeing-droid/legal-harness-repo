@@ -10,15 +10,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..runtime.protocol import canonical_json
+from ..runtime.protocol import canonical_hash as _hash
 
 REUSE_SCOPES = ("FACTS", "LAW", "STRATEGY", "DOCUMENT", "QC")
-
-
-def _hash(value: Any) -> str:
-    import hashlib
-
-    return hashlib.sha256(canonical_json(value)).hexdigest()
 
 
 class ReuseBasis:

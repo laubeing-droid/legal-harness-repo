@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from .contracts.contract_validation import validate_contract_payload
-from .runtime.protocol import canonical_json as _canonical
+from .runtime.protocol import canonical_json as _canonical, parse_utc, sha256_file as _sha256
 from .state.matter_store import MatterStore
 from .qc import QCService
 from .word_template import WordTemplateError, apply_external_template, load_template_map, template_root_from_env
@@ -58,10 +58,6 @@ PREPARATION_MAX_AGE = timedelta(hours=24)
 
 def _now() -> str:
     return datetime.now(UTC).isoformat()
-
-
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 class FinalizationError(RuntimeError):
@@ -214,7 +210,7 @@ class FinalizationService:
             if not isinstance(receipt.get(name), str) or re.fullmatch(r"[0-9a-f]{64}", receipt[name]) is None:
                 raise FinalizationError(f"finalization_assets_{name}_invalid")
         try:
-            authorized_at = datetime.fromisoformat(str(receipt["authorized_at"]).replace("Z", "+00:00"))
+            authorized_at = parse_utc(receipt["authorized_at"])
         except ValueError as error:
             raise FinalizationError("finalization_assets_authorized_at_invalid") from error
         if authorized_at.tzinfo is None or authorized_at > datetime.now(UTC) + timedelta(minutes=1):
@@ -315,7 +311,7 @@ class FinalizationService:
         ):
             raise FinalizationError("visual_output_binding_invalid")
         try:
-            checked_at = datetime.fromisoformat(str(receipt["checked_at"]).replace("Z", "+00:00"))
+            checked_at = parse_utc(receipt["checked_at"])
         except ValueError as error:
             raise FinalizationError("visual_receipt_time_invalid") from error
         now = datetime.now(UTC)
@@ -418,8 +414,8 @@ class FinalizationService:
         if not hmac.compare_digest(expected_hmac, str(intent["intent_hmac"])):
             raise FinalizationError("formal_promotion_intent_hmac_invalid")
         try:
-            created_at = datetime.fromisoformat(str(intent["created_at"]).replace("Z", "+00:00"))
-            prepared_at = datetime.fromisoformat(str(preparation["created_at"]).replace("Z", "+00:00"))
+            created_at = parse_utc(intent["created_at"])
+            prepared_at = parse_utc(preparation["created_at"])
         except ValueError as error:
             raise FinalizationError("formal_promotion_intent_time_invalid") from error
         if (
@@ -682,7 +678,7 @@ class FinalizationService:
         if not isinstance(supplied_hmac, str) or not hmac.compare_digest(expected_hmac, supplied_hmac):
             raise FinalizationError("formal_preparation_hmac_invalid")
         try:
-            created_at = datetime.fromisoformat(str(preparation["created_at"]).replace("Z", "+00:00"))
+            created_at = parse_utc(preparation["created_at"])
         except ValueError as error:
             raise FinalizationError("formal_preparation_time_invalid") from error
         if (
@@ -722,7 +718,7 @@ class FinalizationService:
             raise FinalizationError("formal_readiness_evidence_changed")
         self._validate_visual_receipt(
             visual_receipt, preparation, self._visual_receipt_key(),
-            not_before=datetime.fromisoformat(str(preparation["created_at"]).replace("Z", "+00:00")),
+            not_before=parse_utc(preparation["created_at"]),
         )
         target.parent.mkdir(parents=True, exist_ok=True)
         if recovery_candidate:

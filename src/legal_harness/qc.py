@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from .runtime.protocol import canonical_json
+from .runtime.protocol import canonical_json, receipt_hmac
 from .state.matter_store import MatterStore
 
 
@@ -113,9 +113,5 @@ class QCService:
         }
         payload["receipt_id"] = _id("qc", payload)
         payload["receipt_hmac"] = ""
-        payload["receipt_hmac"] = hmac.new(
-            self._receipt_key(),
-            json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8"),
-            hashlib.sha256,
-        ).hexdigest()
+        payload["receipt_hmac"] = receipt_hmac(self._receipt_key(), payload)
         return self.store.record_qc_receipt(payload)

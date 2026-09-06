@@ -119,7 +119,8 @@ def environment_reads(path: Path) -> set[str]:
             continue
         argument = node.args[0]
         if (
-            is_environment_get and isinstance(argument, ast.Name) and argument.id == "environment_name"
+            (is_environment_get or is_contract_helper)
+            and isinstance(argument, ast.Name) and argument.id == "environment_name"
             and any(start <= node.lineno <= end for start, end in validated_environment_helper_ranges)
         ):
             continue
@@ -288,12 +289,15 @@ source_markers = {
         "candidate.is_absolute()", "_has_link_component(candidate)",
         "legal_state_root_not_physically_separated",
     ),
-    "src/legal_harness_adapters/workbuddy_v1/adapter.py": (
+    "src/legal_harness/governance/keys.py": (
         "candidate.is_absolute()", "has_link_component(candidate)",
-        "outside_protected_credentials",
+        "outside_protected_credentials", "path.is_file()",
+    ),
+    "src/legal_harness_adapters/workbuddy_v1/adapter.py": (
+        "read_protected_key(environment_name)", "HostAdapterUnavailable(str(error))",
     ),
     "tools/workflow-tools/automation_retirement_guard.py": (
-        "candidate.is_absolute()", "_has_link_component(candidate)", "candidate.is_file()",
+        "candidate.is_absolute()", "has_link_component(candidate)", "candidate.is_file()",
     ),
 }
 for relative, markers in source_markers.items():

@@ -10,6 +10,8 @@ import os
 import re
 import tempfile
 from contextlib import contextmanager
+
+from ..runtime.protocol import is_sha256_hex as _is_hash, parse_utc, sha256_hex as sha256
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterator
@@ -89,11 +91,10 @@ class IncidentDegradedError(ActivationError):
 
 
 def canonical(value: object) -> bytes:
+    # Ledger-format canonical form: identical to runtime.protocol.canonical_json
+    # except for the trailing newline. Historical ledgers pin these bytes; the
+    # two serializers must never be merged silently.
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
-
-
-def sha256(raw: bytes) -> str:
-    return hashlib.sha256(raw).hexdigest()
 
 
 def seal(value: dict[str, Any], key: bytes) -> str:
@@ -208,7 +209,7 @@ def initialize_activation_ledger(
 
 def _datetime(value: object, field: str) -> datetime:
     try:
-        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        parsed = parse_utc(value)
     except ValueError as exc:
         raise ActivationError(f"{field} invalid") from exc
     if parsed.tzinfo is None or parsed.utcoffset() is None:
@@ -216,8 +217,6 @@ def _datetime(value: object, field: str) -> datetime:
     return parsed
 
 
-def _is_hash(value: object) -> bool:
-    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
 
 
 def gate_registry(registry_path: Path | None = None) -> dict[str, str]:

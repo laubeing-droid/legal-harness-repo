@@ -20,6 +20,7 @@ for _path in (str(_REPO_ROOT / "src"), str(_REPO_ROOT / "tools/workflow-tools"))
         sys.path.insert(0, _path)
 
 from harness.application_service import ApplicationService  # noqa: E402
+from legal_harness.governance.keys import has_link_component as _has_link_component  # noqa: E402
 from legal_harness_adapters.workbuddy_v1 import (  # noqa: E402
     HostAdapterUnavailable,
     WorkBuddyHostAdapter,
@@ -27,16 +28,6 @@ from legal_harness_adapters.workbuddy_v1 import (  # noqa: E402
 )
 
 PRODUCTION_GATES_PATH = _REPO_ROOT / "rules/production-gates.yaml"
-
-
-def _has_link_component(path: Path) -> bool:
-    current = path
-    while True:
-        if current.is_symlink() or bool(getattr(current, "is_junction", lambda: False)()):
-            return True
-        if current.parent == current:
-            return False
-        current = current.parent
 
 
 _WORKBUDDY_ENV_PAIRS = {

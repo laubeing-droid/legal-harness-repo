@@ -19,7 +19,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Callable
 
-from legal_harness.governance.keys import has_link_component
+from legal_harness.governance.keys import has_link_component, read_protected_key
 from legal_harness.runtime.protocol import (
     CanonicalRuntimeEvent,
     RuntimePort,
@@ -117,29 +117,10 @@ def _parse_rfc3339(value: object, *, require_utc: bool = False) -> datetime:
     return _aware_utc(datetime.fromisoformat(text.replace("Z", "+00:00")))
 
 
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        while chunk := handle.read(1024 * 1024):
-            digest.update(chunk)
-    return digest.hexdigest()
+from legal_harness.runtime.protocol import sha256_file as _sha256_file
 
 
-def hash_plugin_tree(root: Path) -> str:
-    if not root.is_dir():
-        raise OSError("plugin_root_missing")
-    rows: list[dict[str, str]] = []
-    for path in sorted(root.rglob("*"), key=lambda value: value.relative_to(root).as_posix().encode("utf-8")):
-        if path.is_symlink():
-            raise ValueError("plugin_root_link_forbidden")
-        if path.is_file():
-            rows.append({"path": path.relative_to(root).as_posix(), "sha256": _sha256_file(path)})
-    return hashlib.sha256(_canonical(rows)).hexdigest()
-
-
-def hash_installer_v1_tree(root: Path) -> str:
-    """Recompute installer_service._safe_extract's installed_tree_sha256 byte-for-byte."""
-
+def _hash_tree(root: Path, serialize) -> str:
     if not root.is_dir():
         raise OSError("plugin_root_missing")
     rows: list[dict[str, str]] = []
@@ -148,10 +129,18 @@ def hash_installer_v1_tree(root: Path) -> str:
             raise ValueError("plugin_root_link_forbidden")
         if path.is_file():
             rows.append({"path": path.relative_to(root).as_posix(), "sha256": _sha256_file(path)})
-    raw = (
-        json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n"
-    ).encode("utf-8")
-    return hashlib.sha256(raw).hexdigest()
+    return hashlib.sha256(serialize(rows)).hexdigest()
+
+
+def hash_plugin_tree(root: Path) -> str:
+    return _hash_tree(root, _canonical)
+
+
+def hash_installer_v1_tree(root: Path) -> str:
+    """Recompute installer_service._safe_extract's installed_tree_sha256 byte-for-byte."""
+    return _hash_tree(root, lambda rows: (json.dumps(
+        rows, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+    ) + "\n").encode("utf-8"))
 
 
 class WorkBuddyHostAdapter:
@@ -315,30 +304,11 @@ def _default_workbuddy_executable() -> Path:
 
 
 def load_protected_key(environment_name: str) -> bytes:
-    path_value = os.environ.get(environment_name)
-    if not path_value:
-        raise HostAdapterUnavailable(f"{environment_name.lower()}_missing")
-    candidate = Path(path_value)
-    if not candidate.is_absolute() or has_link_component(candidate):
-        raise HostAdapterUnavailable(f"{environment_name.lower()}_not_absolute_protected_file")
-    configured_root = os.environ.get("LH_LEGAL_STATE_ROOT")
-    if configured_root:
-        state_candidate = Path(configured_root)
-        if not state_candidate.is_absolute() or has_link_component(state_candidate):
-            raise HostAdapterUnavailable("lh_legal_state_root_not_absolute_regular_path")
-        state_root = state_candidate.resolve()
-    else:
-        state_root = (Path.home() / ".workbuddy/state/legal-harness").resolve()
-    path = candidate.resolve()
-    if path.parent != (state_root / "credentials").resolve() or not path.is_file() or path.is_symlink():
-        raise HostAdapterUnavailable(f"{environment_name.lower()}_outside_protected_credentials")
+    """Host-flavoured wrapper over the Core-owned protected key loader."""
     try:
-        content = path.read_bytes()
-    except OSError as error:
-        raise HostAdapterUnavailable(f"{environment_name.lower()}_unreadable") from error
-    if len(content) < 32:
-        raise HostAdapterUnavailable(f"{environment_name.lower()}_invalid")
-    return content
+        return read_protected_key(environment_name)
+    except RuntimeError as error:
+        raise HostAdapterUnavailable(str(error)) from error
 
 
 def verify_raw_events(

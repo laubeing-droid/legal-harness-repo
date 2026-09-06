@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 from pathlib import Path
 from typing import Any
 
-from .runtime.protocol import canonical_json as _canonical
+from .runtime.protocol import canonical_json as _canonical, sha256_hex as _hash
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -35,10 +34,6 @@ PRIVACY_PATTERN = re.compile(
     r"(?:[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<!\d)1[3-9]\d{9}(?!\d)|"
     r"(?<!\d)\d{17}[\dXx](?!\d)|\b(?:10|127|192\.168|172\.(?:1[6-9]|2\d|3[01]))(?:\.\d{1,3}){1,2}\b)"
 )
-
-
-def _hash(value: bytes) -> str:
-    return hashlib.sha256(value).hexdigest()
 
 
 def _safe_relative(value: str) -> Path:

@@ -4,9 +4,13 @@
 from __future__ import annotations
 
 import json
+import sys
 import os
 import sqlite3
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+from legal_harness.governance.keys import has_link_component
 from typing import Any
 
 
@@ -21,16 +25,6 @@ class AutomationRetirementRejected(RuntimeError):
     pass
 
 
-def _has_link_component(path: Path) -> bool:
-    current = path
-    while True:
-        if current.is_symlink() or bool(getattr(current, "is_junction", lambda: False)()):
-            return True
-        if current.parent == current:
-            return False
-        current = current.parent
-
-
 def _environment_file(environment_name: str, default: Path) -> Path:
     raw = os.environ.get(environment_name)
     if raw is None:
@@ -40,7 +34,7 @@ def _environment_file(environment_name: str, default: Path) -> Path:
         raise AutomationRetirementRejected(
             f"explicit_environment_path_not_absolute:{environment_name}"
         )
-    if _has_link_component(candidate):
+    if has_link_component(candidate):
         raise AutomationRetirementRejected(
             f"explicit_environment_symlink_forbidden:{environment_name}"
         )
