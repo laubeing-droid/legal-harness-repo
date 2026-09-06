@@ -158,46 +158,31 @@ require(
     "gate_report_owner_key_binding_missing",
 )
 
-release_text = (ROOT / "tools/release/production_release.py").read_text(encoding="utf-8")
-installer_text = (ROOT / "tools/release/installer_service.py").read_text(encoding="utf-8")
-broker_text = (ROOT / "tools/release/repository_commit_broker.py").read_text(encoding="utf-8")
-for marker in ["Ed25519PrivateKey", "previous_release_envelope_hash", "source_commit", "SHA256SUMS.json", "SBOM.cdx.json", "PROVENANCE.json",
-               '"ls-tree", "-r", "-z", "--full-tree"', "package allowlist must be exact-only", "_verify_archive_contract",
-               "RUNTIME_STATE_SCHEMA = 8", "release envelope contract is not closed", "_canonical_envelope",
-               "object_pairs_hook=reject_duplicate_keys", "release envelope must use canonical JSON bytes",
-               "gate registry digest mismatch", "WINDOWS_FORBIDDEN_PATH_CHARS", "release_key_id",
-               "key_id does not match trust key identity", "case-insensitive archive member collision",
-               "GIT_CONFIG_NOSYSTEM", "GIT_CONFIG_GLOBAL", "GIT_NO_REPLACE_OBJECTS"]:
-    require(marker in release_text, f"release_marker_missing:{marker}")
-for marker in [
-    "minimum_runtime_epoch", "authorization replay", "release downgrade rejected",
-    "host-sealed authorization invalid", "set(payload) != AUTHORIZATION_FIELDS",
-    'payload.get("allowed_paths") != allowed_paths', "persistent state must exist before uninstall",
-    "ledger_hmac", "install ledger signature invalid", "_seal_ledger(payload, host_key)",
-    "GENESIS_ENVELOPE_HASH", "install ledger missing for existing target",
-    "epoch must strictly increase", "previous envelope does not match install ledger",
-    "install ledger must use canonical JSON bytes", "release package changed after verification",
-    "install ledger must remain outside install transaction paths",
-    "explicit host bootstrap required", "_exclusive_operation_lock", ".broker-lock",
-    "case-insensitive archive member collision", "archive member escapes install target",
-    "legal-harness-install-anchor-v1", "install anchor and ledger state disagree",
-    "install target and anchor tree disagree", "previous_anchor_sha256", "cleanup_pending",
-]:
-    require(marker in installer_text, f"installer_marker_missing:{marker}")
-for marker in [
-    "staged bytes do not equal sealed diff", "base ref drift", "authorization replay",
-    "broker_signature", "set(payload) != AUTHORIZATION_FIELDS", "host authorization key too short",
-    'f"{side}_git_mode"', 'f"{side}_object_type"', 'f"{side}_blob_oid"',
-    "unsupported staged Git mode",
-    "ledger_hmac", "commit ledger signature invalid", "_seal_ledger(payload, host_key)",
-    "GIT_CONFIG_NOSYSTEM", "core.hooksPath", "GIT_INDEX_FILE", "_authorized_tree",
-    '"diff-tree", "-r"', '"commit-tree"', '"update-ref"',
-    "commit ledger must use canonical JSON bytes",
-    "commit_authorization_subject", "explicit host bootstrap required", "_exclusive_ledger_lock",
-    '"repository_root"', '"branch_ref"', '"consumption_ledger"', "Windows-safe",
-    "commit ledger scope does not match repository, branch and path", "initialize_commit_ledger",
-]:
-    require(marker in broker_text, f"commit_broker_marker_missing:{marker}")
+import sys as _sys
+_sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "tools/release"))
+import production_release as _release_module
+import installer_service as _installer_module
+import repository_commit_broker as _broker_module
+
+if getattr(_release_module, "RUNTIME_STATE_SCHEMA", None) != 8:
+    errors.append("release_state_schema_drift")
+for module, surfaces in (
+    (_release_module, (
+        "_canonical_envelope", "_verify_archive_contract", "_validate_package_path",
+        "release_key_id", "ReleaseError",
+    )),
+    (_installer_module, (
+        "seal_authorization", "_verify_authorization", "_read_ledger",
+        "InstallationError",
+    )),
+    (_broker_module, (
+        "_canonical_repo_path", "initialize_commit_ledger",
+    )),
+):
+    for surface in surfaces:
+        if not hasattr(module, surface):
+            errors.append(f"release_surface_missing:{surface}")
 install_text = (ROOT / "install.ps1").read_text(encoding="utf-8")
 require("installed_plugins" not in install_text and "installer_service.py" in install_text, "installer_registry_bypass_present")
 require("Direct uninstall is disabled" in (ROOT / "uninstall.ps1").read_text(encoding="utf-8"), "direct_uninstall_not_closed")

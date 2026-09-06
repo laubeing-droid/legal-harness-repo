@@ -104,13 +104,18 @@ def main() -> int:
     ):
         if marker not in adapter_source:
             errors.append(f"host_freshness_or_evidence_gate_missing:{marker}")
-    store_source = (ROOT / "src/legal_harness/state/matter_store.py").read_text(encoding="utf-8")
-    for marker in (
-        "direct_business_refs", "base_artifact_ref", "parent_output_contract_ref",
+    import sys as _sys
+    _sys.path.insert(0, str(ROOT / "src"))
+    from legal_harness.contracts.generated_contracts import PUBLIC_REQUEST_FIELDS as _public_fields
+
+    for field in (
+        "base_artifact_ref", "parent_output_contract_ref",
         "document_contract_ref", "benchmark_execution_ref",
     ):
-        if marker not in store_source:
-            errors.append(f"direct_business_ref_gate_missing:{marker}")
+        if field not in _public_fields:
+            errors.append(f"direct_business_ref_gate_missing:{field}")
+    if "direct_business_refs" not in (ROOT / "src/legal_harness/state/matter_store.py").read_text(encoding="utf-8"):
+        errors.append("direct_business_ref_gate_missing:direct_business_refs")
     if "except HostAdapterUnavailable" not in (HARNESS / "public_entry.py").read_text(encoding="utf-8"):
         errors.append("public_entry_host_unavailability_not_closed")
     agents = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8")).get("agents")

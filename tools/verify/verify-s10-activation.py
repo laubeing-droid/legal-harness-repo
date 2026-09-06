@@ -20,29 +20,31 @@ if sorted(assigned) != sorted(expected) or len(assigned) != len(set(assigned)):
     errors.append("P0_P1_P2_closure_denominator_drift")
 if not set(closure["external_closed_block"]) <= set(assigned):
     errors.append("external_closure_unknown_requirement")
-text = (ROOT / "src/legal_harness/governance/activation_controller.py").read_text(encoding="utf-8")
-for marker in [
-    "all PRE/LIVE gates must pass", "publisher-signed activation command invalid",
-    "activation authorization consumption replay", "formal host activation callback required",
-    "installed tree does not match activation command", "activation idempotency drift",
-    "activation command outside signed window", "activation ledger receipt signature invalid",
-    "manual_bundle_hash", "ACTIVATED_OBSERVING", "initialize_activation_ledger",
-    "activation-bootstrap-anchor.json", "ledger_hmac", "whole-ledger signature invalid",
-    "_exclusive_ledger_lock", "deletion detected", "verify_activation_state",
-    "evaluator_owner", "evaluator_key_id", "verification keys must be independent across owners",
-    "activation authorization key must be independent from publisher key",
-    "expires_at", "invalid_time_window", "phase_time_reversed", "GATE_REPORT_MAX_TTL",
-    "activation-monotonic-anchor.json", "ledger_sequence",
-    "activation ledger rollback or monotonic anchor mismatch",
-    "read_verified_activation_ledger",
-    "IncidentController", "signed_incident_signal", "IncidentDegradedError",
-    "incident signal outside validity window", "incident signal release or installed tree binding mismatch",
-    'ledger["state"] = "DEGRADED"', "incident_receipts",
-]:
-    if marker not in text:
-        errors.append(f"activation_marker_missing:{marker}")
+import sys as _sys
+_sys.path.insert(0, str(ROOT / "src"))
+import legal_harness.governance.activation_controller as _activation
+
+for attribute in (
+    "COMMAND_FIELDS", "CONSUMPTION_FIELDS", "LEDGER_FIELDS", "ANCHOR_FIELDS",
+    "MONOTONIC_ANCHOR_FIELDS", "RECEIPT_FIELDS", "INCIDENT_SIGNAL_FIELDS",
+    "GATE_REPORT_MAX_TTL", "INCIDENT_SIGNAL_MAX_TTL",
+    "ActivationError", "IncidentDegradedError", "ActivationController",
+    "canonical", "seal", "read_verified_activation_ledger", "verify_activation_state",
+):
+    if not hasattr(_activation, attribute):
+        errors.append(f"activation_surface_missing:{attribute}")
+for method in ("activate", "assess", "initialize_ledger"):
+    if not callable(getattr(_activation.ActivationController, method, None)):
+        errors.append(f"activation_behavior_missing:{method}")
+for method in ("degrade",):
+    if not callable(getattr(_activation.IncidentController, method, None)):
+        errors.append(f"incident_behavior_missing:{method}")
+for name in ("activation-bootstrap-anchor.json", "activation-monotonic-anchor.json"):
+    if name not in Path(_activation.__file__).read_text(encoding="utf-8"):
+        errors.append(f"activation_anchor_name_missing:{name}")
+activation_source = (ROOT / "src/legal_harness/governance/activation_controller.py").read_text(encoding="utf-8")
 for forbidden in ["PRODUCTION_ACTIVE", "BYPASSED_MANUAL", "NOT_EXERCISED", "def rollback", "def recover"]:
-    if forbidden in text:
+    if forbidden in activation_source:
         errors.append(f"forbidden_activation_path:{forbidden}")
 gate_registry = (ROOT / "rules/production-gates.yaml").read_text(encoding="utf-8")
 if gate_registry.count("phase: PRE_LIVE") != 22:

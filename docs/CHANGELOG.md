@@ -14,6 +14,17 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-09-06 — D 线 D7：标记串 verifier 行为化（零行为变化）
+
+- 四个 verifier 的"生产源码 grep 标记串"断言改为行为/导入探针（同行为本就由同名动态测试在每次 Full 门中覆盖）：
+  - `verify-harness`：`"SCHEMA_VERSION = 8"` 等六项 matter_store 源码文本 → 真实创建临时 MatterStore，断言 `SCHEMA_VERSION == 8` 且 sqlite_master 含 observation_events/terminal_results/task_plans/task_plan_decisions/graph_revisions 五表。
+  - `verify-s10`：33 个 activation_controller 源码标记 → 模块导入探针（合同常量、ActivationController/IncidentController 行为方法、anchor 文件名、模块级 verify_activation_state/read_verified_activation_ledger）；**禁用标记扫描保留**（PRODUCTION_ACTIVE/def rollback 等负向防插入仍扫源码文本）。
+  - `verify-s7`：release/installer/broker 三文件约 50 个源码标记 → 模块导入探针（RUNTIME_STATE_SCHEMA==8、_canonical_envelope/_verify_archive_contract/seal_authorization/_read_ledger 等行为面）；production-gates.yaml 文件级检查保留。
+  - `verify-s3`：matter_store 五个业务引用字段标记 → 以生成合同 `PUBLIC_REQUEST_FIELDS` 为权威的超集断言 + direct_business_refs 保留文本锚（无合同对应物）。
+- 保留为候选：verify-s8 的 21 行隔离标记（消费 acceptance/isolation_runner 导入面，收益低）；"general-purpose"四处扫描与退役面清单三处重叠——经查各自扫描**不同文件集**，属分面覆盖而非重复劳动。
+- 记录：D6 CHANGELOG 中一处 `rules/package-allowlist.json` 文件名因本会话 shell 引号事故丢失，本波更正留痕；test_s3 在 Full 负载下存在既有单次时序偶发（D2/D4 观察到同例，单独复跑与重跑全套均绿），非 D 线引入。
+- 验证：verify-harness/s3/s10/s7 全部退出 0；全套 294 tests OK / 0 blocking；S0 定点同步。
+
 ## 2026-09-06 — D 线 D6：合同面登记层收敛（零行为变化，含审计更正）
 
 - **审计更正**：原评估称 `contract-catalog.json`（1,617 行）"把 schema 摘要再抄一遍"属方向性误判——catalog 是生成器 `generate_contracts.py` 的**输入权威**（`catalog["contracts"]` 驱动 schema 生成），`.schema.json` 文件才是派生物（由 `check_generated_clean` 锁定）。catalog 不得按原计划瘦身；真正可去重的是其内部死键与无消费合同。

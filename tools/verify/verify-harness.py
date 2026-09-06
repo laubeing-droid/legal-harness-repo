@@ -42,16 +42,32 @@ def main() -> int:
     public = (ROOT / "tools/workflow-tools/harness/public_entry.py").read_text(encoding="utf-8")
     if "build_application" not in public or "enforce_retirement" not in public:
         errors.append("public_entry_not_single_core")
-    store = (ROOT / "src/legal_harness/state/matter_store.py").read_text(encoding="utf-8")
-    if (
-        "SCHEMA_VERSION = 8" not in store
-        or "observation_events" not in store
-        or "terminal_results" not in store
-        or "task_plans" not in store
-        or "task_plan_decisions" not in store
-        or "graph_revisions" not in store
-    ):
-        errors.append("matter_store_v7_contract_missing")
+    try:
+        import tempfile
+
+        sys.path.insert(0, str(ROOT / "src"))
+        import legal_harness.state.matter_store as _matter_store_module
+        from legal_harness.state.matter_store import MatterStore as _MatterStore
+
+        if _matter_store_module.SCHEMA_VERSION != 8:
+            errors.append("matter_store_schema_version_drift")
+        with tempfile.TemporaryDirectory(prefix="lh-verify-harness-") as _probe_root:
+            _probe_store = _MatterStore(Path(_probe_root))
+            _probe_store.create_matter("verify-harness-matter", "cas://profile")
+            with _probe_store.transaction() as _probe_connection:
+                _tables = {
+                    row[0] for row in _probe_connection.execute(
+                        "SELECT name FROM sqlite_master WHERE type='table'",
+                    )
+                }
+        for table in (
+            "observation_events", "terminal_results", "task_plans",
+            "task_plan_decisions", "graph_revisions",
+        ):
+            if table not in _tables:
+                errors.append(f"matter_store_table_missing:{table}")
+    except Exception as error:  # noqa: BLE001 - verifier must report, never crash
+        errors.append(f"matter_store_probe_failed:{error}")
     ledger = ROOT / "docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl"
     if not ledger.is_file():
         errors.append("historical_source_ledger_archive_missing")
