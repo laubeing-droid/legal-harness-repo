@@ -6,6 +6,7 @@ from __future__ import annotations
 import importlib.util
 import hashlib
 import json
+import os
 import shutil
 import sqlite3
 import sys
@@ -81,6 +82,7 @@ class ManualServiceTests(unittest.TestCase):
             "核对结算依据".encode(), "复核结算依据".encode(),
         )
         path.write_bytes(changed)
+        os.utime(path, ns=(1_500_000_000, 1_500_000_000))  # force probe-visible mtime change
         with self.assertRaisesRegex(ValueError, "manual_document_hash_drift"):
             service.read_section(result["candidates"][0])
         refreshed = service.search("结算复核", budget=2, business_area="civil_commercial")
@@ -88,6 +90,42 @@ class ManualServiceTests(unittest.TestCase):
         forged = dict(refreshed["candidates"][0], title="伪造标题")
         with self.assertRaisesRegex(ValueError, "manual_locator_title_drift"):
             service.read_section(forged)
+
+    def test_index_reused_until_identity_or_integrity_changes(self) -> None:
+        path = self.root / "manuals/10-民事与商事/具体事项/买卖.md"
+        path.parent.mkdir(parents=True)
+        path.write_text("# 买卖\n\n## 交付核对\n\n围绕交付与验收核对材料。\n", encoding="utf-8")
+        service = ManualService(self.state, repository_root=self.root)
+        first = service.readiness()
+        self.assertEqual(first["status"], "PASS")
+        index_file = service.index_path
+        built = index_file.read_bytes()
+        second = service.readiness()
+        self.assertEqual(second, first)
+        self.assertEqual(index_file.read_bytes(), built)  # no rewrite while identity holds
+        self.assertEqual(service.search("交付核对", budget=2)["status"], "PASS")
+        self.assertEqual(index_file.read_bytes(), built)
+        path.write_text("# 买卖\n\n## 质量核对\n\n围绕质量与检验核对材料。\n", encoding="utf-8")
+        os.utime(path, ns=(1_500_000_000, 1_500_000_000))  # force probe-visible mtime change
+        rebuilt = service.readiness()
+        self.assertEqual(rebuilt["status"], "PASS")
+        self.assertNotEqual(rebuilt["index_sha256"], first["index_sha256"])
+        stored = json.loads(index_file.read_text(encoding="utf-8"))
+        self.assertEqual(
+            set(stored),
+            {"schema_version", "routing_sha256", "identity_sha256", "algorithm",
+             "documents", "index_sha256"},
+        )
+        tampered = dict(stored)
+        tampered["documents"] = [dict(stored["documents"][0], sha256="0" * 64)]
+        index_file.write_text(json.dumps(tampered, ensure_ascii=False), encoding="utf-8")
+        recovered = service.readiness()
+        self.assertEqual(recovered["status"], "PASS")
+        self.assertEqual(recovered["index_sha256"], rebuilt["index_sha256"])
+        self.assertEqual(
+            service.search("质量核对", budget=2)["candidates"][0]["document_sha256"],
+            json.loads(index_file.read_text(encoding="utf-8"))["documents"][0]["sha256"],
+        )
 
     def test_machine_metadata_non_utf8_and_path_escape_fail_closed(self) -> None:
         path = self.root / "manuals/20-刑事/总则.md"

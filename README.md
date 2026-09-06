@@ -37,7 +37,7 @@ Core 只记录脱敏枚举 ObservationEvent。外置 Observer 只能把已导出
 ## QC 与 Word
 
 - Defect 只有 `OPEN / IN_REPAIR / FIXED / ACCEPTED_GAP`；Agent 只能开单，Core 才能返工或凭新 CAS 证据修复，hard defect 禁止接受缺口。
-- 四类法律输出均经 `runtime_integrity / substance_qc`；正式文书另经 `document_check`。
+- 五类法律输出（含 `decision_brief`）均经 `runtime_integrity / substance_qc`；`decision_brief` 不进入正式文档链，正式文书另经 `document_check`。交付冗余与关键结论淹没由反冗余 defect 在现有 QC 平面处理。
 - 正式 DOCX 只用外置 hash-bound content control 模板，并要求 Word/WPS 无修复打开、render hash、视觉回执 HMAC 和原子终局。
 - 十类真实用户模板和四类表达语料尚未提供，formal readiness 为 `CLOSED_BLOCK`；仓库不保留 Markdown 或伪 DOCX fallback。
 

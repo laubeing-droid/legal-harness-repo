@@ -3,6 +3,7 @@
 ## 当前索引
 
 - 当前事实入口：本文件。
+- 2026-09-06：v2.3 升级方案 V23-0～V23-8 全波次本地收口（见下方该日记录）；生产状态仍 BLOCKED。
 - 2026-08-29：unified v3 U0–U12 本地工程闭合（见下方该日记录）；生产状态仍 BLOCKED。
 - 当前生产状态：`BLOCKED / releaseable=false / activation_performed=false`。
 - 当前代码状态：两份 2026-08-29 独立审计指出的可本地修复项已闭合；S0–S10 与 unified v3 U0–U12 本地工程门禁已完成，真实宿主、外部 provider、业务验收、安装和激活仍未完成。
@@ -12,6 +13,16 @@
 - 当前权威：合同目录、五份 RoleContract、MatterStore/CAS、静态生产门禁注册表、外置签封激活 ledger、当前 readiness 和 exact package allowlist。
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
+
+## 2026-09-06 — v2.3 行为升级方案 V23-0～V23-8 收口与文档同步
+
+- 对照《Legal Harness 全量升级改造方案 v2.3》逐波核对：V23-0 固定 DAG 行为基线、V23-1 `decision_brief`、V23-2 CapabilityResolver 与最小 DAG、V23-3 reuse basis 复用、V23-4 ManualBundle 与交接压缩、V23-5 交付投影与反冗余 QC、V23-6 热路径、V23-8 A/B benchmark 已随 unified v3 U7–U9/U11 落地并持有认证证据（B-1～B-6）；本轮补齐两处剩余缺口并同步文档层。
+- 补齐 V23-6 唯一未落地项——Manual 索引身份复用：`ManualService` 以 routing hash 加手册文件清单（路径、大小、mtime_ns）作快探针，`search/readiness` 在同一不可变身份下直接复用 state 根中的现有索引；身份或索引完整性变化时仍全量重建并重算内容哈希，内容哈希保持唯一正式身份，不单靠 mtime。真实 66 册语料单次 search 由约 0.21s 降至约 0.03s，满足 DoD"Manual 索引不在每次 search 中全量重建"；新增索引复用与完整性自愈回归测试。
+- 补齐 V23-7 来源蒸馏 v5.3：包内并入 SOP 升级为第五版——书籍按争点线程闭合（汇集同争点全书位置、区分说话者身份与转述/支持/反驳/采纳/限定/例外、确定作者最终立场），被作者否定的观点保留为反方与核验方法，临时争点线程与观点谱系不进生产包和 MatterStore，每条方法收口前回答三个审计问题（何种条件激活、正常通过是否静默、何种异常进入正文/附录/升级任务），来源/现行法/Harness 用法三层分开；`docs/merge-sop.md` 同步指向第五版。
+- 业务总则新增方法激活与呈现层级规则：方法按写明的触发条件进入当前事项并复用仍有效结果，正常通过只在底稿记录，命中异常按影响层级进入正文、附录或升级为独立事项；coverage 中该册哈希按字节级替换同步（2 处）。
+- 文档层同步五类输出口径：入口合同增加 `decision_brief` 终局所有者、默认不启动文档链、三页主文与五个关键问题预算、最小 DAG 与 reuse 复用及 `FAST_DELIVERY` 定义；AGENTS.md 运行面增加能力池、终局所有者、最小 DAG、复用与反冗余 QC 边界，QC 行改为五类输出；README、用户手册同步；HANDOFF 记录 V23-9 代码卫生 backlog 按方案 18.1 保持暂缓，待真实 benchmark 复核行为基线后作为独立波次施工。
+- S0 冻结清单按本波 12 个变更文件的 index blob 哈希定点更新（host probe 保持 2026-08-29 冻结观测）；重建演练发现本机 WorkBuddy 已升级至 5.5.3（冻结事实为 5.3.14），宿主不合格结论不变，该环境漂移作为候选观察记录，不在本波扩大处置。
+- 边界：不新增 Agent、公共入口、状态库或 QC 平面；不新增生产文件，全部修改落在既有 allowlist 文件；生产状态保持 `BLOCKED / releaseable=false / activation_performed=false`；未 push、未发布、未安装、未激活。
 
 ## 2026-08-29 — master 源码集成与文档状态同步
 

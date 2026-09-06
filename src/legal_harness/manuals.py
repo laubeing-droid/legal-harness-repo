@@ -122,12 +122,71 @@ class ManualService:
         self.formal_root = (self.repository_root / self.routing["formal_root"]).resolve()
         if self.repository_root not in self.formal_root.parents:
             raise ValueError("manual_formal_root_escape")
+        self._routing_sha256 = _hash(_canonical(self.routing))
 
     @property
     def index_path(self) -> Path:
         return self.state_root / "manuals/index.json"
 
+    def _index_identity(self) -> str | None:
+        """Quick change probe over the manual file manifest (plan v2.3 §17.1).
+
+        Path + size + mtime_ns per file plus the routing hash; any stat error,
+        symlink or missing tree returns None to force a full rebuild that
+        recomputes the formal content hashes. Content hashes stay the only
+        formal identity; an immutable installed tree simply keeps this probe
+        stable so the same package identity reuses the index.
+        """
+        entries: list[Any] = []
+        try:
+            paths = sorted(self.formal_root.rglob("*.md")) if self.formal_root.is_dir() else []
+            for path in paths:
+                if path.is_symlink():
+                    return None
+                stat = path.stat()
+                entries.append([
+                    path.resolve().relative_to(self.repository_root).as_posix(),
+                    stat.st_size, stat.st_mtime_ns,
+                ])
+        except OSError:
+            return None
+        return _hash(_canonical({
+            "routing_sha256": self._routing_sha256,
+            "formal_root": self.formal_root.as_posix(), "files": entries,
+        }))
+
+    def _reusable_index(self, identity: str | None) -> dict[str, Any] | None:
+        """Return the cached readiness summary only when nothing changed."""
+        if identity is None or not self.index_path.is_file():
+            return None
+        try:
+            stored = json.loads(self.index_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            return None
+        if not isinstance(stored, dict) or set(stored) != {
+            "schema_version", "routing_sha256", "identity_sha256", "algorithm",
+            "documents", "index_sha256",
+        }:
+            return None
+        if stored["schema_version"] != "1.0" or stored["routing_sha256"] != self._routing_sha256:
+            return None
+        if stored["identity_sha256"] != identity:
+            return None
+        documents = stored["documents"]
+        if not isinstance(documents, list) or not documents:
+            return None
+        body = {key: stored[key] for key in stored if key != "index_sha256"}
+        if _hash(_canonical(body)) != stored["index_sha256"]:
+            return None
+        return {"status": "PASS", "document_count": len(documents),
+                "index_ref": "state://manuals/index.json",
+                "index_sha256": stored["index_sha256"]}
+
     def build_index(self) -> dict[str, Any]:
+        identity = self._index_identity()
+        reusable = self._reusable_index(identity)
+        if reusable is not None:
+            return reusable
         paths = sorted(self.formal_root.rglob("*.md")) if self.formal_root.is_dir() else []
         if not paths:
             return self._block("manuals_missing")
@@ -151,7 +210,8 @@ class ManualService:
                 "sections": _sections(relative, raw),
             })
         index = {
-            "schema_version": "1.0", "routing_sha256": _hash(_canonical(self.routing)),
+            "schema_version": "1.0", "routing_sha256": self._routing_sha256,
+            "identity_sha256": identity,
             "algorithm": self.routing["search"]["algorithm"], "documents": documents,
         }
         index["index_sha256"] = _hash(_canonical(index))

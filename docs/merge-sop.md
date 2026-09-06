@@ -1,6 +1,6 @@
 # 人工说明书并入 SOP
 
-包内执行权威为 `skills/legal-harness/manual-merge-sop.md`。该第四版同时处理 Markdown 书籍和外部技能包，并以旧仓库 `docs/repo-merge-workflow.md`、`docs/merge-sop.md`、`docs/book-011-033-intake-handoff.md` 与 `docs/外部技能并库重审计提示词.md` 的完整协议栈为历史基底。
+包内执行权威为 `skills/legal-harness/manual-merge-sop.md`。该第五版（来源蒸馏 v5.3）同时处理 Markdown 书籍和外部技能包，以争点线程闭合来源并要求每条方法回答三个审计问题，并以旧仓库 `docs/repo-merge-workflow.md`、`docs/merge-sop.md`、`docs/book-011-033-intake-handoff.md` 与 `docs/外部技能并库重审计提示词.md` 的完整协议栈为历史基底。
 
 工程执行顺序：
 
@@ -109,7 +109,7 @@
 禁止只写“建议加强审计”“注意合规”“完善流程”。每条意见必须指向具体文件、具体句子或具体缺失动作。无法确认就明确写无法确认，不得为了完整而编造。
 ```
 
-## 来源蒸馏规则（unified v3，2026-08-28）
+## 来源蒸馏规则（unified v3 起，v5.3 由包内 SOP 第五版承载）
 
 并入书籍或外部材料时按争点线程闭合一本来源：同一争点的识别方法、检索动作、
 反方观点、例外情形和停止/补证/升级方法并入同一手册小节，不按章节机械搬运。

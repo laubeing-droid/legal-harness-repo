@@ -8331,7 +8331,7 @@
     {
       "content_units_considered": 7,
       "manual_path": "manuals/00-业务总则/业务总则.md",
-      "manual_sha256": "1ef298015bcc2a0d1613c00381ea822dcd4bf135f7d8430b061e4149c24c011f",
+      "manual_sha256": "45bf584e799ea83e8463209e0fd5b6a7acd4838f61e9d33926febe0525f4e890",
       "outcome": "manual",
       "source_blob": "30eabe2722b4e046d517d660ac05d02689e02a50",
       "source_path": "skills/practice/README.md",
@@ -8375,7 +8375,7 @@
   ],
   "manual_count": 66,
   "manual_hashes": {
-    "manuals/00-业务总则/业务总则.md": "1ef298015bcc2a0d1613c00381ea822dcd4bf135f7d8430b061e4149c24c011f",
+    "manuals/00-业务总则/业务总则.md": "45bf584e799ea83e8463209e0fd5b6a7acd4838f61e9d33926febe0525f4e890",
     "manuals/00-业务总则/共通办案方法/上诉文书办理.md": "e976be377d954224375d35917b53b94c7cba1cc53e18354b1500f4483d063629",
     "manuals/00-业务总则/共通办案方法/主张事实证据论证链.md": "85f042d14f7f9f624e449913f19d438a9c32c3bf2f2a6ef9ca928d7922f55aa3",
     "manuals/00-业务总则/共通办案方法/交付前复核.md": "6b2bf626b8030cadded0ac5ed6147e60b0a22a206414f4dc68bc0292cb57ba8f",

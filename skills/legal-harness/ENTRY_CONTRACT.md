@@ -18,7 +18,9 @@ connectors:
 ## 请求与模式
 
 - 模式仅为 `FULL_CASE / TARGETED_ISSUE / FAST_DELIVERY / RECOVER_RUN`。
-- 输出仅为 `fact_inventory / legal_research / material_analysis / formal_document`；纯工具请求使用 `tool_artifact` 并走 provider 端口。
+- 输出为 `fact_inventory / legal_research / material_analysis / formal_document / decision_brief`；纯工具请求使用 `tool_artifact` 并走 provider 端口。
+- `decision_brief`（评审提纲、策略摘要、庭审重点等非正式决策稿）的终局所有者固定为 `case-conductor`；默认不启动 drafting-agent、正式 DOCX 模板、document_check 与 Word/WPS 视觉终局，用户明确要求正式 Word 文件时才进入文档链。主文约三页，一级关键问题默认不超过五个；正常通过检查保持静默，完整内部分析留在内部底稿按需展开。
+- 每次 task 只有一个终局所有者；Agent 由六个能力缺口（need_fact/law/strategy/draft/review/document_check）按需组成最小 DAG，不作为固定流水线。`FAST_DELIVERY` 复用仍有效的事实、法源和策略成果，只执行本次终局缺失的能力；通过 QC 且 basis 未变的产物按 reuse basis 复用，basis 变化只失效受影响范围。
 - `TARGETED_ISSUE` 必须绑定 target；正式文书定点修改还必须绑定 base artifact 与 DocumentContract。
 - `RECOVER_RUN` 必须绑定父 run/output/document contract；恢复不得重置 matter×issue×capability attempt。
 - 初始事项和新增事项都只能形成 `proposed_task`，用户未决定前不得执行。
@@ -52,7 +54,7 @@ Agent result 不得携带 `PASS / HostEvidence / FIXED / active`。Core 只在 b
 
 `rules/manual-routing.yaml` 是唯一说明书路由。五个 Agent 共用 `search_manuals` 与 `read_manual_section`，每次搜索必须带预算，并以路径、文档哈希、标题、字节范围和节哈希回读原文。当前 Git commit/package 中的 `manuals/**` 直接构成运行权威；缺失时返回 `CLOSED_BLOCK/manuals_missing`，路径、内容、索引或 locator 漂移时关闭拒绝，不得回退旧 taxonomy、practice、persona、experience、routing 或 registry。
 
-工程 Agent 收到待蒸馏书籍或外部技能包时执行 [外部法律材料统一并入人工说明书 SOP（第四版）](manual-merge-sop.md)：用户只提供材料本身，书籍全文和技能包全部相关文件直接拆解、洁净重写并合并进 `manuals/**`；不得要求 JSON、知识单元或候选复核包。
+工程 Agent 收到待蒸馏书籍或外部技能包时执行 [外部法律材料统一并入人工说明书 SOP（第五版 · 来源蒸馏 v5.3）](manual-merge-sop.md)：用户只提供材料本身，书籍全文和技能包全部相关文件按争点线程闭合拆解、洁净重写并合并进 `manuals/**`，每条方法收口前回答激活、静默与升级三个审计问题；不得要求 JSON、知识单元或候选复核包。
 
 ## 观察与改进建议
 

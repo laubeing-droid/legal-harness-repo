@@ -5,7 +5,8 @@
 - `/legal-harness:legal-harness` 是唯一用户 Command。
 - `commands/legal-harness.md` 是唯一公共入口说明；`tools/workflow-tools/harness/public_entry.py` 是唯一机械入口。
 - 主会话只启动 Harness、转交票据、接收结果和终局，不执行法律节点，不启动中间编排 Agent。
-- `agents/` 物理上只允许五个生产身份：`case-conductor`、`intake-evidence-agent`、`legal-research-agent`、`drafting-agent`、`adversarial-review-agent`。
+- `agents/` 物理上只允许五个生产身份：`case-conductor`、`intake-evidence-agent`、`legal-research-agent`、`drafting-agent`、`adversarial-review-agent`。五个身份是按需调用的最大能力池，不是固定流水线：每个 task 只有一个终局所有者，运行图由六个能力缺口（need_fact/law/strategy/draft/review/document_check）组成最小 DAG；风险只决定独立复核、人工授权和正式化门禁，不直接决定 Agent 数量。`FAST_DELIVERY` 复用仍有效的事实、法源和策略成果，只执行本次终局缺失的能力；通过 QC 且 basis 未变的产物按 reuse basis 复用，basis 变化只失效受影响范围。
+- `decision_brief`（评审提纲、策略摘要、庭审重点等非正式决策稿）的终局所有者固定为 `case-conductor`，默认不启动 drafting 和 document check；完整内部分析留在内部底稿，用户正文只呈现改变判断、行动、风险和需用户决定的内容，正常通过检查保持静默。交付冗余、关键结论淹没与附录泄漏由现有 QC 平面的反冗余 defect 处理，不新增第四 QC 平面。
 - 动态节点必须由 Host broker 派给对应真实插件 Agent，并绑定独立 child session、NodeTicket、RoleContract、结果和 transcript。通用 Agent、Python 子进程或单会话换角色不算完成。
 - 宿主证据不足时返回 `CLOSED_BLOCK/no_qualified_workbuddy_host` 或 `BLOCK/no_real_agent_runtime`，不得伪造 dispatch、PASS、HostEvidence 或生产完成。
 
@@ -46,7 +47,7 @@
 ## QC 与终局文书
 
 - `MatterStore` 中的 DefectRegistry 是唯一缺陷权威。Agent 只能提交 `OPEN`；Core 依次执行 `IN_REPAIR / FIXED`，FIXED 必须绑定新 CAS artifact 与证据。只有 NOTE 可凭宿主签封决定进入 `ACCEPTED_GAP`，hard defect 不得洗白。
-- 四类法律输出由 `rules/qc-policy.json` 控制；formal document 必须取得三 QC PASS。任何未决缺陷、材料/法源/期限关键缺口或模板失败均阻断终局。
+- 五类法律输出（含 `decision_brief`）由 `rules/qc-policy.json` 控制；`decision_brief` 走 runtime_integrity 与 substance_qc 两平面，不进入正式文档链；formal document 必须取得三 QC PASS。任何未决缺陷、材料/法源/期限关键缺口或模板失败均阻断终局。
 - 仓库不保存正式模板、Markdown 模板库或个人表达画像。`rules/document-types.json` 只保存十类文书与四类表达组的静态分类；真实 DOCX、表达语料、说明书回执和用户授权均须外置并在每次 prepare/commit 动态复验，缺失或 hash 漂移即关闭阻断。
 - Word 只允许在 hash-bound content control 内生成段落、run、列表和表格行；content control 外结构、style、numbering、section、header/footer、隐私、外链、placeholder、source/output/hash/HMAC 或 Word/WPS 视觉检查任一失败即关闭阻断。
 

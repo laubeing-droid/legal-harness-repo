@@ -8,6 +8,10 @@
 - S0–S10 与 unified v3 U0–U12 的本地工程门禁已闭合；详细证据见
   [Unified v3 状态](upgrades/20260828-unified-v3-status.md)与
   [集成认证](upgrades/evidence/unified-v3/unified-integration-certification.json)。
+- v2.3 升级方案（20260902）的 V23-0 至 V23-8 波次已本地闭合：最小能力 DAG、`decision_brief`
+  交付投影、reuse basis 复用、ManualBundle 交接、反冗余缺陷、request-scoped HostProbe、
+  CAS 单次读取、Manual 索引身份复用、来源蒸馏 v5.3（并入 SOP 第五版三审计问题）与
+  A/B benchmark 均已落地；文档层（入口合同、AGENTS、用户手册）已同步五类输出口径。
 - 唯一公共入口仍为 `commands/legal-harness.md` → `ApplicationService`；公共面保持
   1 Command / 5 Agents / 0 Skills。
 - 生产状态仍以 [`rules/current-readiness.json`](../rules/current-readiness.json) 为唯一权威：
@@ -18,6 +22,9 @@
 - 合格 WorkBuddy 宿主、外部 KnowledgeProvider、十类真实 DOCX 模板和用户说明书材料尚未提供。
 - 真实业务材料、外部 gold/rubric、独立律师盲审和 44 份 PRE/LIVE 签名报告尚未闭合。
 - 生产 signer、最终安装授权和激活授权尚未签发；未执行 release、安装或激活。
+- v2.3 方案的 V23-9 代码卫生 backlog（path safety、canonical/hash helpers、大文件拆分、
+  工程文档、测试拆分）按方案 18.1 边界保持暂缓；待真实 benchmark 复核行为基线后，
+  作为独立波次沿新的稳定边界另行施工，不在行为收口波内顺手扩大重构范围。
 
 ## 下一执行面
 
