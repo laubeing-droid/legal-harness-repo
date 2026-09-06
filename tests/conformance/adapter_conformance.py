@@ -176,7 +176,7 @@ class RuntimeAdapterConformance(unittest.TestCase):
         env = self.env
         stored = env.store.dispatch(str(dispatch["dispatch_id"]))
         normalize = getattr(env, "normalize", None) or (lambda b, s: env.adapter.verify_and_normalize(b))
-        canonical_events, verified, _attestation = normalize(bundle, stored)
+        canonical_events, verified = normalize(bundle, stored)
         importer = RuntimeEvidenceImporter(
             env.store, core_seal_key=env.core_seal_key, clock=env.clock,
         )

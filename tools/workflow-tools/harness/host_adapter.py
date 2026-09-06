@@ -83,7 +83,7 @@ class HostEventImporter:
         if not isinstance(bundle, dict) or set(bundle) != BUNDLE_FIELDS or bundle.get("schema_version") != "1.0":
             raise HostEvidenceRejected("host_bundle_fields_not_closed")
         dispatch = self._core.open_dispatch(str(bundle["dispatch_id"]), str(bundle["capability_lease"]))
-        canonical_events, verified, _attestation = self._workbuddy.verify_and_normalize(
+        canonical_events, verified = self._workbuddy.verify_and_normalize(
             bundle, dispatch_view=dispatch,
         )
         self._core.verify_canonical_events(dispatch, canonical_events)

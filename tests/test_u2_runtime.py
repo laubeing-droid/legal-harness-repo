@@ -169,7 +169,7 @@ class U2RuntimePackageTests(unittest.TestCase):
     def test_runtime_port_is_abstract_surface(self) -> None:
         self.assertEqual(
             sorted(RuntimePort.__abstractmethods__),
-            ["encode_dispatch", "metadata", "probe", "verify_and_normalize"],
+            ["probe", "verify_and_normalize"],
         )
 
 

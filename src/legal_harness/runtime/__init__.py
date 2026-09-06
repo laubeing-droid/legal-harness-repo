@@ -5,11 +5,8 @@ WorkBuddy/DSH private modules (enforced by tools/verify/verify-boundaries.py).
 """
 
 from .protocol import (
-    AdapterAttestation,
     CanonicalDispatchRequest,
     CanonicalRuntimeEvent,
-    RuntimeMetadata,
-    RuntimeOutboundEnvelope,
     RuntimePort,
     RuntimeProbeReceipt,
 )
@@ -18,12 +15,9 @@ from .evidence import RuntimeEvidenceImporter
 
 __all__ = [
     "RuntimePort",
-    "RuntimeMetadata",
     "RuntimeProbeReceipt",
     "CanonicalDispatchRequest",
     "CanonicalRuntimeEvent",
-    "RuntimeOutboundEnvelope",
-    "AdapterAttestation",
     "RuntimeDispatchService",
     "RuntimeEvidenceImporter",
 ]

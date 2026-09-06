@@ -100,12 +100,5 @@ class MockScopePolicyTests(unittest.TestCase):
             set(MOCK_ALLOWED_SCOPES), {"BENCHMARK", "CONFORMANCE", "REPLAY", "UNIT_TEST"},
         )
 
-    def test_mock_metadata_declares_lhrp1(self) -> None:
-        adapter = MockAdapter(scope="UNIT_TEST", verify_key=MOCK_VERIFY_KEY)
-        metadata = adapter.metadata().as_dict()
-        self.assertEqual(metadata["protocol_version"], "LHRP-1")
-        self.assertEqual(metadata["runtime_kind"], "mock")
-
-
 if __name__ == "__main__":
     unittest.main()

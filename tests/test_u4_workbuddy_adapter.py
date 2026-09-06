@@ -97,7 +97,7 @@ class U4WorkBuddyAdapterTests(unittest.TestCase):
         bundle_b = fixture_b.success_bundle(dispatch_b, result_b)
         adapter = WorkBuddyAdapter(None, broker_verification_key=BROKER_KEY, clock=fixture_b.adapter.clock)
         stored_b = store_b.dispatch(str(dispatch_b["dispatch_id"]))
-        canonical_events, verified, attestation = adapter.verify_and_normalize(bundle_b, dispatch_view=stored_b)
+        canonical_events, verified = adapter.verify_and_normalize(bundle_b, dispatch_view=stored_b)
         core_importer = RuntimeEvidenceImporter(
             store_b, core_seal_key=CORE_KEY, clock=fixture_b.adapter.clock,
         )
@@ -122,7 +122,9 @@ class U4WorkBuddyAdapterTests(unittest.TestCase):
             store_a.nodes(run_a["run_id"])[0]["state"],
             store_b.nodes(run_b["run_id"])[0]["state"],
         )
-        self.assertTrue(attestation.mapping_version == "workbuddy-v1")
+        from legal_harness_adapters.workbuddy_v1.adapter import MAPPING_VERSION
+
+        self.assertEqual(MAPPING_VERSION, "workbuddy-v1")
         # replay rejection parity: both dispatches are closed after acceptance
         with self.assertRaises(Exception):
             importer_a.accept(bundle_a, result_a)

@@ -16,11 +16,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from legal_harness.runtime.protocol import (
-    AdapterAttestation,
-    CanonicalDispatchRequest,
     CanonicalRuntimeEvent,
-    RuntimeMetadata,
-    RuntimeOutboundEnvelope,
     RuntimePort,
     RuntimeProbeReceipt,
     canonical_json,
@@ -66,13 +62,6 @@ class MockAdapter(RuntimePort):
 
     # -- port surface -------------------------------------------------
 
-    def metadata(self) -> RuntimeMetadata:
-        return RuntimeMetadata(
-            adapter_id=self.adapter_id, adapter_version="1.0.0",
-            runtime_kind="mock", transport="in-process",
-            capabilities=("dispatch", "events", "cancel", "attestation"),
-        )
-
     def probe(self) -> RuntimeProbeReceipt:
         now = self.clock()
         return RuntimeProbeReceipt(
@@ -81,19 +70,9 @@ class MockAdapter(RuntimePort):
             expires_at=(now.replace(year=now.year + 1)).isoformat(),
         )
 
-    def encode_dispatch(self, request: CanonicalDispatchRequest) -> RuntimeOutboundEnvelope:
-        payload = {
-            "dispatch_request": request.as_dict(),
-            "leaf_simulation": {"network_access": False, "spawn_agents": False},
-        }
-        return RuntimeOutboundEnvelope(
-            envelope_id="mock-envelope-" + secrets.token_hex(8),
-            dispatch_id=request.dispatch_id, runtime_kind="mock", payload=payload,
-        )
-
     def verify_and_normalize(
         self, raw_bundle: Any,
-    ) -> tuple[list[CanonicalRuntimeEvent], list[tuple[str, dict[str, Any]]], AdapterAttestation]:
+    ) -> tuple[list[CanonicalRuntimeEvent], list[tuple[str, dict[str, Any]]]]:
         if not isinstance(raw_bundle, dict) or set(raw_bundle) != MOCK_RAW_BUNDLE_FIELDS:
             raise MockAdapterRejected("mock_bundle_fields_not_closed")
         verified: list[tuple[str, dict[str, Any]]] = []
@@ -123,20 +102,7 @@ class MockAdapter(RuntimePort):
                 result_hash=event["result_hash"], transcript_hash=event["transcript_hash"],
                 observed_at=str(event["observed_at"]),
             ))
-        attestation = AdapterAttestation(
-            attestation_id="mock-attest-" + secrets.token_hex(8),
-            dispatch_id=str(raw_bundle["dispatch_id"]), adapter_id=self.adapter_id,
-            raw_bundle_hash=hashlib.sha256(canonical_json(raw_bundle)).hexdigest(),
-            canonical_event_hashes=tuple(event_hash for event_hash, _ in verified),
-            mapping_version="mock-v1", signed_at=self.clock().isoformat(),
-        )
-        return canonical_events, verified, attestation
-
-    def cancel(self, dispatch_id: str) -> bool:
-        return True
-
-    def shutdown(self) -> None:
-        return None
+        return canonical_events, verified
 
 
 def build_mock_success_bundle(

@@ -14,6 +14,15 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-09-06 — D 线 D2：LHRP 端口投机面收缩（零行为变化）
+
+- **D1 更正**：D1 记录中声称已删除的 `success_child_session_of` 与 `PROTOCOL_VERSION_LHRP` 实际未删除（当时 workbuddy adapter 的 cancel/shutdown 删除脚本断言失败、整段未写盘，而 CHANGELOG 先行写入；`success_child_session_of` 的 verify-s3 标记已先行移除导致该函数变为无锚死代码）。本波补删二者及 `workbuddy_v1/__init__` 导出，过程偏差在此留痕。
+- 端口面收缩（全部经 grep 证明零生产消费）：删除 `RuntimeMetadata`、`RuntimeOutboundEnvelope`、`AdapterAttestation` 三个数据类与 `metadata()`、`encode_dispatch()` 两个抽象方法；`verify_and_normalize` 返回从三元组改为 `(canonical_events, verified)` 二元组，两个 adapter 与 legacy shim、conformance 同步。attestation 的唯一消费点均以 `_attestation` 丢弃；`mapping_version` 绑定改由模块常量 `MAPPING_VERSION` 锚定（test_u4 断言等价替换）。
+- conformance 同步：`adapter_conformance._accept` 二元组解包；删除 `test_mock_metadata_declares_lhrp1`（被测 API 已删，LHRP-1 版本锚定由 dispatch 响应的 `protocol_version` 与模块常量承接）。
+- mock 死 kind（`mock.node_fail/node_cancel/dispatch_timeout`）在 D1 已随词表移除；本波修复 D1 脚本吞掉的 `build_mock_success_bundle/build_mock_result` 模块函数（从上一提交恢复，cancel/shutdown 不恢复）。`CanonicalRuntimeEvent` 的 `NODE_CANCELLED/DISPATCH_TIMEOUT` 枚举保留并加注"当前无可达 raw 生产者、保留为 fail-closed 词表"。
+- 保留为候选：`CanonicalDispatchRequest.canonical_request` 响应字段（test_u2:86-92 断言其内容，非死代码）。
+- 验证：conformance 22 tests OK（10 skipped 为 workbuddy 环境门）、test_u2/u3/u4 全绿、全套 294 tests OK；S0 定点同步；提交过全量门禁。
+
 ## 2026-09-06 — D 线 D1：死代码清除（零行为变化）
 
 - 全部删除均经波内 grep 证明零生产调用方（`符号 → 命中数`）：`CASStore.put_stream→1`、`artifact_links_for_run→1`、`artifact_refs_for_run→1`、`artifact_refs_for_node_type→1`、`defect_affected_nodes→2`、`defects_matter_id→2`、`CompiledGraph.as_dict→1`、`ManualBundle.sorted_reads→1`、`.frozen→2`、`read_frontmatter→1`、`load_validation_matrix→1`、`RuntimeResult→4(定义+导出+mock import)`、`CANONICAL_RESULT_STATUSES→1`、`PROTOCOL_VERSION_LHRP→1`、`list_slots→3`、`VisualInspector→2(定义+别名)`、mock 死 kind `node_fail/node_cancel/dispatch_timeout→各2(仅mock自身)`、`AgentContract.connectors/owner/execution_mode→0读取`、`DELIVERABLE_OWNERS→仅生成器自写`、`finalize_formal→2(仅测试)`、`FORBIDDEN_EXTERNAL_FIELDS 分支→不可达(PUBLIC_REQUEST_FIELDS 与禁用名交集为空,已运行验证)`。

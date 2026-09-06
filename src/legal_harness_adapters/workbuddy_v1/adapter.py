@@ -21,18 +21,13 @@ from typing import Any, Callable
 
 from legal_harness.governance.keys import has_link_component
 from legal_harness.runtime.protocol import (
-    AdapterAttestation,
-    CanonicalDispatchRequest,
     CanonicalRuntimeEvent,
-    RuntimeMetadata,
-    RuntimeOutboundEnvelope,
     RuntimePort,
     RuntimeProbeReceipt,
     canonical_json as _canonical,
 )
 from legal_harness.runtime.evidence import EvidenceRejected
 
-PROTOCOL_VERSION_LHRP = "LHRP-1"
 MAPPING_VERSION = "workbuddy-v1"
 
 EVENT_FIELDS = frozenset({
@@ -398,20 +393,6 @@ def child_session_of(events: list[tuple[str, dict[str, Any]]]) -> str | None:
     return next(iter(sessions), None)
 
 
-def success_child_session_of(events: list[tuple[str, dict[str, Any]]]) -> str:
-    required = {
-        event["event_type"]: event["child_session_id"]
-        for _, event in events
-        if event["event_type"] in {"SubagentStart", "SubagentStop", "PostToolUse"}
-    }
-    sessions = [required.get(event_type) for event_type in ("SubagentStart", "SubagentStop", "PostToolUse")]
-    if any(not isinstance(session, str) or not session.strip() for session in sessions):
-        raise HostEvidenceRejected("success_child_session_missing")
-    if len(set(sessions)) != 1:
-        raise HostEvidenceRejected("success_child_session_changed")
-    return str(sessions[0])
-
-
 def terminal_state_of(sequence: tuple[tuple[str, str], ...]) -> str:
     if sequence == (("PreToolUse", "REJECT"),):
         return "REJECTED"
@@ -459,13 +440,6 @@ class WorkBuddyAdapter(RuntimePort):
         self.broker_verification_key = broker_verification_key
         self.clock = clock or (lambda: datetime.now(UTC))
 
-    def metadata(self) -> RuntimeMetadata:
-        return RuntimeMetadata(
-            adapter_id=self.adapter_id, adapter_version="1.0.0", runtime_kind="workbuddy",
-            transport="workbuddy-host-broker",
-            capabilities=("dispatch", "events", "attestation"),
-        )
-
     def probe(self) -> RuntimeProbeReceipt:
         if self.host is None:
             raise HostAdapterUnavailable("workbuddy_host_not_composed")
@@ -481,19 +455,9 @@ class WorkBuddyAdapter(RuntimePort):
             installed_tree_sha256=host_probe.installed_tree_sha256,
         )
 
-    def encode_dispatch(self, request: CanonicalDispatchRequest) -> RuntimeOutboundEnvelope:
-        payload = {
-            "dispatch_request": request.as_dict(),
-            "leaf_simulation": {"network_access": False, "spawn_agents": False},
-        }
-        return RuntimeOutboundEnvelope(
-            envelope_id="wb-envelope-" + secrets.token_hex(8),
-            dispatch_id=request.dispatch_id, runtime_kind="workbuddy", payload=payload,
-        )
-
     def verify_and_normalize(
         self, raw_bundle: Any, dispatch_view: dict[str, Any] | None = None,
-    ) -> tuple[list[CanonicalRuntimeEvent], list[tuple[str, dict[str, Any]]], AdapterAttestation]:
+    ) -> tuple[list[CanonicalRuntimeEvent], list[tuple[str, dict[str, Any]]]]:
         if dispatch_view is None:
             raise HostEvidenceRejected("workbuddy_dispatch_view_required")
         if not isinstance(raw_bundle, dict) or set(raw_bundle) != BUNDLE_FIELDS:
@@ -503,11 +467,4 @@ class WorkBuddyAdapter(RuntimePort):
             broker_verification_key=self.broker_verification_key, clock=self.clock,
         )
         canonical_events = [canonical_event_of(event) for _, event in verified]
-        attestation = AdapterAttestation(
-            attestation_id="wb-attest-" + secrets.token_hex(8),
-            dispatch_id=str(raw_bundle["dispatch_id"]), adapter_id=self.adapter_id,
-            raw_bundle_hash=hashlib.sha256(_canonical(raw_bundle)).hexdigest(),
-            canonical_event_hashes=tuple(event_hash for event_hash, _ in verified),
-            mapping_version=MAPPING_VERSION, signed_at=self.clock().isoformat(),
-        )
-        return canonical_events, verified, attestation
+        return canonical_events, verified

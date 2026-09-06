@@ -14,6 +14,9 @@ CANONICAL_EVENT_KINDS = (
     "DISPATCH_ACCEPTED", "NODE_STARTED", "NODE_FINISHED", "DISPATCH_CONFIRMED",
     "NODE_FAILED", "NODE_CANCELLED", "DISPATCH_TIMEOUT",
 )
+# NODE_CANCELLED/DISPATCH_TIMEOUT have no reachable raw producer today; they stay
+# as fail-closed vocabulary for host events the broker may lawfully deliver.
+
 CANONICAL_OUTCOMES = ("PASS", "REJECT", "FAIL", "CANCEL", "TIMEOUT", "ERROR")
 CAS_PROVENANCE_CLASSES = (
     "SANITIZED_SOURCE", "SANITIZED_STRUCTURED_OBJECT", "DERIVED_AGENT_OUTPUT",
@@ -24,23 +27,6 @@ CAS_PROVENANCE_CLASSES = (
 
 def canonical_json(value: Any) -> bytes:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-
-
-@dataclass(frozen=True)
-class RuntimeMetadata:
-    adapter_id: str
-    adapter_version: str
-    runtime_kind: str  # workbuddy | mock
-    transport: str
-    capabilities: tuple[str, ...]
-
-    def as_dict(self) -> dict[str, Any]:
-        return {
-            "schema_version": "1.0", "adapter_id": self.adapter_id,
-            "adapter_version": self.adapter_version, "runtime_kind": self.runtime_kind,
-            "protocol_version": PROTOCOL_VERSION, "transport": self.transport,
-            "capabilities": list(self.capabilities),
-        }
 
 
 @dataclass(frozen=True)
@@ -122,54 +108,12 @@ class CanonicalRuntimeEvent:
         }
 
 
-@dataclass(frozen=True)
-class RuntimeOutboundEnvelope:
-    envelope_id: str
-    dispatch_id: str
-    runtime_kind: str
-    payload: dict[str, Any]
-
-    def as_dict(self) -> dict[str, Any]:
-        return {
-            "schema_version": "1.0", "envelope_id": self.envelope_id,
-            "dispatch_id": self.dispatch_id, "runtime_kind": self.runtime_kind,
-            "payload": self.payload,
-            "payload_hash": hashlib.sha256(canonical_json(self.payload)).hexdigest(),
-        }
-
-
-@dataclass(frozen=True)
-class AdapterAttestation:
-    attestation_id: str
-    dispatch_id: str
-    adapter_id: str
-    raw_bundle_hash: str
-    canonical_event_hashes: tuple[str, ...]
-    mapping_version: str
-    signed_at: str
-
-    def as_dict(self) -> dict[str, Any]:
-        return {
-            "schema_version": "1.0", "attestation_id": self.attestation_id,
-            "dispatch_id": self.dispatch_id, "adapter_id": self.adapter_id,
-            "raw_bundle_hash": self.raw_bundle_hash,
-            "canonical_event_hashes": list(self.canonical_event_hashes),
-            "mapping_version": self.mapping_version, "signed_at": self.signed_at,
-        }
-
-
 class RuntimePort(ABC):
     """The only way Core talks to a runtime. Adapters implement this port."""
-
-    @abstractmethod
-    def metadata(self) -> RuntimeMetadata: ...
 
     @abstractmethod
     def probe(self) -> RuntimeProbeReceipt: ...
 
     @abstractmethod
-    def encode_dispatch(self, request: CanonicalDispatchRequest) -> RuntimeOutboundEnvelope: ...
-
-    @abstractmethod
-    def verify_and_normalize(self, raw_bundle: Any) -> tuple[list[CanonicalRuntimeEvent], list[str], AdapterAttestation]:
-        """Map a raw runtime bundle into canonical events + verified hash list + attestation."""
+    def verify_and_normalize(self, raw_bundle: Any) -> tuple[list[CanonicalRuntimeEvent], list[str]]:
+        """Map a raw runtime bundle into canonical events + verified hash list."""
