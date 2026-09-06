@@ -14,6 +14,14 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-09-06 — D 线 D8：测试脚手架收敛（零行为变化，部分候选）
+
+- `tests/helpers/runtime_fixture.py` 新增 `baseline_request()` 二十字段闭式请求工厂；`test_s1_contracts`、`test_s2_matter_store`、`test_s3_host_adapter` 三处本地 `request()` 拷贝改为委托（test_s2 保留其自有默认 `materials_manifest_ref=None`，与通用基线差异以 setdefault 显式表达）。
+- `test_workbuddy_yaml` 删除对 legacy shim 源码文本 `sys.modules[__name__] = _impl` 的断言（同测试的模块身份断言已行为化证明转发）。
+- 施工事故留痕：批量委托曾误删 test_s3 的 `result/signed_event` 工厂（"return value" 边界跨越多个工厂），已从上一提交按 AST 顶层名集合对账恢复（missing vs HEAD 为空）。
+- 保留为候选：其余四文件（test_s2_public_entry/s6/u2/u4）的 request 委托（各文件 import 块格式各异，批量插入曾引入语法回归，需逐文件手改）；s7 安装器十个故障注入用例的参数化（各故障点断言语义独立，抽取有削弱故障隔离表达的风险）。
+- 验证：全套 294 tests OK / 20 skipped / 0 blocking；S0 定点同步；提交过全量门禁。
+
 ## 2026-09-06 — D 线 D7：标记串 verifier 行为化（零行为变化）
 
 - 四个 verifier 的"生产源码 grep 标记串"断言改为行为/导入探针（同行为本就由同名动态测试在每次 Full 门中覆盖）：

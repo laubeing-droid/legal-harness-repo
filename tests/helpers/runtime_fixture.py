@@ -35,6 +35,22 @@ QC_RECEIPT_KEY = b"qc-receipt-test-key-at-least-32-bytes"
 ACTIVATION_RELEASE_ENVELOPE_HASH = "d" * 64
 
 
+def baseline_request(**changes: object) -> dict[str, object]:
+    """The 20-field closed public request every test starts from."""
+    value: dict[str, object] = {
+        "schema_version": "1.0", "task_id": "task-1", "matter_id": "matter-1",
+        "task_type": "legal", "work_mode": "FULL_CASE", "output_type": "fact_inventory",
+        "interaction_mode": "GUIDED", "objective": "test", "matter_profile_ref": "cas://matter",
+        "materials_manifest_ref": "cas://materials", "target_scope": None,
+        "base_artifact_ref": None, "resume_run_id": None, "parent_output_contract_ref": None,
+        "document_contract_ref": None, "benchmark_execution_ref": None,
+        "deadline_at": None, "delivery_reserve_minutes": None,
+        "tool_operation": None, "tool_input_ref": None,
+    }
+    value.update(changes)
+    return value
+
+
 def canonical(value: object) -> bytes:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
