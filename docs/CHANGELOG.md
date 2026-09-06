@@ -15,6 +15,14 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-09-06 — A 档收尾波 A2/A3/A4：测试面卫生（零行为变化）
+
+- A2 conformance 基类双收集修复：`test_runtime_adapter_conformance` 增加 `load_tests` 过滤（展平按类分组后剔除抽象基类用例）——基类 10 个用例此前以 skip 形式被每次 Full 门重复计入，实际语义由具体 env_builder 子类承载；全套 skipped 20→10（剩余为 workbuddy 环境门）。
+- A3 四文件 request 委托：test_s2_public_entry/s6/u2/u4 的本地 `request()` 工厂改为委托 `runtime_fixture.baseline_request`（s2_public_entry 保留自有默认 `materials_manifest_ref=None`；s6/u2/u4 保留各自 objective 等差异，全部以显式参数表达）。
+- A4 s6 HMAC 收敛：`runtime_fixture.sign_receipt(key, payload)` 新增（canonical HMAC，调用方按各回执自有约定预置签名域），替换 test_s6 全部 7 处内联 `hmac.new(...json.dumps...)`；字节约定逐站点核对不变。
+- 施工留痕：批量编辑脚本两次被"逐文件语法守卫"正确拦截（s6 残余字典、u2/s2 的 noqa 注释死导入），均改为行级手修；A2 首版过滤器因套件按类分组未展平而无效，已修正并验证。
+- 验证：全套 OK / skipped 10 / 0 blocking（294→284 用例计数，减少的 10 个为永不执行的基类 skip，诚实记账）；S0 定点同步。
+
 ## 2026-09-06 — A 档收尾波 A1：s3 时序偶发根因修复
 
 - 根因：`test_late_result_replay_and_child_session_reuse_are_rejected` 的 late importer 时钟锚定在模块导入时刻（`NOW + 31min`），而 late dispatch 的截止时刻按执行时刻开——同模块前置测试在 Full 负载下耗时超过约 61 秒时，"迟到"时钟反而落在截止之前，拒绝路径静默变为接受路径并在 apply 内报错（D2/D4/D7 三次观察到的同一偶发）。

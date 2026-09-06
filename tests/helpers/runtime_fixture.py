@@ -35,6 +35,12 @@ QC_RECEIPT_KEY = b"qc-receipt-test-key-at-least-32-bytes"
 ACTIVATION_RELEASE_ENVELOPE_HASH = "d" * 64
 
 
+def sign_receipt(key: bytes, payload: dict[str, object]) -> str:
+    """Canonical HMAC over the exactly-prepared payload (the caller blanks or
+    omits the signature field per each receipt's own convention, like Core)."""
+    return hmac.new(key, canonical(payload), hashlib.sha256).hexdigest()
+
+
 def baseline_request(**changes: object) -> dict[str, object]:
     """The 20-field closed public request every test starts from."""
     value: dict[str, object] = {

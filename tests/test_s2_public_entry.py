@@ -30,7 +30,7 @@ from harness.host_adapter import (  # noqa: E402
 )
 from harness.matter_store import MatterConflictError, _hash  # noqa: E402
 from tests.helpers.sanitized_fixture import sanitized_bundle
-from tests.helpers.runtime_fixture import RuntimeFixture  # noqa: E402
+from tests.helpers.runtime_fixture import RuntimeFixture, baseline_request  # noqa: E402
 from activation_controller import (  # noqa: E402
     ActivationController,
     canonical as activation_canonical,
@@ -43,18 +43,8 @@ from activation_controller import (  # noqa: E402
 
 
 def request(**changes: object) -> dict[str, object]:
-    value: dict[str, object] = {
-        "schema_version": "1.0", "task_id": "task-1", "matter_id": "matter-1",
-        "task_type": "legal", "work_mode": "FULL_CASE", "output_type": "fact_inventory",
-        "interaction_mode": "GUIDED", "objective": "test", "matter_profile_ref": "cas://matter",
-        "materials_manifest_ref": None, "target_scope": None,
-        "base_artifact_ref": None, "resume_run_id": None, "parent_output_contract_ref": None,
-        "document_contract_ref": None, "benchmark_execution_ref": None,
-        "deadline_at": None, "delivery_reserve_minutes": None,
-        "tool_operation": None, "tool_input_ref": None,
-    }
-    value.update(changes)
-    return value
+    changes.setdefault("materials_manifest_ref", None)  # s2 default differs from the generic baseline
+    return baseline_request(**changes)
 
 
 def accepted_manifest(service: ApplicationService, matter_id: str, segments: list[dict[str, object]]) -> str:

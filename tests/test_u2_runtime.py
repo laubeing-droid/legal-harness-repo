@@ -24,22 +24,17 @@ from legal_harness.runtime import (  # noqa: E402
     RuntimeEvidenceImporter,
     RuntimePort,
 )
-from tests.helpers.runtime_fixture import BROKER_KEY, CORE_KEY, RuntimeFixture, object_hash  # noqa: E402
+from tests.helpers.runtime_fixture import (  # noqa: E402
+    BROKER_KEY, CORE_KEY, RuntimeFixture, baseline_request, object_hash,
+)
 
 NOW = datetime.now(UTC) + timedelta(seconds=1)
 
 
 def request(matter_id: str, task_id: str) -> dict[str, object]:
-    return {
-        "schema_version": "1.0", "task_id": task_id, "matter_id": matter_id,
-        "task_type": "legal", "work_mode": "FULL_CASE", "output_type": "fact_inventory",
-        "interaction_mode": "GUIDED", "objective": "u2 runtime test", "matter_profile_ref": "cas://matter",
-        "materials_manifest_ref": "cas://materials", "target_scope": None,
-        "base_artifact_ref": None, "resume_run_id": None, "parent_output_contract_ref": None,
-        "document_contract_ref": None, "benchmark_execution_ref": None,
-        "deadline_at": None, "delivery_reserve_minutes": None,
-        "tool_operation": None, "tool_input_ref": None,
-    }
+    return baseline_request(
+        matter_id=matter_id, task_id=task_id, objective="u2 runtime test",
+    )
 
 
 def node_result(store: MatterStore, node: dict[str, object]) -> dict[str, object]:

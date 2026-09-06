@@ -100,5 +100,15 @@ class MockScopePolicyTests(unittest.TestCase):
             set(MOCK_ALLOWED_SCOPES), {"BENCHMARK", "CONFORMANCE", "REPLAY", "UNIT_TEST"},
         )
 
+def load_tests(loader, tests, pattern):
+    """Keep the abstract conformance base out of collection (its cases are
+    exercised through each concrete env_builder subclass)."""
+    base = RuntimeAdapterConformance
+    flat: list[unittest.TestCase] = []
+    for group in tests:
+        flat.extend(group)  # groups are per-class suites
+    return loader.suiteClass(test for test in flat if type(test) is not base)
+
+
 if __name__ == "__main__":
     unittest.main()

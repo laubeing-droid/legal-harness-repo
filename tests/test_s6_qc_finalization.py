@@ -25,10 +25,14 @@ from harness.matter_store import MatterStore  # noqa: E402
 from harness.manuals import ManualService  # noqa: E402
 from harness.public_entry import main as public_main  # noqa: E402
 from harness.qc import DefectRegistry, QCService  # noqa: E402
-from tests.helpers.runtime_fixture import (  # noqa: E402
+from tests.helpers.runtime_fixture import (
+
+  # noqa: E402
     FINALIZATION_ASSET_KEY,
     RuntimeFixture,
     VISUAL_KEY,
+    baseline_request,
+    sign_receipt,
 )
 
 
@@ -39,16 +43,12 @@ DOCUMENT_TYPES = (
 
 
 def request(matter_id: str, output_type: str) -> dict[str, object]:
-    return {
-        "schema_version": "1.0", "task_id": f"task-{output_type}", "matter_id": matter_id,
-        "task_type": "legal", "work_mode": "FULL_CASE", "output_type": output_type,
-        "interaction_mode": "GUIDED", "objective": "S6 test", "matter_profile_ref": "cas://profile",
-        "materials_manifest_ref": None, "target_scope": None, "base_artifact_ref": None,
-        "resume_run_id": None, "parent_output_contract_ref": None,
-        "document_contract_ref": "cas://document" if output_type == "formal_document" else None,
-        "benchmark_execution_ref": None, "deadline_at": None, "delivery_reserve_minutes": None,
-        "tool_operation": None, "tool_input_ref": None,
-    }
+    return baseline_request(
+        matter_id=matter_id, task_id=f"task-{output_type}", output_type=output_type,
+        objective="S6 test", matter_profile_ref="cas://profile",
+        materials_manifest_ref=None,
+        document_contract_ref="cas://document" if output_type == "formal_document" else None,
+    )
 
 
 def node_result(
@@ -132,11 +132,7 @@ def build_templates(root: Path) -> None:
         "authorized_at": datetime.now(UTC).isoformat(),
     }
     receipt = unsigned | {
-        "receipt_hmac": hmac.new(
-            FINALIZATION_ASSET_KEY,
-            json.dumps(unsigned, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode(),
-            hashlib.sha256,
-        ).hexdigest(),
+        "receipt_hmac": sign_receipt(FINALIZATION_ASSET_KEY, unsigned),
     }
     (root / "finalization-assets-receipt.json").write_text(
         json.dumps(receipt, ensure_ascii=False, sort_keys=True), encoding="utf-8",
@@ -608,7 +604,7 @@ class S6QCTests(unittest.TestCase):
                 "render_sha256": hashlib.sha256(b"rendered-pages").hexdigest(), "page_count": 1,
                 "repair_prompt": False, "receipt_hmac": "", "checked_at": datetime.now(UTC).isoformat(),
             }
-            payload["receipt_hmac"] = hmac.new(VISUAL_KEY, json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode(), hashlib.sha256).hexdigest()
+            payload["receipt_hmac"] = sign_receipt(VISUAL_KEY, payload)
             return payload
 
         target = store.state_root / "deliveries" / run_id / "complaint.docx"
@@ -658,11 +654,7 @@ class S6QCTests(unittest.TestCase):
             tampered_visual = dict(visual)
             tampered_visual["document_contract_hash"] = "0" * 64
             tampered_visual["receipt_hmac"] = ""
-            tampered_visual["receipt_hmac"] = hmac.new(
-                VISUAL_KEY,
-                json.dumps(tampered_visual, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode(),
-                hashlib.sha256,
-            ).hexdigest()
+            tampered_visual["receipt_hmac"] = sign_receipt(VISUAL_KEY, tampered_visual)
             with self.assertRaisesRegex(FinalizationError, "visual_output_binding_invalid"):
                 service.commit_formal(run_id, tampered_visual)
             template_path = template_root / "complaint.docx"
@@ -694,11 +686,7 @@ class S6QCTests(unittest.TestCase):
             changed_unsigned = {
                 name: value for name, value in changed_assets.items() if name != "receipt_hmac"
             }
-            changed_assets["receipt_hmac"] = hmac.new(
-                FINALIZATION_ASSET_KEY,
-                json.dumps(changed_unsigned, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode(),
-                hashlib.sha256,
-            ).hexdigest()
+            changed_assets["receipt_hmac"] = sign_receipt(FINALIZATION_ASSET_KEY, changed_unsigned)
             assets_receipt_path.write_text(
                 json.dumps(changed_assets, ensure_ascii=False, sort_keys=True), encoding="utf-8",
             )
@@ -763,11 +751,7 @@ class S6QCTests(unittest.TestCase):
             "page_count": 1, "repair_prompt": False, "receipt_hmac": "",
             "checked_at": datetime.now(UTC).isoformat(),
         }
-        visual["receipt_hmac"] = hmac.new(
-            VISUAL_KEY,
-            json.dumps(visual, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode(),
-            hashlib.sha256,
-        ).hexdigest()
+        visual["receipt_hmac"] = sign_receipt(VISUAL_KEY, visual)
 
         target.parent.mkdir(parents=True)
         target.write_bytes(staging.read_bytes())
@@ -785,13 +769,7 @@ class S6QCTests(unittest.TestCase):
         competing_visual["receipt_id"] = "visual-crash-recovery-competing"
         competing_visual["render_sha256"] = hashlib.sha256(b"competing-render").hexdigest()
         competing_visual["receipt_hmac"] = ""
-        competing_visual["receipt_hmac"] = hmac.new(
-            VISUAL_KEY,
-            json.dumps(
-                competing_visual, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
-            ).encode(),
-            hashlib.sha256,
-        ).hexdigest()
+        competing_visual["receipt_hmac"] = sign_receipt(VISUAL_KEY, competing_visual)
         with patch.object(service, "_path_present", return_value=False):
             with self.assertRaisesRegex(FinalizationError, "promotion_intent_binding_invalid"):
                 service._write_promotion_intent(
@@ -926,11 +904,7 @@ class S6QCTests(unittest.TestCase):
             "render_sha256": hashlib.sha256(b"public-render").hexdigest(), "page_count": 1,
             "repair_prompt": False, "receipt_hmac": "", "checked_at": datetime.now(UTC).isoformat(),
         }
-        visual["receipt_hmac"] = hmac.new(
-            VISUAL_KEY,
-            json.dumps(visual, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode(),
-            hashlib.sha256,
-        ).hexdigest()
+        visual["receipt_hmac"] = sign_receipt(VISUAL_KEY, visual)
         commit_path = self.root / "commit.json"
         commit_path.write_text(json.dumps({
             "schema_version": "1.0", "run_id": run_id, "visual_receipt": visual,

@@ -24,24 +24,19 @@ from harness.matter_store import MatterStore  # noqa: E402
 from legal_harness.runtime import RuntimeEvidenceImporter  # noqa: E402
 from legal_harness_adapters.workbuddy_v1 import WorkBuddyAdapter  # noqa: E402
 from tests.conformance.adapter_conformance import RuntimeAdapterConformance  # noqa: E402
-from tests.helpers.runtime_fixture import (  # noqa: E402
+from tests.helpers.runtime_fixture import (
+  # noqa: E402
     BROKER_KEY,
     CORE_KEY,
     RuntimeFixture,
+    baseline_request,
 )
 
 
 def request(matter_id: str, task_id: str) -> dict[str, object]:
-    return {
-        "schema_version": "1.0", "task_id": task_id, "matter_id": matter_id,
-        "task_type": "legal", "work_mode": "FULL_CASE", "output_type": "fact_inventory",
-        "interaction_mode": "GUIDED", "objective": "u4 parity", "matter_profile_ref": "cas://matter",
-        "materials_manifest_ref": "cas://materials", "target_scope": None,
-        "base_artifact_ref": None, "resume_run_id": None, "parent_output_contract_ref": None,
-        "document_contract_ref": None, "benchmark_execution_ref": None,
-        "deadline_at": None, "delivery_reserve_minutes": None,
-        "tool_operation": None, "tool_input_ref": None,
-    }
+    return baseline_request(
+        matter_id=matter_id, task_id=task_id, objective="u4 parity",
+    )
 
 
 def node_result(store: MatterStore, node: dict[str, object]) -> dict[str, object]:
