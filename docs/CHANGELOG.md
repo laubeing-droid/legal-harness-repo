@@ -14,6 +14,12 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-09-06 — D 线去重精简开工：D0 基线冻结
+
+- 依据《Legal Harness 去重精简施工方案 v1.0》（20260906，D 线）开工；D 线与 v2.3 的 B 线方向相反：每一波证明零行为变化的纯减法。基线证据写入 `docs/upgrades/evidence/dedup-slim/d0-baseline.json`（commit `ca42d2ec`：Full 297 tests / 20 skipped / 0 blocking，golden replay 0 drift，benchmark summary 与 `u11-behavior-benchmark.json` 一致）。
+- 行数台账（git tracked）：src/legal_harness 34 文件 9,968 行；adapters 5 文件 760；targets 4 文件 191；tools/workflow-tools 18 文件 560；tools/verify 24 文件 3,565；tools/release 4 文件 1,830；tests 42 文件 10,490；rules/contracts 100 个 schema 共 8,622 行；rules/generated 4 文件 4,982。
+- DoD 目标：手写代码净减 ≥1,500 行、生成 JSON 净减 ≥5,000 行、测试方法数 ≥285 且负例零删除、replay 0 drift、benchmark 逐字段一致、零新建生产文件。
+
 ## 2026-09-06 — v2.3 行为升级方案 V23-0～V23-8 收口与文档同步
 
 - 对照《Legal Harness 全量升级改造方案 v2.3》逐波核对：V23-0 固定 DAG 行为基线、V23-1 `decision_brief`、V23-2 CapabilityResolver 与最小 DAG、V23-3 reuse basis 复用、V23-4 ManualBundle 与交接压缩、V23-5 交付投影与反冗余 QC、V23-6 热路径、V23-8 A/B benchmark 已随 unified v3 U7–U9/U11 落地并持有认证证据（B-1～B-6）；本轮补齐两处剩余缺口并同步文档层。
