@@ -14,6 +14,18 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-09-06 — D 线 D4：同栈重复校验收敛（零行为变化）
+
+- `CASStore.read_bytes` 委托 `read_once`：同一文件读两次哈希两次的旧路径消除，每份 CAS 读取 I/O 减半；`_require_cas_ref`/合同加载链随之受益。
+- `service._production_readiness` 激活 ledger 完整验证从两遍合一：保留 `verify_activation_state` 单次调用，incident 降级先于宿主门报告、其余 ledger 错误在宿主门通过后报告——四条边界路径（ledger 缺失/降级 × 宿主就绪/未就绪）可观察行为逐一对齐原两遍实现；删除未再使用的 `read_verified_activation_ledger` 导入。
+- `finalize_run_atomic` 内 O(全库) 的 `_runtime_integrity_snapshot` 由每 QC 回执一次（×3）改为每次终局一次并在同一事务内传递（事务内不变量，值恒等）。
+- `apply_node_result_to_matter` 重叠 CAS 集合去重：artifacts/outputs/claims 引用以 `verified_hashes` 集合各验一次，错误首次命中点不变。
+- `next_dispatch` 两次 gate 共享一次 `_run_execution_readiness`（两 gate 间仅有读操作）；start 路径两次 incident gate 之间有 `create_matter/propose_initial_task_plan` 状态变更，属有意复检，保留。
+- activation 时间窗解析去重：`_validate_command` 解析一次并返回 `(command_hash, window_starts, window_expires)`，`_validate_consumption` 不再重复解析。
+- `_load_preparation` 返回已解析的 `created_at`，`commit_formal` 不再二次解析。
+- 保留为候选（按停线判定非冗余或属防御边界）：`prepare_formal` 二次模板加载（TOCTOU：外部模板根可在 readiness 与 apply 之间被替换，且 `apply_external_template` 内部自验）；`providers._snapshot` 三重校验（存储完整性/载荷自绑定/收据绑定是三个不同不变量）；shim 的 key 长度与 bundle 字段前置检查（删除会改变恶意输入的错误命中顺序）。
+- 验证：全套 294 tests OK / 20 skipped / 0 blocking；S0 定点同步；提交过全量门禁。
+
 ## 2026-09-06 — D 线 D3：原语归一（零行为变化）
 
 - 新增共享原语于两个既有权威家（**零新建生产文件**）：`runtime/protocol.py` 增加 `sha256_hex / canonical_hash / sha256_file / is_sha256_hex / parse_utc / receipt_hmac / atomic_write_bytes`；`governance/keys.py` 继续作为 key/路径原语家。

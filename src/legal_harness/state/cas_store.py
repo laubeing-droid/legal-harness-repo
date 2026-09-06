@@ -49,8 +49,8 @@ class CASStore:
         return {"sha256": sha256, "bytes": len(content), "path": str(target)}
 
     def read_bytes(self, sha256: str) -> bytes:
-        self.verify(sha256)
-        return self.path_for(sha256).read_bytes()
+        """Single read: hash-verify the same bytes that are returned (U9 hot path)."""
+        return self.read_once(sha256)
 
     def read_once(self, sha256: str) -> bytes:
         """Read once, hash-verify the same bytes, return them (U9 hot path)."""

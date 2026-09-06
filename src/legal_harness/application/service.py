@@ -19,7 +19,6 @@ from ..governance.activation_controller import (
     IncidentController,
     IncidentDegradedError,
     gate_ids,
-    read_verified_activation_ledger,
     verify_activation_state,
 )
 from ..governance.keys import read_protected_key
@@ -306,10 +305,11 @@ class ApplicationService:
 
     def _incident_new_task_gate(
         self, subject: dict[str, Any], operation: str,
+        *, readiness: dict[str, Any] | None = None,
     ) -> dict[str, Any] | None:
         if subject["interaction_mode"] == "BENCHMARK":
             return None
-        readiness = self._run_execution_readiness(subject)
+        readiness = readiness if readiness is not None else self._run_execution_readiness(subject)
         production = readiness["production_readiness"]
         if production.get("reason") != "production_incident_degraded":
             return None
@@ -329,8 +329,10 @@ class ApplicationService:
             response["run_id"] = run_id
         return response
 
-    def _execution_gate(self, run_id: str, operation: str) -> dict[str, Any] | None:
-        readiness = self._run_execution_readiness(self.store.run(run_id))
+    def _execution_gate(
+        self, run_id: str, operation: str, *, readiness: dict[str, Any] | None = None,
+    ) -> dict[str, Any] | None:
+        readiness = readiness if readiness is not None else self._run_execution_readiness(self.store.run(run_id))
         if readiness["status"] == "PASS":
             return None
         self.store.record_activity(
@@ -388,32 +390,10 @@ class ApplicationService:
                 "detail": str(error), "gate_count": len(expected_gate_ids),
                 "activation_performed": False,
             }
-        try:
-            read_verified_activation_ledger(
-                self.store.state_root / ACTIVATION_LEDGER_PATH,
-                publisher_key,
-                registry_path=PRODUCTION_GATES_PATH,
-            )
-        except IncidentDegradedError as error:
-            return {
-                "status": "CLOSED_BLOCK", "reason": "production_incident_degraded",
-                "detail": str(error), "gate_count": len(expected_gate_ids),
-                "release_envelope_hash": probe.release_envelope_hash,
-                "installed_tree_sha256": probe.installed_tree_sha256,
-                "activation_performed": True, "required_action": "HUMAN_TAKEOVER",
-            }
-        except (OSError, ValueError, ActivationError):
-            pass
-        if not probe.ready:
-            return {
-                "status": "CLOSED_BLOCK", "reason": "qualified_host_not_ready_for_activation",
-                "gate_count": len(expected_gate_ids), "activation_performed": False,
-            }
-        if not probe.release_envelope_hash or not probe.installed_tree_sha256:
-            return {
-                "status": "CLOSED_BLOCK", "reason": "qualified_host_release_identity_missing",
-                "gate_count": len(expected_gate_ids), "activation_performed": False,
-            }
+        # Single ledger verification: incident degradation reports before the
+        # host gates; any other ledger failure is held until the probe gates
+        # pass, preserving the previous two-pass observable behaviour.
+        ledger_error: Exception | None = None
         try:
             activation = verify_activation_state(
                 self.store.state_root / ACTIVATION_LEDGER_PATH,
@@ -431,9 +411,21 @@ class ApplicationService:
                 "activation_performed": True, "required_action": "HUMAN_TAKEOVER",
             }
         except (OSError, ValueError, ActivationError) as error:
+            activation, ledger_error = None, error
+        if not probe.ready:
+            return {
+                "status": "CLOSED_BLOCK", "reason": "qualified_host_not_ready_for_activation",
+                "gate_count": len(expected_gate_ids), "activation_performed": False,
+            }
+        if not probe.release_envelope_hash or not probe.installed_tree_sha256:
+            return {
+                "status": "CLOSED_BLOCK", "reason": "qualified_host_release_identity_missing",
+                "gate_count": len(expected_gate_ids), "activation_performed": False,
+            }
+        if ledger_error is not None:
             return {
                 "status": "CLOSED_BLOCK", "reason": "production_activation_state_invalid",
-                "detail": str(error), "gate_count": len(expected_gate_ids),
+                "detail": str(ledger_error), "gate_count": len(expected_gate_ids),
                 "release_envelope_hash": probe.release_envelope_hash,
                 "installed_tree_sha256": probe.installed_tree_sha256,
                 "activation_performed": False,
@@ -472,8 +464,12 @@ class ApplicationService:
         return {"status": "ACCEPTED", "run": self.store.advance_round(run_id)}
 
     def next_dispatch(self, run_id: str) -> dict[str, Any]:
+        # One execution-readiness evaluation serves both gates; only reads
+        # happen between them, so recomputing would duplicate the same call's
+        # probe/ledger/manual work without adding protection.
+        readiness = self._run_execution_readiness(self.store.run(run_id))
         incident_blocked = self._incident_new_task_gate(
-            self.store.run(run_id), "next_dispatch",
+            self.store.run(run_id), "next_dispatch", readiness=readiness,
         )
         if incident_blocked is not None:
             return incident_blocked
@@ -482,7 +478,7 @@ class ApplicationService:
             return self._task_decision_response(pending_plan, reason="task_plan_confirmation_required")
         if self.store.run(run_id)["status"] == "WAITING_USER":
             return {"status": "CLOSED_BLOCK", "reason": "task_plan_state_inconsistent", "run_id": run_id}
-        blocked = self._execution_gate(run_id, "next_dispatch")
+        blocked = self._execution_gate(run_id, "next_dispatch", readiness=readiness)
         if blocked is not None:
             return blocked
         nodes = self.store.nodes(run_id)

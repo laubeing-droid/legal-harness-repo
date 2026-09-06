@@ -1816,8 +1816,11 @@ class MatterStore:
         ):
             raise ValueError("node_result_collection_invalid")
         payload = result["payload"]
+        verified_hashes: set[str] = set()
         for sha256 in result["artifacts"]:
-            self.cas.verify(str(sha256))
+            digest = str(sha256)
+            self.cas.verify(digest)
+            verified_hashes.add(digest)
         result_hash = _hash(result)
         with self.transaction() as connection:
             node = connection.execute(
@@ -1840,7 +1843,9 @@ class MatterStore:
                 raise ValueError("node_result_required_outputs_mismatch")
             output_hashes = [str(output["artifact_sha256"]) for output in declared_outputs]
             for sha256 in output_hashes:
-                self.cas.verify(sha256)
+                if sha256 not in verified_hashes:
+                    self.cas.verify(sha256)
+                    verified_hashes.add(sha256)
             projection_sha256 = None
             decision_basis_sha256 = None
             if node["output_type"] == "decision_brief" and node["node_type"] == "decision_strategy":
@@ -1899,7 +1904,10 @@ class MatterStore:
                         or reference not in readable_refs | current_result_refs
                     ):
                         raise ValueError("claim_source_ref_not_readable")
-                    self.cas.verify(reference[6:])
+                    claim_ref_hash = reference[6:]
+                    if claim_ref_hash not in verified_hashes:
+                        self.cas.verify(claim_ref_hash)
+                        verified_hashes.add(claim_ref_hash)
             if fault_injector:
                 fault_injector("after_begin")
             matter_id = node["matter_id"]
@@ -3233,6 +3241,7 @@ class MatterStore:
         receipt: dict[str, Any],
         *,
         enforce_issuance_time: bool,
+        integrity_snapshot: dict[str, Any] | None = None,
     ) -> datetime:
         if not isinstance(receipt, dict) or set(receipt) != QC_RECEIPT_FIELDS:
             raise ValueError("qc_receipt_fields_invalid")
@@ -3278,7 +3287,7 @@ class MatterStore:
             self.cas.verify(reference[6:])
         assessment = self._qc_assessment_tx(
             connection, run, str(receipt["plane"]), artifact_refs,
-            self._runtime_integrity_snapshot(),
+            integrity_snapshot if integrity_snapshot is not None else self._runtime_integrity_snapshot(),
         )
         if any(receipt[name] != assessment[name] for name in (
             "status", "blocking_defect_ids", "checked_defect_ids", "qc_basis_hash",
@@ -3458,6 +3467,7 @@ class MatterStore:
                 for row in rows
             }
             qc_checked_at: dict[str, datetime] = {}
+            finalize_integrity = self._runtime_integrity_snapshot()
             for plane in required_planes:
                 row = qc.get(plane)
                 if row is None or row["status"] != "PASS":
@@ -3468,6 +3478,7 @@ class MatterStore:
                 try:
                     qc_checked_at[plane] = self._verify_qc_receipt_tx(
                         connection, run, receipt, enforce_issuance_time=False,
+                        integrity_snapshot=finalize_integrity,
                     )
                 except ValueError as error:
                     raise ValueError(f"terminal_qc_invalid:{plane}:{error}") from error

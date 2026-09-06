@@ -661,7 +661,7 @@ class FinalizationService:
 
     def _load_preparation(
         self, run_id: str,
-    ) -> tuple[dict[str, Any], Path, Path, Path, bool]:
+    ) -> tuple[dict[str, Any], Path, Path, Path, bool, Any]:
         preparation_root = self.store.state_root / "finalization" / run_id
         manifest_path = preparation_root / "preparation.json"
         try:
@@ -702,7 +702,7 @@ class FinalizationService:
         else:
             raise FinalizationError("formal_preparation_file_invalid")
         self.store.cas.verify(str(preparation["cas_ref"])[6:])
-        return preparation, staging, manifest_path, target, recovery_candidate
+        return preparation, staging, manifest_path, target, recovery_candidate, created_at
 
     def commit_formal(self, run_id: str, visual_receipt: dict[str, Any]) -> dict[str, Any]:
         """Consume an externally signed visual receipt and atomically finalize the run."""
@@ -710,7 +710,7 @@ class FinalizationService:
         run = self._require_finalization_phase(run_id)
         if run["output_type"] != "formal_document":
             raise FinalizationError("formal_finalization_output_mismatch")
-        preparation, staging, manifest_path, target, recovery_candidate = self._load_preparation(run_id)
+        preparation, staging, manifest_path, target, recovery_candidate, created_at = self._load_preparation(run_id)
         current_readiness = self.readiness()
         if current_readiness["status"] != "PASS":
             raise FinalizationError(current_readiness["reason"])
@@ -718,7 +718,7 @@ class FinalizationService:
             raise FinalizationError("formal_readiness_evidence_changed")
         self._validate_visual_receipt(
             visual_receipt, preparation, self._visual_receipt_key(),
-            not_before=parse_utc(preparation["created_at"]),
+            not_before=created_at,
         )
         target.parent.mkdir(parents=True, exist_ok=True)
         if recovery_candidate:

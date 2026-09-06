@@ -452,7 +452,7 @@ class ActivationController:
             not_after=not_after,
         )
 
-    def _validate_command(self, command: dict[str, Any]) -> str:
+    def _validate_command(self, command: dict[str, Any]) -> tuple[str, Any, Any]:
         if set(command) != COMMAND_FIELDS or command.get("schema_version") != "1.0":
             raise ActivationError("activation command contract invalid")
         if command.get("expected_state") != "ACTIVATION_READY" or command.get("publisher") != self.publisher:
@@ -480,7 +480,7 @@ class ActivationController:
         unsigned = {key: value for key, value in command.items() if key != "publisher_signature"}
         if not hmac.compare_digest(seal(unsigned, self.publisher_key), command["publisher_signature"]):
             raise ActivationError("publisher-signed activation command invalid")
-        return sha256(canonical(command))
+        return sha256(canonical(command)), window_starts, window_expires
 
     @staticmethod
     def operation_hash(command: dict[str, Any]) -> str:
@@ -491,6 +491,9 @@ class ActivationController:
         consumption: dict[str, Any],
         consumption_signature: str,
         command: dict[str, Any],
+        *,
+        window_starts: Any,
+        window_expires: Any,
     ) -> None:
         if set(consumption) != CONSUMPTION_FIELDS or consumption.get("schema_version") != "1.0":
             raise ActivationError("authorization consumption receipt contract invalid")
@@ -511,8 +514,6 @@ class ActivationController:
         consumed_at = _datetime(consumption.get("consumed_at"), "authorization consumed_at")
         if consumed_at > datetime.now(timezone.utc):
             raise ActivationError("authorization consumption receipt is future-dated")
-        window_starts = _datetime(command["window_starts_at"], "activation command window_starts_at")
-        window_expires = _datetime(command["window_expires_at"], "activation command window_expires_at")
         if not window_starts <= consumed_at < window_expires:
             raise ActivationError("authorization consumption outside activation window")
         if command["authorization_consumption_ref"] != consumption["receipt_id"]:
@@ -758,8 +759,11 @@ class ActivationController:
         ledger_path: Path,
         activation_callback: Callable[[dict[str, Any]], dict[str, Any]] | None,
     ) -> dict[str, Any]:
-        command_hash = self._validate_command(command)
-        self._validate_consumption(authorization_consumption, authorization_consumption_signature, command)
+        command_hash, window_starts, window_expires = self._validate_command(command)
+        self._validate_consumption(
+            authorization_consumption, authorization_consumption_signature, command,
+            window_starts=window_starts, window_expires=window_expires,
+        )
         with _exclusive_ledger_lock(ledger_path):
             return self._activate_locked(
                 reports_root, command, authorization_consumption, ledger_path,
