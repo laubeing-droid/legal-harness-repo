@@ -1,0 +1,127 @@
+{
+  "authority": "20260906-legal_harness_dedup_slim_v1.0.md (D10)",
+  "commits": [
+    "d8eb9e55 d0 baseline",
+    "4c695a10 d1 dead code",
+    "b338b1d6 d2 port surface",
+    "15e93aa1 d3 primitives",
+    "a05961e8 d4 same-stack dedup",
+    "9ebedcc2 d5 matrix dematerialization",
+    "bb06962f d6 catalog consolidation",
+    "806d9766 d7 marker-to-behavior",
+    "7149e7e7 d8 test fixture consolidation",
+    "fb10e73d d9 migration fold"
+  ],
+  "deltas": {
+    "by_area": {
+      "rules_contracts": {
+        "after_lines": 8433,
+        "before_lines": 8622,
+        "delta": -189
+      },
+      "rules_generated": {
+        "after_lines": 649,
+        "before_lines": 4982,
+        "delta": -4333
+      },
+      "src_adapters": {
+        "after_lines": 640,
+        "before_lines": 760,
+        "delta": -120
+      },
+      "src_legal_harness": {
+        "after_lines": 9554,
+        "before_lines": 9968,
+        "delta": -414
+      },
+      "targets": {
+        "after_lines": 180,
+        "before_lines": 191,
+        "delta": -11
+      },
+      "tests": {
+        "after_lines": 10433,
+        "before_lines": 10490,
+        "delta": -57
+      },
+      "tools_release": {
+        "after_lines": 1830,
+        "before_lines": 1830,
+        "delta": 0
+      },
+      "tools_verify": {
+        "after_lines": 3608,
+        "before_lines": 3565,
+        "delta": 43
+      },
+      "tools_workflow_tools": {
+        "after_lines": 554,
+        "before_lines": 560,
+        "delta": -6
+      }
+    },
+    "contracts_and_generated_json": -4522,
+    "handwritten": -565,
+    "total": -5087
+  },
+  "dod_variances": {
+    "generated_json_target_5000": {
+      "actual": -4522,
+      "cause": "node-results 11→5 收敛需放宽 per-node role const 才能共用文件，违反 fail-closed 语义，按 D6 尾项规则放弃；剩余物化内容均为权威输入或承载合同。"
+    },
+    "handwritten_target_1500": {
+      "actual": -565,
+      "cause": "审计行数估计含重叠计数；执行中按方案停线将多处估计项移入候选（D1 符号被测试主张、D3 key 加载错误域差异属合法契约、D4 TOCTOU 边界、D6 catalog 为生成器输入权威的更正、D8 四文件委托与 s7 参数化）。诚实实际值低于审计估计，不强行凑数。"
+    },
+    "negative_path_deletions": 0,
+    "test_floor_285": {
+      "actual": 294,
+      "met": true
+    }
+  },
+  "full_gate": {
+    "blocking_failures": 0,
+    "skipped": 20,
+    "tests": 294
+  },
+  "head": "fb10e73da03a698dc9c18f717529c2a4616d2e4c",
+  "line_ledger": {
+    "rules_contracts": {
+      "files": 96,
+      "lines": 8433
+    },
+    "rules_generated": {
+      "files": 4,
+      "lines": 649
+    },
+    "src_adapters": {
+      "files": 5,
+      "lines": 640
+    },
+    "src_legal_harness": {
+      "files": 34,
+      "lines": 9554
+    },
+    "targets": {
+      "files": 4,
+      "lines": 180
+    },
+    "tests": {
+      "files": 42,
+      "lines": 10433
+    },
+    "tools_release": {
+      "files": 4,
+      "lines": 1830
+    },
+    "tools_verify": {
+      "files": 24,
+      "lines": 3608
+    },
+    "tools_workflow_tools": {
+      "files": 18,
+      "lines": 554
+    }
+  },
+  "schema_version": "1.0"
+}

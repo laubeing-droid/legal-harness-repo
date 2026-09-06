@@ -22,9 +22,10 @@
 - 合格 WorkBuddy 宿主、外部 KnowledgeProvider、十类真实 DOCX 模板和用户说明书材料尚未提供。
 - 真实业务材料、外部 gold/rubric、独立律师盲审和 44 份 PRE/LIVE 签名报告尚未闭合。
 - 生产 signer、最终安装授权和激活授权尚未签发；未执行 release、安装或激活。
-- v2.3 方案的 V23-9 代码卫生 backlog（path safety、canonical/hash helpers、大文件拆分、
-  工程文档、测试拆分）按方案 18.1 边界保持暂缓；待真实 benchmark 复核行为基线后，
-  作为独立波次沿新的稳定边界另行施工，不在行为收口波内顺手扩大重构范围。
+- v2.3 方案的 V23-9 代码卫生 backlog 已由《去重精简施工方案 v1.0》（D 线，2026-09-06）
+  以十波落地：死代码清除、原语归一、同栈防御收敛、矩阵去物化、标记串 verifier 行为化、
+  测试脚手架收敛与迁移链折叠，总净减 5,087 行且零行为变化；对账与候选清单见
+  [D 线收口](upgrades/evidence/dedup-slim/d10-final.json)。
 
 ## 下一执行面
 

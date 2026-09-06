@@ -4,6 +4,7 @@
 
 - 当前事实入口：本文件。
 - 2026-09-06：v2.3 升级方案 V23-0～V23-8 全波次本地收口（见下方该日记录）；生产状态仍 BLOCKED。
+- 2026-09-06：D 线去重精简十波收口，总净减 5,087 行（见下方该日记录）；生产状态仍 BLOCKED。
 - 2026-08-29：unified v3 U0–U12 本地工程闭合（见下方该日记录）；生产状态仍 BLOCKED。
 - 当前生产状态：`BLOCKED / releaseable=false / activation_performed=false`。
 - 当前代码状态：两份 2026-08-29 独立审计指出的可本地修复项已闭合；S0–S10 与 unified v3 U0–U12 本地工程门禁已完成，真实宿主、外部 provider、业务验收、安装和激活仍未完成。
@@ -13,6 +14,17 @@
 - 当前权威：合同目录、五份 RoleContract、MatterStore/CAS、静态生产门禁注册表、外置签封激活 ledger、当前 readiness 和 exact package allowlist。
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
+
+## 2026-09-06 — D 线 D10：对账收口
+
+- 十波全部落地（D0–D9 提交链见 `docs/upgrades/evidence/dedup-slim/d10-final.json`）；最终 Full 294 tests / 20 skipped / 0 blocking，golden replay 0 drift，benchmark summary 与 D0 基线一致。
+- 对账（git tracked 行数，同口径）：**总净减 5,087 行**。分区：src/legal_harness -110、adapters -86、targets -7、tools/workflow-tools +9、tools/verify -265、tools/release -25、tests -81、rules/contracts schema -189、rules/generated **-4,333**（交互矩阵 4,734→405 行为主项）。
+- DoD 偏差（诚实记录，不凑数）：
+  - 手写代码净减 -565（目标 ≥1,500）：审计估计含重叠计数；执行中按方案停线将估计项移入候选——D1 部分符号被测试主张、D3 key 加载七处为合法错误域差异、D4 三项属 TOCTOU/防御边界、D8 四文件委托与 s7 参数化、D6 catalog 为生成器输入权威（审计更正）。候选清单如下。
+  - 生成 JSON 净减 -4,522（目标 ≥5,000）：差额 478 行对应 node-results 11→5 收敛——需放宽 per-node role const 才能共用文件，违反 fail-closed 语义，按 D6 尾项规则放弃。
+  - 测试下限 ≥285：实际 294 ✓；负例删除 0 ✓；公共错误码除 D4 表列项外逐字不变 ✓。
+- 候选清单（移交后续波次）：s7 安装器故障注入参数化；四文件 request 委托；shim 层退役（需 major cutover）；node-results 5 文件化（需重审 role const 语义）；Observer 接线；WorkBuddy 5.5.3 环境漂移处置。
+- 生产状态不变：`BLOCKED / releaseable=false / activation_performed=false`；未 push、未发布、未安装、未激活。
 
 ## 2026-09-06 — D 线 D9：迁移链折叠为"8 或拒绝"（合同内行为变更，方案预授权）
 

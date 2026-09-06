@@ -3,13 +3,13 @@
     "investigate": 116,
     "keep": 9,
     "migrate": 24,
-    "rewrite": 275
+    "rewrite": 276
   },
-  "asset_entries": 424,
+  "asset_entries": 425,
   "category_counts": {
     "generated": 4,
     "ignored": 0,
-    "tracked": 424
+    "tracked": 425
   },
   "generated_at": "2026-08-29T14:44:41+00:00",
   "host_status": "CLOSED_BLOCK",
