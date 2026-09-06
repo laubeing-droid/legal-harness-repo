@@ -15,6 +15,19 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-09-06 — B 档：四大函数分段（零行为变化）
+
+- 推送前置审计（pre-release-auditor-plus）结论：L1–L5 全 PASS（pip-audit 0、秘密扫描通过、pytest 真实退出 0、140 文档/48 链接通过）；唯一 FAIL 为 GitHub rulesets 读取 403——私有仓库套餐限制，属"需人工补齐的外部权限"（人工入口：所有者确认无分支保护或升级套餐）；审计临时 CodeGraph 已清理。
+- 按用户明确授权推送 17 个本地提交（`8462a825..3332dbeb`），pre-push 钩子先执行 Full + 发布脱敏 + S7 全绿。
+- 大函数分段（纯提取帮助函数，语句逐字搬移，错误码与顺序不变）：
+  - `apply_node_result_to_matter` 193→102：`_validate_node_result_shape`、`_require_dispatched_node_tx`、`_project_decision_brief`、`_require_bound_evidence_tx`；
+  - `decide_task_plan` 154→40：`_replayed_task_plan_response_tx`、`_require_decidable_task_plan_tx`、`_apply_task_plan_revision_tx`、`_apply_task_plan_expansion_tx`；
+  - `finalize_run_atomic` 162→39：`_validate_terminal_result`、`_require_terminalizable_run_tx`、`_require_passed_qc_tx`（内含 D4 的单次 integrity 快照传递）；
+  - activation `_read_ledger` 172→30：`_load_signed_ledger_files`、`_validate_bootstrap_anchor`、`_validate_ledger_seal`、`_validate_monotonic_anchor`、`_validate_ledger_payload`、`_validate_activation_receipts`、`_validate_command_index`、`_validate_incident_receipts`。
+- 剩余 >110 行函数（prepare_formal 118、register_sanitized_bundle 132、node_input_refs 128、transition_defect 129）留作后续微波，收益递减。
+- 施工事故留痕：本会话工具链向仓库目录写入 147 个 `.mimosa/**` 过程状态文件并被 `git add -A` 误暂存、S0 冻结清单据此写入脏行；已卸载暂存、`.gitignore` 增加 `.mimosa/` 防护、清单脏行清除（425 资产恢复正确计数）。
+- 验证：全套 OK / skipped 10 / 0 blocking；S0 定点同步；提交过全量门禁。本地新增提交未推送（不默认 push）。
+
 ## 2026-09-06 — 文档 SYNC：索引补 D 线证据入口
 
 - 按 repo-docs-harness SYNC 模式扫描活文档（README/INDEX/HANDOFF/USER-MANUAL/AGENTS）：各波已随手同步，无计数硬编码漂移；唯一缺口是 `docs/INDEX.md` 未覆盖 D 线/A 档证据，补一行导航（[去重精简对账](upgrades/evidence/dedup-slim/d10-final.json)）。历史施工页的当时数字（如 unified-v3 的 296 tests）按历史边界保留不改写。链接门（verify-development-gates）通过。

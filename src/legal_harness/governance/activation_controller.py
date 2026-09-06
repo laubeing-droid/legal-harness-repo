@@ -523,7 +523,11 @@ class ActivationController:
         if consumption["operation_hash"] != self.operation_hash(command):
             raise ActivationError("authorization consumption operation mismatch")
 
-    def _read_ledger(self, ledger_path: Path) -> dict[str, Any]:
+    @staticmethod
+    def _load_signed_ledger_files(
+        ledger_path: Path,
+    ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], bytes, bytes, Path]:
+        """Presence checks plus canonical parse of anchor, ledger and monotonic anchor."""
         ledger_path, anchor_path, _lock = _ledger_paths(ledger_path)
         monotonic_anchor_path = _monotonic_anchor_path(ledger_path)
         if not anchor_path.is_file():
@@ -541,6 +545,12 @@ class ActivationController:
             monotonic_anchor = json.loads(monotonic_raw)
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise ActivationError("activation ledger invalid") from exc
+        return anchor, signed_ledger, monotonic_anchor, anchor_raw, ledger_raw, monotonic_raw, ledger_path
+
+    def _validate_bootstrap_anchor(
+        self, anchor: dict[str, Any], anchor_raw: bytes, resolved_ledger_path: Path,
+    ) -> dict[str, Any]:
+        """Bootstrap anchor contract, publisher seal and release/tree scope."""
         if not isinstance(anchor, dict) or set(anchor) != ANCHOR_FIELDS or anchor_raw != canonical(anchor):
             raise ActivationError("activation bootstrap anchor invalid")
         anchor_signature = anchor["anchor_hmac"]
@@ -549,7 +559,7 @@ class ActivationController:
             not _is_hash(anchor_signature)
             or not hmac.compare_digest(seal(anchor_payload, self.publisher_key), anchor_signature)
             or anchor_payload.get("schema_version") != "1.0"
-            or anchor_payload.get("ledger_path_hash") != _ledger_path_hash(ledger_path)
+            or anchor_payload.get("ledger_path_hash") != _ledger_path_hash(resolved_ledger_path)
             or not isinstance(anchor_payload.get("ledger_id"), str)
             or not anchor_payload["ledger_id"]
             or not _is_hash(anchor_payload.get("release_envelope_hash"))
@@ -557,6 +567,12 @@ class ActivationController:
         ):
             raise ActivationError("activation bootstrap anchor signature or scope invalid")
         _datetime(anchor_payload.get("bootstrapped_at"), "activation anchor bootstrapped_at")
+        return anchor_payload
+
+    def _validate_ledger_seal(
+        self, signed_ledger: dict[str, Any], ledger_raw: bytes,
+    ) -> dict[str, Any]:
+        """Ledger field closure and whole-ledger publisher signature."""
         if (
             not isinstance(signed_ledger, dict) or set(signed_ledger) != LEDGER_FIELDS
             or ledger_raw != canonical(signed_ledger)
@@ -566,6 +582,13 @@ class ActivationController:
         ledger = {key: value for key, value in signed_ledger.items() if key != "ledger_hmac"}
         if not _is_hash(ledger_hmac) or not hmac.compare_digest(seal(ledger, self.publisher_key), ledger_hmac):
             raise ActivationError("activation ledger whole-ledger signature invalid")
+        return ledger
+
+    def _validate_monotonic_anchor(
+        self, monotonic_anchor: dict[str, Any], monotonic_raw: bytes,
+        ledger: dict[str, Any], ledger_raw: bytes,
+    ) -> None:
+        """Monotonic anchor shape, seal and binding to the current ledger facts."""
         if (
             not isinstance(monotonic_anchor, dict)
             or set(monotonic_anchor) != MONOTONIC_ANCHOR_FIELDS
@@ -590,17 +613,22 @@ class ActivationController:
         ):
             raise ActivationError("activation ledger rollback or monotonic anchor mismatch")
         _datetime(monotonic_payload.get("updated_at"), "activation monotonic anchor updated_at")
+
+    def _validate_ledger_payload(
+        self, anchor: dict[str, Any], ledger: dict[str, Any],
+    ) -> None:
+        """Ledger payload scope against the bootstrap anchor plus replay index."""
         if (
             set(ledger) != LEDGER_PAYLOAD_FIELDS
             or ledger.get("schema_version") != "1.0"
-            or ledger.get("ledger_id") != anchor_payload["ledger_id"]
-            or ledger.get("ledger_path_hash") != anchor_payload["ledger_path_hash"]
+            or ledger.get("ledger_id") != anchor["ledger_id"]
+            or ledger.get("ledger_path_hash") != anchor["ledger_path_hash"]
             or ledger.get("bootstrap_anchor_hash") != sha256(canonical(anchor))
             or isinstance(ledger.get("ledger_sequence"), bool)
             or not isinstance(ledger.get("ledger_sequence"), int)
             or ledger["ledger_sequence"] < 0
-            or ledger.get("release_envelope_hash") != anchor_payload["release_envelope_hash"]
-            or ledger.get("installed_tree_sha256") != anchor_payload["installed_tree_sha256"]
+            or ledger.get("release_envelope_hash") != anchor["release_envelope_hash"]
+            or ledger.get("installed_tree_sha256") != anchor["installed_tree_sha256"]
             or ledger.get("state") not in {"ACTIVATION_READY", "ACTIVATED_OBSERVING", "DEGRADED"}
             or not isinstance(ledger.get("consumed_authorization_refs"), list)
             or not isinstance(ledger.get("consumed_nonces"), list)
@@ -616,6 +644,9 @@ class ActivationController:
             or any(re.fullmatch(r"[A-Za-z0-9_-]{16,128}", str(value)) is None for value in ledger["consumed_nonces"])
         ):
             raise ActivationError("activation ledger replay index invalid")
+
+    def _validate_activation_receipts(self, ledger: dict[str, Any]) -> dict[str, dict[str, Any]]:
+        """Per-receipt seal, activation scope and identity uniqueness."""
         receipts: dict[str, dict[str, Any]] = {}
         for receipt in ledger["receipts"]:
             if not isinstance(receipt, dict) or set(receipt) != RECEIPT_FIELDS:
@@ -640,6 +671,11 @@ class ActivationController:
             if not isinstance(receipt_id, str) or not receipt_id or receipt_id in receipts:
                 raise ActivationError("activation ledger receipt identity invalid")
             receipts[receipt_id] = receipt
+        return receipts
+
+    def _validate_command_index(
+        self, ledger: dict[str, Any], receipts: dict[str, dict[str, Any]],
+    ) -> None:
         for idempotency_key, record in ledger["commands"].items():
             if (
                 re.fullmatch(r"[A-Za-z0-9_-]{16,128}", str(idempotency_key)) is None
@@ -651,6 +687,8 @@ class ActivationController:
                 or receipts[record["receipt_id"]].get("idempotency_key") != idempotency_key
             ):
                 raise ActivationError("activation ledger command index invalid")
+
+    def _validate_incident_receipts(self, ledger: dict[str, Any]) -> None:
         incident_ids: set[str] = set()
         for receipt in ledger["incident_receipts"]:
             if not isinstance(receipt, dict) or set(receipt) != INCIDENT_RECEIPT_FIELDS:
@@ -684,6 +722,18 @@ class ActivationController:
             if not isinstance(receipt_id, str) or not receipt_id or receipt_id in incident_ids:
                 raise ActivationError("incident ledger receipt identity invalid")
             incident_ids.add(receipt_id)
+
+    def _read_ledger(self, ledger_path: Path) -> dict[str, Any]:
+        anchor, signed_ledger, monotonic_anchor, anchor_raw, ledger_raw, monotonic_raw, resolved = (
+            self._load_signed_ledger_files(ledger_path)
+        )
+        anchor_payload = self._validate_bootstrap_anchor(anchor, anchor_raw, resolved)
+        ledger = self._validate_ledger_seal(signed_ledger, ledger_raw)
+        self._validate_monotonic_anchor(monotonic_anchor, monotonic_raw, ledger, ledger_raw)
+        self._validate_ledger_payload(anchor, ledger)
+        receipts = self._validate_activation_receipts(ledger)
+        self._validate_command_index(ledger, receipts)
+        self._validate_incident_receipts(ledger)
         counts = (
             len(ledger["commands"]), len(receipts), len(ledger["consumed_authorization_refs"]),
             len(ledger["consumed_nonces"]), len(ledger["incident_receipts"]),

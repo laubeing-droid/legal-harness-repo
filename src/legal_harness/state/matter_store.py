@@ -783,6 +783,149 @@ class MatterStore:
             ).fetchone()
             return self._task_plan_public(row) if row is not None else None
 
+    def _replayed_task_plan_response_tx(
+        self, connection: sqlite3.Connection, decision: dict[str, Any],
+        existing: sqlite3.Row, decision_hash: str,
+    ) -> dict[str, Any]:
+        """Idempotent replay of an already-recorded decision receipt."""
+        if existing["decision_hash"] != decision_hash:
+            raise MatterConflictError("task_plan_decision_replay_conflict")
+        row = connection.execute("SELECT * FROM task_plans WHERE plan_id=?", (decision["plan_id"],)).fetchone()
+        assert row is not None
+        recorded_kind = json.loads(existing["decision_json"])["decision"]
+        replay_status = {
+            "CONFIRM_INITIAL": "CONSUMED" if row["status"] == "CONSUMED" else "APPROVED",
+            "ACCEPT": "CONSUMED",
+            "REJECT": "REJECTED",
+            "REVISE": "NEEDS_TASK_DECISION",
+        }[recorded_kind]
+        return {"status": replay_status, "replayed": True, "task_plan": self._task_plan_public(row)}
+
+    def _require_decidable_task_plan_tx(
+        self, connection: sqlite3.Connection, decision: dict[str, Any], decision_hash: str,
+    ) -> sqlite3.Row:
+        """Fresh-decision guards: nonce/hash replay, plan state, bindings, kind."""
+        replay = connection.execute(
+            "SELECT receipt_id FROM task_plan_decisions WHERE nonce=? OR decision_hash=?",
+            (decision["nonce"], decision_hash),
+        ).fetchone()
+        if replay is not None:
+            raise MatterConflictError("task_plan_decision_replay_conflict")
+        plan = connection.execute("SELECT * FROM task_plans WHERE plan_id=?", (decision["plan_id"],)).fetchone()
+        if plan is None:
+            raise KeyError(f"task_plan_not_found:{decision['plan_id']}")
+        if plan["status"] != "PENDING":
+            raise MatterConflictError("task_plan_already_decided")
+        bindings = (
+            decision["matter_id"], decision["run_id"], decision["plan_revision"],
+            decision["graph_revision"], decision["proposed_tasks_hash"],
+        )
+        expected = (
+            plan["matter_id"], plan["source_run_id"], plan["plan_revision"],
+            plan["graph_revision"], plan["proposed_tasks_hash"],
+        )
+        if bindings != expected:
+            raise MatterConflictError("task_plan_decision_binding_mismatch")
+        revised_tasks = decision["revised_tasks"]
+        if decision["decision"] == "REVISE":
+            if not revised_tasks:
+                raise ValueError("task_plan_revision_empty")
+        elif revised_tasks:
+            raise ValueError("task_plan_revision_unexpected")
+        allowed_decisions = {"CONFIRM_INITIAL", "REJECT", "REVISE"} if plan["plan_kind"] == "initial" else {"ACCEPT", "REJECT", "REVISE"}
+        if decision["decision"] not in allowed_decisions:
+            raise ValueError("task_plan_decision_kind_mismatch")
+        return plan
+
+    def _apply_task_plan_revision_tx(
+        self, connection: sqlite3.Connection, decision: dict[str, Any],
+        plan: sqlite3.Row, now: str,
+    ) -> None:
+        """REVISE: rebuild source items and re-open the plan at a new revision."""
+        revised_tasks = decision["revised_tasks"]
+        source_items = json.loads(plan["source_items_json"])
+        if plan["plan_kind"] == "expansion" and len(source_items) != len(revised_tasks):
+            raise ValueError("task_plan_revision_cardinality_mismatch")
+        if plan["plan_kind"] == "expansion":
+            for item, description in zip(source_items, revised_tasks, strict=True):
+                item["description"] = description
+        else:
+            request = json.loads(plan["request_json"])
+            source_items = [
+                {
+                    "task_id": f"{request['task_id']}-r{int(plan['plan_revision']) + 1}-{index + 1}",
+                    "description": description,
+                    "source_node_id": None,
+                    "task_kind": "INITIAL_TASK",
+                    "issue_id": None,
+                }
+                for index, description in enumerate(revised_tasks)
+            ]
+        request = json.loads(plan["request_json"])
+        if plan["plan_kind"] == "initial":
+            request["objective"] = "\n".join(revised_tasks)
+        else:
+            request["source_items"] = source_items
+        revision = int(plan["plan_revision"]) + 1
+        tasks_hash = _hash(source_items)
+        connection.execute(
+            "UPDATE task_plans SET request_hash=?,request_json=?,plan_revision=?,proposed_tasks_json=?,proposed_tasks_hash=?,source_items_json=?,status='PENDING',updated_at=? WHERE plan_id=?",
+            (_hash(request), _canonical(request).decode("utf-8"), revision,
+             _canonical(revised_tasks).decode("utf-8"), tasks_hash,
+             _canonical(source_items).decode("utf-8"), now, plan["plan_id"]),
+        )
+        connection.execute(
+            "INSERT INTO task_plan_history(plan_id,plan_revision,status,proposed_tasks_hash,proposed_tasks_json,decision_receipt_id,recorded_at) VALUES(?,?,'PENDING',?,?,?,?)",
+            (plan["plan_id"], revision, tasks_hash, _canonical(revised_tasks).decode("utf-8"),
+             decision["receipt_id"], now),
+        )
+
+    def _apply_task_plan_expansion_tx(
+        self, connection: sqlite3.Connection, decision: dict[str, Any],
+        plan: sqlite3.Row, now: str,
+    ) -> None:
+        """ACCEPT: compile the expansion graph, append nodes, bump graph revision."""
+        current_revision = int(connection.execute(
+            "SELECT COALESCE(MAX(revision),0) FROM graph_revisions WHERE run_id=?", (plan["source_run_id"],),
+        ).fetchone()[0])
+        if current_revision != plan["graph_revision"]:
+            raise MatterConflictError("task_plan_graph_revision_stale")
+        existing_nodes = connection.execute(
+            "SELECT * FROM graph_nodes WHERE run_id=? ORDER BY rowid", (plan["source_run_id"],),
+        ).fetchall()
+        graph = GraphCompiler().compile_expansion(
+            existing_nodes=[dict(row) for row in existing_nodes],
+            approved_tasks=json.loads(plan["source_items_json"]),
+            output_type=str(connection.execute(
+                "SELECT output_type FROM runs WHERE run_id=?", (plan["source_run_id"],),
+            ).fetchone()[0]),
+        )
+        existing_ids = {row["node_id"] for row in existing_nodes}
+        for node in graph.nodes:
+            if node.node_id in existing_ids:
+                continue
+            record = node.as_dict()
+            connection.execute(
+                "INSERT INTO graph_nodes(run_id,node_id,node_type,capability,role_id,role_contract_hash,depends_on_json,issue_ids_json,required_outputs_json,state) VALUES(?,?,?,?,?,?,?,?,?,'PENDING')",
+                (plan["source_run_id"], node.node_id, node.node_type, node.capability, node.role_id,
+                 record["role_contract_hash"], json.dumps(record["depends_on"]),
+                 json.dumps(record["issue_ids"]), json.dumps(record["required_outputs"])),
+            )
+        next_revision = int(connection.execute(
+            "SELECT COALESCE(MAX(revision),0)+1 FROM graph_revisions WHERE run_id=?", (plan["source_run_id"],),
+        ).fetchone()[0])
+        connection.execute(
+            "INSERT INTO graph_revisions(run_id,revision,graph_hash,nodes_json,task_plan_decision_ref,created_at) VALUES(?,?,?,?,?,?)",
+            (plan["source_run_id"], next_revision, graph.graph_hash,
+             _canonical([node.as_dict() for node in graph.nodes]).decode("utf-8"),
+             f"decision://{decision['receipt_id']}", now),
+        )
+        connection.execute(
+            "UPDATE runs SET graph_hash=?,status='RUNNING',updated_at=? WHERE run_id=?",
+            (graph.graph_hash, now, plan["source_run_id"]),
+        )
+        connection.execute("UPDATE task_plans SET status='CONSUMED',updated_at=? WHERE plan_id=?", (now, plan["plan_id"]))
+
     def decide_task_plan(self, decision: dict[str, Any]) -> dict[str, Any]:
         self._verify_task_plan_decision(decision)
         decision_hash = _hash({key: value for key, value in decision.items() if key != "decision_signature"})
@@ -792,48 +935,8 @@ class MatterStore:
                 "SELECT decision_hash,decision_json FROM task_plan_decisions WHERE receipt_id=?", (decision["receipt_id"],),
             ).fetchone()
             if existing:
-                if existing["decision_hash"] != decision_hash:
-                    raise MatterConflictError("task_plan_decision_replay_conflict")
-                row = connection.execute("SELECT * FROM task_plans WHERE plan_id=?", (decision["plan_id"],)).fetchone()
-                assert row is not None
-                recorded_kind = json.loads(existing["decision_json"])["decision"]
-                replay_status = {
-                    "CONFIRM_INITIAL": "CONSUMED" if row["status"] == "CONSUMED" else "APPROVED",
-                    "ACCEPT": "CONSUMED",
-                    "REJECT": "REJECTED",
-                    "REVISE": "NEEDS_TASK_DECISION",
-                }[recorded_kind]
-                return {"status": replay_status, "replayed": True, "task_plan": self._task_plan_public(row)}
-            replay = connection.execute(
-                "SELECT receipt_id FROM task_plan_decisions WHERE nonce=? OR decision_hash=?",
-                (decision["nonce"], decision_hash),
-            ).fetchone()
-            if replay is not None:
-                raise MatterConflictError("task_plan_decision_replay_conflict")
-            plan = connection.execute("SELECT * FROM task_plans WHERE plan_id=?", (decision["plan_id"],)).fetchone()
-            if plan is None:
-                raise KeyError(f"task_plan_not_found:{decision['plan_id']}")
-            if plan["status"] != "PENDING":
-                raise MatterConflictError("task_plan_already_decided")
-            bindings = (
-                decision["matter_id"], decision["run_id"], decision["plan_revision"],
-                decision["graph_revision"], decision["proposed_tasks_hash"],
-            )
-            expected = (
-                plan["matter_id"], plan["source_run_id"], plan["plan_revision"],
-                plan["graph_revision"], plan["proposed_tasks_hash"],
-            )
-            if bindings != expected:
-                raise MatterConflictError("task_plan_decision_binding_mismatch")
-            revised_tasks = decision["revised_tasks"]
-            if decision["decision"] == "REVISE":
-                if not revised_tasks:
-                    raise ValueError("task_plan_revision_empty")
-            elif revised_tasks:
-                raise ValueError("task_plan_revision_unexpected")
-            allowed_decisions = {"CONFIRM_INITIAL", "REJECT", "REVISE"} if plan["plan_kind"] == "initial" else {"ACCEPT", "REJECT", "REVISE"}
-            if decision["decision"] not in allowed_decisions:
-                raise ValueError("task_plan_decision_kind_mismatch")
+                return self._replayed_task_plan_response_tx(connection, decision, existing, decision_hash)
+            plan = self._require_decidable_task_plan_tx(connection, decision, decision_hash)
             connection.execute(
                 "INSERT INTO task_plan_decisions(receipt_id,plan_id,plan_revision,nonce,decision_hash,decision_json,recorded_at) VALUES(?,?,?,?,?,?,?)",
                 (decision["receipt_id"], plan["plan_id"], plan["plan_revision"], decision["nonce"],
@@ -841,87 +944,13 @@ class MatterStore:
             )
             status = "REJECTED"
             if decision["decision"] == "REVISE":
-                source_items = json.loads(plan["source_items_json"])
-                if plan["plan_kind"] == "expansion" and len(source_items) != len(revised_tasks):
-                    raise ValueError("task_plan_revision_cardinality_mismatch")
-                if plan["plan_kind"] == "expansion":
-                    for item, description in zip(source_items, revised_tasks, strict=True):
-                        item["description"] = description
-                else:
-                    request = json.loads(plan["request_json"])
-                    source_items = [
-                        {
-                            "task_id": f"{request['task_id']}-r{int(plan['plan_revision']) + 1}-{index + 1}",
-                            "description": description,
-                            "source_node_id": None,
-                            "task_kind": "INITIAL_TASK",
-                            "issue_id": None,
-                        }
-                        for index, description in enumerate(revised_tasks)
-                    ]
-                request = json.loads(plan["request_json"])
-                if plan["plan_kind"] == "initial":
-                    request["objective"] = "\n".join(revised_tasks)
-                else:
-                    request["source_items"] = source_items
-                revision = int(plan["plan_revision"]) + 1
-                tasks_hash = _hash(source_items)
-                connection.execute(
-                    "UPDATE task_plans SET request_hash=?,request_json=?,plan_revision=?,proposed_tasks_json=?,proposed_tasks_hash=?,source_items_json=?,status='PENDING',updated_at=? WHERE plan_id=?",
-                    (_hash(request), _canonical(request).decode("utf-8"), revision,
-                     _canonical(revised_tasks).decode("utf-8"), tasks_hash,
-                     _canonical(source_items).decode("utf-8"), now, plan["plan_id"]),
-                )
-                connection.execute(
-                    "INSERT INTO task_plan_history(plan_id,plan_revision,status,proposed_tasks_hash,proposed_tasks_json,decision_receipt_id,recorded_at) VALUES(?,?,'PENDING',?,?,?,?)",
-                    (plan["plan_id"], revision, tasks_hash, _canonical(revised_tasks).decode("utf-8"),
-                     decision["receipt_id"], now),
-                )
+                self._apply_task_plan_revision_tx(connection, decision, plan, now)
                 status = "NEEDS_TASK_DECISION"
             elif decision["decision"] == "CONFIRM_INITIAL":
                 connection.execute("UPDATE task_plans SET status='APPROVED',updated_at=? WHERE plan_id=?", (now, plan["plan_id"]))
                 status = "APPROVED"
             elif decision["decision"] == "ACCEPT":
-                current_revision = int(connection.execute(
-                    "SELECT COALESCE(MAX(revision),0) FROM graph_revisions WHERE run_id=?", (plan["source_run_id"],),
-                ).fetchone()[0])
-                if current_revision != plan["graph_revision"]:
-                    raise MatterConflictError("task_plan_graph_revision_stale")
-                existing_nodes = connection.execute(
-                    "SELECT * FROM graph_nodes WHERE run_id=? ORDER BY rowid", (plan["source_run_id"],),
-                ).fetchall()
-                graph = GraphCompiler().compile_expansion(
-                    existing_nodes=[dict(row) for row in existing_nodes],
-                    approved_tasks=json.loads(plan["source_items_json"]),
-                    output_type=str(connection.execute(
-                        "SELECT output_type FROM runs WHERE run_id=?", (plan["source_run_id"],),
-                    ).fetchone()[0]),
-                )
-                existing_ids = {row["node_id"] for row in existing_nodes}
-                for node in graph.nodes:
-                    if node.node_id in existing_ids:
-                        continue
-                    record = node.as_dict()
-                    connection.execute(
-                        "INSERT INTO graph_nodes(run_id,node_id,node_type,capability,role_id,role_contract_hash,depends_on_json,issue_ids_json,required_outputs_json,state) VALUES(?,?,?,?,?,?,?,?,?,'PENDING')",
-                        (plan["source_run_id"], node.node_id, node.node_type, node.capability, node.role_id,
-                         record["role_contract_hash"], json.dumps(record["depends_on"]),
-                         json.dumps(record["issue_ids"]), json.dumps(record["required_outputs"])),
-                    )
-                next_revision = int(connection.execute(
-                    "SELECT COALESCE(MAX(revision),0)+1 FROM graph_revisions WHERE run_id=?", (plan["source_run_id"],),
-                ).fetchone()[0])
-                connection.execute(
-                    "INSERT INTO graph_revisions(run_id,revision,graph_hash,nodes_json,task_plan_decision_ref,created_at) VALUES(?,?,?,?,?,?)",
-                    (plan["source_run_id"], next_revision, graph.graph_hash,
-                     _canonical([node.as_dict() for node in graph.nodes]).decode("utf-8"),
-                     f"decision://{decision['receipt_id']}", now),
-                )
-                connection.execute(
-                    "UPDATE runs SET graph_hash=?,status='RUNNING',updated_at=? WHERE run_id=?",
-                    (graph.graph_hash, now, plan["source_run_id"]),
-                )
-                connection.execute("UPDATE task_plans SET status='CONSUMED',updated_at=? WHERE plan_id=?", (now, plan["plan_id"]))
+                self._apply_task_plan_expansion_tx(connection, decision, plan, now)
                 status = "CONSUMED"
             else:
                 connection.execute("UPDATE task_plans SET status='REJECTED',updated_at=? WHERE plan_id=?", (now, plan["plan_id"]))
@@ -1654,14 +1683,8 @@ class MatterStore:
             "document_receipt": json.loads(row["document_receipt_json"]) if row["document_receipt_json"] else None,
         }
 
-    def apply_node_result_to_matter(
-        self,
-        run_id: str,
-        result: dict[str, Any],
-        *,
-        host_evidence_id: str,
-        fault_injector: Callable[[str], None] | None = None,
-    ) -> dict[str, Any]:
+    def _validate_node_result_shape(self, result: dict[str, Any], host_evidence_id: str) -> set[str]:
+        """Static payload contract plus CAS verification of declared artifacts."""
         if not isinstance(result, dict) or set(result) != NODE_RESULT_FIELDS:
             raise ValueError("node_result_fields_not_closed")
         if FORBIDDEN_AGENT_KEYS & set(result):
@@ -1677,99 +1700,138 @@ class MatterStore:
             or not isinstance(result.get("open_gaps"), list)
         ):
             raise ValueError("node_result_collection_invalid")
-        payload = result["payload"]
         verified_hashes: set[str] = set()
         for sha256 in result["artifacts"]:
             digest = str(sha256)
             self.cas.verify(digest)
             verified_hashes.add(digest)
+        return verified_hashes
+
+    def _require_dispatched_node_tx(
+        self, connection: sqlite3.Connection, run_id: str,
+        result: dict[str, Any], verified_hashes: set[str],
+    ) -> tuple[sqlite3.Row, list[str]]:
+        """Fetch the dispatched node and enforce the per-node result contract."""
+        node = connection.execute(
+            "SELECT n.*,r.matter_id,r.output_type,r.status AS run_status FROM graph_nodes n JOIN runs r USING(run_id) WHERE n.run_id=? AND n.node_id=?",
+            (run_id, result["node_id"]),
+        ).fetchone()
+        if node is None:
+            raise ValueError("node_result_unknown_node")
+        validate_node_result(str(node["node_type"]), result)
+        if node["state"] != "DISPATCHED":
+            raise ValueError(f"node_result_state_invalid:{node['state']}")
+        if result["role_id"] != node["role_id"] or result["role_contract_hash"] != node["role_contract_hash"]:
+            raise ValueError("node_result_role_binding_invalid")
+        if result["role_contract_hash"] != ROLE_CONTRACT_HASHES.get(result["role_id"]):
+            raise ValueError("node_result_role_hash_invalid")
+        required_outputs = json.loads(node["required_outputs_json"])
+        declared_outputs = result["outputs"]
+        output_kinds = [str(output["output_kind"]) for output in declared_outputs]
+        if len(output_kinds) != len(set(output_kinds)) or set(output_kinds) != set(required_outputs):
+            raise ValueError("node_result_required_outputs_mismatch")
+        output_hashes = [str(output["artifact_sha256"]) for output in declared_outputs]
+        for sha256 in output_hashes:
+            if sha256 not in verified_hashes:
+                self.cas.verify(sha256)
+                verified_hashes.add(sha256)
+        return node, output_hashes
+
+    def _project_decision_brief(
+        self, node: sqlite3.Row, run_id: str, declared_outputs: list[dict[str, Any]],
+    ) -> tuple[str | None, str | None]:
+        """Project the decision_brief basis; returns (projection, basis) hashes."""
+        if not (node["output_type"] == "decision_brief" and node["node_type"] == "decision_strategy"):
+            return None, None
+        decision_basis_sha256 = next(
+            str(output["artifact_sha256"])
+            for output in declared_outputs
+            if output["output_kind"] == "decision_strategy"
+        )
+        raw_basis = self.cas.read_bytes(decision_basis_sha256)
+        try:
+            decision_basis = json.loads(raw_basis.decode("utf-8", errors="strict"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise ValueError("decision_basis_json_invalid") from error
+        if raw_basis != _canonical(decision_basis):
+            raise ValueError("decision_basis_not_canonical")
+        if decision_basis.get("matter_id") != node["matter_id"] or decision_basis.get("run_id") != run_id:
+            raise ValueError("decision_basis_run_binding_mismatch")
+        projection = DeliveryProjection(decision_basis).project()
+        if projection["projection_defects"]:
+            defect_types = ",".join(sorted({
+                str(defect["defect_type"]) for defect in projection["projection_defects"]
+            }))
+            raise ValueError(f"delivery_projection_defects:{defect_types}")
+        projection_sha256 = str(self.cas.put_bytes(_canonical(projection))["sha256"])
+        return projection_sha256, decision_basis_sha256
+
+    def _require_bound_evidence_tx(
+        self, connection: sqlite3.Connection, run_id: str, result: dict[str, Any],
+        node: sqlite3.Row, result_hash: str, host_evidence_id: str,
+        linked_hashes: list[str], verified_hashes: set[str],
+    ) -> None:
+        """Enforce host-evidence triangle binding and claim source readability."""
+        evidence = connection.execute(
+            "SELECT e.*,d.ticket_json FROM host_evidence e "
+            "JOIN host_dispatches d ON d.dispatch_id=e.dispatch_id "
+            "WHERE e.receipt_id=? AND e.state='EVIDENCE_READY'",
+            (host_evidence_id,),
+        ).fetchone()
+        if evidence is None:
+            raise ValueError("host_evidence_not_ready")
+        expected = (
+            run_id, node["node_id"], node["role_id"], node["role_contract_hash"], result_hash,
+        )
+        actual = (
+            evidence["run_id"], evidence["node_id"], evidence["role_id"],
+            evidence["contract_hash"], evidence["result_hash"],
+        )
+        if actual != expected:
+            raise ValueError("host_evidence_binding_mismatch")
+        ticket = json.loads(evidence["ticket_json"])
+        readable_refs = set(ticket["input_refs"])
+        current_result_refs = {
+            f"cas://{sha256}" for sha256 in linked_hashes
+        }
+        for claim in result["claims"]:
+            for reference in claim["source_refs"]:
+                if (
+                    not isinstance(reference, str)
+                    or not re.fullmatch(r"cas://[0-9a-f]{64}", reference)
+                    or reference not in readable_refs | current_result_refs
+                ):
+                    raise ValueError("claim_source_ref_not_readable")
+                claim_ref_hash = reference[6:]
+                if claim_ref_hash not in verified_hashes:
+                    self.cas.verify(claim_ref_hash)
+                    verified_hashes.add(claim_ref_hash)
+
+    def apply_node_result_to_matter(
+        self,
+        run_id: str,
+        result: dict[str, Any],
+        *,
+        host_evidence_id: str,
+        fault_injector: Callable[[str], None] | None = None,
+    ) -> dict[str, Any]:
+        payload = result["payload"]
+        verified_hashes = self._validate_node_result_shape(result, host_evidence_id)
         result_hash = _hash(result)
         with self.transaction() as connection:
-            node = connection.execute(
-                "SELECT n.*,r.matter_id,r.output_type,r.status AS run_status FROM graph_nodes n JOIN runs r USING(run_id) WHERE n.run_id=? AND n.node_id=?",
-                (run_id, result["node_id"]),
-            ).fetchone()
-            if node is None:
-                raise ValueError("node_result_unknown_node")
-            validate_node_result(str(node["node_type"]), result)
-            if node["state"] != "DISPATCHED":
-                raise ValueError(f"node_result_state_invalid:{node['state']}")
-            if result["role_id"] != node["role_id"] or result["role_contract_hash"] != node["role_contract_hash"]:
-                raise ValueError("node_result_role_binding_invalid")
-            if result["role_contract_hash"] != ROLE_CONTRACT_HASHES.get(result["role_id"]):
-                raise ValueError("node_result_role_hash_invalid")
-            required_outputs = json.loads(node["required_outputs_json"])
+            node, output_hashes = self._require_dispatched_node_tx(connection, run_id, result, verified_hashes)
             declared_outputs = result["outputs"]
-            output_kinds = [str(output["output_kind"]) for output in declared_outputs]
-            if len(output_kinds) != len(set(output_kinds)) or set(output_kinds) != set(required_outputs):
-                raise ValueError("node_result_required_outputs_mismatch")
-            output_hashes = [str(output["artifact_sha256"]) for output in declared_outputs]
-            for sha256 in output_hashes:
-                if sha256 not in verified_hashes:
-                    self.cas.verify(sha256)
-                    verified_hashes.add(sha256)
-            projection_sha256 = None
-            decision_basis_sha256 = None
-            if node["output_type"] == "decision_brief" and node["node_type"] == "decision_strategy":
-                decision_basis_sha256 = next(
-                    str(output["artifact_sha256"])
-                    for output in declared_outputs
-                    if output["output_kind"] == "decision_strategy"
-                )
-                raw_basis = self.cas.read_bytes(decision_basis_sha256)
-                try:
-                    decision_basis = json.loads(raw_basis.decode("utf-8", errors="strict"))
-                except (UnicodeDecodeError, json.JSONDecodeError) as error:
-                    raise ValueError("decision_basis_json_invalid") from error
-                if raw_basis != _canonical(decision_basis):
-                    raise ValueError("decision_basis_not_canonical")
-                if decision_basis.get("matter_id") != node["matter_id"] or decision_basis.get("run_id") != run_id:
-                    raise ValueError("decision_basis_run_binding_mismatch")
-                projection = DeliveryProjection(decision_basis).project()
-                if projection["projection_defects"]:
-                    defect_types = ",".join(sorted({
-                        str(defect["defect_type"]) for defect in projection["projection_defects"]
-                    }))
-                    raise ValueError(f"delivery_projection_defects:{defect_types}")
-                projection_sha256 = str(self.cas.put_bytes(_canonical(projection))["sha256"])
+            projection_sha256, decision_basis_sha256 = self._project_decision_brief(
+                node, run_id, declared_outputs,
+            )
             linked_hashes = list(dict.fromkeys([
                 *result["artifacts"], *output_hashes,
                 *([projection_sha256] if projection_sha256 is not None else []),
             ]))
-            evidence = connection.execute(
-                "SELECT e.*,d.ticket_json FROM host_evidence e "
-                "JOIN host_dispatches d ON d.dispatch_id=e.dispatch_id "
-                "WHERE e.receipt_id=? AND e.state='EVIDENCE_READY'",
-                (host_evidence_id,),
-            ).fetchone()
-            if evidence is None:
-                raise ValueError("host_evidence_not_ready")
-            expected = (
-                run_id, node["node_id"], node["role_id"], node["role_contract_hash"], result_hash,
+            self._require_bound_evidence_tx(
+                connection, run_id, result, node, result_hash, host_evidence_id,
+                linked_hashes, verified_hashes,
             )
-            actual = (
-                evidence["run_id"], evidence["node_id"], evidence["role_id"],
-                evidence["contract_hash"], evidence["result_hash"],
-            )
-            if actual != expected:
-                raise ValueError("host_evidence_binding_mismatch")
-            ticket = json.loads(evidence["ticket_json"])
-            readable_refs = set(ticket["input_refs"])
-            current_result_refs = {
-                f"cas://{sha256}" for sha256 in linked_hashes
-            }
-            for claim in result["claims"]:
-                for reference in claim["source_refs"]:
-                    if (
-                        not isinstance(reference, str)
-                        or not re.fullmatch(r"cas://[0-9a-f]{64}", reference)
-                        or reference not in readable_refs | current_result_refs
-                    ):
-                        raise ValueError("claim_source_ref_not_readable")
-                    claim_ref_hash = reference[6:]
-                    if claim_ref_hash not in verified_hashes:
-                        self.cas.verify(claim_ref_hash)
-                        verified_hashes.add(claim_ref_hash)
             if fault_injector:
                 fault_injector("after_begin")
             matter_id = node["matter_id"]
@@ -3239,14 +3301,8 @@ class MatterStore:
         ):
             raise ValueError("terminal_document_artifact_binding_invalid")
 
-    def finalize_run_atomic(
-        self,
-        terminal_result: dict[str, Any],
-        *,
-        document_receipt: dict[str, Any] | None = None,
-    ) -> dict[str, Any]:
-        """Commit terminal result and run terminal state in one transaction."""
-
+    def _validate_terminal_result(self, terminal_result: dict[str, Any]) -> datetime:
+        """Static terminal-result contract; returns the parsed terminal_at."""
         expected = {"schema_version", "run_id", "release_status", "output_artifact_refs", "open_gaps", "terminal_at"}
         if set(terminal_result) != expected or terminal_result.get("schema_version") != "1.0":
             raise ValueError("terminal_result_fields_invalid")
@@ -3277,103 +3333,131 @@ class MatterStore:
             if not isinstance(reference, str) or not reference.startswith("cas://"):
                 raise ValueError("terminal_artifact_not_cas")
             self.cas.verify(reference[6:])
-        with self.transaction() as connection:
-            run = connection.execute("SELECT * FROM runs WHERE run_id=?", (terminal_result["run_id"],)).fetchone()
-            if run is None:
-                raise KeyError(f"run_not_found:{terminal_result['run_id']}")
-            if run["phase"] != "FINALIZATION" or run["status"] != "RUNNING":
-                raise ValueError("terminal_run_not_in_finalization")
-            self._require_formal_legal_research_tx(connection, run)
-            if connection.execute(
-                "SELECT 1 FROM task_plans WHERE source_run_id=? AND status='PENDING' LIMIT 1",
-                (run["run_id"],),
-            ).fetchone() is not None:
-                raise ValueError("terminal_task_plan_pending")
-            states = [
-                row[0] for row in connection.execute(
-                    "SELECT state FROM graph_nodes WHERE run_id=?", (run["run_id"],),
-                )
-            ]
-            if not states or any(state not in {"RESULT_ACCEPTED", "CANCELLED"} for state in states):
-                raise ValueError("terminal_nodes_incomplete")
-            authoritative_gaps = set(self._authoritative_run_open_gaps_tx(connection, run))
-            if not authoritative_gaps.issubset(set(terminal_result["open_gaps"])):
-                raise ValueError("terminal_authoritative_open_gaps_omitted")
-            latest_node_values = [
-                row[0] for row in connection.execute(
-                    "SELECT accepted_at FROM node_results WHERE run_id=?", (run["run_id"],),
-                )
-            ]
-            latest_node_values.extend(
-                row[0] for row in connection.execute(
-                    "SELECT created_at FROM activities "
-                    "WHERE run_id=? AND event_type='deadline_nodes_cancelled'",
-                    (run["run_id"],),
-                )
+        return terminal_at
+
+    def _require_terminalizable_run_tx(
+        self, connection: sqlite3.Connection, terminal_result: dict[str, Any],
+        terminal_at: datetime,
+    ) -> sqlite3.Row:
+        """Run-state guards: phase, research, pending plans, nodes, gaps, time."""
+        run = connection.execute("SELECT * FROM runs WHERE run_id=?", (terminal_result["run_id"],)).fetchone()
+        if run is None:
+            raise KeyError(f"run_not_found:{terminal_result['run_id']}")
+        if run["phase"] != "FINALIZATION" or run["status"] != "RUNNING":
+            raise ValueError("terminal_run_not_in_finalization")
+        self._require_formal_legal_research_tx(connection, run)
+        if connection.execute(
+            "SELECT 1 FROM task_plans WHERE source_run_id=? AND status='PENDING' LIMIT 1",
+            (run["run_id"],),
+        ).fetchone() is not None:
+            raise ValueError("terminal_task_plan_pending")
+        states = [
+            row[0] for row in connection.execute(
+                "SELECT state FROM graph_nodes WHERE run_id=?", (run["run_id"],),
             )
-            if latest_node_values and terminal_at < max(
-                parse_utc(value)
-                for value in latest_node_values
-            ):
-                raise ValueError("terminal_at_precedes_authoritative_state")
-            required_planes = REQUIRED_QC_PLANES.get(str(run["output_type"]))
-            if required_planes is None:
-                raise ValueError("terminal_output_type_invalid")
-            rows = connection.execute(
-                "SELECT plane,status,receipt_id,receipt_hash,receipt_json FROM qc_receipts "
-                "WHERE run_id=? ORDER BY created_at,receipt_id",
+        ]
+        if not states or any(state not in {"RESULT_ACCEPTED", "CANCELLED"} for state in states):
+            raise ValueError("terminal_nodes_incomplete")
+        authoritative_gaps = set(self._authoritative_run_open_gaps_tx(connection, run))
+        if not authoritative_gaps.issubset(set(terminal_result["open_gaps"])):
+            raise ValueError("terminal_authoritative_open_gaps_omitted")
+        latest_node_values = [
+            row[0] for row in connection.execute(
+                "SELECT accepted_at FROM node_results WHERE run_id=?", (run["run_id"],),
+            )
+        ]
+        latest_node_values.extend(
+            row[0] for row in connection.execute(
+                "SELECT created_at FROM activities "
+                "WHERE run_id=? AND event_type='deadline_nodes_cancelled'",
                 (run["run_id"],),
-            ).fetchall()
-            qc = {
-                row["plane"]: row
-                for row in rows
-            }
-            qc_checked_at: dict[str, datetime] = {}
-            finalize_integrity = self._runtime_integrity_snapshot()
-            for plane in required_planes:
-                row = qc.get(plane)
-                if row is None or row["status"] != "PASS":
-                    raise ValueError("terminal_qc_not_passed")
-                receipt = json.loads(row["receipt_json"])
-                if row["receipt_hash"] != _hash(receipt):
-                    raise StoreCorruptionError("qc_receipt_hash_mismatch")
-                try:
-                    qc_checked_at[plane] = self._verify_qc_receipt_tx(
-                        connection, run, receipt, enforce_issuance_time=False,
-                        integrity_snapshot=finalize_integrity,
-                    )
-                except ValueError as error:
-                    raise ValueError(f"terminal_qc_invalid:{plane}:{error}") from error
-            latest_qc_at = max(qc_checked_at.values())
-            if terminal_at < latest_qc_at:
-                raise ValueError("terminal_at_precedes_qc")
-            if run["output_type"] == "formal_document" and document_receipt is None:
-                raise ValueError("terminal_document_receipt_required")
-            if run["output_type"] != "formal_document" and document_receipt is not None:
-                raise ValueError("terminal_document_receipt_unexpected")
-            if document_receipt is not None:
-                if len(terminal_result["output_artifact_refs"]) != 1:
-                    raise ValueError("terminal_formal_output_not_exact")
-                expected_qc_refs = {
-                    f"qc://{qc[plane]['receipt_id']}" for plane in required_planes
-                }
-                self._verify_document_receipt_tx(
-                    connection,
-                    run,
-                    document_receipt,
-                    output_ref=terminal_result["output_artifact_refs"][0],
-                    expected_qc_refs=expected_qc_refs,
-                    latest_qc_at=latest_qc_at,
-                    terminal_at=terminal_at,
+            )
+        )
+        if latest_node_values and terminal_at < max(
+            parse_utc(value)
+            for value in latest_node_values
+        ):
+            raise ValueError("terminal_at_precedes_authoritative_state")
+        return run
+
+    def _require_passed_qc_tx(
+        self, connection: sqlite3.Connection, run: sqlite3.Row,
+        terminal_result: dict[str, Any], terminal_at: datetime,
+        document_receipt: dict[str, Any] | None,
+    ) -> datetime:
+        """Verify every required plane's PASS receipt; returns latest_qc_at."""
+        required_planes = REQUIRED_QC_PLANES.get(str(run["output_type"]))
+        if required_planes is None:
+            raise ValueError("terminal_output_type_invalid")
+        rows = connection.execute(
+            "SELECT plane,status,receipt_id,receipt_hash,receipt_json FROM qc_receipts "
+            "WHERE run_id=? ORDER BY created_at,receipt_id",
+            (run["run_id"],),
+        ).fetchall()
+        qc = {
+            row["plane"]: row
+            for row in rows
+        }
+        qc_checked_at: dict[str, datetime] = {}
+        finalize_integrity = self._runtime_integrity_snapshot()
+        for plane in required_planes:
+            row = qc.get(plane)
+            if row is None or row["status"] != "PASS":
+                raise ValueError("terminal_qc_not_passed")
+            receipt = json.loads(row["receipt_json"])
+            if row["receipt_hash"] != _hash(receipt):
+                raise StoreCorruptionError("qc_receipt_hash_mismatch")
+            try:
+                qc_checked_at[plane] = self._verify_qc_receipt_tx(
+                    connection, run, receipt, enforce_issuance_time=False,
+                    integrity_snapshot=finalize_integrity,
                 )
-            else:
-                linked = {
-                    f"cas://{row['sha256']}" for row in connection.execute(
-                        "SELECT DISTINCT sha256 FROM artifact_links WHERE run_id=?", (run["run_id"],),
-                    )
-                }
-                if not set(terminal_result["output_artifact_refs"]).issubset(linked):
-                    raise ValueError("terminal_artifact_not_linked_to_run")
+            except ValueError as error:
+                raise ValueError(f"terminal_qc_invalid:{plane}:{error}") from error
+        latest_qc_at = max(qc_checked_at.values())
+        if terminal_at < latest_qc_at:
+            raise ValueError("terminal_at_precedes_qc")
+        if run["output_type"] == "formal_document" and document_receipt is None:
+            raise ValueError("terminal_document_receipt_required")
+        if run["output_type"] != "formal_document" and document_receipt is not None:
+            raise ValueError("terminal_document_receipt_unexpected")
+        if document_receipt is not None:
+            if len(terminal_result["output_artifact_refs"]) != 1:
+                raise ValueError("terminal_formal_output_not_exact")
+            expected_qc_refs = {
+                f"qc://{qc[plane]['receipt_id']}" for plane in required_planes
+            }
+            self._verify_document_receipt_tx(
+                connection,
+                run,
+                document_receipt,
+                output_ref=terminal_result["output_artifact_refs"][0],
+                expected_qc_refs=expected_qc_refs,
+                latest_qc_at=latest_qc_at,
+                terminal_at=terminal_at,
+            )
+        else:
+            linked = {
+                f"cas://{row['sha256']}" for row in connection.execute(
+                    "SELECT DISTINCT sha256 FROM artifact_links WHERE run_id=?", (run["run_id"],),
+                )
+            }
+            if not set(terminal_result["output_artifact_refs"]).issubset(linked):
+                raise ValueError("terminal_artifact_not_linked_to_run")
+        return latest_qc_at
+
+    def finalize_run_atomic(
+        self,
+        terminal_result: dict[str, Any],
+        *,
+        document_receipt: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Commit terminal result and run terminal state in one transaction."""
+
+        terminal_at = self._validate_terminal_result(terminal_result)
+        with self.transaction() as connection:
+            run = self._require_terminalizable_run_tx(connection, terminal_result, terminal_at)
+            self._require_passed_qc_tx(connection, run, terminal_result, terminal_at, document_receipt)
             manual_reads = [
                 {
                     "node_id": row["node_id"], "locator": json.loads(row["locator_json"]),

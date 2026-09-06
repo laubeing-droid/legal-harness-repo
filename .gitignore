@@ -42,3 +42,6 @@ Microsoft/Windows/PowerShell/ModuleAnalysisCache
 
 # 本地代码/文档索引
 .codegraph/
+
+# session tooling state (never enters the repo)
+.mimosa/
