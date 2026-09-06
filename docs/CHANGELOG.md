@@ -15,6 +15,12 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-09-06 — A 档收尾波 A1：s3 时序偶发根因修复
+
+- 根因：`test_late_result_replay_and_child_session_reuse_are_rejected` 的 late importer 时钟锚定在模块导入时刻（`NOW + 31min`），而 late dispatch 的截止时刻按执行时刻开——同模块前置测试在 Full 负载下耗时超过约 61 秒时，"迟到"时钟反而落在截止之前，拒绝路径静默变为接受路径并在 apply 内报错（D2/D4/D7 三次观察到的同一偶发）。
+- 修复：late 时钟改为锚定该 dispatch 自身 `created_at + 31min`，与导入/执行间隔无关；断言语义不变。
+- 验证：test_s3 12 tests OK；全套 294 tests OK / 0 blocking；S0 定点同步。
+
 ## 2026-09-06 — D 线 D10：对账收口
 
 - 十波全部落地（D0–D9 提交链见 `docs/upgrades/evidence/dedup-slim/d10-final.json`）；最终 Full 294 tests / 20 skipped / 0 blocking，golden replay 0 drift，benchmark summary 与 D0 基线一致。

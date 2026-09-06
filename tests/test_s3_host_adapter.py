@@ -489,9 +489,15 @@ class S3HostAdapterTests(unittest.TestCase):
         late_run = self.runtime.start(request(third_matter, "task-late"))
         late_node = self.store.nodes(late_run["run_id"])[0]
         late_dispatch = self.broker.prepare(late_run["run_id"], late_node["node_id"], input_refs=[])
+        # Anchor to the dispatch's own creation time, not the module-import NOW:
+        # a slow full-suite run must not push execution past the import-based
+        # "late" clock and silently turn the rejection path into acceptance.
+        late_created_at = datetime.fromisoformat(
+            self.store.host_dispatch(str(late_dispatch["dispatch_id"]))["created_at"],
+        )
         late_importer = HostEventImporter(
             self.store, broker_verification_key=BROKER_KEY, core_seal_key=CORE_KEY,
-            clock=lambda: NOW + timedelta(minutes=31),
+            clock=lambda: late_created_at + timedelta(minutes=31),
         )
         with self.assertRaisesRegex(HostEvidenceRejected, "late"):
             late_importer.accept(
