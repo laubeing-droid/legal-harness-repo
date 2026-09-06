@@ -15,6 +15,13 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-09-06 — A 档收尾波 A5/A6/A7：DDL 外置、文档修复与收口
+
+- A6：`MatterStore._initialize` 的 365 行 DDL 字面量外置为模块级 `_SCHEMA_DDL` 常量（字节等价，executescript 语义不变），方法从 416 行降至 48 行，职责只剩"探测既有版本→拒绝非 8→执行 DDL→补 revision 完整性检查"。
+- A7 处置（审计高估更正）：benchmark verifier 与测试的"约 40 行重复"实查为测试侧 15 行平凡 IO 助手（copy/load/save package.json），检查逻辑仅存在于 verifier 侧、测试以负例注入驱动 verifier——无真实重复，按"不强行凑数"放弃。
+- A5：修复 D6 CHANGELOG 中被本会话 shell 引号事故吃掉文件名的记录行（`rules/package-allowlist.json` exact_files）。
+- A 档七项收口：A1 时序偶发根因、A2 基类双收集、A3 四文件委托、A4 s6 HMAC 收敛、A5 文档修复、A6 DDL 外置完成，A7 有据放弃；全套 OK / skipped 10 / 0 blocking；S0 定点同步；未 push。
+
 ## 2026-09-06 — A 档收尾波 A2/A3/A4：测试面卫生（零行为变化）
 
 - A2 conformance 基类双收集修复：`test_runtime_adapter_conformance` 增加 `load_tests` 过滤（展平按类分组后剔除抽象基类用例）——基类 10 个用例此前以 skip 形式被每次 Full 门重复计入，实际语义由具体 env_builder 子类承载；全套 skipped 20→10（剩余为 workbuddy 环境门）。
@@ -73,7 +80,7 @@
 - **审计更正**：原评估称 `contract-catalog.json`（1,617 行）"把 schema 摘要再抄一遍"属方向性误判——catalog 是生成器 `generate_contracts.py` 的**输入权威**（`catalog["contracts"]` 驱动 schema 生成），`.schema.json` 文件才是派生物（由 `check_generated_clean` 锁定）。catalog 不得按原计划瘦身；真正可去重的是其内部死键与无消费合同。
 - 删除死键 `deliverable_owners`（D1 停止产出后全仓零消费方）；删除四个**零运行时消费**的手册家族 schema（`manual-locator/manual-search-request/manual-search-result/manual-read-result`，runtime 仅 `finalization.py:249` 消费 `manual-index-receipt`，保留）：catalog -99 行、schema 文件 -4 个（67 closed schemas）；verify-s1 闭合清单同步、过期输出文案改为"360 pinned routing cases replayed from matrix_policy"。
 - 保留为候选：node-results 11→5 收敛（生成器已模板化、哈希锁定，映射改动风险大于收益）；三个授权 schema 的共享 definitions（需生成器支持跨文件 $ref）；catalog 真正的减量路径是"生成器内联规则"，属未来 major cutover。
-- 同步  exact_files 移除四个已删 schema（S7 exact package 门复验通过）。
+- 同步 `rules/package-allowlist.json` exact_files 移除四个已删 schema（S7 exact package 门复验通过）。
 - 验证：生成器两轮 diff 干净、contract set manifest 108 文件重锁、check_breaking 对 095fd2d6 通过、全套 294 tests OK / 0 blocking；S0 定点同步。
 
 ## 2026-09-06 — D 线 D5：交互矩阵去物化（零行为变化，与 D7 互换顺序，二者独立）

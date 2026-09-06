@@ -112,6 +112,374 @@ def _now() -> str:
     return datetime.now(UTC).isoformat()
 
 
+# Canonical store schema; byte-identical to the historical in-method literal.
+_SCHEMA_DDL = """\nCREATE TABLE IF NOT EXISTS metadata (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS matters (
+    matter_id TEXT PRIMARY KEY,
+    profile_ref TEXT NOT NULL,
+    revision INTEGER NOT NULL CHECK(revision >= 1),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS runs (
+    run_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id),
+    task_id TEXT NOT NULL,
+    parent_run_id TEXT REFERENCES runs(run_id),
+    work_mode TEXT NOT NULL,
+    output_type TEXT NOT NULL,
+    interaction_mode TEXT NOT NULL,
+    document_contract_ref TEXT,
+    graph_hash TEXT NOT NULL,
+    recovery_fingerprint TEXT UNIQUE,
+    phase TEXT NOT NULL CHECK(phase IN ('RESEARCH','FINALIZATION','TERMINAL')),
+    status TEXT NOT NULL CHECK(status IN ('CREATED','RUNNING','WAITING_USER','PAUSED','STALLED_RECOVERABLE','TERMINAL','CANCELLED')),
+    round_number INTEGER NOT NULL DEFAULT 0,
+    progress_fingerprint TEXT,
+    no_progress_rounds INTEGER NOT NULL DEFAULT 0,
+    deadline_at TEXT,
+    reserve_minutes INTEGER,
+    request_hash TEXT NOT NULL,
+    request_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    UNIQUE(matter_id,task_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS graph_nodes (
+    run_id TEXT NOT NULL REFERENCES runs(run_id) ON DELETE CASCADE,
+    node_id TEXT NOT NULL,
+    node_type TEXT NOT NULL,
+    capability TEXT NOT NULL,
+    role_id TEXT NOT NULL,
+    role_contract_hash TEXT NOT NULL,
+    depends_on_json TEXT NOT NULL,
+    issue_ids_json TEXT NOT NULL,
+    required_outputs_json TEXT NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('PENDING','DISPATCHED','RESULT_ACCEPTED','CANCELLED','FAILED')),
+    accepted_result_hash TEXT,
+    PRIMARY KEY(run_id,node_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS issues (
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    issue_id TEXT NOT NULL,
+    question TEXT NOT NULL,
+    impact_axis TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('OPEN','BLOCKED','RESOLVED','DEFERRED')),
+    source_refs_json TEXT NOT NULL,
+    resolution_ref TEXT,
+    record_hash TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY(matter_id,issue_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS host_dispatches (
+    dispatch_id TEXT PRIMARY KEY,
+    run_id TEXT NOT NULL,
+    node_id TEXT NOT NULL,
+    role_id TEXT NOT NULL,
+    role_contract_hash TEXT NOT NULL,
+    ticket_hash TEXT NOT NULL,
+    leaf_policy_hash TEXT NOT NULL,
+    capability_lease_hash TEXT NOT NULL,
+    ticket_json TEXT NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('DISPATCHED','EVIDENCE_READY','ACCEPTED','REJECTED','CANCELLED','TIMED_OUT')),
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS host_sessions (
+    child_session_id TEXT PRIMARY KEY,
+    dispatch_id TEXT NOT NULL UNIQUE REFERENCES host_dispatches(dispatch_id),
+    role_id TEXT NOT NULL,
+    terminal_state TEXT NOT NULL,
+    recorded_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS host_events (
+    event_hash TEXT PRIMARY KEY,
+    dispatch_id TEXT NOT NULL REFERENCES host_dispatches(dispatch_id),
+    sequence INTEGER NOT NULL CHECK(sequence >= 0),
+    event_type TEXT NOT NULL,
+    outcome TEXT NOT NULL,
+    event_json TEXT NOT NULL,
+    recorded_at TEXT NOT NULL,
+    UNIQUE(dispatch_id,sequence)
+) STRICT;
+CREATE TABLE IF NOT EXISTS host_evidence (
+    receipt_id TEXT PRIMARY KEY,
+    dispatch_id TEXT NOT NULL UNIQUE REFERENCES host_dispatches(dispatch_id),
+    run_id TEXT NOT NULL,
+    node_id TEXT NOT NULL,
+    role_id TEXT NOT NULL,
+    contract_hash TEXT NOT NULL,
+    ticket_hash TEXT NOT NULL,
+    result_hash TEXT NOT NULL,
+    transcript_hash TEXT NOT NULL,
+    child_session_id TEXT NOT NULL UNIQUE,
+    receipt_json TEXT NOT NULL,
+    core_signature TEXT NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('EVIDENCE_READY','CONSUMED')),
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS claims (
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    claim_id TEXT NOT NULL,
+    claim_json TEXT NOT NULL,
+    record_hash TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY(matter_id,claim_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS issue_history (
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    issue_id TEXT NOT NULL,
+    version INTEGER NOT NULL CHECK(version >= 1),
+    issue_json TEXT NOT NULL,
+    record_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY(matter_id,issue_id,version)
+) STRICT;
+CREATE TABLE IF NOT EXISTS defects (
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    defect_id TEXT NOT NULL,
+    defect_json TEXT NOT NULL,
+    record_hash TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY(matter_id,defect_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS defect_history (
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    defect_id TEXT NOT NULL,
+    version INTEGER NOT NULL CHECK(version >= 1),
+    defect_json TEXT NOT NULL,
+    record_hash TEXT NOT NULL,
+    transition_actor TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY(matter_id,defect_id,version)
+) STRICT;
+CREATE TABLE IF NOT EXISTS proposed_tasks (
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    task_id TEXT NOT NULL,
+    description TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status = 'proposed_task'),
+    source_node_id TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY(matter_id,task_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS task_plans (
+    plan_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    plan_kind TEXT NOT NULL CHECK(plan_kind IN ('initial','expansion')),
+    source_run_id TEXT REFERENCES runs(run_id),
+    request_task_id TEXT,
+    request_hash TEXT NOT NULL,
+    request_json TEXT NOT NULL,
+    plan_revision INTEGER NOT NULL CHECK(plan_revision >= 1),
+    graph_revision INTEGER NOT NULL CHECK(graph_revision >= 0),
+    proposed_tasks_json TEXT NOT NULL,
+    proposed_tasks_hash TEXT NOT NULL,
+    source_items_json TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('PENDING','APPROVED','REJECTED','CONSUMED')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    UNIQUE(matter_id,request_hash,plan_kind),
+    UNIQUE(matter_id,request_task_id,plan_kind)
+) STRICT;
+CREATE TABLE IF NOT EXISTS task_plan_decisions (
+    receipt_id TEXT PRIMARY KEY,
+    plan_id TEXT NOT NULL REFERENCES task_plans(plan_id),
+    plan_revision INTEGER NOT NULL,
+    nonce TEXT NOT NULL UNIQUE,
+    decision_hash TEXT NOT NULL UNIQUE,
+    decision_json TEXT NOT NULL,
+    recorded_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS human_decision_receipts (
+    receipt_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL,
+    run_id TEXT NOT NULL REFERENCES runs(run_id),
+    defect_id TEXT NOT NULL,
+    decision TEXT NOT NULL CHECK(decision = 'ACCEPTED_GAP'),
+    nonce TEXT NOT NULL UNIQUE,
+    receipt_hash TEXT NOT NULL UNIQUE,
+    receipt_json TEXT NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('READY','CONSUMED')),
+    expires_at TEXT NOT NULL,
+    consumed_at TEXT,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(matter_id,defect_id) REFERENCES defects(matter_id,defect_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS task_plan_history (
+    plan_id TEXT NOT NULL REFERENCES task_plans(plan_id),
+    plan_revision INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    proposed_tasks_hash TEXT NOT NULL,
+    proposed_tasks_json TEXT NOT NULL,
+    decision_receipt_id TEXT,
+    recorded_at TEXT NOT NULL,
+    PRIMARY KEY(plan_id,plan_revision,status)
+) STRICT;
+CREATE TABLE IF NOT EXISTS graph_revisions (
+    run_id TEXT NOT NULL REFERENCES runs(run_id) ON DELETE CASCADE,
+    revision INTEGER NOT NULL CHECK(revision >= 1),
+    graph_hash TEXT NOT NULL,
+    nodes_json TEXT NOT NULL,
+    task_plan_decision_ref TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY(run_id,revision)
+) STRICT;
+CREATE TABLE IF NOT EXISTS attempt_counts (
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    issue_id TEXT NOT NULL,
+    capability TEXT NOT NULL,
+    count INTEGER NOT NULL CHECK(count >= 0),
+    PRIMARY KEY(matter_id,issue_id,capability)
+) STRICT;
+CREATE TABLE IF NOT EXISTS node_results (
+    result_hash TEXT PRIMARY KEY,
+    run_id TEXT NOT NULL,
+    node_id TEXT NOT NULL,
+    role_id TEXT NOT NULL,
+    result_json TEXT NOT NULL,
+    acceptance_mode TEXT NOT NULL CHECK(acceptance_mode = 'host_evidence'),
+    host_evidence_id TEXT NOT NULL REFERENCES host_evidence(receipt_id),
+    accepted_at TEXT NOT NULL,
+    UNIQUE(run_id,node_id),
+    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS artifact_links (
+    run_id TEXT NOT NULL,
+    node_id TEXT NOT NULL,
+    sha256 TEXT NOT NULL,
+    PRIMARY KEY(run_id,node_id,sha256),
+    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS node_reuse_bases (
+    run_id TEXT NOT NULL,
+    node_id TEXT NOT NULL,
+    scope TEXT NOT NULL CHECK(scope IN ('FACTS','LAW','STRATEGY','DOCUMENT','QC')),
+    basis_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY(run_id,node_id),
+    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS artifact_reuse_bases (
+    sha256 TEXT NOT NULL,
+    run_id TEXT NOT NULL,
+    node_id TEXT NOT NULL,
+    scope TEXT NOT NULL CHECK(scope IN ('FACTS','LAW','STRATEGY','DOCUMENT','QC')),
+    basis_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY(sha256,run_id,node_id),
+    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS delivery_projections (
+    run_id TEXT PRIMARY KEY REFERENCES runs(run_id) ON DELETE CASCADE,
+    node_id TEXT NOT NULL,
+    decision_basis_sha256 TEXT NOT NULL,
+    projection_sha256 TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS manual_reads (
+    run_id TEXT NOT NULL,
+    locator_hash TEXT NOT NULL,
+    node_id TEXT NOT NULL,
+    locator_json TEXT NOT NULL,
+    content_sha256 TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY(run_id,locator_hash),
+    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS manual_bundles (
+    run_id TEXT PRIMARY KEY REFERENCES runs(run_id) ON DELETE CASCADE,
+    bundle_hash TEXT NOT NULL,
+    frozen_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS provider_receipts (
+    receipt_id TEXT PRIMARY KEY,
+    task_id TEXT NOT NULL UNIQUE,
+    matter_id TEXT NOT NULL,
+    operation TEXT NOT NULL CHECK(operation IN ('MATERIAL_INGEST','KNOWLEDGE_QUERY','CALCULATE_AMOUNT','CALCULATE_STATUTORY_DEADLINE','REGISTER_SANITIZED_BUNDLE')),
+    input_hash TEXT NOT NULL,
+    artifact_hash TEXT NOT NULL,
+    outcome TEXT NOT NULL CHECK(outcome IN ('PASS','CLOSED_BLOCK')),
+    receipt_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS cas_provenance (
+    sha256 TEXT PRIMARY KEY,
+    provenance TEXT NOT NULL,
+    recorded_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS sanitization_bindings (
+    binding_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL,
+    binding_hash TEXT NOT NULL,
+    binding_json TEXT NOT NULL,
+    status TEXT NOT NULL,
+    registered_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS sanitization_binding_history (
+    history_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    binding_id TEXT NOT NULL,
+    status TEXT NOT NULL,
+    reason TEXT,
+    recorded_at TEXT NOT NULL
+) STRICT;
+CREATE INDEX IF NOT EXISTS idx_sanitization_bindings_matter
+    ON sanitization_bindings(matter_id);
+CREATE TABLE IF NOT EXISTS activities (
+    sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+    matter_id TEXT,
+    run_id TEXT,
+    event_type TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS observation_events (
+    event_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL,
+    run_id TEXT,
+    event_code TEXT NOT NULL,
+    event_hash TEXT NOT NULL UNIQUE,
+    event_json TEXT NOT NULL,
+    exported_at TEXT,
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS improvement_proposals (
+    proposal_id TEXT PRIMARY KEY,
+    proposal_hash TEXT NOT NULL UNIQUE,
+    proposal_json TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('PENDING_USER_DECISION','ACCEPTED_FOR_ENGINEERING','REJECTED','REDIRECTED')),
+    user_message_hash TEXT,
+    redirect_note TEXT,
+    created_at TEXT NOT NULL,
+    decided_at TEXT
+) STRICT;
+CREATE TABLE IF NOT EXISTS qc_receipts (
+    receipt_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    run_id TEXT NOT NULL REFERENCES runs(run_id) ON DELETE CASCADE,
+    plane TEXT NOT NULL CHECK(plane IN ('runtime_integrity','substance_qc','document_check')),
+    status TEXT NOT NULL CHECK(status IN ('PASS','CLOSED_BLOCK')),
+    receipt_hash TEXT NOT NULL UNIQUE,
+    receipt_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS terminal_results (
+    run_id TEXT PRIMARY KEY REFERENCES runs(run_id) ON DELETE CASCADE,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    result_hash TEXT NOT NULL UNIQUE,
+    result_json TEXT NOT NULL,
+    document_receipt_json TEXT,
+    created_at TEXT NOT NULL
+) STRICT;
+"""
+
 class MatterStore:
     def __init__(self, state_root: Path, *, busy_timeout_ms: int = 10_000) -> None:
         self.state_root = state_root.resolve()
@@ -182,375 +550,7 @@ class MatterStore:
                         )
                 elif existing_tables:
                     raise StoreCorruptionError("matter_store_metadata_missing")
-                connection.executescript(
-                """
-                CREATE TABLE IF NOT EXISTS metadata (
-                    key TEXT PRIMARY KEY,
-                    value TEXT NOT NULL
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS matters (
-                    matter_id TEXT PRIMARY KEY,
-                    profile_ref TEXT NOT NULL,
-                    revision INTEGER NOT NULL CHECK(revision >= 1),
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS runs (
-                    run_id TEXT PRIMARY KEY,
-                    matter_id TEXT NOT NULL REFERENCES matters(matter_id),
-                    task_id TEXT NOT NULL,
-                    parent_run_id TEXT REFERENCES runs(run_id),
-                    work_mode TEXT NOT NULL,
-                    output_type TEXT NOT NULL,
-                    interaction_mode TEXT NOT NULL,
-                    document_contract_ref TEXT,
-                    graph_hash TEXT NOT NULL,
-                    recovery_fingerprint TEXT UNIQUE,
-                    phase TEXT NOT NULL CHECK(phase IN ('RESEARCH','FINALIZATION','TERMINAL')),
-                    status TEXT NOT NULL CHECK(status IN ('CREATED','RUNNING','WAITING_USER','PAUSED','STALLED_RECOVERABLE','TERMINAL','CANCELLED')),
-                    round_number INTEGER NOT NULL DEFAULT 0,
-                    progress_fingerprint TEXT,
-                    no_progress_rounds INTEGER NOT NULL DEFAULT 0,
-                    deadline_at TEXT,
-                    reserve_minutes INTEGER,
-                    request_hash TEXT NOT NULL,
-                    request_json TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL,
-                    UNIQUE(matter_id,task_id)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS graph_nodes (
-                    run_id TEXT NOT NULL REFERENCES runs(run_id) ON DELETE CASCADE,
-                    node_id TEXT NOT NULL,
-                    node_type TEXT NOT NULL,
-                    capability TEXT NOT NULL,
-                    role_id TEXT NOT NULL,
-                    role_contract_hash TEXT NOT NULL,
-                    depends_on_json TEXT NOT NULL,
-                    issue_ids_json TEXT NOT NULL,
-                    required_outputs_json TEXT NOT NULL,
-                    state TEXT NOT NULL CHECK(state IN ('PENDING','DISPATCHED','RESULT_ACCEPTED','CANCELLED','FAILED')),
-                    accepted_result_hash TEXT,
-                    PRIMARY KEY(run_id,node_id)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS issues (
-                    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
-                    issue_id TEXT NOT NULL,
-                    question TEXT NOT NULL,
-                    impact_axis TEXT NOT NULL,
-                    status TEXT NOT NULL CHECK(status IN ('OPEN','BLOCKED','RESOLVED','DEFERRED')),
-                    source_refs_json TEXT NOT NULL,
-                    resolution_ref TEXT,
-                    record_hash TEXT NOT NULL,
-                    updated_at TEXT NOT NULL,
-                    PRIMARY KEY(matter_id,issue_id)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS host_dispatches (
-                    dispatch_id TEXT PRIMARY KEY,
-                    run_id TEXT NOT NULL,
-                    node_id TEXT NOT NULL,
-                    role_id TEXT NOT NULL,
-                    role_contract_hash TEXT NOT NULL,
-                    ticket_hash TEXT NOT NULL,
-                    leaf_policy_hash TEXT NOT NULL,
-                    capability_lease_hash TEXT NOT NULL,
-                    ticket_json TEXT NOT NULL,
-                    state TEXT NOT NULL CHECK(state IN ('DISPATCHED','EVIDENCE_READY','ACCEPTED','REJECTED','CANCELLED','TIMED_OUT')),
-                    expires_at TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL,
-                    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS host_sessions (
-                    child_session_id TEXT PRIMARY KEY,
-                    dispatch_id TEXT NOT NULL UNIQUE REFERENCES host_dispatches(dispatch_id),
-                    role_id TEXT NOT NULL,
-                    terminal_state TEXT NOT NULL,
-                    recorded_at TEXT NOT NULL
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS host_events (
-                    event_hash TEXT PRIMARY KEY,
-                    dispatch_id TEXT NOT NULL REFERENCES host_dispatches(dispatch_id),
-                    sequence INTEGER NOT NULL CHECK(sequence >= 0),
-                    event_type TEXT NOT NULL,
-                    outcome TEXT NOT NULL,
-                    event_json TEXT NOT NULL,
-                    recorded_at TEXT NOT NULL,
-                    UNIQUE(dispatch_id,sequence)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS host_evidence (
-                    receipt_id TEXT PRIMARY KEY,
-                    dispatch_id TEXT NOT NULL UNIQUE REFERENCES host_dispatches(dispatch_id),
-                    run_id TEXT NOT NULL,
-                    node_id TEXT NOT NULL,
-                    role_id TEXT NOT NULL,
-                    contract_hash TEXT NOT NULL,
-                    ticket_hash TEXT NOT NULL,
-                    result_hash TEXT NOT NULL,
-                    transcript_hash TEXT NOT NULL,
-                    child_session_id TEXT NOT NULL UNIQUE,
-                    receipt_json TEXT NOT NULL,
-                    core_signature TEXT NOT NULL,
-                    state TEXT NOT NULL CHECK(state IN ('EVIDENCE_READY','CONSUMED')),
-                    created_at TEXT NOT NULL,
-                    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS claims (
-                    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
-                    claim_id TEXT NOT NULL,
-                    claim_json TEXT NOT NULL,
-                    record_hash TEXT NOT NULL,
-                    updated_at TEXT NOT NULL,
-                    PRIMARY KEY(matter_id,claim_id)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS issue_history (
-                    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
-                    issue_id TEXT NOT NULL,
-                    version INTEGER NOT NULL CHECK(version >= 1),
-                    issue_json TEXT NOT NULL,
-                    record_hash TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    PRIMARY KEY(matter_id,issue_id,version)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS defects (
-                    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
-                    defect_id TEXT NOT NULL,
-                    defect_json TEXT NOT NULL,
-                    record_hash TEXT NOT NULL,
-                    updated_at TEXT NOT NULL,
-                    PRIMARY KEY(matter_id,defect_id)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS defect_history (
-                    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
-                    defect_id TEXT NOT NULL,
-                    version INTEGER NOT NULL CHECK(version >= 1),
-                    defect_json TEXT NOT NULL,
-                    record_hash TEXT NOT NULL,
-                    transition_actor TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    PRIMARY KEY(matter_id,defect_id,version)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS proposed_tasks (
-                    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
-                    task_id TEXT NOT NULL,
-                    description TEXT NOT NULL,
-                    status TEXT NOT NULL CHECK(status = 'proposed_task'),
-                    source_node_id TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    PRIMARY KEY(matter_id,task_id)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS task_plans (
-                    plan_id TEXT PRIMARY KEY,
-                    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
-                    plan_kind TEXT NOT NULL CHECK(plan_kind IN ('initial','expansion')),
-                    source_run_id TEXT REFERENCES runs(run_id),
-                    request_task_id TEXT,
-                    request_hash TEXT NOT NULL,
-                    request_json TEXT NOT NULL,
-                    plan_revision INTEGER NOT NULL CHECK(plan_revision >= 1),
-                    graph_revision INTEGER NOT NULL CHECK(graph_revision >= 0),
-                    proposed_tasks_json TEXT NOT NULL,
-                    proposed_tasks_hash TEXT NOT NULL,
-                    source_items_json TEXT NOT NULL,
-                    status TEXT NOT NULL CHECK(status IN ('PENDING','APPROVED','REJECTED','CONSUMED')),
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL,
-                    UNIQUE(matter_id,request_hash,plan_kind),
-                    UNIQUE(matter_id,request_task_id,plan_kind)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS task_plan_decisions (
-                    receipt_id TEXT PRIMARY KEY,
-                    plan_id TEXT NOT NULL REFERENCES task_plans(plan_id),
-                    plan_revision INTEGER NOT NULL,
-                    nonce TEXT NOT NULL UNIQUE,
-                    decision_hash TEXT NOT NULL UNIQUE,
-                    decision_json TEXT NOT NULL,
-                    recorded_at TEXT NOT NULL
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS human_decision_receipts (
-                    receipt_id TEXT PRIMARY KEY,
-                    matter_id TEXT NOT NULL,
-                    run_id TEXT NOT NULL REFERENCES runs(run_id),
-                    defect_id TEXT NOT NULL,
-                    decision TEXT NOT NULL CHECK(decision = 'ACCEPTED_GAP'),
-                    nonce TEXT NOT NULL UNIQUE,
-                    receipt_hash TEXT NOT NULL UNIQUE,
-                    receipt_json TEXT NOT NULL,
-                    state TEXT NOT NULL CHECK(state IN ('READY','CONSUMED')),
-                    expires_at TEXT NOT NULL,
-                    consumed_at TEXT,
-                    created_at TEXT NOT NULL,
-                    FOREIGN KEY(matter_id,defect_id) REFERENCES defects(matter_id,defect_id)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS task_plan_history (
-                    plan_id TEXT NOT NULL REFERENCES task_plans(plan_id),
-                    plan_revision INTEGER NOT NULL,
-                    status TEXT NOT NULL,
-                    proposed_tasks_hash TEXT NOT NULL,
-                    proposed_tasks_json TEXT NOT NULL,
-                    decision_receipt_id TEXT,
-                    recorded_at TEXT NOT NULL,
-                    PRIMARY KEY(plan_id,plan_revision,status)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS graph_revisions (
-                    run_id TEXT NOT NULL REFERENCES runs(run_id) ON DELETE CASCADE,
-                    revision INTEGER NOT NULL CHECK(revision >= 1),
-                    graph_hash TEXT NOT NULL,
-                    nodes_json TEXT NOT NULL,
-                    task_plan_decision_ref TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    PRIMARY KEY(run_id,revision)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS attempt_counts (
-                    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
-                    issue_id TEXT NOT NULL,
-                    capability TEXT NOT NULL,
-                    count INTEGER NOT NULL CHECK(count >= 0),
-                    PRIMARY KEY(matter_id,issue_id,capability)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS node_results (
-                    result_hash TEXT PRIMARY KEY,
-                    run_id TEXT NOT NULL,
-                    node_id TEXT NOT NULL,
-                    role_id TEXT NOT NULL,
-                    result_json TEXT NOT NULL,
-                    acceptance_mode TEXT NOT NULL CHECK(acceptance_mode = 'host_evidence'),
-                    host_evidence_id TEXT NOT NULL REFERENCES host_evidence(receipt_id),
-                    accepted_at TEXT NOT NULL,
-                    UNIQUE(run_id,node_id),
-                    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS artifact_links (
-                    run_id TEXT NOT NULL,
-                    node_id TEXT NOT NULL,
-                    sha256 TEXT NOT NULL,
-                    PRIMARY KEY(run_id,node_id,sha256),
-                    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS node_reuse_bases (
-                    run_id TEXT NOT NULL,
-                    node_id TEXT NOT NULL,
-                    scope TEXT NOT NULL CHECK(scope IN ('FACTS','LAW','STRATEGY','DOCUMENT','QC')),
-                    basis_hash TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    PRIMARY KEY(run_id,node_id),
-                    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS artifact_reuse_bases (
-                    sha256 TEXT NOT NULL,
-                    run_id TEXT NOT NULL,
-                    node_id TEXT NOT NULL,
-                    scope TEXT NOT NULL CHECK(scope IN ('FACTS','LAW','STRATEGY','DOCUMENT','QC')),
-                    basis_hash TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    PRIMARY KEY(sha256,run_id,node_id),
-                    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS delivery_projections (
-                    run_id TEXT PRIMARY KEY REFERENCES runs(run_id) ON DELETE CASCADE,
-                    node_id TEXT NOT NULL,
-                    decision_basis_sha256 TEXT NOT NULL,
-                    projection_sha256 TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS manual_reads (
-                    run_id TEXT NOT NULL,
-                    locator_hash TEXT NOT NULL,
-                    node_id TEXT NOT NULL,
-                    locator_json TEXT NOT NULL,
-                    content_sha256 TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    PRIMARY KEY(run_id,locator_hash),
-                    FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS manual_bundles (
-                    run_id TEXT PRIMARY KEY REFERENCES runs(run_id) ON DELETE CASCADE,
-                    bundle_hash TEXT NOT NULL,
-                    frozen_at TEXT NOT NULL
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS provider_receipts (
-                    receipt_id TEXT PRIMARY KEY,
-                    task_id TEXT NOT NULL UNIQUE,
-                    matter_id TEXT NOT NULL,
-                    operation TEXT NOT NULL CHECK(operation IN ('MATERIAL_INGEST','KNOWLEDGE_QUERY','CALCULATE_AMOUNT','CALCULATE_STATUTORY_DEADLINE','REGISTER_SANITIZED_BUNDLE')),
-                    input_hash TEXT NOT NULL,
-                    artifact_hash TEXT NOT NULL,
-                    outcome TEXT NOT NULL CHECK(outcome IN ('PASS','CLOSED_BLOCK')),
-                    receipt_json TEXT NOT NULL,
-                    created_at TEXT NOT NULL
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS cas_provenance (
-                    sha256 TEXT PRIMARY KEY,
-                    provenance TEXT NOT NULL,
-                    recorded_at TEXT NOT NULL
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS sanitization_bindings (
-                    binding_id TEXT PRIMARY KEY,
-                    matter_id TEXT NOT NULL,
-                    binding_hash TEXT NOT NULL,
-                    binding_json TEXT NOT NULL,
-                    status TEXT NOT NULL,
-                    registered_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS sanitization_binding_history (
-                    history_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    binding_id TEXT NOT NULL,
-                    status TEXT NOT NULL,
-                    reason TEXT,
-                    recorded_at TEXT NOT NULL
-                ) STRICT;
-                CREATE INDEX IF NOT EXISTS idx_sanitization_bindings_matter
-                    ON sanitization_bindings(matter_id);
-                CREATE TABLE IF NOT EXISTS activities (
-                    sequence INTEGER PRIMARY KEY AUTOINCREMENT,
-                    matter_id TEXT,
-                    run_id TEXT,
-                    event_type TEXT NOT NULL,
-                    payload_json TEXT NOT NULL,
-                    created_at TEXT NOT NULL
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS observation_events (
-                    event_id TEXT PRIMARY KEY,
-                    matter_id TEXT NOT NULL,
-                    run_id TEXT,
-                    event_code TEXT NOT NULL,
-                    event_hash TEXT NOT NULL UNIQUE,
-                    event_json TEXT NOT NULL,
-                    exported_at TEXT,
-                    created_at TEXT NOT NULL
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS improvement_proposals (
-                    proposal_id TEXT PRIMARY KEY,
-                    proposal_hash TEXT NOT NULL UNIQUE,
-                    proposal_json TEXT NOT NULL,
-                    status TEXT NOT NULL CHECK(status IN ('PENDING_USER_DECISION','ACCEPTED_FOR_ENGINEERING','REJECTED','REDIRECTED')),
-                    user_message_hash TEXT,
-                    redirect_note TEXT,
-                    created_at TEXT NOT NULL,
-                    decided_at TEXT
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS qc_receipts (
-                    receipt_id TEXT PRIMARY KEY,
-                    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
-                    run_id TEXT NOT NULL REFERENCES runs(run_id) ON DELETE CASCADE,
-                    plane TEXT NOT NULL CHECK(plane IN ('runtime_integrity','substance_qc','document_check')),
-                    status TEXT NOT NULL CHECK(status IN ('PASS','CLOSED_BLOCK')),
-                    receipt_hash TEXT NOT NULL UNIQUE,
-                    receipt_json TEXT NOT NULL,
-                    created_at TEXT NOT NULL
-                ) STRICT;
-                CREATE TABLE IF NOT EXISTS terminal_results (
-                    run_id TEXT PRIMARY KEY REFERENCES runs(run_id) ON DELETE CASCADE,
-                    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
-                    result_hash TEXT NOT NULL UNIQUE,
-                    result_json TEXT NOT NULL,
-                    document_receipt_json TEXT,
-                    created_at TEXT NOT NULL
-                ) STRICT;
-                """
-                )
+                connection.executescript(_SCHEMA_DDL)
                 connection.execute("BEGIN IMMEDIATE")
                 current = connection.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone()
                 if current is None:
