@@ -99,7 +99,7 @@ def main() -> int:
         "HOST_PROBE_MAX_TTL", "host_probe_receipt_from_future",
         "host_executable_hash_drift", "host_plugin_root_hash_drift",
         "host_installed_tree_hash_drift", "hash_installer_v1_tree",
-        "success_child_session_of", "host_event_time_not_monotonic",
+        "host_event_time_not_monotonic",
         "host_event_outside_dispatch_window",
     ):
         if marker not in adapter_source:
@@ -149,6 +149,14 @@ def main() -> int:
     print("[PASS] S3 exact five-agent host boundary; current WorkBuddy remains CLOSED_BLOCK")
     return 0
 
+
+    import sys as _sys
+    _sys.path.insert(0, str(ROOT / "src"))
+    import legal_harness_adapters.workbuddy_v1 as _adapter_module
+
+    for attribute in ("WorkBuddyHostAdapter", "child_session_of", "terminal_state_of", "verify_raw_events"):
+        if not callable(getattr(_adapter_module, attribute, None)):
+            errors.append(f"adapter_behavior_surface_missing:{attribute}")
 
 if __name__ == "__main__":
     raise SystemExit(main())

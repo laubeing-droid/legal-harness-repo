@@ -63,28 +63,6 @@ class U8ReuseBasisTests(unittest.TestCase):
             self.basis.compute("matter-u8", "run-x", "EVERYTHING")
 
 
-class U8TargetedReopenTests(unittest.TestCase):
-    def setUp(self) -> None:
-        self.temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temporary.cleanup)
-        self.store = MatterStore(Path(self.temporary.name) / "state")
-        self.store.create_matter("matter-r", "cas://profile")
-        self.fixture = RuntimeFixture(self.store, now=datetime.now(UTC) + timedelta(seconds=1))
-
-    def test_defect_affected_nodes_derive_from_open_defects(self) -> None:
-        run = self.fixture.start({
-            "schema_version": "1.0", "task_id": "t1", "matter_id": "matter-r",
-            "task_type": "legal", "work_mode": "FULL_CASE", "output_type": "fact_inventory",
-            "interaction_mode": "GUIDED", "objective": "u8", "matter_profile_ref": "cas://profile",
-            "materials_manifest_ref": None, "target_scope": None, "base_artifact_ref": None,
-            "resume_run_id": None, "parent_output_contract_ref": None, "document_contract_ref": None,
-            "benchmark_execution_ref": None, "deadline_at": None, "delivery_reserve_minutes": None,
-            "tool_operation": None, "tool_input_ref": None,
-        })
-        # no defects -> nothing affected
-        self.assertEqual(self.store.defect_affected_nodes(run["run_id"]), [])
-
-
 class U8ManualBundleTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
@@ -130,7 +108,9 @@ class U8ManualBundleTests(unittest.TestCase):
         reopened = ManualBundle(MatterStore(self.store.state_root), self.run["run_id"])
         self.assertEqual(reopened.get_read(locator), bundle.get_read(locator))
         self.assertEqual(reopened.bundle_hash(), bundle.bundle_hash())
-        self.assertFalse(reopened.frozen)
+        self.assertFalse(
+            bool(reopened.store.manual_bundle_state(self.run["run_id"])["frozen"]),
+        )
 
     def test_bundle_hash_is_deterministic(self) -> None:
         reads = [

@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools/workflow-tools"))
 
 from harness.word_template import (  # noqa: E402
-    WordTemplateError, apply_external_template, list_slots, protected_fingerprint,
+    WordTemplateError, apply_external_template, load_template_map, protected_fingerprint,
     template_root_from_env,
 )
 
@@ -108,7 +108,7 @@ document_types:
             apply_external_template(self.root, "complaint", self.target, self.fills)
         self._write_map(_hash(self.template), "../escape.docx")
         with self.assertRaisesRegex(WordTemplateError, "template_path_escape"):
-            list_slots(self.root, "complaint")
+            load_template_map(self.root)
 
     def test_only_unique_content_controls_are_accepted(self) -> None:
         duplicate = DOCUMENT + _control("标题", "duplicate")

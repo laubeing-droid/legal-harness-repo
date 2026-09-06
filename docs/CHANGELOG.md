@@ -14,6 +14,17 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-09-06 — D 线 D1：死代码清除（零行为变化）
+
+- 全部删除均经波内 grep 证明零生产调用方（`符号 → 命中数`）：`CASStore.put_stream→1`、`artifact_links_for_run→1`、`artifact_refs_for_run→1`、`artifact_refs_for_node_type→1`、`defect_affected_nodes→2`、`defects_matter_id→2`、`CompiledGraph.as_dict→1`、`ManualBundle.sorted_reads→1`、`.frozen→2`、`read_frontmatter→1`、`load_validation_matrix→1`、`RuntimeResult→4(定义+导出+mock import)`、`CANONICAL_RESULT_STATUSES→1`、`PROTOCOL_VERSION_LHRP→1`、`list_slots→3`、`VisualInspector→2(定义+别名)`、mock 死 kind `node_fail/node_cancel/dispatch_timeout→各2(仅mock自身)`、`AgentContract.connectors/owner/execution_mode→0读取`、`DELIVERABLE_OWNERS→仅生成器自写`、`finalize_formal→2(仅测试)`、`FORBIDDEN_EXTERNAL_FIELDS 分支→不可达(PUBLIC_REQUEST_FIELDS 与禁用名交集为空,已运行验证)`。
+- R-1 裁决（carry_over_recover_nodes + defect_affected_nodes + defects_matter_id，共 92 行）：RECOVER_RUN 编译路径为 `recover_` 前缀全量重编译，"只重跑受影响节点"的 v2.3 V23-3 DoD 由已接线的 U8 reuse-basis 机制（scoped invalidation，`node_input_refs`）达成；carry_over 为未接线的重复实现，按"接线即新行为、违反 D 线零行为变化"判定删除。
+- 标记钉住符号协调：`success_child_session_of`（verify-s3:102 源码字符串标记续命）→ verify-s3 删除该标记、新增 adapter 模块行为面探针（`WorkBuddyHostAdapter/child_session_of/terminal_state_of/verify_raw_events` 可调用断言），随后删除函数及导出；`RuntimePort.cancel/shutdown` 删除并同步 test_u2 端口名单。
+- 委托收敛：`artifact_refs_for_node_output` 委托 `_node_output_refs_tx`（同一 SQL 语义）；composition 的 `local_knowledge_provider` 死分支（被后一条件覆盖）删除。
+- 测试适配（断言语义不放宽）：test_u2 端口名单、test_u8 删除 `U8TargetedReopenTests`（仅测被删助手）、test_u8 `frozen` 改读 store 状态、test_word_template `list_slots`→`load_template_map`、test_s6 `finalize_formal` 两处改为 prepare/commit 路径——`visual_inspector` 负例改在成功 prepare 后断言 `commit_formal({}) → visual_receipt_fields_invalid`（生产等价拒绝路径）。
+- 生成器同步：`generate_contracts.py` 停止产出 `DELIVERABLE_OWNERS`，`generated_contracts.py` 再生成，`check_generated_clean` 两轮 diff 干净，contract set manifest 112 文件重锁。
+- 保留为候选（测试主张其必要，停线 7.6）：`propose_expansion_task_plan`、`add_issue`、sanitization 查询/撤销三方法、`list_slots` 之外的观察 API；LHRP 端口 `encode_dispatch/metadata/AdapterAttestation` 留待 D2。
+- 验证：受影响模块 83 tests OK；全套 295 tests（3 个被删/合并）；S0 定点同步；提交过全量门禁。
+
 ## 2026-09-06 — D 线去重精简开工：D0 基线冻结
 
 - 依据《Legal Harness 去重精简施工方案 v1.0》（20260906，D 线）开工；D 线与 v2.3 的 B 线方向相反：每一波证明零行为变化的纯减法。基线证据写入 `docs/upgrades/evidence/dedup-slim/d0-baseline.json`（commit `ca42d2ec`：Full 297 tests / 20 skipped / 0 blocking，golden replay 0 drift，benchmark summary 与 `u11-behavior-benchmark.json` 一致）。

@@ -18,7 +18,6 @@ from .adapter import (
     hash_installer_v1_tree,
     hash_plugin_tree,
     load_protected_key,
-    success_child_session_of,
     terminal_state_of,
     verify_raw_events,
 )
@@ -29,6 +28,6 @@ __all__ = [
     "HostAdapterUnavailable", "HostEvidenceRejected", "HostProbe",
     "WorkBuddyAdapter", "WorkBuddyHostAdapter", "canonical_event_of",
     "child_session_of", "hash_installer_v1_tree", "hash_plugin_tree",
-    "load_protected_key", "success_child_session_of", "terminal_state_of",
+    "load_protected_key", "terminal_state_of",
     "verify_raw_events",
 ]

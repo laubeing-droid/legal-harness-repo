@@ -145,13 +145,6 @@ class U2RuntimePackageTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             service.enforce_ref_provenance("fact_inventory", ["cas://whatever"])
 
-    def test_graph_ir_carries_runtime_version_and_profile(self) -> None:
-        compiled = GraphCompiler().compile(
-            work_mode="FULL_CASE", output_type="fact_inventory", target_kind=None, open_issues=[],
-        )
-        self.assertEqual(compiled.ir_version, "LHRP-1")
-        self.assertEqual(compiled.runtime_requirement_profile("fact_inventory"), "fact_inventory")
-
     def test_requirement_profiles_cover_all_output_types_and_forbid_private(self) -> None:
         profiles = json.loads((ROOT / "rules/runtime-requirement-profiles.json").read_text(encoding="utf-8"))
         self.assertEqual(
@@ -176,7 +169,7 @@ class U2RuntimePackageTests(unittest.TestCase):
     def test_runtime_port_is_abstract_surface(self) -> None:
         self.assertEqual(
             sorted(RuntimePort.__abstractmethods__),
-            ["cancel", "encode_dispatch", "metadata", "probe", "shutdown", "verify_and_normalize"],
+            ["encode_dispatch", "metadata", "probe", "verify_and_normalize"],
         )
 
 

@@ -31,7 +31,6 @@ NODE_RESULT_SCHEMA_PATHS = {
         "unresolved_law",
     )
 }
-FORBIDDEN_EXTERNAL_FIELDS = frozenset({"PASS", "pass", "HostEvidence", "host_evidence", "FIXED", "fixed", "active"})
 TOOL_OUTPUT = "tool_artifact"
 LEGAL_OUTPUTS = frozenset({"fact_inventory", "legal_research", "material_analysis", "formal_document", "decision_brief"})
 TARGET_KINDS = frozenset({"issue", "amount", "evidence", "document", "paragraph", "claim"})
@@ -181,8 +180,6 @@ def validate_target_public_request(request: dict[str, Any]) -> None:
 
     if not isinstance(request, dict) or set(request) != PUBLIC_REQUEST_FIELDS:
         raise ValueError("request_fields_not_closed")
-    if FORBIDDEN_EXTERNAL_FIELDS & set(request):
-        raise ValueError("external_authority_field_forbidden")
     if request["schema_version"] != "1.0":
         raise ValueError("request_schema_unsupported")
     for field in ("task_id", "matter_id", "objective"):
@@ -266,9 +263,3 @@ def validate_target_public_request(request: dict[str, Any]) -> None:
             raise ValueError("benchmark_execution_required")
     elif request["benchmark_execution_ref"] is not None:
         raise ValueError("benchmark_execution_forbidden")
-
-
-def load_validation_matrix(root: Path = ROOT) -> dict[str, Any]:
-    return json.loads(
-        (root / "rules/generated/mode-output-target-interaction-matrix.json").read_text(encoding="utf-8")
-    )

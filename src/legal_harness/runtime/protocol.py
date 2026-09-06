@@ -15,7 +15,6 @@ CANONICAL_EVENT_KINDS = (
     "NODE_FAILED", "NODE_CANCELLED", "DISPATCH_TIMEOUT",
 )
 CANONICAL_OUTCOMES = ("PASS", "REJECT", "FAIL", "CANCEL", "TIMEOUT", "ERROR")
-CANONICAL_RESULT_STATUSES = ("COMPLETED", "FAILED", "CANCELLED", "TIMED_OUT")
 CAS_PROVENANCE_CLASSES = (
     "SANITIZED_SOURCE", "SANITIZED_STRUCTURED_OBJECT", "DERIVED_AGENT_OUTPUT",
     "PUBLIC_KNOWLEDGE", "QC_RECEIPT", "PRIVATE_FORBIDDEN", "UNSANITIZED_LOCAL_ONLY",
@@ -124,24 +123,6 @@ class CanonicalRuntimeEvent:
 
 
 @dataclass(frozen=True)
-class RuntimeResult:
-    dispatch_id: str
-    node_id: str
-    status: str
-    outputs: tuple[dict[str, Any], ...]
-    task_plan: dict[str, Any] | None = None
-    open_gaps: tuple[str, ...] = field(default=())
-
-    def as_dict(self) -> dict[str, Any]:
-        return {
-            "schema_version": "1.0", "dispatch_id": self.dispatch_id,
-            "node_id": self.node_id, "status": self.status,
-            "outputs": [dict(output) for output in self.outputs],
-            "task_plan": self.task_plan, "open_gaps": list(self.open_gaps),
-        }
-
-
-@dataclass(frozen=True)
 class RuntimeOutboundEnvelope:
     envelope_id: str
     dispatch_id: str
@@ -192,9 +173,3 @@ class RuntimePort(ABC):
     @abstractmethod
     def verify_and_normalize(self, raw_bundle: Any) -> tuple[list[CanonicalRuntimeEvent], list[str], AdapterAttestation]:
         """Map a raw runtime bundle into canonical events + verified hash list + attestation."""
-
-    @abstractmethod
-    def cancel(self, dispatch_id: str) -> bool: ...
-
-    @abstractmethod
-    def shutdown(self) -> None: ...

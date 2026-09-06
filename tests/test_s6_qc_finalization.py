@@ -618,10 +618,9 @@ class S6QCTests(unittest.TestCase):
             key_path = store.state_root / "credentials/visual-receipt-verification.key"
             key_path.unlink()
             with self.assertRaisesRegex(FinalizationError, "verification_key_unavailable"):
-                service.finalize_formal(
-                    run_id, "complaint", target, artifact,
-                    visual_inspector=inspector, qc_receipt_refs=refs,
-                    forbidden_values=["prior-client-marker"],
+                service.prepare_formal(
+                    run_id, "complaint", target.name, artifact,
+                    qc_receipt_refs=refs, forbidden_values=["prior-client-marker"],
                 )
             key_path.write_bytes(VISUAL_KEY)
             unlinked = f"cas://{store.cas.put_bytes(json.dumps({
@@ -636,12 +635,6 @@ class S6QCTests(unittest.TestCase):
                 service.prepare_formal(
                     run_id, "complaint", target.name, artifact,
                     qc_receipt_refs=refs, forbidden_values=[],
-                )
-            with self.assertRaisesRegex(FinalizationError, "visual_inspector"):
-                service.finalize_formal(
-                    run_id, "complaint", target, artifact,
-                    visual_inspector=None, qc_receipt_refs=refs,
-                    forbidden_values=["prior-client-marker"],
                 )
             with self.assertRaisesRegex(FinalizationError, "document_type_contract_mismatch"):
                 service.prepare_formal(
@@ -659,6 +652,8 @@ class S6QCTests(unittest.TestCase):
             self.assertEqual(
                 preparation["readiness_evidence_hash"], service.readiness()["readiness_evidence_hash"],
             )
+            with self.assertRaisesRegex(FinalizationError, "visual_receipt_fields_invalid"):
+                service.commit_formal(run_id, {})
             visual = inspector(Path(prepared["staging_path"]))
             tampered_visual = dict(visual)
             tampered_visual["document_contract_hash"] = "0" * 64

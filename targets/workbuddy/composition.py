@@ -116,8 +116,6 @@ def material_root() -> Path | None:
 def local_knowledge_provider() -> Any | None:
     configured_root = os.environ.get("LH_KNOWLEDGE_PROVIDER_ROOT")
     configured_key = os.environ.get("LH_KNOWLEDGE_PROVIDER_VERIFY_KEY")
-    if not configured_root and not configured_key:
-        return None
     if not configured_root or not configured_key:
         return None
     from harness.providers import LocalSignedSnapshotProvider

@@ -60,7 +60,7 @@ def main() -> int:
         errors.append("legacy_text_or_bookmark_slot_still_reachable")
     finalization = (ROOT / "src/legal_harness/finalization.py").read_text(encoding="utf-8")
     for marker in (
-        "visual_receipt_hmac_invalid", "finalize_run_atomic", "word_wps_visual_inspector_missing",
+        "visual_receipt_hmac_invalid", "finalize_run_atomic", "visual_receipt_fields_invalid",
         "document_contract_hash", "preparation_hmac", "authoritative_run_open_gaps",
         "artifact_refs_for_node_output", "formal_template_contract_mismatch",
         "finalization_assets_receipt_hmac_invalid", "template_map_hash_drift",

@@ -12,7 +12,6 @@ from .protocol import (
     RuntimeOutboundEnvelope,
     RuntimePort,
     RuntimeProbeReceipt,
-    RuntimeResult,
 )
 from .dispatch import RuntimeDispatchService
 from .evidence import RuntimeEvidenceImporter
@@ -23,7 +22,6 @@ __all__ = [
     "RuntimeProbeReceipt",
     "CanonicalDispatchRequest",
     "CanonicalRuntimeEvent",
-    "RuntimeResult",
     "RuntimeOutboundEnvelope",
     "AdapterAttestation",
     "RuntimeDispatchService",

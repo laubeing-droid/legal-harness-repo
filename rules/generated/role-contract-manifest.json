@@ -79,7 +79,7 @@
     "rules/generated/mode-output-target-interaction-matrix.json": "137b2516772962cad3000aaed9d5e5964845a71f9d8b953a254cf69bff1d5660",
     "rules/generated/role-hook-policy.json": "9071c7ecf581254b8476e9de029b435f4ffca76dfc3ceffbcaeaa1b686239700",
     "rules/generated/role-tool-policy.json": "0a0992796a674cb20931650422adf020dbfaa5a6e2fa8fa8f3f267e991de5523",
-    "src/legal_harness/contracts/generated_contracts.py": "045869e97b6e0372ad293db1cfa93ed58cf1ca6dbf9c7ba79fb111db49488c36",
+    "src/legal_harness/contracts/generated_contracts.py": "df7c242ce07124a211e46f1a66134e071e3da8b12e7b9538ea838e119f7f54dd",
     "tools/workflow-tools/harness/generated-contracts.ts": "69347a76f4d9eedfba3f143148b4b7014b88e7df53d6bfc9d9fc36090c4f4216"
   },
   "roles": {

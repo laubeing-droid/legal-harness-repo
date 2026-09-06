@@ -11,7 +11,7 @@ import secrets
 import unicodedata
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from .contracts.contract_validation import validate_contract_payload
 from .runtime.protocol import canonical_json as _canonical
@@ -54,7 +54,6 @@ PROMOTION_INTENT_FIELDS = frozenset({
     "created_at", "intent_hmac",
 })
 PREPARATION_MAX_AGE = timedelta(hours=24)
-VisualInspector = Callable[[Path], dict[str, Any]]
 
 
 def _now() -> str:
@@ -787,21 +786,3 @@ class FinalizationService:
             "document_receipt": receipt, "visual_receipt": visual_receipt,
             "delivery_path": str(target), "preparation_cleanup_pending": cleanup_pending,
         }
-
-    def finalize_formal(
-        self, run_id: str, document_type: str, target_path: Path, fills_ref: str,
-        *, visual_inspector: VisualInspector | None,
-        qc_receipt_refs: list[str], forbidden_values: list[str] | None = None,
-    ) -> dict[str, Any]:
-        if visual_inspector is None:
-            raise FinalizationError("word_wps_visual_inspector_missing")
-        target = target_path.resolve()
-        expected_target = self.store.state_root / "deliveries" / run_id / self._output_name(target.name)
-        if target != expected_target.resolve():
-            raise FinalizationError("formal_delivery_path_outside_state_root")
-        prepared = self.prepare_formal(
-            run_id, document_type, target.name, fills_ref,
-            qc_receipt_refs=qc_receipt_refs, forbidden_values=forbidden_values,
-        )
-        visual = visual_inspector(Path(prepared["staging_path"]))
-        return self.commit_formal(run_id, visual)

@@ -90,13 +90,6 @@ def load_template_map(root: Path) -> dict[str, dict[str, Any]]:
     return result
 
 
-def list_slots(root: Path, document_type: str) -> list[dict[str, str]]:
-    spec = load_template_map(root).get(document_type)
-    if spec is None:
-        raise WordTemplateError(f"open_gap/template_missing:{document_type}")
-    return list(spec["slots"])
-
-
 def _find_sdt_blocks(xml: str) -> list[tuple[int, int, str]]:
     token = re.compile(r"<w:sdt(?:\s[^>]*)?>|</w:sdt>")
     stack: list[re.Match[str]] = []

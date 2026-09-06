@@ -48,37 +48,6 @@ class CASStore:
         self.verify(sha256)
         return {"sha256": sha256, "bytes": len(content), "path": str(target)}
 
-    def put_stream(self, stream: BinaryIO, chunk_size: int = 1024 * 1024) -> dict[str, object]:
-        digest = hashlib.sha256()
-        staging = self.root / "staging"
-        staging.mkdir(parents=True, exist_ok=True)
-        descriptor, temporary_name = tempfile.mkstemp(prefix="artifact-", suffix=".tmp", dir=staging)
-        temporary = Path(temporary_name)
-        size = 0
-        try:
-            with os.fdopen(descriptor, "wb") as output:
-                while True:
-                    chunk = stream.read(chunk_size)
-                    if not chunk:
-                        break
-                    digest.update(chunk)
-                    output.write(chunk)
-                    size += len(chunk)
-                output.flush()
-                os.fsync(output.fileno())
-            sha256 = digest.hexdigest()
-            target = self.path_for(sha256)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            if target.exists():
-                temporary.unlink()
-            else:
-                temporary.replace(target)
-            self.verify(sha256)
-            return {"sha256": sha256, "bytes": size, "path": str(target)}
-        finally:
-            if temporary.exists():
-                temporary.unlink()
-
     def read_bytes(self, sha256: str) -> bytes:
         self.verify(sha256)
         return self.path_for(sha256).read_bytes()

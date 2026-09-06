@@ -16,7 +16,6 @@ from datetime import UTC, datetime
 from typing import Any
 
 from legal_harness.runtime.protocol import (
-    PROTOCOL_VERSION,
     AdapterAttestation,
     CanonicalDispatchRequest,
     CanonicalRuntimeEvent,
@@ -24,7 +23,6 @@ from legal_harness.runtime.protocol import (
     RuntimeOutboundEnvelope,
     RuntimePort,
     RuntimeProbeReceipt,
-    RuntimeResult,
     canonical_json,
 )
 from legal_harness.runtime.evidence import EvidenceRejected
@@ -38,17 +36,13 @@ MOCK_RAW_EVENT_FIELDS = frozenset({
     "observed_at", "mock_signature",
 })
 MOCK_RAW_KINDS = frozenset({
-    "mock.pre_dispatch", "mock.node_start", "mock.node_finish",
-    "mock.node_confirm", "mock.node_fail", "mock.node_cancel", "mock.dispatch_timeout",
+    "mock.pre_dispatch", "mock.node_start", "mock.node_finish", "mock.node_confirm",
 })
 KIND_TO_CANONICAL = {
     "mock.pre_dispatch": "DISPATCH_ACCEPTED",
     "mock.node_start": "NODE_STARTED",
     "mock.node_finish": "NODE_FINISHED",
     "mock.node_confirm": "DISPATCH_CONFIRMED",
-    "mock.node_fail": "NODE_FAILED",
-    "mock.node_cancel": "NODE_CANCELLED",
-    "mock.dispatch_timeout": "DISPATCH_TIMEOUT",
 }
 
 

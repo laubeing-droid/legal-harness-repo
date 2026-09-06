@@ -66,14 +66,6 @@ class GraphNode:
 class CompiledGraph:
     nodes: tuple[GraphNode, ...]
     graph_hash: str
-    ir_version: str = "LHRP-1"
-
-    def as_dict(self) -> dict[str, Any]:
-        return {"schema_version": "1.0", "graph_hash": self.graph_hash, "nodes": [node.as_dict() for node in self.nodes]}
-
-    def runtime_requirement_profile(self, output_type: str) -> str:
-        """Runtime requirement profile id for this graph's output (LHRP-1)."""
-        return output_type
 
 
 class GraphCompiler:
@@ -108,7 +100,7 @@ class GraphCompiler:
             graph_hash = hashlib.sha256(
                 json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
             ).hexdigest()
-            return CompiledGraph(tuple(nodes), graph_hash, ir_version="LHRP-1")
+            return CompiledGraph(tuple(nodes), graph_hash)
         if work_mode == "TARGETED_ISSUE":
             nodes = self._targeted(effective_output, target_kind, issue_ids, rule_ids)
         else:

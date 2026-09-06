@@ -511,9 +511,3 @@ class WorkBuddyAdapter(RuntimePort):
             mapping_version=MAPPING_VERSION, signed_at=self.clock().isoformat(),
         )
         return canonical_events, verified, attestation
-
-    def cancel(self, dispatch_id: str) -> bool:
-        return False
-
-    def shutdown(self) -> None:
-        return None
