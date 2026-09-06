@@ -15,6 +15,10 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-09-06 — 文档 SYNC：索引补 D 线证据入口
+
+- 按 repo-docs-harness SYNC 模式扫描活文档（README/INDEX/HANDOFF/USER-MANUAL/AGENTS）：各波已随手同步，无计数硬编码漂移；唯一缺口是 `docs/INDEX.md` 未覆盖 D 线/A 档证据，补一行导航（[去重精简对账](upgrades/evidence/dedup-slim/d10-final.json)）。历史施工页的当时数字（如 unified-v3 的 296 tests）按历史边界保留不改写。链接门（verify-development-gates）通过。
+
 ## 2026-09-06 — A 档收尾波 A5/A6/A7：DDL 外置、文档修复与收口
 
 - A6：`MatterStore._initialize` 的 365 行 DDL 字面量外置为模块级 `_SCHEMA_DDL` 常量（字节等价，executescript 语义不变），方法从 416 行降至 48 行，职责只剩"探测既有版本→拒绝非 8→执行 DDL→补 revision 完整性检查"。

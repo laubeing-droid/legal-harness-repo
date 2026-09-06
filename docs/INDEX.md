@@ -25,6 +25,7 @@
 - [当前 Changelog](CHANGELOG.md)：现行事实索引和近期变更。
 - [当前 HANDOFF](HANDOFF.md)：检查点、外部阻断和下一执行面。
 - [集成认证](upgrades/evidence/unified-v3/unified-integration-certification.json)：U0–U12 本地门禁证据与禁止声明。
+- [去重精简对账](upgrades/evidence/dedup-slim/d10-final.json)：D 线十波与 A 档收尾波的行数对账、提交链与 DoD 偏差。
 - [WorkBuddy 脱敏证据索引](workbuddy-evidence-index.md)：历史运行记录的来源、范围和处置结论。
 - [研究候选处置](research-candidate-disposition.md)：论文机制的历史实验结论与运行时边界。
 
