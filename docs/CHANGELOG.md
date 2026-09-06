@@ -15,6 +15,15 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-09-06 — B 档续：剩余四个超长函数全部分段（零行为变化，全仓 >110 行函数清零）
+
+- `node_input_refs` 128→70：`_collect_node_input_facts`（连接期事实收集）、`_resolve_node_reuse`（能力域 reuse 决策与记账）、`_collect_direct_business_refs`（直连业务引用与 manifest 段展开）。
+- `transition_defect` 129→74：FIXED 分支整体提取为 `_apply_defect_fix_tx`（run 绑定、lineage、修复证明与因果证据校验）。
+- `register_sanitized_bundle` 132→26：`_validate_sanitized_bundle_chain`（请求/描述符/签封回执三层校验，附返 `receipt_hash_value` 供 binding 回退）、`_import_sanitized_artifacts`、`_register_sanitized_manifest`、`_import_structured_objects`。
+- `prepare_formal` 118→69：`_validate_formal_prepare_inputs`（readiness、phase、合同、QC 关联、fills 归属、隐私守卫）。
+- 施工留痕：registrar 首轮两段式字符串替换产生错位重复定义（两度 NameError、漏带模块尾部与列表初始化行），回滚后改为 AST 行号切片 + 顶层定义集合完整性断言，一次成型；该切片法为本波剩余项的标准做法。
+- 至此全仓生产代码无 >110 行函数（此前的 apply/decide/finalize/_read_ledger 已于 7586238f 分段）；全套 OK / skipped 10 / 0 blocking；S0 定点同步；本地提交未推送（不默认 push）。
+
 ## 2026-09-06 — B 档：四大函数分段（零行为变化）
 
 - 推送前置审计（pre-release-auditor-plus）结论：L1–L5 全 PASS（pip-audit 0、秘密扫描通过、pytest 真实退出 0、140 文档/48 链接通过）；唯一 FAIL 为 GitHub rulesets 读取 403——私有仓库套餐限制，属"需人工补齐的外部权限"（人工入口：所有者确认无分支保护或升级套餐）；审计临时 CodeGraph 已清理。

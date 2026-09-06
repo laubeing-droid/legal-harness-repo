@@ -540,18 +540,16 @@ class FinalizationService:
             "visual_receipt_still_required": True,
         }
 
-    def prepare_formal(
+    def _validate_formal_prepare_inputs(
         self,
         run_id: str,
         document_type: str,
-        output_name: str,
         fills_ref: str,
         *,
         qc_receipt_refs: list[str],
-        forbidden_values: list[str] | None = None,
-    ) -> dict[str, Any]:
-        """Create a sealed staging document for external Word/WPS inspection."""
-
+        forbidden_values: list[str] | None,
+    ) -> tuple[dict[str, Any], Any, dict[str, Any], dict[str, Any]]:
+        """Readiness, phase, contract, QC linkage, fills and privacy prelude."""
         ready = self.readiness()
         if ready["status"] != "PASS":
             raise FinalizationError(ready["reason"])
@@ -601,6 +599,24 @@ class FinalizationService:
             or any(not isinstance(value, str) or not value.strip() for value in forbidden_values)
         ):
             raise FinalizationError("privacy_forbidden_values_required")
+        return ready, run, document_contract, fills
+
+    def prepare_formal(
+        self,
+        run_id: str,
+        document_type: str,
+        output_name: str,
+        fills_ref: str,
+        *,
+        qc_receipt_refs: list[str],
+        forbidden_values: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Create a sealed staging document for external Word/WPS inspection."""
+
+        ready, run, document_contract, fills = self._validate_formal_prepare_inputs(
+            run_id, document_type, fills_ref,
+            qc_receipt_refs=qc_receipt_refs, forbidden_values=forbidden_values,
+        )
         staging, manifest_path, target = self._preparation_paths(run_id, output_name)
         intent_path = manifest_path.with_name(PROMOTION_INTENT_NAME)
         if any(self._path_present(path) for path in (staging, manifest_path, intent_path, target)):

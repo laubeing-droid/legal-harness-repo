@@ -52,16 +52,13 @@ def _safe_bundle_path(bundle_root: Path, relative: str, code: str) -> Path:
     return candidate
 
 
-def register_sanitized_bundle(store: Any, request: dict[str, Any], *, trust: TrustRoot | None = None) -> dict[str, Any]:
-    if trust is None:
-        trust = TrustRoot.from_environment()
-    if not isinstance(request, dict) or set(request) != {
-        "schema_version", "request_id", "matter_id", "bundle_relative_root",
-        "bundle_descriptor_relative_path", "expected_review_status",
-    } or request.get("schema_version") != "1.0":
-        raise _reject("registration_request_fields_not_closed")
-    if request["expected_review_status"] not in REVIEW_STATUSES:
-        raise _reject("registration_review_status_invalid")
+def _validate_sanitized_bundle_chain(
+    request: dict[str, Any], trust: TrustRoot,
+) -> tuple[Path, dict[str, Any], dict[str, Any], str]:
+    """Closed request, descriptor and sealed receipt.
+
+    Returns (root, descriptor, receipt, receipt_hash_value); the last feeds the
+    binding's receipt_id fallback exactly as the original inline code did."""
 
     bundle_root = safe_root(BUNDLE_ROOT_ENV)
     descriptor_path = _safe_bundle_path(
@@ -106,7 +103,13 @@ def register_sanitized_bundle(store: Any, request: dict[str, Any], *, trust: Tru
         str(receipt.get("provider_id", "")), str(receipt.get("signer_key_id", "")),
         receipt, str(receipt.get("signature", "")),
     )
+    return bundle_root, descriptor, receipt, receipt_hash_value
 
+
+def _import_sanitized_artifacts(
+    store: Any, bundle_root: Path, descriptor: dict[str, Any],
+) -> list[str]:
+    """Hash-verify each artifact and import it into CAS as SANITIZED_SOURCE."""
     # sanitized artifact hashes + sanitized-only CAS import
     if not isinstance(descriptor["artifacts"], list) or not descriptor["artifacts"]:
         raise _reject("bundle_artifacts_missing")
@@ -120,7 +123,14 @@ def register_sanitized_bundle(store: Any, request: dict[str, Any], *, trust: Tru
         stored = store.cas.put_bytes(content)
         store.record_provenance(str(stored["sha256"]), "SANITIZED_SOURCE")
         artifact_refs.append(f"cas://{stored['sha256']}")
+    return artifact_refs
 
+
+def _register_sanitized_manifest(
+    store: Any, request: dict[str, Any], descriptor: dict[str, Any],
+    artifact_refs: list[str], receipt: dict[str, Any],
+) -> str:
+    """Build the sanitized materials manifest and accept it as the matter manifest."""
     # Harness-built sanitized materials manifest (no original names/paths)
     manifest = {
         "schema_version": "1.0", "manifest_id": f"manifest-{request['request_id']}",
@@ -153,14 +163,26 @@ def register_sanitized_bundle(store: Any, request: dict[str, Any], *, trust: Tru
         operation="REGISTER_SANITIZED_BUNDLE", input_hash=binding_placeholder_hash(request),
         artifact_hash=manifest_sha256, outcome="PASS", receipt=manifest,
     )
+    return manifest_ref
 
-    structured_refs = []
+
+def _import_structured_objects(store: Any, descriptor: dict[str, Any]) -> list[str]:
+    structured_refs: list[str] = []
     for index, obj in enumerate(descriptor.get("structured_objects") or []):
         payload = canonical_json_bytes(obj)
         digest = store.cas.put_bytes(payload)["sha256"]
         store.record_provenance(digest, "SANITIZED_STRUCTURED_OBJECT")
         structured_refs.append(f"cas://{digest}")
+    return structured_refs
 
+
+def register_sanitized_bundle(store: Any, request: dict[str, Any], *, trust: TrustRoot | None = None) -> dict[str, Any]:
+    if trust is None:
+        trust = TrustRoot.from_environment()
+    bundle_root, descriptor, receipt, receipt_hash_value = _validate_sanitized_bundle_chain(request, trust)
+    artifact_refs = _import_sanitized_artifacts(store, bundle_root, descriptor)
+    manifest_ref = _register_sanitized_manifest(store, request, descriptor, artifact_refs, receipt)
+    structured_refs = _import_structured_objects(store, descriptor)
     binding = {
         "schema_version": "1.0", "binding_id": f"binding-{request['request_id']}",
         "matter_id": request["matter_id"], "receipt_id": str(receipt.get("receipt_id", receipt_hash_value)),

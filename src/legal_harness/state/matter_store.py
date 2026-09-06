@@ -1272,59 +1272,124 @@ class MatterStore:
                 (run_id, node_id, scope, basis_hash, _now()),
             )
 
+    def _collect_node_input_facts(
+        self, connection: sqlite3.Connection, run_id: str, node_id: str,
+    ) -> dict[str, Any]:
+        """Read the node row plus every matter-scoped fact the context needs."""
+        node = connection.execute(
+            "SELECT n.*,r.request_json,r.output_type,r.work_mode,r.interaction_mode,"
+            "m.profile_ref,m.revision AS matter_revision,m.matter_id "
+            "FROM graph_nodes n JOIN runs r USING(run_id) JOIN matters m ON m.matter_id=r.matter_id "
+            "WHERE n.run_id=? AND n.node_id=?",
+            (run_id, node_id),
+        ).fetchone()
+        if node is None:
+            raise KeyError(f"node_not_found:{run_id}:{node_id}")
+        dependencies = json.loads(node["depends_on_json"])
+        dependency_results: list[dict[str, Any]] = []
+        dependency_artifacts: list[str] = []
+        for dependency in dependencies:
+            result_row = connection.execute(
+                "SELECT result_json FROM node_results WHERE run_id=? AND node_id=?",
+                (run_id, dependency),
+            ).fetchone()
+            if result_row is not None:
+                dependency_results.append(json.loads(result_row["result_json"]))
+            dependency_artifacts.extend(
+                f"cas://{row['sha256']}" for row in connection.execute(
+                    "SELECT sha256 FROM artifact_links WHERE run_id=? AND node_id=? ORDER BY sha256",
+                    (run_id, dependency),
+                )
+            )
+        approved_task = None
+        for plan_row in connection.execute(
+            "SELECT source_items_json FROM task_plans "
+            "WHERE source_run_id=? AND plan_kind='expansion' AND status='CONSUMED'",
+            (run_id,),
+        ):
+            for item in json.loads(plan_row["source_items_json"]):
+                if node_id.startswith(f"approved_task_{_hash(item)[:16]}_"):
+                    approved_task = item
+                    break
+            if approved_task is not None:
+                break
+        issues = [dict(row) for row in connection.execute(
+            "SELECT issue_id,question,impact_axis,status,source_refs_json,resolution_ref "
+            "FROM issues WHERE matter_id=? ORDER BY issue_id", (node["matter_id"],),
+        )]
+        for issue in issues:
+            issue["source_refs"] = json.loads(issue.pop("source_refs_json"))
+        claims = [json.loads(row[0]) for row in connection.execute(
+            "SELECT claim_json FROM claims WHERE matter_id=? ORDER BY claim_id", (node["matter_id"],),
+        )]
+        defects = [json.loads(row[0]) for row in connection.execute(
+            "SELECT defect_json FROM defects WHERE matter_id=? ORDER BY defect_id", (node["matter_id"],),
+        )]
+        return {
+            "node": node, "dependencies": dependencies,
+            "dependency_results": dependency_results,
+            "dependency_artifacts": dependency_artifacts,
+            "approved_task": approved_task, "issues": issues,
+            "claims": claims, "defects": defects,
+        }
+
+    def _resolve_node_reuse(
+        self, node: sqlite3.Row, run_id: str, node_id: str, request: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        """Compute the capability-scoped reuse basis and record it for the node."""
+        scope = REUSE_SCOPE_BY_CAPABILITY.get(str(node["capability"]))
+        if scope is None:
+            return None
+        basis_hash = ReuseBasis(self).compute(str(node["matter_id"]), run_id, scope)
+        prior = self.artifact_reuse_basis(request.get("base_artifact_ref"))
+        self.record_node_reuse_basis(run_id, node_id, scope, basis_hash)
+        return {
+            "scope": scope,
+            "current_basis_hash": basis_hash,
+            "prior_basis_hash": prior and prior["basis_hash"],
+            "reusable": bool(prior and prior["scope"] == scope and prior["basis_hash"] == basis_hash),
+        }
+
+    def _collect_direct_business_refs(
+        self, node: sqlite3.Row, request: dict[str, Any],
+    ) -> list[str]:
+        """Direct request/profile/contract/manifest references for the ticket."""
+        direct_business_refs = [
+            node["profile_ref"], request.get("materials_manifest_ref"), request.get("base_artifact_ref"),
+            request.get("parent_output_contract_ref"), request.get("document_contract_ref"),
+            request.get("benchmark_execution_ref"),
+        ]
+        document_ref = request.get("document_contract_ref")
+        if document_ref is not None:
+            document_contract = self.load_contract_ref(document_ref, "document-contract.schema.json")
+            direct_business_refs.extend([
+                document_contract.get("content_contract_ref"), document_contract.get("slot_schema_ref"),
+            ])
+        manifest_ref = request.get("materials_manifest_ref")
+        if isinstance(manifest_ref, str) and re.fullmatch(r"cas://[0-9a-f]{64}", manifest_ref):
+            try:
+                manifest = json.loads(self.cas.read_bytes(manifest_ref[6:]).decode("utf-8", errors="strict"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as error:
+                raise StoreCorruptionError("materials_manifest_json_invalid") from error
+            if isinstance(manifest, dict):
+                for segment in manifest.get("segments", []):
+                    if isinstance(segment, dict) and segment.get("artifact_ref") is not None:
+                        direct_business_refs.append(segment["artifact_ref"])
+        return direct_business_refs
+
     def node_input_refs(self, run_id: str, node_id: str) -> list[str]:
         """Build one CAS-bound business context plus direct dependency outputs."""
 
         with contextlib.closing(self._connect()) as connection:
-            node = connection.execute(
-                "SELECT n.*,r.request_json,r.output_type,r.work_mode,r.interaction_mode,"
-                "m.profile_ref,m.revision AS matter_revision,m.matter_id "
-                "FROM graph_nodes n JOIN runs r USING(run_id) JOIN matters m ON m.matter_id=r.matter_id "
-                "WHERE n.run_id=? AND n.node_id=?",
-                (run_id, node_id),
-            ).fetchone()
-            if node is None:
-                raise KeyError(f"node_not_found:{run_id}:{node_id}")
-            dependencies = json.loads(node["depends_on_json"])
-            dependency_results: list[dict[str, Any]] = []
-            dependency_artifacts: list[str] = []
-            for dependency in dependencies:
-                result_row = connection.execute(
-                    "SELECT result_json FROM node_results WHERE run_id=? AND node_id=?",
-                    (run_id, dependency),
-                ).fetchone()
-                if result_row is not None:
-                    dependency_results.append(json.loads(result_row["result_json"]))
-                dependency_artifacts.extend(
-                    f"cas://{row['sha256']}" for row in connection.execute(
-                        "SELECT sha256 FROM artifact_links WHERE run_id=? AND node_id=? ORDER BY sha256",
-                        (run_id, dependency),
-                    )
-                )
-            approved_task = None
-            for plan_row in connection.execute(
-                "SELECT source_items_json FROM task_plans "
-                "WHERE source_run_id=? AND plan_kind='expansion' AND status='CONSUMED'",
-                (run_id,),
-            ):
-                for item in json.loads(plan_row["source_items_json"]):
-                    if node_id.startswith(f"approved_task_{_hash(item)[:16]}_"):
-                        approved_task = item
-                        break
-                if approved_task is not None:
-                    break
-            issues = [dict(row) for row in connection.execute(
-                "SELECT issue_id,question,impact_axis,status,source_refs_json,resolution_ref "
-                "FROM issues WHERE matter_id=? ORDER BY issue_id", (node["matter_id"],),
-            )]
-            for issue in issues:
-                issue["source_refs"] = json.loads(issue.pop("source_refs_json"))
-            claims = [json.loads(row[0]) for row in connection.execute(
-                "SELECT claim_json FROM claims WHERE matter_id=? ORDER BY claim_id", (node["matter_id"],),
-            )]
-            defects = [json.loads(row[0]) for row in connection.execute(
-                "SELECT defect_json FROM defects WHERE matter_id=? ORDER BY defect_id", (node["matter_id"],),
-            )]
+            facts = self._collect_node_input_facts(connection, run_id, node_id)
+        node = facts["node"]
+        dependencies = facts["dependencies"]
+        dependency_results = facts["dependency_results"]
+        dependency_artifacts = facts["dependency_artifacts"]
+        approved_task = facts["approved_task"]
+        issues = facts["issues"]
+        claims = facts["claims"]
+        defects = facts["defects"]
 
         dependency_result_refs = []
         for result in dependency_results:
@@ -1336,18 +1401,7 @@ class MatterStore:
         request = json.loads(node["request_json"])
         self.validate_request_business_refs(request)
         self.verify_material_manifest_ref(request.get("materials_manifest_ref"), str(node["matter_id"]))
-        reuse = None
-        scope = REUSE_SCOPE_BY_CAPABILITY.get(str(node["capability"]))
-        if scope is not None:
-            basis_hash = ReuseBasis(self).compute(str(node["matter_id"]), run_id, scope)
-            prior = self.artifact_reuse_basis(request.get("base_artifact_ref"))
-            reuse = {
-                "scope": scope,
-                "current_basis_hash": basis_hash,
-                "prior_basis_hash": prior and prior["basis_hash"],
-                "reusable": bool(prior and prior["scope"] == scope and prior["basis_hash"] == basis_hash),
-            }
-            self.record_node_reuse_basis(run_id, node_id, scope, basis_hash)
+        reuse = self._resolve_node_reuse(node, run_id, node_id, request)
         context = {
             "schema_version": "1.0", "kind": "node_input_context",
             "run_id": run_id, "node_id": node_id,
@@ -1375,27 +1429,7 @@ class MatterStore:
         context_sha256 = str(self.cas.put_bytes(_canonical(context))["sha256"])
         self.record_provenance(context_sha256, "DERIVED_AGENT_OUTPUT")
         context_ref = f"cas://{context_sha256}"
-        direct_business_refs = [
-            node["profile_ref"], request.get("materials_manifest_ref"), request.get("base_artifact_ref"),
-            request.get("parent_output_contract_ref"), request.get("document_contract_ref"),
-            request.get("benchmark_execution_ref"),
-        ]
-        document_ref = request.get("document_contract_ref")
-        if document_ref is not None:
-            document_contract = self.load_contract_ref(document_ref, "document-contract.schema.json")
-            direct_business_refs.extend([
-                document_contract.get("content_contract_ref"), document_contract.get("slot_schema_ref"),
-            ])
-        manifest_ref = request.get("materials_manifest_ref")
-        if isinstance(manifest_ref, str) and re.fullmatch(r"cas://[0-9a-f]{64}", manifest_ref):
-            try:
-                manifest = json.loads(self.cas.read_bytes(manifest_ref[6:]).decode("utf-8", errors="strict"))
-            except (UnicodeDecodeError, json.JSONDecodeError) as error:
-                raise StoreCorruptionError("materials_manifest_json_invalid") from error
-            if isinstance(manifest, dict):
-                for segment in manifest.get("segments", []):
-                    if isinstance(segment, dict) and segment.get("artifact_ref") is not None:
-                        direct_business_refs.append(segment["artifact_ref"])
+        direct_business_refs = self._collect_direct_business_refs(node, request)
         return list(dict.fromkeys([
             context_ref, *(reference for reference in direct_business_refs if reference is not None),
             *dependency_result_refs, *dependency_artifacts,
@@ -2914,59 +2948,11 @@ class MatterStore:
             elif decision_ref is not None:
                 raise ValueError("defect_decision_unexpected")
             if target_status == "FIXED":
-                if not run_id:
-                    raise ValueError("defect_fix_run_required")
-                run = connection.execute(
-                    "SELECT matter_id,status FROM runs WHERE run_id=?", (run_id,),
-                ).fetchone()
-                if run is None or run["matter_id"] != matter_id or run["status"] in {"TERMINAL", "CANCELLED"}:
-                    raise ValueError("defect_fix_run_binding_invalid")
-                self._require_defect_run_lineage_tx(
-                    connection, defect, matter_id=matter_id, run_id=run_id,
+                self._apply_defect_fix_tx(
+                    connection, matter_id=matter_id, defect_id=defect_id, defect=defect,
+                    run_id=run_id, fix_artifact_ref=fix_artifact_ref,
+                    evidence_refs=evidence_refs,
                 )
-                final_evidence_refs = list(dict.fromkeys([*defect.get("evidence_refs", []), *evidence_refs]))
-                if (
-                    not fix_artifact_ref or not fix_artifact_ref.startswith("cas://")
-                    or fix_artifact_ref == defect.get("target_ref")
-                    or not evidence_refs or len(evidence_refs) != len(set(evidence_refs))
-                    or fix_artifact_ref not in evidence_refs
-                    or not final_evidence_refs
-                    or any(not isinstance(reference, str) or not reference.startswith("cas://") for reference in final_evidence_refs)
-                ):
-                    raise ValueError("defect_fix_proof_required")
-                self.cas.verify(fix_artifact_ref[6:])
-                for reference in final_evidence_refs:
-                    self.cas.verify(reference[6:])
-                try:
-                    opened_at = parse_utc(defect["opened_at"])
-                except (KeyError, ValueError) as error:
-                    raise StoreCorruptionError(f"defect_opened_at_invalid:{defect_id}") from error
-                if opened_at.tzinfo is None:
-                    raise StoreCorruptionError(f"defect_opened_at_invalid:{defect_id}")
-                accepted_output_times: dict[str, datetime] = {}
-                for result_row in connection.execute(
-                    "SELECT result_json,accepted_at FROM node_results WHERE run_id=? ORDER BY accepted_at,result_hash",
-                    (run_id,),
-                ):
-                    accepted_at = parse_utc(result_row["accepted_at"])
-                    if accepted_at.tzinfo is None:
-                        raise StoreCorruptionError("node_result_accepted_at_invalid")
-                    result = json.loads(result_row["result_json"])
-                    for output in result.get("outputs", []):
-                        reference = f"cas://{output['artifact_sha256']}"
-                        accepted_output_times[reference] = max(
-                            accepted_at, accepted_output_times.get(reference, accepted_at),
-                        )
-                if any(
-                    reference not in accepted_output_times
-                    or accepted_output_times[reference] <= opened_at
-                    for reference in evidence_refs
-                ):
-                    raise ValueError("defect_fix_evidence_not_causal_run_output")
-                defect["fix_artifact_ref"] = fix_artifact_ref
-                defect["evidence_refs"] = final_evidence_refs
-                defect["fixed_by_run_id"] = run_id
-                defect["fixed_at"] = _now()
             elif target_status == "IN_REPAIR" and run_id is not None:
                 raise ValueError("defect_repair_run_unexpected")
             defect["status"] = target_status
@@ -2988,6 +2974,72 @@ class MatterStore:
                 "defect_id": defect_id, "status": target_status, "record_hash": record_hash,
             })
         return defect
+
+    def _apply_defect_fix_tx(
+        self,
+        connection: sqlite3.Connection,
+        *,
+        matter_id: str,
+        defect_id: str,
+        defect: dict[str, Any],
+        run_id: str | None,
+        fix_artifact_ref: str | None,
+        evidence_refs: list[str] | None,
+    ) -> None:
+        """FIXED branch: run binding, lineage, proof-of-fix and causal evidence."""
+        if not run_id:
+            raise ValueError("defect_fix_run_required")
+        run = connection.execute(
+            "SELECT matter_id,status FROM runs WHERE run_id=?", (run_id,),
+        ).fetchone()
+        if run is None or run["matter_id"] != matter_id or run["status"] in {"TERMINAL", "CANCELLED"}:
+            raise ValueError("defect_fix_run_binding_invalid")
+        self._require_defect_run_lineage_tx(
+            connection, defect, matter_id=matter_id, run_id=run_id,
+        )
+        final_evidence_refs = list(dict.fromkeys([*defect.get("evidence_refs", []), *evidence_refs]))
+        if (
+            not fix_artifact_ref or not fix_artifact_ref.startswith("cas://")
+            or fix_artifact_ref == defect.get("target_ref")
+            or not evidence_refs or len(evidence_refs) != len(set(evidence_refs))
+            or fix_artifact_ref not in evidence_refs
+            or not final_evidence_refs
+            or any(not isinstance(reference, str) or not reference.startswith("cas://") for reference in final_evidence_refs)
+        ):
+            raise ValueError("defect_fix_proof_required")
+        self.cas.verify(fix_artifact_ref[6:])
+        for reference in final_evidence_refs:
+            self.cas.verify(reference[6:])
+        try:
+            opened_at = parse_utc(defect["opened_at"])
+        except (KeyError, ValueError) as error:
+            raise StoreCorruptionError(f"defect_opened_at_invalid:{defect_id}") from error
+        if opened_at.tzinfo is None:
+            raise StoreCorruptionError(f"defect_opened_at_invalid:{defect_id}")
+        accepted_output_times: dict[str, datetime] = {}
+        for result_row in connection.execute(
+            "SELECT result_json,accepted_at FROM node_results WHERE run_id=? ORDER BY accepted_at,result_hash",
+            (run_id,),
+        ):
+            accepted_at = parse_utc(result_row["accepted_at"])
+            if accepted_at.tzinfo is None:
+                raise StoreCorruptionError("node_result_accepted_at_invalid")
+            result = json.loads(result_row["result_json"])
+            for output in result.get("outputs", []):
+                reference = f"cas://{output['artifact_sha256']}"
+                accepted_output_times[reference] = max(
+                    accepted_at, accepted_output_times.get(reference, accepted_at),
+                )
+        if any(
+            reference not in accepted_output_times
+            or accepted_output_times[reference] <= opened_at
+            for reference in evidence_refs
+        ):
+            raise ValueError("defect_fix_evidence_not_causal_run_output")
+        defect["fix_artifact_ref"] = fix_artifact_ref
+        defect["evidence_refs"] = final_evidence_refs
+        defect["fixed_by_run_id"] = run_id
+        defect["fixed_at"] = _now()
 
     def _qc_receipt_key(self) -> bytes:
         try:
