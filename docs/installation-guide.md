@@ -49,3 +49,7 @@ evaluator gold、私钥和本机路径。权威清单为 `rules/package-allowlis
 
 - [文档索引](INDEX.md)：返回全部用户、开发与维护入口。
 - [当前生产状态](../rules/current-readiness.json)：确认安装和激活是否仍被阻断。
+
+## 旧版本状态根处理
+
+MatterStore 仅打开 schema_version=8 的状态根。发现更早版本（1–7）的外置状态根时，安装与运行会以 `matter_store_schema_unsupported` 关闭拒绝：这些版本从未随任何已签名 release 分发，按文档一次性重置该状态根（备份材料与凭证后删除并重新初始化）即可，不做自动迁移。

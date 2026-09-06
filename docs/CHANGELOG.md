@@ -14,6 +14,15 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+## 2026-09-06 — D 线 D9：迁移链折叠为"8 或拒绝"（合同内行为变更，方案预授权）
+
+- 依据：仓库从未发布、release envelope 未签、readiness 自始 BLOCKED——野外不存在 v1–v7 状态根；v6→v7→v8 本为纯版本号 bump，v5→v6 的 DDL 与主 schema 逐字重复。
+- `_initialize` 收敛：仅接受 `schema_version == 8`；1–7 及未知版本以 `matter_store_schema_unsupported:<v> (legacy state root: reset it per docs/installation-guide.md)` 关闭拒绝且不触碰状态；删除 v1→v4 重建、v5→v6 DDL 重建、`PRAGMA legacy_alter_table` 拉拨与外置 `PRAGMA foreign_keys=OFF` 分支，matter_store 净减约 190 行。
+- 测试改写为负例：test_s2 两个迁移正例替换为 `test_legacy_state_roots_are_rejected_not_migrated`（4/5/6/7/9 五个版本逐一拒绝）；test_s4 的 v1 前迁正例替换为拒绝且**冻结旧状态不被改动**的断言（含 999 版本拒后表集合不变）。
+- `tools/migrations/archive_s6_legacy_content.py` 删除（唯一消费方为已折叠的迁移链）；`docs/installation-guide.md` 增补"旧版本状态根处理"一节（一次性重置路径）。
+- 附带清理：删除 D8 误提交的一次性编辑脚本 d8_edits.py。
+- 验证：全套 294 tests OK / 0 blocking；S0 定点同步；提交过全量门禁。
+
 ## 2026-09-06 — D 线 D8：测试脚手架收敛（零行为变化，部分候选）
 
 - `tests/helpers/runtime_fixture.py` 新增 `baseline_request()` 二十字段闭式请求工厂；`test_s1_contracts`、`test_s2_matter_store`、`test_s3_host_adapter` 三处本地 `request()` 拷贝改为委托（test_s2 保留其自有默认 `materials_manifest_ref=None`，与通用基线差异以 setdefault 显式表达）。

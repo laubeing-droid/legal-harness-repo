@@ -492,20 +492,62 @@ class S4ProviderTests(unittest.TestCase):
             changed_hash = service.store.cas.put_bytes(json.dumps(input_value | {"query": "changed"}).encode("utf-8"))["sha256"]
             service.start(request | {"tool_input_ref": f"cas://{changed_hash}"})
 
-    def test_store_v1_migrates_forward_and_unknown_version_is_not_mutated(self) -> None:
+    def test_store_legacy_and_unknown_versions_are_rejected_without_mutation(self) -> None:
         migration_root = self.root / "migration-state"
         initial = MatterStore(migration_root)
         with contextlib.closing(sqlite3.connect(initial.database_path)) as connection:
             connection.execute("UPDATE metadata SET value='1' WHERE key='schema_version'")
             connection.commit()
-        migrated = MatterStore(migration_root)
-        with contextlib.closing(sqlite3.connect(migrated.database_path)) as connection:
-            self.assertEqual(connection.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone(), ("8",))
-            self.assertIsNotNone(connection.execute("SELECT name FROM sqlite_master WHERE name='provider_receipts'").fetchone())
-            self.assertIsNotNone(connection.execute("SELECT name FROM sqlite_master WHERE name='observation_events'").fetchone())
-            self.assertIsNotNone(connection.execute("SELECT name FROM sqlite_master WHERE name='task_plans'").fetchone())
-            self.assertIsNotNone(connection.execute("SELECT name FROM sqlite_master WHERE name='task_plan_decisions'").fetchone())
-            self.assertIsNotNone(connection.execute("SELECT name FROM sqlite_master WHERE name='graph_revisions'").fetchone())
+        with self.assertRaisesRegex(StoreCorruptionError, "matter_store_schema_unsupported"):
+            MatterStore(migration_root)
+        with contextlib.closing(sqlite3.connect(initial.database_path)) as connection:
+            # rejection must not mutate the frozen legacy state
+            self.assertEqual(
+                connection.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone(),
+                ("1",),
+            )
+
+        corrupt_root = self.root / "corrupt-version"
+
+    def test_public_tool_entry_is_idempotent_and_external_knowledge_stays_closed(self) -> None:
+        service = ApplicationService(self.root / "public-state")
+        input_value = {
+            "schema_version": "1.0", "query": "现行法", "as_of": "2026-08-22T00:00:00+08:00",
+            "jurisdiction": "fujian", "include_historical": False,
+        }
+        input_hash = service.store.cas.put_bytes(json.dumps(input_value).encode("utf-8"))["sha256"]
+        request = {
+            "schema_version": "1.0", "task_id": "tool-1", "matter_id": "matter-1", "task_type": "tool",
+            "work_mode": "FAST_DELIVERY", "output_type": "tool_artifact", "interaction_mode": "GUIDED",
+            "objective": "query", "matter_profile_ref": None, "materials_manifest_ref": None,
+            "target_scope": None, "base_artifact_ref": None, "resume_run_id": None,
+            "parent_output_contract_ref": None, "document_contract_ref": None, "benchmark_execution_ref": None,
+            "deadline_at": None, "delivery_reserve_minutes": None, "tool_operation": "KNOWLEDGE_QUERY",
+            "tool_input_ref": f"cas://{input_hash}",
+        }
+        first = service.start(request)
+        second = service.start(request)
+        self.assertEqual(first["status"], "CLOSED_BLOCK")
+        self.assertEqual(first["receipt"]["reason"], "external_knowledge_provider_unavailable")
+        self.assertTrue(second["idempotent"])
+        with self.assertRaisesRegex(MatterConflictError, "provider_task_id_conflict"):
+            changed_hash = service.store.cas.put_bytes(json.dumps(input_value | {"query": "changed"}).encode("utf-8"))["sha256"]
+            service.start(request | {"tool_input_ref": f"cas://{changed_hash}"})
+
+    def test_store_legacy_and_unknown_versions_are_rejected_without_mutation(self) -> None:
+        legacy_root = self.root / "legacy-state"
+        initial = MatterStore(legacy_root)
+        with contextlib.closing(sqlite3.connect(initial.database_path)) as connection:
+            connection.execute("UPDATE metadata SET value='1' WHERE key='schema_version'")
+            connection.commit()
+        with self.assertRaisesRegex(StoreCorruptionError, "matter_store_schema_unsupported"):
+            MatterStore(legacy_root)
+        with contextlib.closing(sqlite3.connect(initial.database_path)) as connection:
+            # rejection must not mutate the frozen legacy state
+            self.assertEqual(
+                connection.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone(),
+                ("1",),
+            )
 
         corrupt_root = self.root / "corrupt-version"
         corrupt_core = corrupt_root / "core"
@@ -521,7 +563,6 @@ class S4ProviderTests(unittest.TestCase):
         with contextlib.closing(sqlite3.connect(database)) as connection:
             tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         self.assertEqual(tables, {"metadata", "marker"})
-
 
 if __name__ == "__main__":
     unittest.main()

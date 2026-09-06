@@ -168,10 +168,18 @@ class MatterStore:
                     existing_version = connection.execute(
                         "SELECT value FROM metadata WHERE key='schema_version'"
                     ).fetchone()
-                    if existing_version is None or not str(existing_version[0]).isdigit() or int(existing_version[0]) not in {1, 2, 3, 4, 5, 6, 7, SCHEMA_VERSION}:
-                        raise StoreCorruptionError(f"matter_store_schema_unsupported:{existing_version}")
-                    if int(existing_version[0]) < SCHEMA_VERSION:
-                        connection.execute("PRAGMA foreign_keys=OFF")
+                    if (
+                        existing_version is None
+                        or not str(existing_version[0]).isdigit()
+                        or int(existing_version[0]) != SCHEMA_VERSION
+                    ):
+                        # Legacy state roots (schema < 8) are rejected, not migrated:
+                        # no release was ever signed or installed against them, so
+                        # a one-time reset is the documented recovery path.
+                        raise StoreCorruptionError(
+                            f"matter_store_schema_unsupported:{existing_version}"
+                            " (legacy state root: reset it per docs/installation-guide.md)"
+                        )
                 elif existing_tables:
                     raise StoreCorruptionError("matter_store_metadata_missing")
                 connection.executescript(
@@ -547,75 +555,8 @@ class MatterStore:
                 current = connection.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone()
                 if current is None:
                     connection.execute("INSERT INTO metadata(key,value) VALUES('schema_version',?)", (str(SCHEMA_VERSION),))
-                elif int(current[0]) in {1, 2, 3, 4}:
-                    legacy_contract_results = int(connection.execute(
-                        "SELECT COUNT(*) FROM node_results WHERE acceptance_mode != 'host_evidence' OR host_evidence_id IS NULL",
-                    ).fetchone()[0])
-                    if legacy_contract_results:
-                        raise StoreCorruptionError("legacy_unsealed_node_results_require_manual_recovery")
-                    connection.execute("ALTER TABLE node_results RENAME TO node_results_legacy")
-                    connection.execute(
-                        """
-                        CREATE TABLE node_results (
-                            result_hash TEXT PRIMARY KEY,
-                            run_id TEXT NOT NULL,
-                            node_id TEXT NOT NULL,
-                            role_id TEXT NOT NULL,
-                            result_json TEXT NOT NULL,
-                            acceptance_mode TEXT NOT NULL CHECK(acceptance_mode = 'host_evidence'),
-                            host_evidence_id TEXT NOT NULL REFERENCES host_evidence(receipt_id),
-                            accepted_at TEXT NOT NULL,
-                            UNIQUE(run_id,node_id),
-                            FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
-                        ) STRICT
-                        """
-                    )
-                    connection.execute(
-                        "INSERT INTO node_results SELECT * FROM node_results_legacy",
-                    )
-                    connection.execute("DROP TABLE node_results_legacy")
-                    for legacy_run in connection.execute(
-                        "SELECT run_id,graph_hash,created_at FROM runs WHERE NOT EXISTS "
-                        "(SELECT 1 FROM graph_revisions WHERE graph_revisions.run_id=runs.run_id)",
-                    ).fetchall():
-                        legacy_nodes = connection.execute(
-                            "SELECT * FROM graph_nodes WHERE run_id=? ORDER BY rowid", (legacy_run["run_id"],),
-                        ).fetchall()
-                        if not legacy_nodes:
-                            raise StoreCorruptionError("legacy_active_graph_nodes_missing")
-                        node_snapshot = [
-                            {
-                                "node_id": row["node_id"], "node_type": row["node_type"],
-                                "capability": row["capability"], "role_id": row["role_id"],
-                                "role_contract_hash": row["role_contract_hash"],
-                                "depends_on": json.loads(row["depends_on_json"]),
-                                "issue_ids": json.loads(row["issue_ids_json"]),
-                                "required_outputs": json.loads(row["required_outputs_json"]),
-                            }
-                            for row in legacy_nodes
-                        ]
-                        connection.execute(
-                            "INSERT INTO graph_revisions(run_id,revision,graph_hash,nodes_json,task_plan_decision_ref,created_at) "
-                            "VALUES(?,1,?,?,?,?)",
-                            (
-                                legacy_run["run_id"], legacy_run["graph_hash"],
-                                _canonical(node_snapshot).decode("utf-8"),
-                                "migration://sealed-existing-graph", legacy_run["created_at"],
-                            ),
-                        )
-                    connection.execute("UPDATE metadata SET value='5' WHERE key='schema_version'")
-                if current is not None and int(connection.execute(
-                    "SELECT value FROM metadata WHERE key='schema_version'",
-                ).fetchone()[0]) == 5:
-                    self._migrate_v5_to_v6(connection)
-                if current is not None:
-                    current_version = int(connection.execute(
-                        "SELECT value FROM metadata WHERE key='schema_version'",
-                    ).fetchone()[0])
-                    if current_version in {6, 7}:
-                        self._migrate_v6_or_v7_to_v8(connection)
-                    elif current_version != SCHEMA_VERSION:
-                        raise StoreCorruptionError(f"matter_store_schema_unsupported:{current_version}")
+                if current is not None and int(current[0]) != SCHEMA_VERSION:
+                    raise StoreCorruptionError(f"matter_store_schema_unsupported:{current[0]}")
                 missing_revision = connection.execute(
                     "SELECT run_id FROM runs WHERE NOT EXISTS "
                     "(SELECT 1 FROM graph_revisions WHERE graph_revisions.run_id=runs.run_id) LIMIT 1",
@@ -628,87 +569,8 @@ class MatterStore:
                     connection.execute("ROLLBACK")
                 raise
             finally:
-                connection.execute("PRAGMA legacy_alter_table=OFF")
                 connection.execute("PRAGMA foreign_keys=ON")
                 connection.close()
-
-    @staticmethod
-    def _migrate_v5_to_v6(connection: sqlite3.Connection) -> None:
-        orphan = connection.execute(
-            "SELECT graph_nodes.run_id,graph_nodes.node_id FROM graph_nodes "
-            "LEFT JOIN host_dispatches ON host_dispatches.run_id=graph_nodes.run_id "
-            "AND host_dispatches.node_id=graph_nodes.node_id "
-            "AND host_dispatches.state IN ('DISPATCHED','EVIDENCE_READY') "
-            "WHERE graph_nodes.state='DISPATCHED' "
-            "GROUP BY graph_nodes.run_id,graph_nodes.node_id HAVING COUNT(host_dispatches.dispatch_id) != 1 LIMIT 1",
-        ).fetchone()
-        if orphan is not None:
-            raise StoreCorruptionError(f"orphan_dispatched_node:{orphan['run_id']}:{orphan['node_id']}")
-        conflict = connection.execute(
-            "SELECT host_dispatches.dispatch_id FROM host_dispatches JOIN graph_nodes "
-            "ON graph_nodes.run_id=host_dispatches.run_id AND graph_nodes.node_id=host_dispatches.node_id "
-            "WHERE host_dispatches.state IN ('DISPATCHED','EVIDENCE_READY') "
-            "AND graph_nodes.state != 'DISPATCHED' LIMIT 1",
-        ).fetchone()
-        if conflict is not None:
-            raise StoreCorruptionError(f"active_dispatch_node_conflict:{conflict['dispatch_id']}")
-        connection.execute("PRAGMA legacy_alter_table=ON")
-        connection.execute("ALTER TABLE graph_nodes RENAME TO graph_nodes_v5")
-        connection.execute(
-            """
-            CREATE TABLE graph_nodes (
-                run_id TEXT NOT NULL REFERENCES runs(run_id) ON DELETE CASCADE,
-                node_id TEXT NOT NULL,
-                node_type TEXT NOT NULL,
-                capability TEXT NOT NULL,
-                role_id TEXT NOT NULL,
-                role_contract_hash TEXT NOT NULL,
-                depends_on_json TEXT NOT NULL,
-                issue_ids_json TEXT NOT NULL,
-                required_outputs_json TEXT NOT NULL,
-                state TEXT NOT NULL CHECK(state IN ('PENDING','DISPATCHED','RESULT_ACCEPTED','CANCELLED','FAILED')),
-                accepted_result_hash TEXT,
-                PRIMARY KEY(run_id,node_id)
-            ) STRICT
-            """
-        )
-        connection.execute("INSERT INTO graph_nodes SELECT * FROM graph_nodes_v5")
-        connection.execute("DROP TABLE graph_nodes_v5")
-        connection.execute("ALTER TABLE host_dispatches RENAME TO host_dispatches_v5")
-        connection.execute(
-            """
-            CREATE TABLE host_dispatches (
-                dispatch_id TEXT PRIMARY KEY,
-                run_id TEXT NOT NULL,
-                node_id TEXT NOT NULL,
-                role_id TEXT NOT NULL,
-                role_contract_hash TEXT NOT NULL,
-                ticket_hash TEXT NOT NULL,
-                leaf_policy_hash TEXT NOT NULL,
-                capability_lease_hash TEXT NOT NULL,
-                ticket_json TEXT NOT NULL,
-                state TEXT NOT NULL CHECK(state IN ('DISPATCHED','EVIDENCE_READY','ACCEPTED','REJECTED','CANCELLED','TIMED_OUT')),
-                expires_at TEXT NOT NULL,
-                created_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL,
-                FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
-            ) STRICT
-            """
-        )
-        connection.execute("INSERT INTO host_dispatches SELECT * FROM host_dispatches_v5")
-        connection.execute("DROP TABLE host_dispatches_v5")
-        connection.execute("PRAGMA legacy_alter_table=OFF")
-        connection.execute("UPDATE metadata SET value='6' WHERE key='schema_version'")
-        foreign_key_error = connection.execute("PRAGMA foreign_key_check").fetchone()
-        if foreign_key_error is not None:
-            raise StoreCorruptionError(f"schema_v6_foreign_key_conflict:{foreign_key_error[0]}")
-
-    @staticmethod
-    def _migrate_v6_or_v7_to_v8(connection: sqlite3.Connection) -> None:
-        connection.execute("UPDATE metadata SET value='8' WHERE key='schema_version'")
-        foreign_key_error = connection.execute("PRAGMA foreign_key_check").fetchone()
-        if foreign_key_error is not None:
-            raise StoreCorruptionError(f"schema_v8_foreign_key_conflict:{foreign_key_error[0]}")
 
     def create_matter(self, matter_id: str, profile_ref: str) -> dict[str, Any]:
         if not matter_id or not profile_ref:
