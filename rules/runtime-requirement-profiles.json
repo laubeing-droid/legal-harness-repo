@@ -5,32 +5,65 @@
     "fact_inventory": {
       "profile_id": "fact_inventory",
       "output_type": "fact_inventory",
-      "allowed_ref_provenance": ["SANITIZED_SOURCE", "SANITIZED_STRUCTURED_OBJECT", "DERIVED_AGENT_OUTPUT", "PUBLIC_KNOWLEDGE"]
+      "allowed_ref_provenance": [
+        "SANITIZED_SOURCE",
+        "SANITIZED_STRUCTURED_OBJECT",
+        "DERIVED_AGENT_OUTPUT",
+        "PUBLIC_KNOWLEDGE",
+        "PERSONAL_PACK"
+      ]
     },
     "material_analysis": {
       "profile_id": "material_analysis",
       "output_type": "material_analysis",
-      "allowed_ref_provenance": ["SANITIZED_SOURCE", "SANITIZED_STRUCTURED_OBJECT", "DERIVED_AGENT_OUTPUT", "PUBLIC_KNOWLEDGE"]
+      "allowed_ref_provenance": [
+        "SANITIZED_SOURCE",
+        "SANITIZED_STRUCTURED_OBJECT",
+        "DERIVED_AGENT_OUTPUT",
+        "PUBLIC_KNOWLEDGE",
+        "PERSONAL_PACK"
+      ]
     },
     "legal_research": {
       "profile_id": "legal_research",
       "output_type": "legal_research",
-      "allowed_ref_provenance": ["SANITIZED_SOURCE", "DERIVED_AGENT_OUTPUT", "PUBLIC_KNOWLEDGE"]
+      "allowed_ref_provenance": [
+        "SANITIZED_SOURCE",
+        "DERIVED_AGENT_OUTPUT",
+        "PUBLIC_KNOWLEDGE",
+        "PERSONAL_PACK"
+      ]
     },
     "formal_document": {
       "profile_id": "formal_document",
       "output_type": "formal_document",
-      "allowed_ref_provenance": ["SANITIZED_SOURCE", "DERIVED_AGENT_OUTPUT", "PUBLIC_KNOWLEDGE", "QC_RECEIPT"]
+      "allowed_ref_provenance": [
+        "SANITIZED_SOURCE",
+        "DERIVED_AGENT_OUTPUT",
+        "PUBLIC_KNOWLEDGE",
+        "QC_RECEIPT",
+        "PERSONAL_PACK"
+      ]
     },
     "decision_brief": {
       "profile_id": "decision_brief",
       "output_type": "decision_brief",
-      "allowed_ref_provenance": ["SANITIZED_SOURCE", "DERIVED_AGENT_OUTPUT", "PUBLIC_KNOWLEDGE"]
+      "allowed_ref_provenance": [
+        "SANITIZED_SOURCE",
+        "DERIVED_AGENT_OUTPUT",
+        "PUBLIC_KNOWLEDGE",
+        "PERSONAL_PACK"
+      ]
     },
     "tool_artifact": {
       "profile_id": "tool_artifact",
       "output_type": "tool_artifact",
-      "allowed_ref_provenance": ["SANITIZED_SOURCE", "SANITIZED_STRUCTURED_OBJECT", "DERIVED_AGENT_OUTPUT"]
+      "allowed_ref_provenance": [
+        "SANITIZED_SOURCE",
+        "SANITIZED_STRUCTURED_OBJECT",
+        "DERIVED_AGENT_OUTPUT",
+        "PERSONAL_PACK"
+      ]
     }
   }
 }

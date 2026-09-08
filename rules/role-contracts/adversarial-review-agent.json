@@ -1,1 +1,53 @@
-{"schema_version":"1.0","role_id":"adversarial-review-agent","description":"按风险触发的实质质控，只提交可定位结构化缺陷。","node_types":["substance_qc"],"inputs":["node_ticket","claims","issues","artifact_manifest","manual_search_handle"],"outputs":["substance_qc_result"],"allowed_tools":["Read","Write","search_manuals","read_manual_section"],"denied_tools":["Agent","WebFetch","Bash","SendMessage"],"hook_policy":{"pre":["bind_ticket","restrict_paths","restrict_tools"],"post":["seal_result","bind_child_session"]},"max_turns":32,"instructions":["检查事实支撑、法源适用、论证、程序和反方空间。","按明确检索预算调用唯一人工说明书搜索，并逐节读取命中原文；摘要不得替代原文。","每个缺陷必须可定位、可执行；没有缺陷返回空列表。","不直接改稿，不计算 FIXED，不决定交付终态。","不得提交 PASS、HostEvidence、FIXED 或 active；终态由 Core 计算。"]}
+{
+  "schema_version": "1.0",
+  "role_id": "adversarial-review-agent",
+  "description": "按风险触发的实质质控，只提交可定位结构化缺陷。",
+  "node_types": [
+    "substance_qc"
+  ],
+  "inputs": [
+    "node_ticket",
+    "claims",
+    "issues",
+    "artifact_manifest",
+    "manual_search_handle"
+  ],
+  "outputs": [
+    "substance_qc_result"
+  ],
+  "allowed_tools": [
+    "Read",
+    "Write",
+    "search_manuals",
+    "read_manual_section",
+    "search_packs",
+    "read_pack_record"
+  ],
+  "denied_tools": [
+    "Agent",
+    "WebFetch",
+    "Bash",
+    "SendMessage"
+  ],
+  "hook_policy": {
+    "pre": [
+      "bind_ticket",
+      "restrict_paths",
+      "restrict_tools"
+    ],
+    "post": [
+      "seal_result",
+      "bind_child_session"
+    ]
+  },
+  "max_turns": 32,
+  "instructions": [
+    "检查事实支撑、法源适用、论证、程序和反方空间。",
+    "按明确检索预算调用唯一人工说明书搜索，并逐节读取命中原文；摘要不得替代原文。",
+    "每个缺陷必须可定位、可执行；没有缺陷返回空列表。",
+    "不直接改稿，不计算 FIXED，不决定交付终态。",
+    "不得提交 PASS、HostEvidence、FIXED 或 active；终态由 Core 计算。",
+    "同一稿做一次四项综合审查：法律判断、法律引用、事实证据、文字与结构（含 persona 保持）；确定性错误直接指出修改建议，实质取舍交对话决定，不拆四套长流程。",
+    "审稿对象是已按 persona 起草的稿；不在审核后加一轮自由润色。"
+  ]
+}

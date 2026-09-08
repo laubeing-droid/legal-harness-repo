@@ -200,57 +200,57 @@
     {
       "bytes": 2826,
       "path": "rules/contracts/node-results/decision_strategy.schema.json",
-      "sha256": "859dc16e31609f68444cf0223ce8fdf5eacdea019928cb03d477e3e63005d6f9"
+      "sha256": "fcf9f668f644451038c0a7cd91c048571524dc449943eb4e94b769a2b195ac02"
     },
     {
       "bytes": 2826,
       "path": "rules/contracts/node-results/document_check_and_delivery.schema.json",
-      "sha256": "d2dd9ec12d50359376c2ae3ad1a14c9ff2f5aa4f49347fcdbac17f6fc011092e"
+      "sha256": "fb6bb4f0be9752f414cabc3263eb93b3788588512d4ee72178e98094c19d1c3c"
     },
     {
       "bytes": 2826,
       "path": "rules/contracts/node-results/draft.schema.json",
-      "sha256": "d2dd9ec12d50359376c2ae3ad1a14c9ff2f5aa4f49347fcdbac17f6fc011092e"
+      "sha256": "fb6bb4f0be9752f414cabc3263eb93b3788588512d4ee72178e98094c19d1c3c"
     },
     {
       "bytes": 2826,
       "path": "rules/contracts/node-results/issue_frame.schema.json",
-      "sha256": "859dc16e31609f68444cf0223ce8fdf5eacdea019928cb03d477e3e63005d6f9"
+      "sha256": "fcf9f668f644451038c0a7cd91c048571524dc449943eb4e94b769a2b195ac02"
     },
     {
       "bytes": 2847,
       "path": "rules/contracts/node-results/material_coverage.schema.json",
-      "sha256": "0b8ae3286a7ed81f750d7e8755a54ff51b587894631d60c1b7ac903d7ccefde6"
+      "sha256": "ce354cecf9e6e0f83b88f148bd30cf279511db41d2c443904a229b76294bd53a"
     },
     {
       "bytes": 2844,
       "path": "rules/contracts/node-results/recover_law.schema.json",
-      "sha256": "e253f9f98cb1c3f747a45ee7e64c80955a49aee2ce4f0d00b7c800d9c4094a4c"
+      "sha256": "856dfbce7e0e31962c0485881660551c27ce7e33b2e0aac9078a8dcf9664efb4"
     },
     {
       "bytes": 2856,
       "path": "rules/contracts/node-results/substance_qc.schema.json",
-      "sha256": "d5cd62274a7959f9365e745bb14623323a69f81bd92c4c0ebc3f4f85260793ac"
+      "sha256": "8b9977723432214cb48468fe8c449959d14ca944d52a839cbc1f1de6ff0e2d59"
     },
     {
       "bytes": 2847,
       "path": "rules/contracts/node-results/target_evidence.schema.json",
-      "sha256": "0b8ae3286a7ed81f750d7e8755a54ff51b587894631d60c1b7ac903d7ccefde6"
+      "sha256": "ce354cecf9e6e0f83b88f148bd30cf279511db41d2c443904a229b76294bd53a"
     },
     {
       "bytes": 2844,
       "path": "rules/contracts/node-results/target_law.schema.json",
-      "sha256": "e253f9f98cb1c3f747a45ee7e64c80955a49aee2ce4f0d00b7c800d9c4094a4c"
+      "sha256": "856dfbce7e0e31962c0485881660551c27ce7e33b2e0aac9078a8dcf9664efb4"
     },
     {
       "bytes": 2826,
       "path": "rules/contracts/node-results/targeted_revision.schema.json",
-      "sha256": "d2dd9ec12d50359376c2ae3ad1a14c9ff2f5aa4f49347fcdbac17f6fc011092e"
+      "sha256": "fb6bb4f0be9752f414cabc3263eb93b3788588512d4ee72178e98094c19d1c3c"
     },
     {
       "bytes": 2844,
       "path": "rules/contracts/node-results/unresolved_law.schema.json",
-      "sha256": "e253f9f98cb1c3f747a45ee7e64c80955a49aee2ce4f0d00b7c800d9c4094a4c"
+      "sha256": "856dfbce7e0e31962c0485881660551c27ce7e33b2e0aac9078a8dcf9664efb4"
     },
     {
       "bytes": 1852,
@@ -415,7 +415,7 @@
     {
       "bytes": 8307,
       "path": "rules/generated/role-contract-manifest.json",
-      "sha256": "1a4d5899c906a48542d49853d8c15c9c69983a46b6c101a9963255eb77759651"
+      "sha256": "8f78818a4a120087c869047ddc67678fc99f7c3e2843f8d05eee2d692cad307a"
     },
     {
       "bytes": 1164,
@@ -423,34 +423,34 @@
       "sha256": "9071c7ecf581254b8476e9de029b435f4ffca76dfc3ceffbcaeaa1b686239700"
     },
     {
-      "bytes": 1347,
+      "bytes": 1607,
       "path": "rules/generated/role-tool-policy.json",
-      "sha256": "0a0992796a674cb20931650422adf020dbfaa5a6e2fa8fa8f3f267e991de5523"
+      "sha256": "4e3ee36653fe55500bf4a1a6838084b8699eb746edbdeea3fc9b5037424d195c"
     },
     {
-      "bytes": 983,
+      "bytes": 1572,
       "path": "rules/role-contracts/adversarial-review-agent.json",
-      "sha256": "8e133ad2876b2c159207a4edbc60989f046f29394e9a14aa850fc0b8b1a822aa"
+      "sha256": "ae3af05c810b120ac81e6f0e6f40c1d9f7ef95ad37185c0d14675f202cee17d8"
     },
     {
-      "bytes": 1024,
+      "bytes": 1774,
       "path": "rules/role-contracts/case-conductor.json",
-      "sha256": "b1076fa52936310e067adccb3f2a3c3ab7a6a22008449400b7bfd716d506822e"
+      "sha256": "09f827ce55a3a72f326e0a09a3498e9e4d85fca20e12dc9b60509deed4e7385b"
     },
     {
-      "bytes": 1152,
+      "bytes": 1940,
       "path": "rules/role-contracts/drafting-agent.json",
-      "sha256": "002366bac01632a8a4761155339532de46ccee0e766f50f6cf7d1ecde3a40aa9"
+      "sha256": "ff62a499123f985d3364ccf74d4091952bf1fae4be1af958004b811ae1b67c24"
     },
     {
-      "bytes": 1121,
+      "bytes": 1549,
       "path": "rules/role-contracts/intake-evidence-agent.json",
-      "sha256": "c75c2b6646febb7ce4a53c09980c139a4b44db95435c284b4a48288d927a691a"
+      "sha256": "6aba63854a07b8212dbe62ee3248a4c7ee1abc51043a344c49fdafdb0b17f324"
     },
     {
-      "bytes": 1067,
+      "bytes": 1499,
       "path": "rules/role-contracts/legal-research-agent.json",
-      "sha256": "5cda79bb3477b79d5d33207f7d38b751728b999f4c4745e278a99bea09222951"
+      "sha256": "57891dd5d6d47db36d586e6d903ce853a442867b97b00f8b10604e22047f165b"
     }
   ],
   "generators": [

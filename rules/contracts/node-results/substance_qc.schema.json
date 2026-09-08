@@ -106,7 +106,7 @@
       "type": "object"
     },
     "role_contract_hash": {
-      "const": "8e133ad2876b2c159207a4edbc60989f046f29394e9a14aa850fc0b8b1a822aa"
+      "const": "ae3af05c810b120ac81e6f0e6f40c1d9f7ef95ad37185c0d14675f202cee17d8"
     },
     "role_id": {
       "const": "adversarial-review-agent"

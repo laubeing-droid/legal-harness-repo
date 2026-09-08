@@ -5,7 +5,9 @@
         "Read",
         "Write",
         "search_manuals",
-        "read_manual_section"
+        "read_manual_section",
+        "search_packs",
+        "read_pack_record"
       ],
       "denied": [
         "Agent",
@@ -19,7 +21,9 @@
         "Read",
         "Write",
         "search_manuals",
-        "read_manual_section"
+        "read_manual_section",
+        "search_packs",
+        "read_pack_record"
       ],
       "denied": [
         "Agent",
@@ -33,7 +37,9 @@
         "Read",
         "Write",
         "search_manuals",
-        "read_manual_section"
+        "read_manual_section",
+        "search_packs",
+        "read_pack_record"
       ],
       "denied": [
         "Agent",
@@ -49,7 +55,9 @@
         "Glob",
         "Grep",
         "search_manuals",
-        "read_manual_section"
+        "read_manual_section",
+        "search_packs",
+        "read_pack_record"
       ],
       "denied": [
         "Agent",
@@ -63,7 +71,9 @@
         "Read",
         "Write",
         "search_manuals",
-        "read_manual_section"
+        "read_manual_section",
+        "search_packs",
+        "read_pack_record"
       ],
       "denied": [
         "Agent",

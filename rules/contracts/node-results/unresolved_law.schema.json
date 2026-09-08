@@ -106,7 +106,7 @@
       "type": "object"
     },
     "role_contract_hash": {
-      "const": "5cda79bb3477b79d5d33207f7d38b751728b999f4c4745e278a99bea09222951"
+      "const": "57891dd5d6d47db36d586e6d903ce853a442867b97b00f8b10604e22047f165b"
     },
     "role_id": {
       "const": "legal-research-agent"

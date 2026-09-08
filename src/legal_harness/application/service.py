@@ -19,7 +19,9 @@ from pathlib import Path
 from typing import Any, Callable
 
 from ..contracts.contract_validation import validate_target_public_request
+from ..experience import PersonalLayer
 from ..finalization import FinalizationService
+from ..knowledge_packs import KnowledgePackService
 from ..state.matter_store import MatterStore
 from ..manuals import ManualService
 from ..orchestration.manual_bundle import ManualBundle
@@ -56,6 +58,8 @@ class ApplicationService:
             holiday_calendar=holiday_calendar,
         )
         self.manuals = ManualService(state_root)
+        self.packs = KnowledgePackService(state_root)
+        self.experience = PersonalLayer(self.packs)
         self.defects = DefectRegistry(self.store)
         self.qc = QCService(self.store)
         self.finalization = FinalizationService(self.store)
@@ -115,6 +119,18 @@ class ApplicationService:
         self.store.create_matter(str(request["matter_id"]), str(request["matter_profile_ref"]))
         plan = self.store.propose_initial_task_plan(request)
         if plan["status"] == "proposed_task":
+            if request["interaction_mode"] == "RUN_TO_COMPLETE":
+                # "直接给完整预审稿" is itself the task basis: the user's
+                # instruction to run to completion confirms the initial plan
+                # instead of stalling on another signature (§8).
+                decision = self._auto_confirm_decision(plan)
+                outcome = self.store.decide_task_plan(decision)
+                if outcome["status"] != "APPROVED":
+                    raise ValueError(f"run_to_complete_auto_confirmation_failed:{outcome['status']}")
+                run = self.store.start_run(request, approved_plan_id=plan["plan_id"])
+                response = self._run_start_response(run)
+                response["task_plan_auto_confirmed"] = True
+                return response
             return self._task_decision_response(plan, reason="initial_task_plan_confirmation_required")
         if plan["status"] == "rejected":
             return {
@@ -176,6 +192,35 @@ class ApplicationService:
             "production_ready": False, "formal_legal_conclusion": False,
             "decision_status": outcome["status"], "task_plan": plan,
             "run": self.store.run(str(plan["source_run_id"])),
+        }
+
+    def _auto_confirm_decision(self, plan: dict[str, Any]) -> dict[str, Any]:
+        import hashlib
+        import secrets
+        from datetime import UTC, datetime, timedelta
+
+        decided_at = datetime.now(UTC)
+        unsigned = {
+            "schema_version": "1.0",
+            "receipt_id": "auto-" + secrets.token_hex(16),
+            "plan_id": plan["plan_id"],
+            "matter_id": plan["matter_id"],
+            "run_id": plan["source_run_id"],
+            "plan_revision": plan["plan_revision"],
+            "graph_revision": plan["graph_revision"],
+            "proposed_tasks_hash": plan["proposed_tasks_hash"],
+            "decision": "CONFIRM_INITIAL",
+            "revised_tasks": [],
+            "user_message_hash": hashlib.sha256(
+                "run_to_complete:auto-confirmation".encode("utf-8"),
+            ).hexdigest(),
+            "user_subject": "run_to_complete",
+            "nonce": secrets.token_urlsafe(24),
+            "decided_at": decided_at.isoformat(),
+            "expires_at": (decided_at + timedelta(minutes=10)).isoformat(),
+        }
+        return unsigned | {
+            "decision_sha256": hashlib.sha256(canonical_json(unsigned)).hexdigest(),
         }
 
     def _run_start_response(self, run: dict[str, Any]) -> dict[str, Any]:
@@ -259,8 +304,53 @@ class ApplicationService:
         context = self.execution_context()
         return {"status": "ACCEPTED", "execution_mode": context["execution_mode"]} | self._dispatch_broker(
             run_id, ready["node_id"],
-            input_refs=self.store.node_input_refs(run_id, ready["node_id"]),
+            input_refs=self._node_inputs_with_personal_layer(run_id, ready),
         )
+
+    def _node_inputs_with_personal_layer(self, run_id: str, node: dict[str, Any]) -> list[str]:
+        """Store refs plus the personal layer's descriptors for this role (§6).
+
+        The descriptor carries short selection info only — bodies are read
+        on demand through read_pack_record. An empty personal layer is
+        recorded as such; it never masquerades as loaded experience.
+        """
+        refs = self.store.node_input_refs(run_id, node["node_id"])
+        try:
+            run = self.store.run(run_id)
+            objective = str(json.loads(run["request_json"]).get("objective") or "")
+        except (KeyError, ValueError):
+            objective = ""
+        keywords = tuple(part for part in objective.replace("，", " ").replace(",", " ").split() if len(part) >= 2)
+        descriptor = self.experience.inputs_for_node(
+            node["role_id"], keywords=keywords,
+        )
+        payload = {
+            "schema_version": "1.0", "kind": "personal_layer_inputs",
+            "run_id": run_id, "node_id": node["node_id"], "role_id": node["role_id"],
+            **descriptor,
+        }
+        sha256 = str(self.store.cas.put_bytes(canonical_json(payload))["sha256"])
+        self.store.record_provenance(sha256, "PERSONAL_PACK")
+        return list(dict.fromkeys([*refs, f"cas://{sha256}"]))
+
+    def search_packs(self, query: str, *, kind: str | None = None, pack_id: str | None = None) -> dict[str, Any]:
+        return {
+            "schema_version": "1.0", "entrypoint": "legal-harness",
+            **({"status": "PASS", "results": self.packs.search(query, kind=kind, pack_id=pack_id)}
+               if query.strip() else {"status": "FAIL", "reason": "pack_search_query_required"}),
+        }
+
+    def read_pack_record(self, command: dict[str, Any]) -> dict[str, Any]:
+        expected = {"schema_version", "run_id", "node_id", "reference"}
+        if not isinstance(command, dict) or set(command) != expected or command.get("schema_version") != "1.0":
+            raise ValueError("pack_read_command_fields_not_closed")
+        result = self.packs.read_record(command["reference"])
+        content_sha256 = str(self.store.cas.put_bytes(result["body"].encode("utf-8"))["sha256"])
+        self.store.record_provenance(content_sha256, "PERSONAL_PACK")
+        return result | {
+            "content_ref": f"cas://{content_sha256}",
+            "read_at_context": {"run_id": command["run_id"], "node_id": command["node_id"]},
+        }
 
     def evaluate_qc(self, command: dict[str, Any]) -> dict[str, Any]:
         expected = {"schema_version", "run_id", "plane", "artifact_refs"}

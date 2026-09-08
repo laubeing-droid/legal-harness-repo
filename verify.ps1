@@ -63,7 +63,7 @@ $Tests=@(
  'tests.test_word_template','tests.test_s7_release','tests.test_s8_isolation',
  'tests.test_runtime_environment','tests.test_workbuddy_yaml','tests.test_u1_contracts','tests.test_u2_runtime',
  'tests.conformance.test_runtime_adapter_conformance','tests.test_u4_workbuddy_adapter','tests.test_u6_sanitization','tests.test_u7_behavior','tests.test_u8_reuse','tests.test_u9_projection','tests.test_u10_external_privacy',
- 'tests.test_knowledge_packs','tests.test_jc_adapter'
+ 'tests.test_knowledge_packs','tests.test_jc_adapter','tests.test_experience_layer'
 )
 & $PythonExe -B -m unittest @Tests -v
 if($LASTEXITCODE -ne 0){$Fail++}

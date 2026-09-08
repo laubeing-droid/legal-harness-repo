@@ -106,7 +106,7 @@
       "type": "object"
     },
     "role_contract_hash": {
-      "const": "b1076fa52936310e067adccb3f2a3c3ab7a6a22008449400b7bfd716d506822e"
+      "const": "09f827ce55a3a72f326e0a09a3498e9e4d85fca20e12dc9b60509deed4e7385b"
     },
     "role_id": {
       "const": "case-conductor"

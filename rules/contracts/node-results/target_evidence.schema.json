@@ -106,7 +106,7 @@
       "type": "object"
     },
     "role_contract_hash": {
-      "const": "c75c2b6646febb7ce4a53c09980c139a4b44db95435c284b4a48288d927a691a"
+      "const": "6aba63854a07b8212dbe62ee3248a4c7ee1abc51043a344c49fdafdb0b17f324"
     },
     "role_id": {
       "const": "intake-evidence-agent"

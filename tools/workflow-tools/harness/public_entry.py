@@ -66,6 +66,8 @@ def parser() -> argparse.ArgumentParser:
     commands.add_argument("--advance-run")
     commands.add_argument("--search-manuals-json", type=Path)
     commands.add_argument("--read-manual-section-json", type=Path)
+    commands.add_argument("--search-packs-json", type=Path)
+    commands.add_argument("--read-pack-record-json", type=Path)
     value.add_argument("--result-json", type=Path)
     return value
 
@@ -133,6 +135,15 @@ def main(argv: list[str] | None = None) -> int:
         elif args.read_manual_section_json:
             result = service().read_manual_section(
                 json.loads(args.read_manual_section_json.read_text(encoding="utf-8")),
+            )
+        elif args.search_packs_json:
+            request = json.loads(args.search_packs_json.read_text(encoding="utf-8"))
+            result = service().search_packs(
+                str(request["query"]), kind=request.get("kind"), pack_id=request.get("pack_id"),
+            )
+        elif args.read_pack_record_json:
+            result = service().read_pack_record(
+                json.loads(args.read_pack_record_json.read_text(encoding="utf-8")),
             )
         else:  # pragma: no cover - argparse's required group guarantees a command
             raise ValueError("command_required")

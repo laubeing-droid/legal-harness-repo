@@ -1,10 +1,10 @@
 {
   "generated_files": {
-    "agents/adversarial-review-agent.md": "936b9a10e3fc95ee6e2a35949410b77c02786b4f245361d233178dcaaedda804",
-    "agents/case-conductor.md": "2101e7a0dec0312505df9a92059d64148c128a1dcea0385f01c7e419babc1c7c",
-    "agents/drafting-agent.md": "0a62f374ed4bb30cd130aea9c49089ee1cdab85d040d95235c0a7823093fa711",
-    "agents/intake-evidence-agent.md": "1cc991017788fb4fc2998e6a88f746cde6838cd71bef437988644b9db3d8fa79",
-    "agents/legal-research-agent.md": "64d7e18008522712b9dea32385641abbd26d6cfa93cd1c5ee6c8f1134c62b1da",
+    "agents/adversarial-review-agent.md": "1bf12c9d25fe9983fe9c070b34c7d1f51f2482f1c570e647523540b36d395cb3",
+    "agents/case-conductor.md": "321bdd1b005134ddc5a54c6076a611ebb9f01c2bdf757dfdb1b6366cf3be9a4a",
+    "agents/drafting-agent.md": "ff462d3efe94913e4991515f894e9c7b895283718a986ffbdd028edf32a44fed",
+    "agents/intake-evidence-agent.md": "67b2fe20859613d20497050cea0d3a65a30ef5d2cbcf93e04632aa7437c4586e",
+    "agents/legal-research-agent.md": "f3f4294a23cb38e227a9a5ddcff0c87aa7f99e86af537a1b703d96389f0b9cb0",
     "rules/contracts/artifact-manifest.schema.json": "fee97253e2cb522d549792ed04a06159e7dd43e2f8babb47a6a069cefd0d2cd3",
     "rules/contracts/benchmark-execution.schema.json": "9b1c079e4097d6966f4fc7e56ee9070f1bf7e5c63f3426eb9bf168ec3464bbcd",
     "rules/contracts/benchmark-gold.schema.json": "ac186c15e399065c43817ec8b5e389b2d6d36fc57dbb918b27e3687e69252580",
@@ -27,17 +27,17 @@
     "rules/contracts/matter-checkpoint.schema.json": "c6c55973d47f60d28582a1bc627cf7bad627176a241206ff2aeeaf04cdca6a7e",
     "rules/contracts/matter-profile.schema.json": "e804b60ea1988e2c22038f50a0481792ff1c1ae52a884f2bd9189b9eab05def5",
     "rules/contracts/mode-plan.schema.json": "b9a8012650d4064acb758fc97519f51726394b96e6b3dcb4236835c0e4e61271",
-    "rules/contracts/node-results/decision_strategy.schema.json": "859dc16e31609f68444cf0223ce8fdf5eacdea019928cb03d477e3e63005d6f9",
-    "rules/contracts/node-results/document_check_and_delivery.schema.json": "d2dd9ec12d50359376c2ae3ad1a14c9ff2f5aa4f49347fcdbac17f6fc011092e",
-    "rules/contracts/node-results/draft.schema.json": "d2dd9ec12d50359376c2ae3ad1a14c9ff2f5aa4f49347fcdbac17f6fc011092e",
-    "rules/contracts/node-results/issue_frame.schema.json": "859dc16e31609f68444cf0223ce8fdf5eacdea019928cb03d477e3e63005d6f9",
-    "rules/contracts/node-results/material_coverage.schema.json": "0b8ae3286a7ed81f750d7e8755a54ff51b587894631d60c1b7ac903d7ccefde6",
-    "rules/contracts/node-results/recover_law.schema.json": "e253f9f98cb1c3f747a45ee7e64c80955a49aee2ce4f0d00b7c800d9c4094a4c",
-    "rules/contracts/node-results/substance_qc.schema.json": "d5cd62274a7959f9365e745bb14623323a69f81bd92c4c0ebc3f4f85260793ac",
-    "rules/contracts/node-results/target_evidence.schema.json": "0b8ae3286a7ed81f750d7e8755a54ff51b587894631d60c1b7ac903d7ccefde6",
-    "rules/contracts/node-results/target_law.schema.json": "e253f9f98cb1c3f747a45ee7e64c80955a49aee2ce4f0d00b7c800d9c4094a4c",
-    "rules/contracts/node-results/targeted_revision.schema.json": "d2dd9ec12d50359376c2ae3ad1a14c9ff2f5aa4f49347fcdbac17f6fc011092e",
-    "rules/contracts/node-results/unresolved_law.schema.json": "e253f9f98cb1c3f747a45ee7e64c80955a49aee2ce4f0d00b7c800d9c4094a4c",
+    "rules/contracts/node-results/decision_strategy.schema.json": "fcf9f668f644451038c0a7cd91c048571524dc449943eb4e94b769a2b195ac02",
+    "rules/contracts/node-results/document_check_and_delivery.schema.json": "fb6bb4f0be9752f414cabc3263eb93b3788588512d4ee72178e98094c19d1c3c",
+    "rules/contracts/node-results/draft.schema.json": "fb6bb4f0be9752f414cabc3263eb93b3788588512d4ee72178e98094c19d1c3c",
+    "rules/contracts/node-results/issue_frame.schema.json": "fcf9f668f644451038c0a7cd91c048571524dc449943eb4e94b769a2b195ac02",
+    "rules/contracts/node-results/material_coverage.schema.json": "ce354cecf9e6e0f83b88f148bd30cf279511db41d2c443904a229b76294bd53a",
+    "rules/contracts/node-results/recover_law.schema.json": "856dfbce7e0e31962c0485881660551c27ce7e33b2e0aac9078a8dcf9664efb4",
+    "rules/contracts/node-results/substance_qc.schema.json": "8b9977723432214cb48468fe8c449959d14ca944d52a839cbc1f1de6ff0e2d59",
+    "rules/contracts/node-results/target_evidence.schema.json": "ce354cecf9e6e0f83b88f148bd30cf279511db41d2c443904a229b76294bd53a",
+    "rules/contracts/node-results/target_law.schema.json": "856dfbce7e0e31962c0485881660551c27ce7e33b2e0aac9078a8dcf9664efb4",
+    "rules/contracts/node-results/targeted_revision.schema.json": "fb6bb4f0be9752f414cabc3263eb93b3788588512d4ee72178e98094c19d1c3c",
+    "rules/contracts/node-results/unresolved_law.schema.json": "856dfbce7e0e31962c0485881660551c27ce7e33b2e0aac9078a8dcf9664efb4",
     "rules/contracts/node-ticket.schema.json": "36809e9cb6eb4c5cbf613e99b1b7f47d2fef7cd99a04ca067594b601c94ddd76",
     "rules/contracts/observation-event.schema.json": "044f848f156660a6fd539d6431abb558e3d22b0bc8b6588243eeaa430791f713",
     "rules/contracts/output-contract.schema.json": "fefe42774dcaa090b4be05e5f6db159a7160f6c1c2bbd2c4262af4bacece5c91",
@@ -57,29 +57,29 @@
     "rules/contracts/terminal-result.schema.json": "e0d003f7d79c31f51e8769f8e2464196d933a705362584a9c787c79fdd0155c6",
     "rules/generated/mode-output-target-interaction-matrix.json": "5417add7031dc374dfd5cd973137123b74f6bb0c7c7fe22fe281630926a5ea1b",
     "rules/generated/role-hook-policy.json": "9071c7ecf581254b8476e9de029b435f4ffca76dfc3ceffbcaeaa1b686239700",
-    "rules/generated/role-tool-policy.json": "0a0992796a674cb20931650422adf020dbfaa5a6e2fa8fa8f3f267e991de5523",
-    "src/legal_harness/contracts/generated_contracts.py": "df7c242ce07124a211e46f1a66134e071e3da8b12e7b9538ea838e119f7f54dd",
-    "tools/workflow-tools/harness/generated-contracts.ts": "69347a76f4d9eedfba3f143148b4b7014b88e7df53d6bfc9d9fc36090c4f4216"
+    "rules/generated/role-tool-policy.json": "4e3ee36653fe55500bf4a1a6838084b8699eb746edbdeea3fc9b5037424d195c",
+    "src/legal_harness/contracts/generated_contracts.py": "b04ce40f488adcb006f1c8723b67c88bdba5fecbc5e80ffe0aeeacb7efbff983",
+    "tools/workflow-tools/harness/generated-contracts.ts": "44ffbee03c34914a971640725ce687b9d93fee63eceb0f6a729985f9a093ce7a"
   },
   "roles": {
     "adversarial-review-agent": {
-      "sha256": "8e133ad2876b2c159207a4edbc60989f046f29394e9a14aa850fc0b8b1a822aa",
+      "sha256": "ae3af05c810b120ac81e6f0e6f40c1d9f7ef95ad37185c0d14675f202cee17d8",
       "source": "rules/role-contracts/adversarial-review-agent.json"
     },
     "case-conductor": {
-      "sha256": "b1076fa52936310e067adccb3f2a3c3ab7a6a22008449400b7bfd716d506822e",
+      "sha256": "09f827ce55a3a72f326e0a09a3498e9e4d85fca20e12dc9b60509deed4e7385b",
       "source": "rules/role-contracts/case-conductor.json"
     },
     "drafting-agent": {
-      "sha256": "002366bac01632a8a4761155339532de46ccee0e766f50f6cf7d1ecde3a40aa9",
+      "sha256": "ff62a499123f985d3364ccf74d4091952bf1fae4be1af958004b811ae1b67c24",
       "source": "rules/role-contracts/drafting-agent.json"
     },
     "intake-evidence-agent": {
-      "sha256": "c75c2b6646febb7ce4a53c09980c139a4b44db95435c284b4a48288d927a691a",
+      "sha256": "6aba63854a07b8212dbe62ee3248a4c7ee1abc51043a344c49fdafdb0b17f324",
       "source": "rules/role-contracts/intake-evidence-agent.json"
     },
     "legal-research-agent": {
-      "sha256": "5cda79bb3477b79d5d33207f7d38b751728b999f4c4745e278a99bea09222951",
+      "sha256": "57891dd5d6d47db36d586e6d903ce853a442867b97b00f8b10604e22047f165b",
       "source": "rules/role-contracts/legal-research-agent.json"
     }
   },

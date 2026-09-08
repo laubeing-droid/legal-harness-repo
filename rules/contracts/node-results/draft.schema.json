@@ -106,7 +106,7 @@
       "type": "object"
     },
     "role_contract_hash": {
-      "const": "002366bac01632a8a4761155339532de46ccee0e766f50f6cf7d1ecde3a40aa9"
+      "const": "ff62a499123f985d3364ccf74d4091952bf1fae4be1af958004b811ae1b67c24"
     },
     "role_id": {
       "const": "drafting-agent"
