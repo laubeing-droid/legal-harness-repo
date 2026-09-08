@@ -108,8 +108,9 @@ python -B tools/verify/verify-skill-asset-traceability.py
 ```
 
 本轮 SPLIT-LOCAL-3 施工面（旧 manual 清理、无密钥入口、蒸馏包/个人层、两模式、真实
-解析、期限锚点、跨案幂等、四项审稿与真实文件检查、普通发行）已闭合；唯一待外部项是
-JC 可安装产物交付后的整机联调（H6/H8），见施工日志。
+解析、期限锚点、跨案幂等、四项审稿与真实文件检查、普通发行）已闭合，并已完成与真实
+JC 产物（juris-calculus `8dac071`，jc-harness-local/1）的整机联调（H6/H8）。验收记录见
+[20260909-split-local-3-acceptance.md](docs/upgrades/20260909-split-local-3-acceptance.md)。
 
 ## 安装边界
 
