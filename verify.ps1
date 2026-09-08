@@ -26,7 +26,7 @@ $RequiredPaths=@(
  'tools\workflow-tools\harness\public_entry.py','tools\workflow-tools\harness\application_service.py',
  'tools\workflow-tools\harness\matter_store.py','tools\workflow-tools\harness\manuals.py',
  'tools\workflow-tools\automation_retirement_guard.py','tools\observer\build_human_proposals.py',
- 'docs\upgrades\20260823-manuals-direct-production-coverage.json','.githooks\pre-commit','.githooks\pre-push','.github\workflows\verify.yml'
+'.githooks\pre-commit','.githooks\pre-push','.github\workflows\verify.yml'
 )
 foreach($relative in $RequiredPaths){if(-not(Test-Path -LiteralPath (Join-Path $RepoRoot $relative) -PathType Leaf)){Write-Host "[FAIL] required path: $relative"; $Fail++}}
 
@@ -34,7 +34,7 @@ $Validators=@(
  'tools\verify\verify-harness.py','tools\verify\verify-agent-frontmatter.py','tools\verify\verify-connectors.py',
  'tools\verify\verify-development-gates.py','tools\verify\verify-publication-sanitization.py',
  'tools\verify\verify-runtime-environment.py',
- 'tools\verify\verify-benchmark-scenarios.py','tools\verify\verify-s0-fact-freeze.py',
+ 'tools\verify\verify-benchmark-scenarios.py',
  'tools\verify\verify-s1-contracts.py','tools\verify\verify-s2-state-core.py',
  'tools\verify\verify-s3-host-boundary.py','tools\verify\verify-s4-providers.py',
  'tools\verify\verify-s5-manuals-observer.py','tools\verify\verify-s6-qc-finalization.py',

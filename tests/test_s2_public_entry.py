@@ -4,6 +4,7 @@ import json
 import io
 import hashlib
 import os
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -162,6 +163,17 @@ class S2PublicEntryTests(unittest.TestCase):
             self.assertEqual(blocked["reason"], "qualified_host_release_identity_missing")
 
     def test_public_entry_searches_and_reads_production_manuals(self) -> None:
+        repo_root = Path(self.temporary.name) / "repo"
+        (repo_root / "rules").mkdir(parents=True)
+        shutil.copyfile(ROOT / "rules/manual-routing.yaml", repo_root / "rules/manual-routing.yaml")
+        manual_path = repo_root / "manuals/10-民事与商事/具体事项/证据手册.md"
+        manual_path.parent.mkdir(parents=True)
+        manual_path.write_text("# 证据手册\n\n## 证据核对\n\n围绕证据核对材料与来源。\n", encoding="utf-8")
+        from harness.manuals import ManualService
+
+        self.service.manuals = ManualService(
+            Path(self.temporary.name) / "state", repository_root=repo_root,
+        )
         request_path = Path(self.temporary.name) / "search.json"
         request_path.write_text(json.dumps({
             "schema_version": "1.0", "request_id": "search-1", "node_ticket_ref": "ticket-1",

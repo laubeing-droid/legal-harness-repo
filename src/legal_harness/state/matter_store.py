@@ -503,7 +503,6 @@ class MatterStore:
             connection.execute("PRAGMA foreign_keys=ON")
             connection.execute("PRAGMA journal_mode=WAL")
             connection.execute("PRAGMA synchronous=FULL")
-            connection.execute(f"PRAGMA busy_timeout={self.busy_timeout_ms}")
             return connection
         except BaseException:
             connection.close()

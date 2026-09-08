@@ -168,7 +168,7 @@ class ManualService:
         if stored["identity_sha256"] != identity:
             return None
         documents = stored["documents"]
-        if not isinstance(documents, list) or not documents:
+        if not isinstance(documents, list):
             return None
         body = {key: stored[key] for key in stored if key != "index_sha256"}
         if _hash(_canonical(body)) != stored["index_sha256"]:
@@ -183,9 +183,6 @@ class ManualService:
         if reusable is not None:
             return reusable
         paths = sorted(self.formal_root.rglob("*.md")) if self.formal_root.is_dir() else []
-        if not paths:
-            return self._block("manuals_missing")
-        allowed_files = {self.routing["layers"]["L1"]}
         allowed_prefixes = [
             self.routing["layers"]["L2"], *self.routing["layers"]["L3"],
             self.routing["layers"]["conditional_annex"],
@@ -196,7 +193,7 @@ class ManualService:
             if self.formal_root not in resolved.parents or path.is_symlink():
                 raise ValueError("manual_path_not_regular")
             relative = resolved.relative_to(self.repository_root).as_posix()
-            if relative not in allowed_files and not any(relative.startswith(prefix + "/") for prefix in allowed_prefixes):
+            if not any(relative.startswith(prefix + "/") for prefix in allowed_prefixes):
                 raise ValueError(f"manual_route_not_closed:{relative}")
             raw = resolved.read_bytes()
             digest = _hash(raw)
@@ -287,7 +284,3 @@ class ManualService:
         if len(compact) < 2:
             return {compact} if compact else set()
         return {compact[index:index + 2] for index in range(len(compact) - 1)}
-
-    @staticmethod
-    def _block(reason: str, **detail: Any) -> dict[str, Any]:
-        return {"status": "CLOSED_BLOCK", "reason": reason, "production_ready": False, "formal_legal_conclusion": False, **detail}

@@ -8,4 +8,6 @@ repo_root="$(git rev-parse --show-toplevel)"
 program_files="${ProgramFiles:-${SystemDrive:-C:}\Program Files}"
 system_root="${SystemRoot:-${SystemDrive:-C:}\WINDOWS}"
 export PSModulePATH="$program_files\WindowsPowerShell\Modules;$system_root\system32\WindowsPowerShell\v1.0\Modules"
-exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$repo_root/verify.ps1"
+# Fast path: run only the checks affected by this change. Full verification
+# stays in CI (.github/workflows/verify.yml) and .githooks/pre-push.
+exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$repo_root/verify.ps1" -Targeted

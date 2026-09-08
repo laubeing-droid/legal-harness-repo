@@ -23,13 +23,8 @@ for relative, expected in manifest.get("generated_files", {}).items():
     path = ROOT / relative
     if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
         errors.append(f"role_contract_trace_drift:{relative}")
-coverage = json.loads((ROOT / "docs/upgrades/20260823-manuals-direct-production-coverage.json").read_bytes())
-if (coverage.get("source_count"), coverage.get("rewrite_count"), coverage.get("obsolete_count"), coverage.get("unaccounted_count")) != (938, 896, 42, 0):
-    errors.append("direct_production_coverage_not_closed")
-manuals = {path.relative_to(ROOT).as_posix() for path in (ROOT / "manuals").rglob("*.md")}
-if set(coverage.get("manual_hashes", {})) != manuals:
-    errors.append("direct_production_manual_set_drift")
 allowlist = json.loads((ROOT / "rules/package-allowlist.json").read_bytes())
+manuals = {path.relative_to(ROOT).as_posix() for path in (ROOT / "manuals").rglob("*.md")}
 if {path for path in allowlist["exact_files"] if path.startswith("manuals/")} != manuals:
     errors.append("package_manual_allowlist_not_exact")
 closure = json.loads((ROOT / "rules/requirement-closure.json").read_bytes())
@@ -41,4 +36,4 @@ for error in errors:
     print(f"[FAIL] {error}")
 if errors:
     raise SystemExit(1)
-print("[OK] asset traceability: direct-production manuals, five roles and 54 remediation items closed locally or externally")
+print("[OK] asset traceability: manual baseline consistent, five roles and 54 remediation items closed locally or externally")

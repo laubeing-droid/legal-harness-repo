@@ -173,11 +173,17 @@ def protected_fingerprint(path: Path, slot_names: set[str]) -> str:
 
 
 def _privacy_and_placeholder_check(path: Path, forbidden_values: list[str]) -> None:
+    # Legitimate OOXML parts never carry a DTD; refusing them up front closes
+    # entity-expansion payloads before any parser sees the bytes.
+    dtd_markers = re.compile(rb"(?i)<!DOCTYPE|<!ENTITY")
     with zipfile.ZipFile(path, "r") as archive:
         for name in archive.namelist():
             if name.endswith((".xml", ".rels")):
+                data = archive.read(name)
+                if dtd_markers.search(data):
+                    raise WordTemplateError(f"open_gap/template_dtd_forbidden:{name}")
                 try:
-                    root = ElementTree.fromstring(archive.read(name))
+                    root = ElementTree.fromstring(data)
                 except (ElementTree.ParseError, UnicodeError) as exc:
                     raise WordTemplateError(f"open_gap/template_ooxml_invalid:{name}") from exc
                 if name.endswith(".rels") and any(

@@ -3,7 +3,6 @@
   "authority": "rules/manual-routing.yaml",
   "formal_root": "manuals",
   "layers": {
-    "L1": "manuals/00-业务总则/业务总则.md",
     "L2": "manuals/00-业务总则/共通办案方法",
     "L3": [
       "manuals/10-民事与商事",

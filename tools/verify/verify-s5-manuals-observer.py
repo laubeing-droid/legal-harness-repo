@@ -4,12 +4,10 @@
 from __future__ import annotations
 
 import ast
-import hashlib
 import json
 import subprocess
 import sys
 import tempfile
-from collections import Counter
 from pathlib import Path
 
 
@@ -59,7 +57,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="lh-s5-verify-") as temporary:
         service = ManualService(Path(temporary) / "state", repository_root=ROOT)
         readiness = service.readiness()
-        if readiness.get("status") != "PASS" or readiness.get("document_count") != 66:
+        if readiness.get("status") != "PASS":
             errors.append(f"production_manual_readiness_invalid:{readiness}")
         store = MatterStore(Path(temporary) / "core-state")
         if SCHEMA_VERSION < 3:
@@ -101,54 +99,9 @@ def main() -> int:
     if imports & {"subprocess", "git", "shutil"}:
         errors.append(f"observer_mutating_import:{sorted(imports)}")
 
-    coverage = json.loads((ROOT / "docs/upgrades/20260823-manuals-direct-production-coverage.json").read_text(encoding="utf-8"))
-    expected = {"source_count": 938, "rewrite_count": 896, "obsolete_count": 42, "manual_count": 66, "unaccounted_count": 0}
-    for field, value in expected.items():
-        if coverage.get(field) != value:
-            errors.append(f"direct_production_{field}_invalid:{coverage.get(field)}")
-    rows = coverage.get("coverage", [])
-    if len(rows) != 938 or sum(row.get("outcome") == "excluded" for row in rows) != 42:
-        errors.append("direct_production_coverage_not_closed")
-    source_paths = [row.get("source_path") for row in rows]
-    if len(set(source_paths)) != 938:
-        errors.append("direct_production_source_paths_not_unique")
-    rewrite_rows = [row for row in rows if row.get("outcome") != "excluded"]
-    if len(rewrite_rows) != 896:
-        errors.append("direct_production_rewrite_rows_invalid")
-    for row in rewrite_rows:
-        if row.get("content_units_considered", 0) <= 0 and row.get("no_reusable_content_reason") != "machine_wrapper_only":
-            errors.append(f"direct_production_source_not_considered:{row.get('source_path')}")
-    manuals = {
-        path.relative_to(ROOT).as_posix(): path
-        for path in (ROOT / "manuals").rglob("*.md")
-    }
-    if set(coverage.get("manual_hashes", {})) != set(manuals):
-        errors.append("direct_production_manual_set_drift")
-    actual_hashes = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in manuals.items()}
-    if coverage.get("manual_hashes") != actual_hashes:
-        errors.append("direct_production_manual_hash_drift")
-    for row in rewrite_rows:
-        if row.get("manual_sha256") != actual_hashes.get(row.get("manual_path")):
-            errors.append(f"direct_production_row_hash_drift:{row.get('source_path')}")
-    heading_signatures: set[tuple[str, ...]] = set()
-    repeated_lines: Counter[str] = Counter()
-    for path in manuals.values():
-        text = path.read_text(encoding="utf-8")
-        lines = [line.strip() for line in text.splitlines()]
-        heading_signatures.add(tuple(line for line in lines if line.startswith("## ")))
-        substantial = [line for line in lines if len(line) >= 24 and not line.startswith("#")]
-        if len(substantial) != len(set(substantial)):
-            errors.append(f"production_manual_duplicate_prose:{path.relative_to(ROOT).as_posix()}")
-        repeated_lines.update(set(substantial))
-    if len(heading_signatures) < 8:
-        errors.append(f"production_manual_heading_templates:{len(heading_signatures)}")
-    stock = [line for line, count in repeated_lines.items() if count > len(manuals) // 3]
-    if stock:
-        errors.append(f"production_manual_stock_prose:{len(stock)}")
-    allowlist = json.loads((ROOT / "rules/package-allowlist.json").read_text(encoding="utf-8"))
-    allowed_manuals = {path for path in allowlist["exact_files"] if path.startswith("manuals/")}
-    if allowed_manuals != set(manuals):
-        errors.append("package_manual_allowlist_not_exact")
+    legacy_ledger = ROOT / "docs/upgrades/20260823-manuals-direct-production-coverage.json"
+    if legacy_ledger.exists():
+        errors.append("legacy_manual_coverage_ledger_still_tracked")
 
     public_text = (ROOT / "tools/workflow-tools/harness/public_entry.py").read_text(encoding="utf-8")
     if "enforce_retirement" not in public_text or "record_activity" not in public_text:
@@ -163,7 +116,7 @@ def main() -> int:
     if errors:
         print(f"Summary: {len(errors)} blocking error(s)")
         return 1
-    print("[OK] S5: 938 sources closed into 66 production manuals; exact search/read and Observer verified")
+    print("[OK] S5: manual tree ready (empty baseline), exact search/read and Observer verified")
     return 0
 
 

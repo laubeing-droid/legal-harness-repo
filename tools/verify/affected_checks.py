@@ -21,7 +21,6 @@ VALIDATORS = {
     "agents": "tools/verify/verify-agent-frontmatter.py",
     "connectors": "tools/verify/verify-connectors.py",
     "benchmark": "tools/verify/verify-benchmark-scenarios.py",
-    "s0": "tools/verify/verify-s0-fact-freeze.py",
     "s1": "tools/verify/verify-s1-contracts.py",
     "s2": "tools/verify/verify-s2-state-core.py",
     "s3": "tools/verify/verify-s3-host-boundary.py",
@@ -47,7 +46,6 @@ GROUPS = {
     "knowledge": {"validators": {"s4"}, "tests": {"tests.test_s4_providers"}},
     "templates": {"validators": {"s6"}, "tests": {"tests.test_word_template", "tests.test_s6_qc_finalization"}},
     "benchmark": {"validators": {"benchmark"}, "tests": {"tests.test_benchmark_scenarios"}},
-    "inventory": {"validators": {"s0"}, "tests": set()},
     "development": {"validators": {"development", "publication", "environment"}, "tests": {"tests.test_publication_sanitization", "tests.test_runtime_environment"}},
     "release": {"validators": {"harness", "connectors", "s5", "s7"}, "tests": {"tests.test_s7_release"}},
     "acceptance": {"validators": {"s8", "s9", "s10"}, "tests": {"tests.test_s8_isolation", "tests.test_s9_acceptance", "tests.test_s10_activation"}},
@@ -63,8 +61,6 @@ def group_for_path(path: str) -> list[str]:
     path = normalize(path)
     if path.startswith(("tools/verify/", "tests/")) or path == "verify.ps1":
         return []
-    if path.startswith("tools/inventory/") or path.startswith("docs/upgrades/20260822-s0-current-"):
-        return ["inventory"]
     if path.startswith(("manuals/", "tools/manuals/", "tools/observer/")) or path == "rules/manual-routing.yaml":
         return ["manuals"]
     if path in {

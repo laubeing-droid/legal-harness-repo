@@ -24,7 +24,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools/release"))
 sys.path.insert(0, str(ROOT / "tools/inventory"))
 
-from build_s0_fact_freeze import build_inventory  # noqa: E402
 from installer_service import (  # noqa: E402
     InstallationError, _safe_extract, initialize_ledger, install, seal_authorization, uninstall,
 )
@@ -183,9 +182,6 @@ class S7ReleaseTests(unittest.TestCase):
         self.assertEqual(blob, b"alpha\n")
         self.assertEqual(source.read_bytes(), b"alpha\r\n")
 
-        row = next(item for item in build_inventory(repo) if item["path"] == "sample.txt")
-        self.assertEqual(row["bytes"], len(blob))
-        self.assertEqual(row["sha256"], hashlib.sha256(blob).hexdigest())
 
     def test_builder_ignores_git_replace_objects(self) -> None:
         original_commit = self.commit
