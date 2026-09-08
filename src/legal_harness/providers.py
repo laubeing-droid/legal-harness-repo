@@ -1,7 +1,14 @@
-"""Fail-closed S4 material, knowledge, calculation, and deadline providers."""
+"""Local S4 material, knowledge, calculation, and deadline providers.
+
+SPLIT-LOCAL-3 §11: material parsing is REAL here — PDF digital text, Word
+bodies and tables, plain text; OCR only when an engine is actually wired,
+never fabricated. A bad page never blocks the readable pages of the same
+source; claims resting on an unreadable page say so.
+"""
 
 from __future__ import annotations
 
+import io
 import json
 import hashlib
 import hmac
@@ -10,7 +17,7 @@ import time as system_time
 from datetime import UTC, datetime, time, timedelta
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Callable, Protocol
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .state.matter_store import MatterConflictError, MatterStore, _canonical, _hash
@@ -26,10 +33,18 @@ TEXT_MEDIA = {
 BINARY_MEDIA = {
     ".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
     ".tif": "image/tiff", ".tiff": "image/tiff",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 }
-MAX_SOURCE_BYTES = 50 * 1024 * 1024
-MAX_PAGE_TEXT_CHARS = 5_000_000
-OCR_USABLE_FLOOR = Decimal("0.85")
+DOCX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+IMAGE_MEDIA_TYPES = {"image/png", "image/jpeg", "image/tiff"}
+# No arbitrary source-size cap (§11.1): parsing is per page/per part.
+# OCR confidence is a HINT for where to look first, never a usability gate
+# (§11.1: no cross-engine 0.85 threshold in place of content judgment).
+OCR_LOW_CONFIDENCE_HINT = Decimal("0.85")
+# Anchoring events stay separate (§11.3): conduct / awareness / filing /
+# service / hearing never collapse into served_at.
+DEADLINE_EVENT_TIME_FIELDS = ("occurred_at", "aware_at", "filed_at", "served_at", "hearing_at")
+DEADLINE_DURATION_UNITS = ("days", "months", "years")
 
 
 class ProviderClosedBlock(RuntimeError):
@@ -62,6 +77,121 @@ class UnavailableExtractionProvider:
 
     def extract(self, source: bytes, *, media_type: str, expected_pages: int | None) -> list[dict[str, Any]]:
         raise ProviderClosedBlock("ocr_or_binary_parser_unavailable")
+
+
+class LocalDocumentExtractor:
+    """Real local parsing (§11.1): digital text first, OCR only when wired.
+
+    PDF pages are extracted one by one — a bad page yields a NONE record and
+    never blocks the readable pages. Word documents contribute body
+    paragraphs and table cells. Images honestly require an OCR engine; none
+    is fabricated and the gap is recorded per source.
+    """
+
+    provider_id = "local-document-extractor"
+
+    def __init__(self, *, ocr_engine: Callable[[bytes, str], list[dict[str, Any]]] | None = None) -> None:
+        self.ocr_engine = ocr_engine
+
+    def extract(self, source: bytes, *, media_type: str, expected_pages: int | None) -> list[dict[str, Any]]:
+        if media_type == "application/pdf":
+            return self._pdf(source, expected_pages)
+        if media_type == DOCX_MEDIA_TYPE:
+            return self._docx(source)
+        if media_type in IMAGE_MEDIA_TYPES:
+            return self._image(source, media_type)
+        raise ProviderClosedBlock(f"media_type_unsupported:{media_type}")
+
+    def _pdf(self, source: bytes, expected_pages: int | None) -> list[dict[str, Any]]:
+        try:
+            from pypdf import PdfReader
+            from pypdf.errors import PdfReadError
+        except ImportError as error:  # honest degradation, never a fake parse
+            raise ProviderClosedBlock("pdf_library_not_installed") from error
+
+        try:
+            reader = PdfReader(io.BytesIO(source))
+            pages = list(reader.pages)
+        except (PdfReadError, ValueError, OSError) as error:
+            raise ProviderClosedBlock(f"pdf_unreadable:{type(error).__name__}") from error
+        if expected_pages is not None and len(pages) != expected_pages:
+            raise ProviderClosedBlock("pdf_page_count_mismatch")
+        records: list[dict[str, Any]] = []
+        for index, page in enumerate(pages, start=1):
+            try:
+                text = page.extract_text() or ""
+            except Exception:  # noqa: BLE001 - one bad page must not block the rest
+                text = ""
+            text = self._normalize_text(text)
+            if text.strip():
+                records.append({
+                    "page_number": index, "text": text,
+                    "extraction_method": "DIGITAL_TEXT", "ocr_confidence": None,
+                })
+            else:
+                # Scanned page: digital text empty; OCR only if an engine is wired.
+                ocr = self._ocr_page(source, index, "application/pdf")
+                if ocr is not None:
+                    records.append(ocr)
+                else:
+                    records.append({
+                        "page_number": index, "text": None,
+                        "extraction_method": "NONE", "ocr_confidence": None,
+                    })
+        return records
+
+    def _docx(self, source: bytes) -> list[dict[str, Any]]:
+        from docx import Document
+
+        try:
+            document = Document(io.BytesIO(source))
+        except Exception as error:  # noqa: BLE001 - malformed file is a source-level gap
+            raise ProviderClosedBlock(f"docx_unreadable:{type(error).__name__}") from error
+        parts: list[str] = [
+            self._normalize_text(paragraph.text)
+            for paragraph in document.paragraphs if paragraph.text.strip()
+        ]
+        for table in document.tables:
+            for row in table.rows:
+                cells = [self._normalize_text(cell.text).strip() for cell in row.cells]
+                if any(cells):
+                    parts.append(" | ".join(cells))
+        text = "\n".join(parts)
+        return [{
+            "page_number": 1, "text": text if text.strip() else None,
+            "extraction_method": "DIGITAL_TEXT", "ocr_confidence": None,
+        }]
+
+    @staticmethod
+    def _normalize_text(value: str) -> str:
+        """Map parser control output (form feeds, NULs) to whitespace so the
+        stored text stays clean without rejecting real extraction output."""
+        return "".join(
+            character if character >= " " or character in "\n\r\t" else " "
+            for character in value
+        )
+
+    def _image(self, source: bytes, media_type: str) -> list[dict[str, Any]]:
+        if self.ocr_engine is None:
+            raise ProviderClosedBlock("ocr_engine_not_configured")
+        pages = self.ocr_engine(source, media_type)
+        if not isinstance(pages, list) or not pages:
+            raise ProviderClosedBlock("ocr_engine_no_result")
+        return pages
+
+    def _ocr_page(self, source: bytes, page_number: int, media_type: str) -> dict[str, Any] | None:
+        if self.ocr_engine is None:
+            return None
+        try:
+            from pypdf import PdfReader
+
+            writer_pages = PdfReader(io.BytesIO(source)).pages
+            page_bytes = writer_pages[page_number - 1].extract_data() or b""
+        except Exception:  # noqa: BLE001
+            page_bytes = b""
+        records = self.ocr_engine(page_bytes, media_type)
+        record = next((item for item in records if item.get("page_number") == page_number), None)
+        return record
 
 
 class UnavailableKnowledgeProvider:
@@ -225,7 +355,9 @@ class MaterialManifestBuilder:
         *, material_root: Path | None = None,
     ) -> None:
         self.store = store
-        self.extractor = extractor or UnavailableExtractionProvider()
+        # Real parsing is the production default; a test may inject a stub,
+        # but the public entry never gets a "test-constructor-only" parser.
+        self.extractor = extractor or LocalDocumentExtractor()
         self.material_root = material_root
 
     def build(self, matter_id: str, value: dict[str, Any]) -> dict[str, Any]:
@@ -252,8 +384,6 @@ class MaterialManifestBuilder:
             if expected_media is None or media_type != expected_media:
                 raise ValueError("material_media_type_extension_mismatch")
             before = path.stat()
-            if before.st_size > MAX_SOURCE_BYTES:
-                raise ValueError("material_source_too_large")
             source_bytes = path.read_bytes()
             after = path.stat()
             if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
@@ -419,19 +549,21 @@ class MaterialManifestBuilder:
         text_hash: str | None = None
         usable = False
         if text is not None:
-            if not isinstance(text, str) or len(text) > MAX_PAGE_TEXT_CHARS:
+            if not isinstance(text, str) or not text:
                 raise ValueError("extracted_text_invalid")
             if any(ord(character) < 32 and character not in "\n\r\t" for character in text):
                 raise ValueError("extracted_text_control_character")
             if text.strip():
                 text_hash = str(self.store.cas.put_bytes(text.encode("utf-8"))["sha256"])
-                usable = method == "DIGITAL_TEXT" or (method == "OCR" and Decimal(str(confidence)) >= OCR_USABLE_FLOOR)
+                # Extracted text is usable on its content; OCR confidence is
+                # recorded as a low-confidence HINT, never a usability gate.
+                usable = True
         if not text_hash:
             gaps.append("text_unavailable")
         if method == "NONE":
             gaps.append("extraction_provider_unavailable")
-        if method == "OCR" and text_hash and not usable:
-            gaps.append("ocr_confidence_below_0_85")
+        if method == "OCR" and text_hash and Decimal(str(confidence)) < OCR_LOW_CONFIDENCE_HINT:
+            gaps.append("ocr_low_confidence_hint")
         locator = f"P{page_number}" if page_number is not None else "unknown"
         return {
             "schema_version": "1.0", "segment_id": f"source-{source_number}-{locator}",
@@ -562,6 +694,7 @@ class KnowledgeSnapshotService:
             "rule_claim_ref", "rule_version", "jurisdiction", "effective_from", "effective_to",
             "duration_days", "counting_mode", "start_offset_days", "boundary_inclusive",
             "timezone", "holiday_calendar_required", "authority_source_refs",
+            "duration_unit", "event_time_field",
         }
         if not isinstance(rule, dict) or set(rule) != fields:
             raise ProviderClosedBlock("deadline_rule_fields_not_closed")
@@ -579,6 +712,9 @@ class KnowledgeSnapshotService:
             or not isinstance(rule["timezone"], str) or not rule["timezone"]
             or not isinstance(rule["authority_source_refs"], list) or not rule["authority_source_refs"]
             or any(not isinstance(ref, str) or not ref for ref in rule["authority_source_refs"])
+            or rule["duration_unit"] not in ("days", "months", "years")
+            or (rule["duration_unit"] != "days" and rule["counting_mode"] != "CALENDAR_DAYS")
+            or rule["event_time_field"] not in DEADLINE_EVENT_TIME_FIELDS
         ):
             raise ProviderClosedBlock("deadline_rule_invalid")
 
@@ -682,7 +818,13 @@ class StatutoryDeadlineService:
             raise ProviderClosedBlock("deadline_rule_parameters_unavailable")
         event_ref = str(value["trigger_event_ref"])
         event = self._event(event_ref, matter_id)
-        trigger_value = event.get("served_at")
+        # The rule picks its own anchor event (§11.3): 行为发生/知悉/起诉
+        # 提交/通知送达/开庭 are separate fields and never collapse into
+        # served_at.
+        event_time_field = str(rule["event_time_field"])
+        trigger_value = event.get(event_time_field)
+        if trigger_value is None:
+            raise ProviderClosedBlock(f"deadline_trigger_event_field_missing:{event_time_field}")
         if trigger_value == "unknown":
             raise ProviderClosedBlock("deadline_trigger_event_time_unknown")
         try:
@@ -696,13 +838,20 @@ class StatutoryDeadlineService:
         if trigger.tzinfo is None:
             raise ProviderClosedBlock("deadline_trigger_event_timezone_required")
         duration = int(rule["duration_days"])
+        duration_unit = str(rule["duration_unit"])
         offset = int(rule["start_offset_days"])
         local_trigger = trigger.astimezone(zone)
         starts_date = local_trigger.date() + timedelta(days=offset)
         starts_at = datetime.combine(starts_date, time.min, zone)
         mode = rule["counting_mode"]
         inclusive_adjustment = 1 if rule["boundary_inclusive"] else 0
-        if mode == "CALENDAR_DAYS":
+        if duration_unit in {"months", "years"}:
+            # Calendar arithmetic (§11.3): 年月按日历，不折算 30/365 天；
+            # 月末无对应日时收到该月最后一日。
+            expires_date = self._calendar_shift(
+                starts_date, duration, unit=duration_unit,
+            ) - timedelta(days=inclusive_adjustment)
+        elif mode == "CALENDAR_DAYS":
             expires_date = starts_date + timedelta(days=duration - inclusive_adjustment)
         elif mode == "BUSINESS_DAYS":
             if (
@@ -719,22 +868,37 @@ class StatutoryDeadlineService:
         seed = {
             "schema_version": "1.0", "rule_claim_ref": rule_ref, "knowledge_snapshot_ref": snapshot_ref,
             "rule_version": rule["rule_version"], "trigger_event_ref": event_ref,
-            "trigger_at": trigger.isoformat(), "event_time_field": "served_at",
+            "trigger_at": trigger.isoformat(), "event_time_field": event_time_field,
             "starts_at": starts_at.isoformat(),
             "expires_at": expires_at.isoformat(), "timezone": rule["timezone"], "counting_mode": mode,
-            "duration_days": duration, "start_offset_days": offset,
+            "duration_days": duration, "duration_unit": duration_unit,
+            "start_offset_days": offset,
             "boundary_inclusive": rule["boundary_inclusive"],
             "holiday_calendar_version": snapshot["holiday_calendar_version"],
             "authority_source_refs": rule["authority_source_refs"],
             "calculation_steps": [
-                f"trigger:{trigger.isoformat()}", f"start_offset_days:{offset}",
+                f"trigger:{trigger.isoformat()}", f"event_time_field:{event_time_field}",
+                f"start_offset_days:{offset}",
                 f"starts_at:{starts_at.isoformat()}", f"counting_mode:{mode}",
-                f"duration_days:{duration}", f"expires_at:{expires_at.isoformat()}",
+                f"duration:{duration}{duration_unit}", f"expires_at:{expires_at.isoformat()}",
             ],
             "open_gaps": [],
         }
         calculation_hash = _hash(seed)
         return {"receipt_id": "deadline-" + calculation_hash[:24]} | seed | {"calculation_hash": calculation_hash}
+
+    @staticmethod
+    def _calendar_shift(start: Any, count: int, *, unit: str) -> Any:
+        """Calendar-true month/year shift with end-of-month clamping."""
+        year = start.year + (count if unit == "years" else 0)
+        month = start.month + (count if unit == "months" else 0)
+        # normalize months
+        year += (month - 1) // 12
+        month = (month - 1) % 12 + 1
+        import calendar as _calendar
+
+        last_day = _calendar.monthrange(year, month)[1]
+        return start.replace(year=year, month=month, day=min(start.day, last_day))
 
     def _snapshot(self, reference: str, matter_id: str) -> dict[str, Any]:
         if not reference.startswith("cas://"):

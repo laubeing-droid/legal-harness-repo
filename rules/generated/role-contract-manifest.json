@@ -43,7 +43,7 @@
     "rules/contracts/output-contract.schema.json": "fefe42774dcaa090b4be05e5f6db159a7160f6c1c2bbd2c4262af4bacece5c91",
     "rules/contracts/party.schema.json": "be8ca6e454ecfc7a04741561330ff21cd6a2849cc03c184a4376ab7292b04f3c",
     "rules/contracts/procedural-context.schema.json": "48e80516ffefc4f661bb6e6927323be597ab701194917bfe0448fcd1b9efa9cd",
-    "rules/contracts/procedural-event.schema.json": "5fcacbbe89db3e102435c9dcabba906a1860b0545229c62c939567091af5bfab",
+    "rules/contracts/procedural-event.schema.json": "952707cb91af673b830eb4e56c0951e158d4599dce39634b8dca3508523bfaa5",
     "rules/contracts/provider-block-receipt.schema.json": "6102b688539f6099253149d310799ea2388e83a6a9174c6d3ef824f54ba716b3",
     "rules/contracts/public-request.schema.json": "f08c8d182c55b9c6bfc09486586b3f04463b43997a05eb7ba2e56eb4757525e1",
     "rules/contracts/qc-receipt.schema.json": "d5431b44f773b8c829a89af7c2c0f9ada5e47bb795dea8cef7c06d6cfa3cf775",
@@ -84,5 +84,5 @@
     }
   },
   "schema_version": "1.0",
-  "source_catalog_sha256": "8bdb51035fa32de9ce57210fd8b0c5c94c59e503165046797f026d0b8815039c"
+  "source_catalog_sha256": "349bd04fa6c35a9cb22800ac59fece1585eb0a5050635bf92795c13d100ff60e"
 }

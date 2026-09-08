@@ -3,6 +3,17 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "aware_at": {
+      "oneOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "const": "unknown"
+        }
+      ]
+    },
     "event_id": {
       "minLength": 1,
       "type": "string"
@@ -10,6 +21,28 @@
     "event_type": {
       "minLength": 1,
       "type": "string"
+    },
+    "filed_at": {
+      "oneOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "const": "unknown"
+        }
+      ]
+    },
+    "hearing_at": {
+      "oneOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "const": "unknown"
+        }
+      ]
     },
     "occurred_at": {
       "oneOf": [

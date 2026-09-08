@@ -698,7 +698,10 @@
         "open_gaps": "str_list",
         "schema_version": "version",
         "served_at": "unknown_datetime",
-        "source_refs": "ref_list"
+        "source_refs": "ref_list",
+        "aware_at": "unknown_datetime",
+        "filed_at": "unknown_datetime",
+        "hearing_at": "unknown_datetime"
       },
       "required": [
         "schema_version",

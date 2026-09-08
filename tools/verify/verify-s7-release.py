@@ -132,7 +132,7 @@ except ReleaseError as exc:
     errors.append(f"dependency_lock_invalid:{exc}")
     components = []
 versions = {str(component.get("name")): str(component.get("version")) for component in components}
-require(set(versions) == {"cffi", "cryptography", "lxml", "pycparser", "python-docx", "typing-extensions", "tzdata"}, f"dependency_lock_closure_drift:{sorted(versions)}")
+require(set(versions) == {"cffi", "cryptography", "lxml", "pycparser", "pypdf", "python-docx", "typing-extensions", "tzdata"}, f"dependency_lock_closure_drift:{sorted(versions)}")
 require(versions.get("cryptography") == "50.0.0", "cryptography_not_pinned_to_50")
 require(versions.get("tzdata") == "2026.3", "tzdata_not_pinned_to_2026_3")
 require(all(component.get("hashes") for component in components), "dependency_hashes_missing")

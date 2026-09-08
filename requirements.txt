@@ -4,3 +4,4 @@ python-docx>=1.2,<2
 lxml>=6.0,<7
 cryptography>=50.0,<51
 tzdata>=2026.3,<2027
+pypdf>=6.16,<7

@@ -68,9 +68,9 @@
       "sha256": "7ab8528e7728e1426e914c490346816509fe7b1d3dd5684b8ade59897d64b878"
     },
     {
-      "bytes": 29835,
+      "bytes": 29957,
       "path": "rules/contracts/contract-catalog.json",
-      "sha256": "8bdb51035fa32de9ce57210fd8b0c5c94c59e503165046797f026d0b8815039c"
+      "sha256": "349bd04fa6c35a9cb22800ac59fece1585eb0a5050635bf92795c13d100ff60e"
     },
     {
       "bytes": 1487,
@@ -278,9 +278,9 @@
       "sha256": "48e80516ffefc4f661bb6e6927323be597ab701194917bfe0448fcd1b9efa9cd"
     },
     {
-      "bytes": 1219,
+      "bytes": 1761,
       "path": "rules/contracts/procedural-event.schema.json",
-      "sha256": "5fcacbbe89db3e102435c9dcabba906a1860b0545229c62c939567091af5bfab"
+      "sha256": "952707cb91af673b830eb4e56c0951e158d4599dce39634b8dca3508523bfaa5"
     },
     {
       "bytes": 1213,
@@ -415,7 +415,7 @@
     {
       "bytes": 8307,
       "path": "rules/generated/role-contract-manifest.json",
-      "sha256": "8f78818a4a120087c869047ddc67678fc99f7c3e2843f8d05eee2d692cad307a"
+      "sha256": "83937bf9e44c7e4d539f4427e62aab17b82b9bc222ee281bccdcc555c4b8c19e"
     },
     {
       "bytes": 1164,

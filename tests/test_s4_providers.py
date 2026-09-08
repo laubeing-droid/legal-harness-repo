@@ -75,7 +75,8 @@ class SyntheticKnowledgeProvider:
                 "effective_to": effective_to, "duration_days": 15,
                 "counting_mode": "CALENDAR_DAYS", "start_offset_days": 1,
                 "boundary_inclusive": True, "timezone": "Asia/Shanghai",
-                "holiday_calendar_required": False,
+                "holiday_calendar_required": False, "duration_unit": "days",
+                "event_time_field": "served_at",
                 "authority_source_refs": [f"cas://{digit * 64}"],
             } if reference == "claim://current" else None),
         }
@@ -104,12 +105,14 @@ class S4ProviderTests(unittest.TestCase):
 
     def bind_procedural_event(
         self, matter_id: str, *, served_at: str = "2026-08-22T10:00:00+08:00",
+        event_fields: dict | None = None,
     ) -> str:
         event = {
             "schema_version": "1.0", "event_id": f"served-{matter_id}",
             "event_type": "SERVICE", "occurred_at": served_at, "served_at": served_at,
             "source_refs": ["cas://" + "a" * 64], "open_gaps": [],
         }
+        event.update(event_fields or {})
         event_ref = f"cas://{self.store.cas.put_bytes(_canonical(event))['sha256']}"
         profile = {
             "schema_version": "1.0", "matter_id": matter_id, "title": "synthetic matter",
@@ -121,7 +124,7 @@ class S4ProviderTests(unittest.TestCase):
         self.store.create_matter(matter_id, profile_ref)
         return event_ref
 
-    def test_material_manifest_accounts_pages_and_marks_low_ocr_unusable(self) -> None:
+    def test_material_manifest_accounts_pages_and_flags_low_ocr_hint(self) -> None:
         materials_root = self.root / "materials"
         materials = materials_root / "matter-1"
         materials.mkdir(parents=True)
@@ -137,9 +140,10 @@ class S4ProviderTests(unittest.TestCase):
             ],
         })
         self.assertEqual((manifest["expected_count"], manifest["accounted_count"]), (3, 3))
-        self.assertEqual((manifest["usable_count"], manifest["unusable_count"]), (2, 1))
+        # Low OCR confidence is a review hint, not a usability gate (§11.1).
+        self.assertEqual((manifest["usable_count"], manifest["unusable_count"]), (3, 0))
         self.assertFalse(manifest["coverage_complete"])
-        self.assertIn("ocr_confidence_below_0_85", manifest["open_gaps"])
+        self.assertIn("ocr_low_confidence_hint", manifest["open_gaps"])
         self.assertEqual(manifest["manifest_hash"], _hash({
             key: value for key, value in manifest.items() if key != "manifest_hash"
         }))
@@ -212,7 +216,7 @@ class S4ProviderTests(unittest.TestCase):
                 "sources": [{"source_path": "fake.pdf", "media_type": "application/pdf", "expected_pages": 1}],
             })
 
-    def test_unavailable_ocr_is_accounted_as_gap_not_silently_dropped(self) -> None:
+    def test_unreadable_pdf_is_accounted_as_gap_not_silently_dropped(self) -> None:
         materials_root = self.root / "materials"
         materials = materials_root / "matter-1"
         materials.mkdir(parents=True)
@@ -222,7 +226,7 @@ class S4ProviderTests(unittest.TestCase):
             "sources": [{"source_path": "scan.pdf", "media_type": "application/pdf", "expected_pages": 2}],
         })
         self.assertEqual((manifest["expected_count"], manifest["accounted_count"], manifest["usable_count"]), (2, 2, 0))
-        self.assertIn("ocr_or_binary_parser_unavailable", manifest["open_gaps"])
+        self.assertTrue(any(gap.startswith("pdf_unreadable") for gap in manifest["open_gaps"]))
         self.assertIn("extraction_provider_unavailable", manifest["open_gaps"])
 
     def test_knowledge_snapshot_separates_current_history_region_and_privacy(self) -> None:
@@ -552,6 +556,205 @@ class S4ProviderTests(unittest.TestCase):
         with contextlib.closing(sqlite3.connect(database)) as connection:
             tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         self.assertEqual(tables, {"metadata", "marker"})
+
+
+class RealExtractionTests(unittest.TestCase):
+    """SPLIT-LOCAL-3 §11.1: the production default parses real files."""
+
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.store = MatterStore(self.root / "state")
+        self.materials_root = self.root / "materials"
+        (self.materials_root / "matter-1").mkdir(parents=True)
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    @staticmethod
+    def _pdf_bytes(lines: list[str]) -> bytes:
+        import fitz
+
+        document = fitz.open()
+        page = document.new_page()
+        page.insert_text((72, 72), "\n".join(lines), fontname="china-s")
+        data = document.tobytes()
+        document.close()
+        return data
+
+    def test_real_pdf_and_docx_are_parsed_by_default_builder(self) -> None:
+        (self.materials_root / "matter-1/evidence.pdf").write_bytes(
+            self._pdf_bytes(["Loan principal CNY 200,000", "Monthly rate 1.5 percent"]),
+        )
+        from docx import Document
+
+        document = Document()
+        document.add_paragraph("合同约定交付日期为2026年3月1日")
+        table = document.add_table(rows=2, cols=2)
+        table.cell(0, 0).text = "期数"
+        table.cell(0, 1).text = "金额"
+        table.cell(1, 0).text = "第一期"
+        table.cell(1, 1).text = "100,000元"
+        document.save(str(self.materials_root / "matter-1/contract.docx"))
+        manifest = MaterialManifestBuilder(self.store, material_root=self.materials_root).build("matter-1", {
+            "schema_version": "1.0",
+            "sources": [
+                {"source_path": "evidence.pdf", "media_type": "application/pdf", "expected_pages": 1},
+                {
+                    "source_path": "contract.docx",
+                    "media_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    "expected_pages": None,
+                },
+            ],
+        })
+        self.assertEqual(manifest["usable_count"], 2)
+        texts = [
+            self.store.cas.read_bytes(segment["text_hash"]).decode("utf-8")
+            for segment in manifest["segments"]
+        ]
+        joined = "\n".join(texts)
+        compact = joined.replace(" ", "")
+        # fitz writes per-glyph; pypdf extracts with inter-glyph spaces —
+        # compare compacted for the PDF line, exact for the docx lines.
+        self.assertIn("LoanprincipalCNY200,000", compact)
+        self.assertIn("合同约定交付日期", joined)
+        self.assertIn("100,000元", joined)
+
+    def test_image_without_ocr_engine_is_an_honest_gap(self) -> None:
+        (self.materials_root / "matter-1/scan.png").write_bytes(b"\x89PNG\r\n\x1a\nfake")
+        manifest = MaterialManifestBuilder(self.store, material_root=self.materials_root).build("matter-1", {
+            "schema_version": "1.0",
+            "sources": [{"source_path": "scan.png", "media_type": "image/png", "expected_pages": 1}],
+        })
+        self.assertEqual(manifest["usable_count"], 0)
+        self.assertIn("ocr_engine_not_configured", manifest["open_gaps"])
+
+    def test_no_size_cap_blocks_real_work(self) -> None:
+        # 60MB of text used to be rejected by an arbitrary cap (§11.1).
+        big = ("大额借款事实与流水核对。" * 40 + "\n") * 24_000
+        (self.materials_root / "matter-1/big.txt").write_text(big[:60 * 1024 * 1024], encoding="utf-8")
+        manifest = MaterialManifestBuilder(self.store, material_root=self.materials_root).build("matter-1", {
+            "schema_version": "1.0",
+            "sources": [{"source_path": "big.txt", "media_type": "text/plain", "expected_pages": 1}],
+        })
+        self.assertEqual(manifest["usable_count"], 1)
+
+
+class DeadlineAnchorTests(unittest.TestCase):
+    """SPLIT-LOCAL-3 §11.3 / H5: anchors are separate events, calendar units."""
+
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.store = MatterStore(self.root / "state")
+        self.hub = ProviderHub(self.store, knowledge_provider=SyntheticKnowledgeProvider())
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def _matter_with_event(self, matter_id: str, fields: dict) -> str:
+        event = {
+            "schema_version": "1.0", "event_id": f"event-{matter_id}",
+            "event_type": "LIMITATIONS", **fields,
+            "source_refs": ["cas://" + "a" * 64], "open_gaps": [],
+        }
+        event_ref = f"cas://{self.store.cas.put_bytes(_canonical(event))['sha256']}"
+        profile = {
+            "schema_version": "1.0", "matter_id": matter_id, "title": "matter",
+            "client_objectives": ["t"], "party_refs": [],
+            "representation_profile_ref": None, "procedural_context_ref": None,
+            "procedural_event_refs": [event_ref], "open_gaps": [],
+        }
+        profile_ref = f"cas://{self.store.cas.put_bytes(_canonical(profile))['sha256']}"
+        self.store.create_matter(matter_id, profile_ref)
+        return event_ref
+
+    def _deadline(self, matter_id: str, rule_changes: dict, event_fields: dict) -> dict:
+        response = self.hub.execute(
+            task_id=f"knowledge-{matter_id}-{abs(hash(tuple(sorted(rule_changes.items()))))}",
+            matter_id=matter_id, operation="KNOWLEDGE_QUERY",
+            input_value={
+                "schema_version": "1.0", "query": "诉讼期限", "as_of": "2026-08-22T12:00:00+08:00",
+                "jurisdiction": "fujian", "include_historical": True,
+            },
+        )
+        snapshot_ref = response["artifact_ref"]
+        event_ref = self._matter_with_event(matter_id, event_fields)
+        return self.hub.execute(
+            task_id=f"deadline-{matter_id}-{abs(hash(tuple(sorted(rule_changes.items()))))}",
+            matter_id=matter_id,
+            operation="CALCULATE_STATUTORY_DEADLINE",
+            input_value={
+                "schema_version": "1.0", "rule_claim_ref": "claim://current",
+                "knowledge_snapshot_ref": snapshot_ref, "trigger_event_ref": event_ref,
+            },
+        )["receipt"]
+
+    def test_five_year_limitations_anchor_on_conduct_not_service(self) -> None:
+        # H5: conduct 2021-08-04, suit filed 2026-07; the August service and
+        # September hearing must not turn a timely suit into a stale one.
+        # The synthetic provider's rule is retuned via a subclass.
+        original_fetch = SyntheticKnowledgeProvider.fetch
+
+        def tuned_fetch(self, query):
+            response = original_fetch(self, query)
+            rule = response["claims"][0]["deadline_rule"]
+            rule.update({
+                "duration_days": 5, "duration_unit": "years",
+                "event_time_field": "occurred_at", "start_offset_days": 0,
+                "boundary_inclusive": False,
+            })
+            return response
+
+        SyntheticKnowledgeProvider.fetch = tuned_fetch
+        try:
+            receipt = self._deadline("matter-h5", {}, {
+                "occurred_at": "2021-08-04T09:00:00+08:00",
+                "aware_at": "2021-08-10T09:00:00+08:00",
+                "filed_at": "2026-07-06T09:00:00+08:00",
+                "served_at": "2026-08-20T09:00:00+08:00",
+                "hearing_at": "2026-09-10T09:00:00+08:00",
+            })
+        finally:
+            SyntheticKnowledgeProvider.fetch = original_fetch
+        self.assertEqual(receipt["event_time_field"], "occurred_at")
+        self.assertTrue(receipt["trigger_at"].startswith("2021-08-04"))
+        self.assertTrue(receipt["expires_at"].startswith("2026-08-04"))
+        # Filed 2026-07-06 falls before the 2026-08-04 expiry: timely.
+        self.assertLess("2026-07-06", receipt["expires_at"][:10])
+
+    def test_calendar_year_is_not_365_days_and_months_clamp(self) -> None:
+        # 2023-07-01 + 1 calendar year = 2024-07-01 (a 366-day span), not the
+        # 365-day 2024-06-30; Jan 31 + 1 month clamps to Feb 28.
+        original_fetch = SyntheticKnowledgeProvider.fetch
+
+        def make_tuned(unit: int, unit_name: str):
+            def tuned_fetch(self, query):
+                response = original_fetch(self, query)
+                rule = response["claims"][0]["deadline_rule"]
+                rule.update({
+                    "duration_days": unit, "duration_unit": unit_name,
+                    "event_time_field": "served_at", "start_offset_days": 0,
+                    "boundary_inclusive": False,
+                })
+                return response
+            return tuned_fetch
+
+        cases = (
+            (1, "years", "2023-07-01T00:00:00+08:00", "2024-07-01"),
+            (1, "months", "2026-01-31T00:00:00+08:00", "2026-02-28"),
+        )
+        try:
+            for unit, unit_name, anchor, expected in cases:
+                SyntheticKnowledgeProvider.fetch = make_tuned(unit, unit_name)
+                with self.subTest(expected=expected):
+                    receipt = self._deadline(f"matter-{expected}", {}, {
+                        "occurred_at": anchor, "served_at": anchor,
+                    })
+                    self.assertTrue(receipt["expires_at"].startswith(expected), receipt["expires_at"])
+        finally:
+            SyntheticKnowledgeProvider.fetch = original_fetch
+
 
 if __name__ == "__main__":
     unittest.main()

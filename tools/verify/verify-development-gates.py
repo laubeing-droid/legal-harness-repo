@@ -58,7 +58,7 @@ def document_contract_errors(root: Path) -> list[str]:
 
 requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()
 declared = {line.split(">=", 1)[0].strip(): line.split(">=", 1)[1].strip() for line in requirements if ">=" in line and not line.lstrip().startswith("#")}
-require(declared == {"python-docx": "1.2,<2", "lxml": "6.0,<7", "cryptography": "50.0,<51", "tzdata": "2026.3,<2027"}, "direct_dependencies_drift")
+require(declared == {"python-docx": "1.2,<2", "lxml": "6.0,<7", "cryptography": "50.0,<51", "tzdata": "2026.3,<2027", "pypdf": "6.16,<7"}, "direct_dependencies_drift")
 for package in declared:
     try:
         importlib.metadata.version(package)
