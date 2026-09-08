@@ -61,7 +61,7 @@ def main() -> int:
         "node_result_required_outputs_mismatch", "artifact_refs_for_node_output",
         "_propose_expansion_task_plan_tx", "after_task_plan",
         "terminal_authoritative_open_gaps_omitted", "human_decision_receipts",
-        "human_decision_signature_invalid", "human_decision_already_consumed",
+        "human_decision_fields_not_closed", "human_decision_already_consumed",
         "defect_fix_proof_required",
     ):
         if marker not in store_source:
@@ -70,17 +70,22 @@ def main() -> int:
         if marker not in graph_source:
             errors.append(f"dynamic_law_branch_gate_missing:{marker}")
     for marker in (
-        "dispatch_ready", "ACTIVATION_LEDGER_PATH", "PRODUCTION_GATES_PATH",
-        "verify_activation_state", "LH_ACTIVATION_PUBLISHER_VERIFY_KEY",
-        "qualified_host_release_identity_missing", "activation_performed",
-        "_run_execution_readiness", "_execution_gate", 'run["interaction_mode"] != "BENCHMARK"',
-        '"next_dispatch"', '"accept_host_result"', '"evaluate_qc"',
-        '"finalize_nonformal"', '"prepare_formal"', '"commit_formal"',
-        "production_incident_degraded", "HUMAN_TAKEOVER",
-        "_incident_new_task_gate", '"accept_expansion_task_plan"',
+        # SPLIT-LOCAL-3: no activation/readiness gate remains; the service exposes
+        # an honest execution mode instead and never blocks on a gate.
+        "def execution_context", '"main_session"', '"host_subsession"',
+        '"dispatch_ready": True', "def next_dispatch", "def evaluate_qc",
+        "def finalize_nonformal", "def prepare_formal", "def commit_formal",
+        "def accept_host_result", "def decide_task_plan",
     ):
         if marker not in application_source:
-            errors.append(f"production_readiness_gate_missing:{marker}")
+            errors.append(f"application_surface_missing:{marker}")
+    for forbidden in (
+        "_production_readiness", "_deployment_readiness", "_incident_new_task_gate",
+        "_execution_gate", "record_incident", "verify_activation_state",
+        "ACTIVATION_LEDGER_PATH", "PRODUCTION_GATES_PATH",
+    ):
+        if forbidden in application_source:
+            errors.append(f"retired_gate_symbol_present:{forbidden}")
     with tempfile.TemporaryDirectory(prefix="lh-s2-verify-") as temporary:
         store = MatterStore(Path(temporary))
         report = store.integrity_check()

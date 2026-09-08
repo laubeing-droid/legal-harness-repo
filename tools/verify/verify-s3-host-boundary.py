@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Verify S3 exact-agent host boundary and current honest closed block."""
+"""Verify S3 exact-agent host boundary with an informational host probe.
+
+SPLIT-LOCAL-3: the probe is an availability check, not a licence gate. A
+missing/corrupt host receipt reports CLOSED_BLOCK honestly and the run
+proceeds in main-session execution mode; raw events are verified by binding
+(sequence, ticket, role, time window, monotonicity), never by signature.
+"""
 
 from __future__ import annotations
 
 import ast
 import hashlib
-import hmac
 import json
 import sys
 import tempfile
@@ -16,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HARNESS = ROOT / "tools/workflow-tools/harness"
 sys.path.insert(0, str(ROOT / "tools/workflow-tools"))
+sys.path.insert(0, str(ROOT / "src"))
 
 from harness.application_service import ApplicationService  # noqa: E402
 from harness.host_adapter import WorkBuddyHostAdapter  # noqa: E402
@@ -28,7 +34,6 @@ SURFACES = (
     HARNESS / "matter_store.py", ROOT / "commands/legal-harness.md",
     ROOT / "skills/legal-harness/ENTRY_CONTRACT.md",
 )
-TASK_PLAN_KEY = b"s3-verifier-task-plan-key-at-least-32-bytes"
 
 
 def confirm_initial(plan: dict[str, object]) -> dict[str, object]:
@@ -51,7 +56,7 @@ def confirm_initial(plan: dict[str, object]) -> dict[str, object]:
         "expires_at": (decided_at + timedelta(minutes=10)).isoformat(),
     }
     canonical = json.dumps(unsigned, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    return unsigned | {"decision_signature": hmac.new(TASK_PLAN_KEY, canonical, hashlib.sha256).hexdigest()}
+    return unsigned | {"decision_sha256": hashlib.sha256(canonical).hexdigest()}
 
 
 def request() -> dict[str, object]:
@@ -82,30 +87,41 @@ def main() -> int:
         errors.append("public_entry_identity_override_present")
     catalog = json.loads((ROOT / "rules/contracts/contract-catalog.json").read_text(encoding="utf-8"))
     for schema in (
-        "host-probe-receipt.schema.json", "host-dispatch.schema.json",
+        "host-dispatch.schema.json",
         "host-event.schema.json", "host-evidence.schema.json", "leaf-policy.schema.json",
     ):
         if schema not in catalog["contracts"] or not (ROOT / "rules/contracts" / schema).is_file():
             errors.append(f"host_contract_missing:{schema}")
-    probe_contract = catalog["contracts"].get("host-probe-receipt.schema.json", {})
-    for field in (
-        "plugin_root_hash", "release_envelope_hash", "installed_tree_sha256",
-        "observed_at", "expires_at", "host_signature",
-    ):
-        if field not in probe_contract.get("required", []):
-            errors.append(f"host_probe_contract_field_missing:{field}")
+    event_contract = json.loads((ROOT / "rules/contracts/host-event.schema.json").read_text(encoding="utf-8"))
+    for field in ("dispatch_id", "ticket_hash", "sequence", "observed_at"):
+        if field not in event_contract.get("required", []):
+            errors.append(f"host_event_binding_field_missing:{field}")
+    if "broker_signature" in event_contract.get("required", []) or "broker_signature" in event_contract.get("properties", {}):
+        errors.append("host_event_broker_signature_still_present")
+
+    import legal_harness_adapters.workbuddy_v1 as _adapter_module
+
+    for attribute in ("WorkBuddyHostAdapter", "child_session_of", "terminal_state_of", "verify_raw_events"):
+        if not callable(getattr(_adapter_module, attribute, None)):
+            errors.append(f"adapter_behavior_surface_missing:{attribute}")
+
     adapter_source = (HARNESS / "host_adapter.py").read_text(encoding="utf-8") + (ROOT / "src/legal_harness_adapters/workbuddy_v1/adapter.py").read_text(encoding="utf-8")
+    # SPLIT-LOCAL-3: no TTL / tree hash / signature machinery may return.
+    for retired_marker in (
+        "HOST_PROBE_MAX_TTL", "hash_installer_v1_tree", "hash_plugin_tree",
+        "load_protected_key", "broker_signature", "HOST_PROBE_RECEIPT_FIELDS",
+    ):
+        if retired_marker in adapter_source:
+            errors.append(f"retired_probe_machinery_present:{retired_marker}")
+    # Binding-based structural verification must remain.
     for marker in (
-        "HOST_PROBE_MAX_TTL", "host_probe_receipt_from_future",
-        "host_executable_hash_drift", "host_plugin_root_hash_drift",
-        "host_installed_tree_hash_drift", "hash_installer_v1_tree",
-        "host_event_time_not_monotonic",
-        "host_event_outside_dispatch_window",
+        "host_probe_receipt_missing", "host_probe_receipt_corrupt",
+        "host_event_ticket_mismatch", "host_event_outside_dispatch_window",
+        "host_event_time_not_monotonic", "host_event_fields_not_closed",
     ):
         if marker not in adapter_source:
-            errors.append(f"host_freshness_or_evidence_gate_missing:{marker}")
-    import sys as _sys
-    _sys.path.insert(0, str(ROOT / "src"))
+            errors.append(f"host_evidence_binding_gate_missing:{marker}")
+
     from legal_harness.contracts.generated_contracts import PUBLIC_REQUEST_FIELDS as _public_fields
 
     for field in (
@@ -116,15 +132,17 @@ def main() -> int:
             errors.append(f"direct_business_ref_gate_missing:{field}")
     if "direct_business_refs" not in (ROOT / "src/legal_harness/state/matter_store.py").read_text(encoding="utf-8"):
         errors.append("direct_business_ref_gate_missing:direct_business_refs")
-    if "except HostAdapterUnavailable" not in (HARNESS / "public_entry.py").read_text(encoding="utf-8"):
-        errors.append("public_entry_host_unavailability_not_closed")
     agents = json.loads((ROOT / "plugin.json").read_text(encoding="utf-8")).get("agents")
     if agents != ["case-conductor", "intake-evidence-agent", "legal-research-agent", "drafting-agent", "adversarial-review-agent"]:
         errors.append(f"exact_agent_set_drift:{agents}")
-    probe = WorkBuddyHostAdapter().probe()
-    if probe.ready or probe.status != "CLOSED_BLOCK":
-        errors.append("current_unqualified_host_not_closed")
+
     with tempfile.TemporaryDirectory(prefix="lh-s3-verify-") as temporary:
+        # 1. Missing host receipt reports CLOSED_BLOCK honestly — informational only.
+        adapter = WorkBuddyHostAdapter(Path(temporary), plugin_root=ROOT)
+        probe = adapter.probe()
+        if probe.ready or probe.status != "CLOSED_BLOCK" or "host_probe_receipt_missing" not in probe.reasons:
+            errors.append(f"missing_host_receipt_not_closed_block:{probe.as_dict()}")
+        # 2. The run starts and proceeds in main-session mode; nothing is blocked.
         service = ApplicationService(Path(temporary))
         proposal = service.start(request())
         if (
@@ -133,35 +151,49 @@ def main() -> int:
             or "start_receipt" in proposal
         ):
             errors.append("initial_task_plan_gate_not_closed")
-            receipt = {}
         else:
-            credentials = service.store.state_root / "credentials"
-            credentials.mkdir(parents=True, exist_ok=True)
-            (credentials / "task-plan-decision-verification.key").write_bytes(TASK_PLAN_KEY)
             receipt = service.decide_task_plan(confirm_initial(proposal["task_plan"]))
-        if receipt.get("reason") != "no_qualified_workbuddy_host" or receipt.get("production_ready") is not False:
-            errors.append("public_host_block_not_honest")
-        states = [
-            node["state"]
-            for node in service.store.nodes(receipt["start_receipt"]["run_id"])
-        ] if "start_receipt" in receipt else []
-        if not states or set(states) != {"PENDING"}:
-            errors.append(f"unqualified_host_created_dispatch:{states}")
+            if receipt.get("status") != "ACCEPTED" or "start_receipt" not in receipt:
+                errors.append(f"task_plan_decision_not_accepted:{receipt.get('status')}:{receipt.get('reason')}")
+            else:
+                if receipt.get("execution_mode") != "main_session":
+                    errors.append(f"run_start_execution_mode_not_honest:{receipt.get('execution_mode')}")
+                host_probe = receipt.get("host_probe")
+                # Either no probe at all or an honestly recorded CLOSED_BLOCK probe;
+                # both are informational and must not block the start.
+                if host_probe is not None and not (
+                    isinstance(host_probe, dict)
+                    and host_probe.get("status") == "CLOSED_BLOCK"
+                    and any("host_probe_receipt_missing" in str(reason) for reason in host_probe.get("reasons", []))
+                ):
+                    errors.append(f"run_start_host_probe_not_honest:{host_probe}")
+                if receipt.get("dispatch_ready") is not True:
+                    errors.append("run_start_dispatch_blocked_without_host")
+                states = [node["state"] for node in receipt["start_receipt"]["nodes"]]
+                if not states or set(states) != {"PENDING"}:
+                    errors.append(f"run_start_nodes_not_pending:{states}")
+                # 3. next_dispatch works in main-session mode (no host licence needed).
+                dispatch = service.next_dispatch(str(receipt["start_receipt"]["run_id"]))
+                if dispatch.get("status") != "ACCEPTED" or dispatch.get("execution_mode") != "main_session":
+                    errors.append(f"next_dispatch_blocked_without_host:{dispatch.get('status')}:{dispatch.get('reason')}")
+        # 4. A READY receipt without reasons marks the host ready — still informational.
+        ready_root = Path(temporary) / "ready"
+        (ready_root / "host").mkdir(parents=True)
+        (ready_root / "host" / "host-probe-receipt.json").write_text(json.dumps({
+            "schema_version": "1.0", "status": "READY", "build": "s3-verifier",
+            "reasons": [], "observed_at": datetime.now(UTC).isoformat(),
+        }), encoding="utf-8")
+        ready_probe = WorkBuddyHostAdapter(ready_root, plugin_root=ROOT).probe()
+        if not ready_probe.ready:
+            errors.append(f"ready_host_receipt_not_ready:{ready_probe.as_dict()}")
+
     if errors:
         for error in errors:
             print(f"[FAIL] {error}")
         return 1
-    print("[PASS] S3 exact five-agent host boundary; current WorkBuddy remains CLOSED_BLOCK")
+    print("[PASS] S3 exact five-agent host boundary; probe informational, binding-based event verification intact")
     return 0
 
-
-    import sys as _sys
-    _sys.path.insert(0, str(ROOT / "src"))
-    import legal_harness_adapters.workbuddy_v1 as _adapter_module
-
-    for attribute in ("WorkBuddyHostAdapter", "child_session_of", "terminal_state_of", "verify_raw_events"):
-        if not callable(getattr(_adapter_module, attribute, None)):
-            errors.append(f"adapter_behavior_surface_missing:{attribute}")
 
 if __name__ == "__main__":
     raise SystemExit(main())

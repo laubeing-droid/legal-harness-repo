@@ -29,39 +29,27 @@ RUNTIME_FILES = [
 ]
 EXPECTED_FIELDS = {"name", "value_kind", "required", "consumer", "default_behavior"}
 EXPECTED_NAMES = {
-    "LH_ACTIVATION_PUBLISHER_VERIFY_KEY",
     "LH_AUTOMATION_RETIREMENT_POLICY",
-    "LH_CORE_SEAL_KEY",
-    "LH_HOST_BROKER_VERIFY_KEY",
-    "LH_INCIDENT_AUTHORITY_VERIFY_KEY",
     "LH_KNOWLEDGE_PROVIDER_ROOT",
-    "LH_KNOWLEDGE_PROVIDER_VERIFY_KEY",
     "LH_LEGAL_MATERIAL_ROOT",
     "LH_LEGAL_STATE_ROOT",
     "LH_WORD_TEMPLATE_ROOT",
     "LH_SANITIZATION_PROVIDER_ALLOWLIST",
     "LH_SANITIZATION_TRUST_ROOT",
     "LH_SANITIZED_BUNDLE_ROOT",
-    "LH_WORKBUDDY_BROKER_VERIFY_KEY",
     "LH_WORKBUDDY_DB",
     "LH_WORKBUDDY_PLUGIN_ROOT",
     "WORKBUDDY_PLUGIN_ROOT",
 }
 EXPECTED_KINDS = {
-    "LH_ACTIVATION_PUBLISHER_VERIFY_KEY": "absolute_protected_file_path",
     "LH_AUTOMATION_RETIREMENT_POLICY": "absolute_file_path",
-    "LH_CORE_SEAL_KEY": "absolute_protected_file_path",
-    "LH_HOST_BROKER_VERIFY_KEY": "absolute_protected_file_path",
-    "LH_INCIDENT_AUTHORITY_VERIFY_KEY": "absolute_protected_file_path",
     "LH_KNOWLEDGE_PROVIDER_ROOT": "absolute_directory_path",
-    "LH_KNOWLEDGE_PROVIDER_VERIFY_KEY": "absolute_file_path",
     "LH_LEGAL_MATERIAL_ROOT": "absolute_directory_path",
     "LH_LEGAL_STATE_ROOT": "absolute_directory_path",
     "LH_WORD_TEMPLATE_ROOT": "absolute_directory_path",
     "LH_SANITIZATION_PROVIDER_ALLOWLIST": "absolute_file_path",
     "LH_SANITIZATION_TRUST_ROOT": "absolute_directory_path",
     "LH_SANITIZED_BUNDLE_ROOT": "absolute_directory_path",
-    "LH_WORKBUDDY_BROKER_VERIFY_KEY": "absolute_protected_file_path",
     "LH_WORKBUDDY_DB": "absolute_file_path",
     "LH_WORKBUDDY_PLUGIN_ROOT": "absolute_directory_path",
     "WORKBUDDY_PLUGIN_ROOT": "absolute_directory_path",
@@ -153,7 +141,6 @@ def dynamic_path_semantics() -> None:
             AutomationRetirementRejected,
             enforce_retirement,
         )
-        from harness.host_adapter import HostAdapterUnavailable, load_protected_key  # noqa: PLC0415
         from harness.public_entry import local_knowledge_provider, material_root, state_root  # noqa: PLC0415
         from harness.word_template import WordTemplateError, template_root_from_env  # noqa: PLC0415
     except ImportError as error:
@@ -192,28 +179,13 @@ def dynamic_path_semantics() -> None:
         else:
             fail("runtime_environment_relative_material_root_accepted")
 
-    with patch.dict(os.environ, {
-        "LH_KNOWLEDGE_PROVIDER_ROOT": "relative/knowledge",
-        "LH_KNOWLEDGE_PROVIDER_VERIFY_KEY": "relative/key",
-    }, clear=False):
+    with patch.dict(os.environ, {"LH_KNOWLEDGE_PROVIDER_ROOT": "relative/knowledge"}, clear=False):
         try:
             local_knowledge_provider()
         except ValueError:
             pass
         else:
             fail("runtime_environment_relative_knowledge_provider_path_accepted")
-
-    with patch.dict(
-        os.environ,
-        {"LH_LEGAL_STATE_ROOT": str(ROOT.parent), "LH_HOST_BROKER_VERIFY_KEY": "relative/key"},
-        clear=False,
-    ):
-        try:
-            load_protected_key("LH_HOST_BROKER_VERIFY_KEY")
-        except HostAdapterUnavailable:
-            pass
-        else:
-            fail("runtime_environment_relative_protected_key_accepted")
 
     with patch.dict(
         os.environ,
@@ -290,11 +262,12 @@ source_markers = {
         "legal_state_root_not_physically_separated",
     ),
     "src/legal_harness/governance/keys.py": (
-        "candidate.is_absolute()", "has_link_component(candidate)",
-        "outside_protected_credentials", "path.is_file()",
+        "current.is_symlink()", "is_junction", "current.parent == current",
     ),
     "src/legal_harness_adapters/workbuddy_v1/adapter.py": (
-        "read_protected_key(environment_name)", "HostAdapterUnavailable(str(error))",
+        "has_link_component(candidate)",
+        "lh_legal_state_root_not_absolute_regular_path",
+        "workbuddy_plugin_root_not_absolute_regular_directory",
     ),
     "tools/workflow-tools/automation_retirement_guard.py": (
         "candidate.is_absolute()", "has_link_component(candidate)", "candidate.is_file()",

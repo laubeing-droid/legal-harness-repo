@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Verify deterministic release, signed install, gate registry and CI wiring."""
+"""Verify deterministic plain packaging, exact allowlist and CI wiring.
+
+SPLIT-LOCAL-3: no signing envelope, no installer ledger, no repository commit
+broker and no production-gate registry. What must still hold: the three plugin
+manifests bite together, the package allowlist is exact and matches the tree,
+the dependency locks stay hash-pinned and CI wiring stays digest-pinned.
+"""
 
 from __future__ import annotations
 
@@ -23,11 +29,13 @@ def require(condition: bool, message: str) -> None:
 
 
 require(not (ROOT / "tools/release/build-open-source.py").exists(), "legacy_open_source_builder_present")
+require(not (ROOT / "tools/release/installer_service.py").exists(), "retired_installer_service_present")
+require(not (ROOT / "tools/release/repository_commit_broker.py").exists(), "retired_commit_broker_present")
 required = [
     ".codebuddy-plugin/plugin.json", ".codebuddy-plugin/marketplace.json", "NOTICE", "requirements.lock",
     "requirements-audit.lock",
-    "rules/package-allowlist.json", "rules/production-gates.yaml", "rules/windows-broker-service.json",
-    "tools/release/production_release.py", "tools/release/installer_service.py", "tools/release/repository_commit_broker.py",
+    "rules/package-allowlist.json", "rules/windows-broker-service.json",
+    "tools/release/production_release.py",
 ]
 for path in required:
     require((ROOT / path).is_file(), f"missing:{path}")
@@ -65,11 +73,18 @@ require(isinstance(exact_files, list) and exact_files == sorted(exact_files) and
 require(len({str(path).casefold() for path in exact_files}) == len(exact_files), "package_exact_files_case_collision")
 require(not any(str(path).endswith("/") or str(path).startswith(("tests/", "docs/", ".git/")) for path in exact_files), "package_exact_file_invalid")
 require(all((ROOT / str(path)).is_file() for path in exact_files), "package_exact_file_missing")
+for retired_path in [
+    "rules/production-gates.yaml",
+    "rules/contracts/acceptance-evidence.schema.json",
+    "rules/contracts/activation-command.schema.json",
+    "tools/activation/activation_controller.py",
+    "tools/release/installer_service.py",
+]:
+    require(retired_path not in exact_files, f"package_allowlist_lists_retired_path:{retired_path}")
 for required_path in [
     "rules/package-allowlist.json",
     "requirements.lock",
-    "rules/contracts/acceptance-evidence.schema.json",
-    "tools/activation/activation_controller.py",
+    "rules/contracts/qc-receipt.schema.json",
     "tools/release/production_release.py",
     "tools/workflow-tools/harness/workbuddy_yaml.py",
 ]:
@@ -83,7 +98,6 @@ def module_candidates(base: PurePosixPath, module: str) -> set[str]:
 
 exact_set = set(exact_files)
 absolute_roots = {
-    "activation_controller": PurePosixPath("tools/activation/activation_controller"),
     "harness": PurePosixPath("tools/workflow-tools/harness"),
     "automation_retirement_guard": PurePosixPath("tools/workflow-tools/automation_retirement_guard"),
     "production_release": PurePosixPath("tools/release/production_release"),
@@ -144,48 +158,26 @@ require(audit_versions.get("pip-audit") == "2.10.1", "pip_audit_not_exactly_pinn
 require(all(component.get("hashes") for component in audit_components), "audit_dependency_hashes_missing")
 require("requirements-audit.lock" not in exact_files, "audit_tool_lock_must_not_ship_in_production_package")
 
-gate_text = (ROOT / "rules/production-gates.yaml").read_text(encoding="utf-8")
-ids = re.findall(r"id:\s*([^,}\s]+)", gate_text)
-expected = ["G-1", *[f"WB-{index}" for index in range(11)], *[f"G{index}" for index in range(10)]]
-require(ids == expected, f"gate_registry_drift:{ids}")
-require(gate_text.count("skip_allowed: false") == len(expected), "gate_skip_not_closed")
-require(gate_text.count("phase: PRE_LIVE") == len(expected), "gate_phase_not_pre_live")
-require(gate_text.count("owner:") == len(expected), "gate_owner_denominator_drift")
-require("releaseable:" not in gate_text and "status:" not in gate_text, "gate_registry_contains_dynamic_readiness")
-gate_schema = json.loads((ROOT / "rules/contracts/production-gate-report.schema.json").read_bytes())
-require(
-    {"evaluator_owner", "evaluator_key_id"} <= set(gate_schema.get("required", [])),
-    "gate_report_owner_key_binding_missing",
-)
-
 import sys as _sys
 _sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools/release"))
 import production_release as _release_module
-import installer_service as _installer_module
-import repository_commit_broker as _broker_module
 
-if getattr(_release_module, "RUNTIME_STATE_SCHEMA", None) != 8:
-    errors.append("release_state_schema_drift")
-for module, surfaces in (
-    (_release_module, (
-        "_canonical_envelope", "_verify_archive_contract", "_validate_package_path",
-        "release_key_id", "ReleaseError",
-    )),
-    (_installer_module, (
-        "seal_authorization", "_verify_authorization", "_read_ledger",
-        "InstallationError",
-    )),
-    (_broker_module, (
-        "_canonical_repo_path", "initialize_commit_ledger",
-    )),
+for surface in (
+    "_verify_archive_contract", "_validate_package_path", "_selected",
+    "_dependencies", "build", "verify", "canonical", "ReleaseError",
 ):
-    for surface in surfaces:
-        if not hasattr(module, surface):
-            errors.append(f"release_surface_missing:{surface}")
+    if not hasattr(_release_module, surface):
+        errors.append(f"release_surface_missing:{surface}")
+for retired_surface in ("release_key_id", "_canonical_envelope", "Ed25519PrivateKey", "SBOM", "PROVENANCE"):
+    if hasattr(_release_module, retired_surface) or retired_surface in _release_module.__doc__ or retired_surface in (ROOT / "tools/release/production_release.py").read_text(encoding="utf-8"):
+        errors.append(f"retired_release_machinery_present:{retired_surface}")
+
 install_text = (ROOT / "install.ps1").read_text(encoding="utf-8")
-require("installed_plugins" not in install_text and "installer_service.py" in install_text, "installer_registry_bypass_present")
-require("Direct uninstall is disabled" in (ROOT / "uninstall.ps1").read_text(encoding="utf-8"), "direct_uninstall_not_closed")
+require("pip install -e" in install_text and "installer_service" not in install_text, "install_not_plain_editable")
+uninstall_text = (ROOT / "uninstall.ps1").read_text(encoding="utf-8")
+require("pip uninstall" in uninstall_text, "uninstall_not_plain")
+require("保留（未删除）外部状态与个人数据" in uninstall_text and "LH_LEGAL_STATE_ROOT" in uninstall_text, "uninstall_does_not_preserve_external_state")
 
 workflow = (ROOT / ".github/workflows/verify.yml").read_text(encoding="utf-8")
 require("offline-full:" in workflow and "supply-chain:" in workflow, "ci_required_jobs_missing")
@@ -228,25 +220,21 @@ for marker in ["diff --check", "diff --cached --check", "diff-tree --check --roo
 
 test_text = (ROOT / "tests/test_s7_release.py").read_text(encoding="utf-8")
 for marker in [
-    "test_allowlist_is_exact_only", "test_nul_tree_parser", "test_lock_requires_exact_pins",
-    "test_archive_manifest_sums", "test_install_authorization_is_closed",
-    "test_install_ledger_tampering_is_rejected",
-    "test_repository_commit_broker_binds_staged_bytes_paths_and_nonce",
-    "test_repository_commit_broker_rejects_mode_swap_symlink_and_gitlink",
-    "test_release_envelope_is_canonical_and_gate_registry_hash_is_bound",
-    "test_install_requires_intact_ledger_strict_epoch_and_previous_chain",
-    "test_install_rejects_package_swap_after_signature_verification",
-    "test_install_rejects_ledger_under_transaction_paths",
-    "test_install_serializes_concurrent_single_use_authorization",
-    "test_windows_unsafe_package_and_commit_paths_are_rejected",
+    "test_allowlist_is_exact_only_and_suffix_files_do_not_land",
+    "test_repository_allowlist_matches_tracked_tree",
+    "test_nul_tree_parser_preserves_newline_and_selected_mode_is_rejected",
+    "test_lock_requires_exact_pins_unique_projects_and_sha256_hashes",
+    "test_archive_manifest_sums_and_member_sets_must_be_identical",
+    "test_windows_unsafe_package_paths_are_rejected",
     "test_builder_ignores_git_replace_objects",
     "test_builder_fixed_commit_ignores_inherited_git_environment",
-    "test_repository_commit_broker_ignores_repo_hooks_and_commits_only_sealed_tree",
+    "test_two_clean_builds_are_byte_identical_and_source_is_bound",
+    "test_build_refuses_output_inside_repository_and_overwrite",
 ]:
-    require(marker in test_text, f"supply_chain_negative_test_missing:{marker}")
+    require(marker in test_text, f"packaging_negative_test_missing:{marker}")
 
 for error in errors:
     print(f"[FAIL] {error}")
 if errors:
     raise SystemExit(1)
-print("[OK] S7 exact package, hashed dependency closure, digest-pinned CI, signed release/install and 22 closed production gates")
+print("[OK] S7 exact package, deterministic plain build, hashed dependency closure and digest-pinned CI")

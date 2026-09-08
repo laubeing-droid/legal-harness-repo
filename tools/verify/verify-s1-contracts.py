@@ -23,7 +23,7 @@ EXPECTED_SCHEMAS = {
     "document-contract.schema.json", "matter-profile.schema.json", "party.schema.json",
     "representation-profile.schema.json", "procedural-context.schema.json",
     "procedural-event.schema.json", "materials-manifest.schema.json",
-    "material-segment.schema.json", "role-contract.schema.json", "host-probe-receipt.schema.json",
+    "material-segment.schema.json", "role-contract.schema.json",
     "host-dispatch.schema.json",
     "host-event.schema.json", "host-evidence.schema.json", "leaf-policy.schema.json",
     "node-ticket.schema.json", "claim.schema.json", "issue.schema.json", "defect.schema.json",
@@ -32,19 +32,11 @@ EXPECTED_SCHEMAS = {
     "provider-block-receipt.schema.json",
     "matter-checkpoint.schema.json", "run-state.schema.json", "run-control-response.schema.json",
     "task-plan.schema.json", "task-plan-decision-receipt.schema.json",
-    "human-decision-receipt.schema.json", "release-envelope.schema.json", "production-gate-report.schema.json",
-    "acceptance-evidence.schema.json",
-    "installation-receipt.schema.json", "implementation-authorization.schema.json",
-    "installation-authorization.schema.json", "activation-authorization.schema.json",
-    "authorization-consumption-receipt.schema.json", "sealed-diff-manifest.schema.json",
-    "repository-commit-receipt.schema.json", "activation-command.schema.json",
-    "activation-state-receipt.schema.json", "incident-signal.schema.json",
-    "incident-state-receipt.schema.json",
+    "human-decision-receipt.schema.json",
     "terminal-result.schema.json", "benchmark-execution.schema.json", "benchmark-gold.schema.json",
-    "manual-index-receipt.schema.json",
     "observation-event.schema.json", "improvement-proposal.schema.json",
     "improvement-decision.schema.json",
-    "qc-receipt.schema.json", "visual-check-receipt.schema.json",
+    "qc-receipt.schema.json",
     "document-receipt.schema.json",
 }
 EXPECTED_ROLES = {
@@ -209,13 +201,10 @@ def main() -> int:
 
     required_runtime_fields = {
         "task-plan.schema.json": {"task_items"},
-        "qc-receipt.schema.json": {"graph_hash"},
+        "qc-receipt.schema.json": {"graph_hash", "receipt_sha256"},
         "document-receipt.schema.json": {
-            "privacy_check_hash", "privacy_checked_value_count",
+            "privacy_check_hash", "privacy_checked_value_count", "receipt_sha256",
             "document_contract_ref", "document_contract_hash",
-        },
-        "visual-check-receipt.schema.json": {
-            "run_id", "preparation_hmac", "privacy_check_hash", "document_contract_hash",
         },
     }
     for filename, fields in required_runtime_fields.items():
@@ -230,7 +219,7 @@ def main() -> int:
     human_fields = {
         "schema_version", "receipt_id", "decision_kind", "matter_id", "run_id",
         "defect_id", "decision", "user_message_hash", "nonce", "issued_at",
-        "expires_at", "single_use", "host_signature",
+        "expires_at", "single_use",
     }
     if set(human_decision.get("required", [])) != human_fields:
         errors.append("human_decision_receipt_fields_not_exact")

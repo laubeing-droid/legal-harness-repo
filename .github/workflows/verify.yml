@@ -57,7 +57,7 @@ jobs:
         run: |
           $AuditPython = Join-Path $env:RUNNER_TEMP 'legal-harness-pip-audit\Scripts\python.exe'
           & $AuditPython -m pip_audit -r requirements.lock --require-hashes --no-deps --disable-pip --strict
-      - name: Release and broker contract tests
+      - name: Release packaging contract tests
         run: python -B -m unittest tests.test_s7_release -v
       - name: Supply-chain verifier
         run: python -B tools/verify/verify-s7-release.py

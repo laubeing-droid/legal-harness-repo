@@ -104,9 +104,9 @@ require(affected.plan_for_paths(["tools/workflow-tools/harness/matter_store.py"]
 require(affected.plan_for_paths(["tools/workflow-tools/harness/providers.py"]) == {"full": False, "groups": ["harness", "knowledge"]}, "provider_route_incorrect")
 require(affected.plan_for_paths(["tools/workflow-tools/harness/finalization.py"]) == {"full": False, "groups": ["harness", "templates"]}, "finalization_route_incorrect")
 require(affected.plan_for_paths(["rules/runtime-environment.json"]) == {"full": False, "groups": ["development", "harness"]}, "runtime_environment_route_incorrect")
-require(affected.plan_for_paths(["rules/contracts/acceptance-evidence.schema.json"]) == {"full": False, "groups": ["acceptance", "harness"]}, "acceptance_contract_route_incorrect")
-require(affected.plan_for_paths(["rules/contracts/incident-state-receipt.schema.json"]) == {"full": False, "groups": ["acceptance", "harness"]}, "incident_contract_route_incorrect")
-require(affected.plan_for_paths(["rules/production-gates.yaml"]) == {"full": False, "groups": ["acceptance", "release"]}, "production_gate_route_incorrect")
+require(affected.plan_for_paths(["rules/contracts/qc-receipt.schema.json"]) == {"full": False, "groups": ["harness"]}, "contract_route_incorrect")
+require(affected.plan_for_paths(["tools/acceptance/isolation_runner.py"]) == {"full": False, "groups": ["acceptance"]}, "isolation_route_incorrect")
+require(affected.plan_for_paths(["install.ps1"]) == {"full": False, "groups": ["release"]}, "install_route_incorrect")
 require(affected.plan_for_paths(["unknown-surface.txt"])["full"] is True, "unknown_path_not_fail_safe")
 
 configured = subprocess.run(["git", "-C", str(ROOT), "config", "--local", "--get", "core.hooksPath"], capture_output=True, text=True, check=False).stdout.strip()

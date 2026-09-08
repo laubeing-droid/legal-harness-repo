@@ -77,7 +77,6 @@ def probe_writable(directory: Path) -> bool:
 def main() -> int:
     checks: dict[str, object] = {}
     failures: list[str] = []
-    production_blocks: list[str] = []
 
     python_version = ".".join(str(part) for part in sys.version_info[:3])
     checks["python"] = {"executable": sys.executable, "version": python_version}
@@ -107,7 +106,7 @@ def main() -> int:
     if not state_writable:
         failures.append(f"state root is not writable: {state_root}")
 
-    checks["state_schema"] = {"required": 8, "current_readiness": "BLOCKED"}
+    checks["state_schema"] = {"required": 8}
 
     git = subprocess.run(
         ["git", "-C", str(ROOT), "rev-parse", "--show-toplevel"],
@@ -133,13 +132,9 @@ def main() -> int:
     if not checks["git"]["ci_workflow"]:
         failures.append("CI workflow is missing")
 
-    for required in ("requirements.lock", "rules/package-allowlist.json", "rules/production-gates.yaml", "rules/current-readiness.json"):
+    for required in ("requirements.lock", "rules/package-allowlist.json", "rules/runtime-environment.json"):
         if not (ROOT / required).is_file():
             failures.append(f"missing release contract: {required}")
-    readiness = json.loads((ROOT / "rules/current-readiness.json").read_bytes())
-    if readiness.get("status") != "BLOCKED" or readiness.get("releaseable") is not False:
-        failures.append("current readiness must remain BLOCKED/releaseable=false")
-    production_blocks.extend(readiness.get("blockers", []))
 
     checks["encoding"] = {
         "filesystem": sys.getfilesystemencoding(),
@@ -153,8 +148,6 @@ def main() -> int:
         "status": "PASS" if not failures else "FAIL",
         "checks": checks,
         "failures": failures,
-        "production_status": "CLOSED_BLOCK" if production_blocks else "READY",
-        "production_blocks": production_blocks,
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if not failures else 1
