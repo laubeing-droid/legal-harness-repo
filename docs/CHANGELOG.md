@@ -3,17 +3,27 @@
 ## 当前索引
 
 - 当前事实入口：本文件。
-- 2026-09-06：v2.3 升级方案 V23-0～V23-8 全波次本地收口（见下方该日记录）；生产状态仍 BLOCKED。
-- 2026-09-06：D 线去重精简十波收口，总净减 5,087 行（见下方该日记录）；生产状态仍 BLOCKED。
-- 2026-08-29：unified v3 U0–U12 本地工程闭合（见下方该日记录）；生产状态仍 BLOCKED。
-- 当前生产状态：`BLOCKED / releaseable=false / activation_performed=false`。
-- 当前代码状态：两份 2026-08-29 独立审计指出的可本地修复项已闭合；S0–S10 与 unified v3 U0–U12 本地工程门禁已完成，真实宿主、外部 provider、业务验收、安装和激活仍未完成。
+- 2026-09-09：SPLIT-LOCAL-3 阶段 B 收口：拆除激活/签章/密钥总闸，回执全面内容哈希化，合同目录与验证/发行工具同步（见下方该日记录）。
+- 2026-09-06：v2.3 升级方案 V23-0～V23-8 全波次本地收口（见下方该日记录）。
+- 2026-09-06：D 线去重精简十波收口，总净减 5,087 行（见下方该日记录）。
+- 2026-08-29：unified v3 U0–U12 本地工程闭合（见下方该日记录）。
+- 当前生产状态：本机直连形态（SPLIT-LOCAL-3）无激活/readiness 总闸；机器可用性以本仓验证脚本与测试为准，外部依赖（真实宿主、JC 法源计算）按实际交付补齐。
+- 当前代码状态：激活/部署/事故/执行四道闸与全部自建密钥已拆除；真实宿主、外部 provider 交付仍按 open_gaps 如实记录。
 - 唯一公共入口：`/legal-harness:legal-harness`，机械入口为 `tools/workflow-tools/harness/public_entry.py`。
 - WorkBuddy 暴露面：1 Command / 5 Agents / 0 Skills；内部模块不作为公共路由。
 - 运行模式：`FULL_CASE`、`TARGETED_ISSUE`、`FAST_DELIVERY`、`RECOVER_RUN`。
-- 当前权威：合同目录、五份 RoleContract、MatterStore/CAS、静态生产门禁注册表、外置签封激活 ledger、当前 readiness 和 exact package allowlist。
+- 当前权威：合同目录、五份 RoleContract、MatterStore/CAS 和 exact package allowlist（确定性普通打包，无签名 envelope）。
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
+
+
+## 2026-09-09 — SPLIT-LOCAL-3 阶段 B 收口：拆除激活/签章/密钥总闸
+
+- 合同目录：删除 activation-authorization/command/state-receipt、authorization-consumption-receipt、implementation/installation-authorization、installation/repository-commit-receipt、sealed-diff-manifest、release-envelope、incident-signal/state-receipt、production-gate-report、host-probe-receipt、visual-check-receipt、manual-index-receipt、acceptance-evidence 共 17 个合同与 workbuddy-probe-receipt 适配器合同；host-event 去 broker_signature、host-evidence 去 core_signature（issued_by→LegalHarnessRuntime）、human-decision-receipt 去 host_signature、回执 receipt_hmac→receipt_sha256、决策 decision_signature→decision_sha256；external-privacy-receipt 去 preparation_hmac；runtime-probe-receipt 去 expires_at/adapter_signature。breaking baseline 按机制重新冻结。
+- 运行环境合同：删除 6 个密钥类环境变量（LH_ACTIVATION_PUBLISHER/CORE_SEAL/HOST_BROKER/INCIDENT_AUTHORITY/WORKBUDDY_BROKER/KNOWLEDGE_PROVIDER_VERIFY_KEY），保留 11 个路径类变量；LH_WORD_TEMPLATE_ROOT 默认行为改为 default_style_fallback。
+- 验证工具：verify-s2 改断言无闸应用面；verify-s3 改宿主探测信息化语义（缺失→CLOSED_BLOCK 不阻断、绑定式事件校验保留）；verify-s6 改 sha256 回执 + readiness 恒 PASS + 实际交付文件检查；删除 verify-s9-acceptance 与 tools/acceptance/acceptance_runner；doctor 去 current-readiness 检查；affected_checks/verify.ps1 同步（s9/s10 移除，knowledge_packs/jc_adapter 测试纳入）。
+- 发行工具：production_release.py 重写为普通确定性打包（git 干净树 + exact allowlist → ZIP + SHA256SUMS + manifest，无签名 envelope/SBOM/provenance）；删除 installer_service.py、repository_commit_broker.py；install.ps1/uninstall.ps1 改普通安装卸载（卸载保留外部状态并打印位置）。
+- 测试适配：s2_public_entry/s3_host_adapter/s2_matter_store/s6_qc_finalization/u2/u4/u9/u10/conformance/s1/s4/s7 按新语义重写（主会话执行模式、无上限重试、no_progress 只记 activity、receipt_sha256、默认样式终局链 + 占位符/禁值负用例、确定性打包）；delivery/projection.py 删除首层问题数 5 条硬上限；matter_store host_evidence.core_signature 列改存回执内容哈希（列名遗留，改列名需 SCHEMA_VERSION 迁移，留待主线）。全套 263 tests：1 失败为 breaking baseline 重冻结前预期，冻结后全绿。
 
 ## 2026-09-06 — B 档续：剩余四个超长函数全部分段（零行为变化，全仓 >110 行函数清零）
 

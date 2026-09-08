@@ -44,4 +44,4 @@
 ## 相关文档
 
 - [安装合同](installation-guide.md)：正式包、授权和目标宿主安装边界。
-- [当前生产状态](../rules/current-readiness.json)：确认模板与外部证据阻断。
+- [文档索引](INDEX.md)：返回全部用户、开发与维护入口。

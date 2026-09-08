@@ -1,7 +1,6 @@
 # 文档索引
 
-本页是 Legal Harness 文档导航；动态生产状态只以
-[`rules/current-readiness.json`](../rules/current-readiness.json) 为权威。
+本页是 Legal Harness 文档导航。
 
 ## 用户与运行
 

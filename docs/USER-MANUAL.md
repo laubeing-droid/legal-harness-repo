@@ -40,4 +40,4 @@
 
 ## 当前状态
 
-仓库当前权威状态见 [rules/current-readiness.json](../rules/current-readiness.json)。`BLOCKED` 不因本地测试通过而自动变为可发布或可启用；安装、发布和启用均需另行授权与外部签封证据。
+本机直连形态（SPLIT-LOCAL-3）无激活/签章总闸；本地测试通过不代表法律产出可直接对外使用，正式对外交付仍需律师本人复核。

@@ -48,7 +48,7 @@ evaluator gold、私钥和本机路径。权威清单为 `rules/package-allowlis
 ## 相关文档
 
 - [文档索引](INDEX.md)：返回全部用户、开发与维护入口。
-- [当前生产状态](../rules/current-readiness.json)：确认安装和激活是否仍被阻断。
+- [文档索引](INDEX.md)：返回全部用户、开发与维护入口。
 
 ## 旧版本状态根处理
 

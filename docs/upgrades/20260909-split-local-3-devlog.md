@@ -66,3 +66,21 @@ JC 接口约定：附录 `jc-harness-local/1`（`compiler_core.client.create_loc
 ## 记录
 
 - 2026-09-09：开工。基线 283 tests OK（`python -m unittest discover -s tests -q`）。JC 侧（juris-calculus 仓）`jc-harness-local/1` 未交付，按附录 E 先行开发本仓部分，JC 适配器用标记替身。
+- 2026-09-09：**阶段 A 完成**（提交 88bd798a）。删除 manuals/** 66 个正文与 20260823 coverage 台账；ManualService 空树可就绪（document_count=0）；路由保留分类层、去 L1 单文件；删除 S0 fact-freeze 清单机器；pre-commit 改跑 Targeted 受影响检查（full verify 留在 CI/pre-push）；顺手加固两处既有高危（OOXML 解析前拒 DTD、去掉冗余 busy_timeout PRAGMA）。
+- 2026-09-09：**阶段 B 核心落地**（提交待验证收尾）：
+  - service.py 重写：删除激活/部署/事故/执行四道总闸与 record_incident；新增 execution_context()（host_subsession | main_session，无合格宿主不阻断、如实记录）；start/advance/qc/finalize/accept_host_result 全部无 readiness 闸。
+  - governance：删除 activation_controller.py、read_protected_key；keys.py 仅剩 has_link_component。
+  - 回执全面内容哈希化：QC/文档回执 receipt_sha256、任务计划决策 decision_sha256、人决回执去 host_signature 与 15min TTL；matter_store 去 MAX_ATTEMPTS/MAX_NO_PROGRESS/AttemptCapReached/TERMINAL_MAX_AGE（无进展只记 activity、CANCELLED/TIMED_OUT 总可重试）。
+  - runtime：evidence 回执无 core_signature（绑定校验保留）；workbuddy 适配器 probe 信息化（无 HMAC/TTL/整树哈希）、事件无 broker_signature；HostDispatchBroker 不再 require_ready。
+  - finalization.py 重写：readiness 恒 PASS（模板可用性信息性、缺项回落默认样式且如实标注）；prepare_formal 返回 NEEDS_FINAL_CHECK；commit_formal 做实际文件检查（final_document_check：正文/表格/页眉页脚/文本框/批注/修订/隐藏残留/占位符/禁值，rename 前后各查一次）；word_template 新增 apply_default_style 与 final_document_check。
+  - public_entry：删 --incident-signal/--production-readiness/--preflight；composition 无 broker key。
+  - 测试助手 runtime_fixture 去密钥化。
+- 2026-09-09：**阶段 B 收口完成**（并行代理）：
+  - contracts：删 17 个激活/签章/验收合同 + workbuddy-probe-receipt 适配器合同；host-event/host-evidence/human-decision/回执/决策/external-privacy/runtime-probe 六处去签名字段（receipt_hmac→receipt_sha256、decision_signature→decision_sha256 等）；breaking baseline 按机制重新冻结（首个破坏性提交后紧跟 ref 冻结提交）。
+  - 运行环境合同删 6 个密钥变量、留 11 个路径变量；模板根缺省改 default_style_fallback。
+  - verify：s2 改无闸应用面断言；s3 改探测信息化（缺失 CLOSED_BLOCK 不阻断 + 绑定式事件校验）；s6 改 sha256 回执 + readiness 恒 PASS + final_document_check；s9 整体删除（无本地断言可留）；doctor 去 current-readiness；affected_checks/verify.ps1 路由同步（s9/s10 出、knowledge_packs/jc_adapter 入）。
+  - 发行：production_release 改普通确定性打包（ZIP+SHA256SUMS+manifest，可复现测试保留）；删 installer_service/repository_commit_broker；install/uninstall 普通化（卸载保留外部状态）。
+  - 测试：11 个测试文件按新语义重写；补 main_session 起跑用例、无上限重试用例、no_progress 仅记 activity 用例、默认样式终局链 + {{占位符}}/禁值残留负用例、确定性打包/allowlist 一致性用例；projection 去 5 问硬上限；发现并修复主线三处衔接缺口（evidence.py 缺 import hmac、seal_host_evidence 仍读 receipt["core_signature"]（改存回执内容哈希，列名遗留待 SCHEMA_VERSION 迁移）、mock 适配器仍传 expires_at）与 document-receipt 合同不允许默认样式空模板（template_id/template_sha256 改 nullable、绑定仅在用模板时强制）。
+  - 验证：全套 263 tests 仅 breaking baseline 一项预期红，冻结后全绿；18 个 verify 脚本 + doctor + check_generated_clean 通过。
+- 2026-09-09：**阶段 C 模块完成**：`src/legal_harness/knowledge_packs.py`——manifest/records 目录或 ZIP 导入（安全解压、无外部脚本）、集中字段转换（experience_method→method、persona_rule→persona 等，保留 original_kind）、正文内容寻址去重（一个方法一个正文源）、坏记录跳过并报告不阻断整包、整包确认（"就用这一版"普通记录、未确认新版不偷换）、候选身份区分（tool_capability/rule_candidate 不自动接线）。测试 tests/test_knowledge_packs.py 10 项含逃逸/去重/确认/候选隔离。
+- 2026-09-09：**阶段 G 模块完成（替身）**：`src/legal_harness/integrations/jc_adapter.py`——JC_CONTRACT_VERSION="jc-harness-local/1"；JCAdapter 一次调用（create_local_client→evaluate_harness_bundle）、合同版本与 case 绑定强制；JCTestDouble 明确标记（run_status=TEST_DOUBLE_ONLY_SHAPE_CHECK、全部 issue incomplete、真实合同接口可导入时拒绝构造，防止替身滞留最终配置）；LH_JC_TEST_DOUBLE=1 显式选用。测试 tests/test_jc_adapter.py。**发现**：juris-calculus 以 editable 方式安装在本机（pip 注册 4.0.0、指向 JC 仓），JC 交付 create_local_client 后本仓无需安装步骤即可换真身联调。

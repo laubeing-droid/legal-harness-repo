@@ -2,8 +2,8 @@
 
 WorkBuddy 法律办案插件。唯一用户入口：`/legal-harness:legal-harness`；唯一机械入口：`tools/workflow-tools/harness/public_entry.py`。
 
-> 当前源码已进入 `master`，但能力仅完成工程闭合；[`rules/current-readiness.json`](rules/current-readiness.json) 仍为
-> `BLOCKED / releaseable=false / activation_performed=false`，不得视为已发布、已安装或已启用。
+> 当前源码已进入 `master`，但能力仅完成工程闭合。本机直连形态（SPLIT-LOCAL-3）不再设
+> 激活/签章/密钥总闸；机器可用性以本仓验证脚本与测试为准，不得视为已发布、已安装或已启用。
 
 ## 当前架构
 
@@ -16,7 +16,7 @@ Command / 主会话
   -> runtime_integrity / substance_qc / document_check
 ```
 
-五个固定身份：`case-conductor`、`intake-evidence-agent`、`legal-research-agent`、`drafting-agent`、`adversarial-review-agent`。每个节点必须有独立真实子会话与 HostEvidence；当前宿主不合格时返回 `CLOSED_BLOCK/no_qualified_workbuddy_host`，不以内联角色或测试回执冒充。
+五个固定身份：`case-conductor`、`intake-evidence-agent`、`legal-research-agent`、`drafting-agent`、`adversarial-review-agent`。合格宿主在场时节点以独立子会话执行并带回结构校验的事件链；宿主不在场时运行如实记录为 `main_session` 执行模式，事件完整性按 dispatch/票据/时间窗绑定校验，不以内联角色或伪造回执冒充子会话。
 
 ## 人工说明书
 
@@ -38,8 +38,8 @@ Core 只记录脱敏枚举 ObservationEvent。外置 Observer 只能把已导出
 
 - Defect 只有 `OPEN / IN_REPAIR / FIXED / ACCEPTED_GAP`；Agent 只能开单，Core 才能返工或凭新 CAS 证据修复，hard defect 禁止接受缺口。
 - 五类法律输出（含 `decision_brief`）均经 `runtime_integrity / substance_qc`；`decision_brief` 不进入正式文档链，正式文书另经 `document_check`。交付冗余与关键结论淹没由反冗余 defect 在现有 QC 平面处理。
-- 正式 DOCX 只用外置 hash-bound content control 模板，并要求 Word/WPS 无修复打开、render hash、视觉回执 HMAC 和原子终局。
-- 十类真实用户模板和四类表达语料尚未提供，formal readiness 为 `CLOSED_BLOCK`；仓库不保留 Markdown 或伪 DOCX fallback。
+- 正式 DOCX 优先使用用户提供的 hash-bound 模板；无模板时如实回退默认样式（`style_source` 标注），终局前对实际交付文件做正文/表格/页眉页脚/文本框/批注/修订/隐藏残留/占位符/禁值检查。
+- 十类文书类型与四类表达分组内置；用户模板按 `LH_WORD_TEMPLATE_ROOT` 可选接入，缺项只影响版式不影响终局。
 
 ## 统一 v3 架构（runtime 无关化 + 脱敏出域硬门 + v2.3 行为）
 
@@ -80,16 +80,13 @@ python -m pip install --require-hashes -r requirements.txt
 python -B tools/verify/verify-skill-asset-traceability.py
 ```
 
-当前 S0–S10 本地施工面已闭合；54 个 P0/P1/P2 条目分为 38 个 `completed_local` 与
-16 个 `closed_block_external`。22 个生产 gate 的 PRE/LIVE 签名报告、真实宿主与独立验收未齐，
-状态是 `BLOCKED`，未执行激活。
+当前 S0–S8 本地施工面已闭合；激活/签章/密钥总闸已按 SPLIT-LOCAL-3 拆除，回执与决策
+改为内容哈希（sha256）绑定。外部依赖（真实宿主、JC 法源计算、独立验收）按实际交付补齐。
 
 ## 安装边界
 
-生产 builder 从固定 Git commit/tree blob 构建 exact-allowlist canonical ZIP，生成
-manifest、SHA256SUMS、CycloneDX SBOM、NOTICE、provenance，并以仓外 Ed25519 key 签署包外
-release envelope。安装只接受 host-sealed 单次授权，写外置 anti-downgrade ledger；不得手工修改
-WorkBuddy registry。目标 build 的正式 marketplace CLI、SCM broker service 和隔离 VM 尚未实测，
-当前仍为 `BLOCKED`，详见 `docs/installation-guide.md`。
+发行工具从固定 Git commit 的干净树按 `rules/package-allowlist.json` 构建确定性 ZIP
+（manifest + SHA256SUMS，可复现、无签名 envelope）；安装为普通本机安装（pip 安装核心 +
+复制插件文件），卸载不删除外置案件状态与个人包。详见 `docs/installation-guide.md`。
 
 许可证：MIT。

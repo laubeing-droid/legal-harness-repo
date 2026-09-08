@@ -14,8 +14,7 @@
   A/B benchmark 均已落地；文档层（入口合同、AGENTS、用户手册）已同步五类输出口径。
 - 唯一公共入口仍为 `commands/legal-harness.md` → `ApplicationService`；公共面保持
   1 Command / 5 Agents / 0 Skills。
-- 生产状态仍以 [`rules/current-readiness.json`](../rules/current-readiness.json) 为唯一权威：
-  `BLOCKED / releaseable=false / activation_performed=false`。
+- SPLIT-LOCAL-3 起不再有 current-readiness/activation 总闸；机器可用性以本仓验证脚本与测试为准。
 
 ## 尚未完成
 
@@ -30,6 +29,5 @@
 
 ## 下一执行面
 
-对应 owner 逐项补齐 [`rules/current-readiness.json`](../rules/current-readiness.json) 中的外部阻断，
-再按 [安装合同](installation-guide.md)和 `rules/production-gates.yaml` 生成真实签封证据。
+按 [安装合同](installation-guide.md)完成普通安装；外部依赖（真实宿主、JC 法源计算）按实际交付补齐。
 外部证据齐全前，不得以源码推送、本地 Full、fixture 或仓内 example key 替代生产验收。
