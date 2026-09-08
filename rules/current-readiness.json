@@ -1,9 +1,0 @@
-{
-  "schema_version": "1.0",
-  "status": "BLOCKED",
-  "releaseable": false,
-  "activation_performed": false,
-  "gate_expectation": {"gate_ids": 22, "phases": ["PRE", "LIVE"], "signed_reports_required": 44, "skip_allowed": false},
-  "local_waves": {"S0": "completed", "S1": "completed", "S2": "completed", "S3": "completed", "S4": "completed", "S5": "completed", "S6": "completed", "S7": "completed", "S8": "completed_local_closed_external", "S9": "completed_local_closed_external", "S10": "completed_controller_not_activated"},
-  "blockers": ["qualified_workbuddy", "external_knowledge_provider", "ten_real_docx_templates", "user_authored_manuals", "real_business_materials", "evaluator_gold_and_rubric", "independent_lawyer_blind_review", "signed_PRE_LIVE_reports", "final_activation_authorization"]
-}

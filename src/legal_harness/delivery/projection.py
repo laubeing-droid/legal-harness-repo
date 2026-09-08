@@ -26,7 +26,6 @@ BASIS_FIELDS = {
     "actions", "major_risks", "user_decisions", "blockers", "responsibility_scope",
     "passed_checks", "evidence_details", "open_gaps",
 }
-MAX_FIRST_LEVEL_QUESTIONS = 5
 SEVERITIES = {
     "decision_signal_buried": "BLOCKER",
     "duplicate_analysis": "REPAIR",
@@ -48,7 +47,9 @@ class DeliveryProjection:
                 or basis.get("schema_version") != "1.0":
             raise ValueError("decision_basis_fields_not_closed")
         questions = basis["key_questions"]
-        if not isinstance(questions, list) or not (1 <= len(questions) <= MAX_FIRST_LEVEL_QUESTIONS):
+        # SPLIT-LOCAL-3 §3.2: no arbitrary question-count cap — a case states
+        # as many first-level questions as it actually has.
+        if not isinstance(questions, list) or not questions:
             raise ValueError("decision_brief_key_questions_out_of_range")
         self.basis = basis
 

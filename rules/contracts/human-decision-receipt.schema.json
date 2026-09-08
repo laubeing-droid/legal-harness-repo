@@ -17,10 +17,6 @@
       "format": "date-time",
       "type": "string"
     },
-    "host_signature": {
-      "pattern": "^[0-9a-f]{64}$",
-      "type": "string"
-    },
     "issued_at": {
       "format": "date-time",
       "type": "string"
@@ -64,8 +60,7 @@
     "nonce",
     "issued_at",
     "expires_at",
-    "single_use",
-    "host_signature"
+    "single_use"
   ],
   "title": "human-decision-receipt",
   "type": "object"

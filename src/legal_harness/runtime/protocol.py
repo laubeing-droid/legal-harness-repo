@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import hmac
 import json
 import os
 import re
@@ -67,10 +66,6 @@ def parse_utc(value: object) -> datetime:
     return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
 
 
-def receipt_hmac(key: bytes, unsigned_payload: Any) -> str:
-    return hmac.new(key, canonical_json(unsigned_payload), hashlib.sha256).hexdigest()
-
-
 def atomic_write_bytes(path: Path, data: bytes) -> None:
     staging = path.parent
     staging.mkdir(parents=True, exist_ok=True)
@@ -94,7 +89,6 @@ class RuntimeProbeReceipt:
     status: str  # READY | CLOSED_BLOCK
     reasons: tuple[str, ...]
     observed_at: str
-    expires_at: str
     host_identity: str | None = None
     release_envelope_hash: str | None = None
     installed_tree_sha256: str | None = None
@@ -108,7 +102,7 @@ class RuntimeProbeReceipt:
             "schema_version": "1.0", "receipt_id": self.receipt_id,
             "runtime_kind": self.runtime_kind, "status": self.status,
             "reasons": list(self.reasons), "observed_at": self.observed_at,
-            "expires_at": self.expires_at, "host_identity": self.host_identity,
+            "host_identity": self.host_identity,
             "release_envelope_hash": self.release_envelope_hash,
             "installed_tree_sha256": self.installed_tree_sha256,
         }

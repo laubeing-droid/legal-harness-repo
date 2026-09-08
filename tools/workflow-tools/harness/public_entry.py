@@ -24,7 +24,6 @@ from targets.workbuddy.composition import (  # noqa: E402,F401  (compat re-expor
     material_root,
     state_root,
 )
-from harness.host_adapter import HostAdapterUnavailable  # noqa: E402
 from automation_retirement_guard import (  # noqa: E402
     AutomationRetirementRejected,
     enforce_retirement,
@@ -48,14 +47,6 @@ def execute_public(request: dict[str, Any]) -> dict[str, Any]:
     return service().start(request)
 
 
-def host_unavailable_result() -> dict[str, Any]:
-    return {
-        "schema_version": "1.0", "entrypoint": "legal-harness",
-        "status": "CLOSED_BLOCK", "reason": "no_qualified_workbuddy_host",
-        "production_ready": False, "formal_legal_conclusion": False,
-    }
-
-
 def parser() -> argparse.ArgumentParser:
     value = argparse.ArgumentParser(description=__doc__)
     commands = value.add_mutually_exclusive_group(required=True)
@@ -65,7 +56,6 @@ def parser() -> argparse.ArgumentParser:
     commands.add_argument("--task-plan-decision-json", type=Path)
     commands.add_argument("--host-event-bundle", type=Path)
     commands.add_argument("--human-decision-receipt-json", type=Path)
-    commands.add_argument("--incident-signal-json", type=Path)
     commands.add_argument("--accept-defect-gap-json", type=Path)
     commands.add_argument("--qc-json", type=Path)
     commands.add_argument("--finalize-nonformal-json", type=Path)
@@ -74,8 +64,6 @@ def parser() -> argparse.ArgumentParser:
     commands.add_argument("--next-run")
     commands.add_argument("--status-run")
     commands.add_argument("--advance-run")
-    commands.add_argument("--preflight", action="store_true")
-    commands.add_argument("--production-readiness", action="store_true")
     commands.add_argument("--search-manuals-json", type=Path)
     commands.add_argument("--read-manual-section-json", type=Path)
     value.add_argument("--result-json", type=Path)
@@ -112,10 +100,6 @@ def main(argv: list[str] | None = None) -> int:
             result = service().record_human_decision(
                 json.loads(args.human_decision_receipt_json.read_text(encoding="utf-8")),
             )
-        elif args.incident_signal_json:
-            result = service().record_incident(
-                json.loads(args.incident_signal_json.read_text(encoding="utf-8")),
-            )
         elif args.accept_defect_gap_json:
             result = service().accept_defect_gap(
                 json.loads(args.accept_defect_gap_json.read_text(encoding="utf-8")),
@@ -140,8 +124,6 @@ def main(argv: list[str] | None = None) -> int:
             result = service().status(args.status_run)
         elif args.advance_run:
             result = service().advance(args.advance_run)
-        elif args.production_readiness:
-            result = service().production_readiness()
         elif args.search_manuals_json:
             request = json.loads(args.search_manuals_json.read_text(encoding="utf-8"))
             result = service().manuals.search(
@@ -152,15 +134,12 @@ def main(argv: list[str] | None = None) -> int:
             result = service().read_manual_section(
                 json.loads(args.read_manual_section_json.read_text(encoding="utf-8")),
             )
-        else:
-            result = host_unavailable_result()
+        else:  # pragma: no cover - argparse's required group guarantees a command
+            raise ValueError("command_required")
         print(json.dumps(result, ensure_ascii=False, sort_keys=True))
         return 0 if result.get("status") in {
-            "PASS", "CLOSED_BLOCK", "ACCEPTED", "NEEDS_TASK_DECISION", "NEEDS_VISUAL_INSPECTION",
+            "PASS", "CLOSED_BLOCK", "ACCEPTED", "NEEDS_TASK_DECISION", "NEEDS_FINAL_CHECK",
         } else 1
-    except HostAdapterUnavailable:
-        print(json.dumps(host_unavailable_result(), ensure_ascii=False, sort_keys=True))
-        return 0
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(json.dumps({"status": "FAIL", "error": str(error)}, ensure_ascii=False, sort_keys=True))
         return 1

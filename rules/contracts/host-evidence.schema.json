@@ -11,10 +11,6 @@
       "pattern": "^[0-9a-f]{64}$",
       "type": "string"
     },
-    "core_signature": {
-      "pattern": "^[0-9a-f]{64}$",
-      "type": "string"
-    },
     "host_event_hashes": {
       "items": {
         "pattern": "^[0-9a-f]{64}$",
@@ -28,7 +24,7 @@
       "type": "string"
     },
     "issued_by": {
-      "const": "LegalHarnessHostBroker"
+      "const": "LegalHarnessRuntime"
     },
     "node_id": {
       "minLength": 1,
@@ -75,8 +71,7 @@
     "host_event_hashes",
     "child_session_id",
     "issued_by",
-    "issued_at",
-    "core_signature"
+    "issued_at"
   ],
   "title": "host-evidence",
   "type": "object"

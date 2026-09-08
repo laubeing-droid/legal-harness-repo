@@ -82,7 +82,7 @@ class LocalSignedSnapshotProvider:
         "mode": "LOCAL_SIGNED_SNAPSHOT", "mock": False, "external_service": False,
     }
 
-    def __init__(self, root: Path, verify_key_path: Path) -> None:
+    def __init__(self, root: Path, verify_key_path: Path | None = None) -> None:
         self.root = root
         self.verify_key_path = verify_key_path
 
@@ -95,7 +95,7 @@ class LocalSignedSnapshotProvider:
             "generated_at": bundle["generated_at"], "expires_at": bundle["expires_at"],
             "jurisdiction": bundle["jurisdiction"],
             "bundle_hash": _hash({key: value for key, value in bundle.items() if key != "signature"}),
-            "bundle_signature": bundle["signature"],
+            "bundle_signature": bundle.get("signature"),
             "holiday_calendar_version": bundle["holiday_calendar"]["version"],
         }
         return {
@@ -137,11 +137,7 @@ class LocalSignedSnapshotProvider:
 
     def _bundle(self) -> dict[str, Any]:
         root = self._regular_path(self.root, directory=True, reason="knowledge_provider_root_invalid")
-        key_path = self._regular_path(
-            self.verify_key_path, directory=False, reason="knowledge_provider_verify_key_invalid",
-        )
         try:
-            key = key_path.read_bytes()
             snapshot_path = self._regular_path(
                 root / "snapshot.json", directory=False, reason="knowledge_snapshot_unavailable",
             )
@@ -153,16 +149,27 @@ class LocalSignedSnapshotProvider:
             "schema_version", "provider_id", "provider_version", "generated_at", "expires_at",
             "jurisdiction", "holiday_calendar", "claims", "signature",
         }
-        if not isinstance(bundle, dict) or set(bundle) != required or bundle.get("schema_version") != "1.0":
+        optional = {"signature"}
+        if not isinstance(bundle, dict) or not required - optional <= set(bundle) or set(bundle) - optional > optional or bundle.get("schema_version") != "1.0":
             raise ProviderClosedBlock("knowledge_snapshot_fields_not_closed")
         if bundle["provider_id"] != self.provider_id or not isinstance(bundle["provider_version"], str):
             raise ProviderClosedBlock("knowledge_snapshot_provider_identity_invalid")
-        if len(key) < 32 or not isinstance(bundle["signature"], str):
-            raise ProviderClosedBlock("knowledge_snapshot_verify_key_invalid")
-        unsigned = {key: value for key, value in bundle.items() if key != "signature"}
-        expected = hmac.new(key, _canonical(unsigned), hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(expected, bundle["signature"]):
-            raise ProviderClosedBlock("knowledge_snapshot_signature_invalid")
+        # Local snapshot: signature optional (SPLIT-LOCAL-3 §11.2 — a plain
+        # local record needs no key); when a key is configured it is honored.
+        if self.verify_key_path is not None and isinstance(bundle.get("signature"), str):
+            key_path = self._regular_path(
+                self.verify_key_path, directory=False, reason="knowledge_provider_verify_key_invalid",
+            )
+            try:
+                key = key_path.read_bytes()
+            except OSError as error:
+                raise ProviderClosedBlock("knowledge_snapshot_verify_key_invalid") from error
+            if len(key) < 32:
+                raise ProviderClosedBlock("knowledge_snapshot_verify_key_invalid")
+            unsigned = {name: value for name, value in bundle.items() if name != "signature"}
+            expected = hmac.new(key, _canonical(unsigned), hashlib.sha256).hexdigest()
+            if not hmac.compare_digest(expected, bundle["signature"]):
+                raise ProviderClosedBlock("knowledge_snapshot_signature_invalid")
         try:
             generated_at = datetime.fromisoformat(bundle["generated_at"])
             expires_at = datetime.fromisoformat(bundle["expires_at"])

@@ -59,12 +59,12 @@
       "pattern": "^[0-9a-f]{64}$",
       "type": "string"
     },
-    "receipt_hmac": {
-      "pattern": "^[0-9a-f]{64}$",
-      "type": "string"
-    },
     "receipt_id": {
       "minLength": 1,
+      "type": "string"
+    },
+    "receipt_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
       "type": "string"
     },
     "run_id": {
@@ -94,7 +94,7 @@
     "checked_defect_ids",
     "artifact_refs",
     "qc_basis_hash",
-    "receipt_hmac",
+    "receipt_sha256",
     "checked_at"
   ],
   "title": "qc-receipt",

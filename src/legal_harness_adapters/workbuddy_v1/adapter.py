@@ -1,25 +1,29 @@
 """WorkBuddy Adapter v1: raw WorkBuddy surface mapped onto LHRP-1 (unified v3 U4).
 
-Owns every WorkBuddy-private concern: host probe receipts, executable/plugin
-tree hashing, broker HMAC verification, raw event vocabulary and the
-raw→canonical mapping. The adapter never imports MatterStore, QC, Providers,
-manuals or Finalization; Core duties live in src/legal_harness.
+Owns every WorkBuddy-private concern: host probe receipts, raw event
+vocabulary and the raw→canonical mapping. The adapter never imports
+MatterStore, QC, Providers, manuals or Finalization; Core duties live in
+src/legal_harness.
+
+SPLIT-LOCAL-3: the probe is an informational availability check — no HMAC
+key, no five-minute TTL, no whole-tree hashing. When no qualified host is
+available the Core proceeds in main-session execution and records the mode
+honestly; raw events are verified structurally (sequence, binding, window)
+without broker signatures.
 """
 
 from __future__ import annotations
 
 import hashlib
-import hmac
 import json
 import os
 import re
-import secrets
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Callable
 
-from legal_harness.governance.keys import has_link_component, read_protected_key
+from legal_harness.governance.keys import has_link_component
 from legal_harness.runtime.protocol import (
     CanonicalRuntimeEvent,
     RuntimePort,
@@ -33,7 +37,7 @@ MAPPING_VERSION = "workbuddy-v1"
 EVENT_FIELDS = frozenset({
     "schema_version", "event_id", "dispatch_id", "sequence", "event_type", "outcome",
     "role_id", "agent_type", "child_session_id", "ticket_hash", "result_hash",
-    "transcript_hash", "observed_at", "broker_signature",
+    "transcript_hash", "observed_at",
 })
 BUNDLE_FIELDS = frozenset({"schema_version", "dispatch_id", "capability_lease", "events"})
 SUCCESS_SEQUENCE = (
@@ -50,19 +54,7 @@ RAW_TO_CANONICAL_KIND = {
     "SessionStart": "NODE_STARTED",
     "SessionEnd": "NODE_FAILED",
 }
-HOST_PROBE_MAX_TTL = timedelta(minutes=5)
 HOST_PROBE_RECEIPT_PATH = Path("host/host-probe-receipt.json")
-HOST_PROBE_RECEIPT_FIELDS = frozenset({
-    "schema_version", "receipt_id", "status", "build", "executable_hash",
-    "plugin_root_hash", "release_envelope_hash", "installed_tree_sha256",
-    "qualified_for_production", "registry_qualified", "hooks_complete",
-    "hooks_fail_closed", "restricted_leaf", "exact_agent_runtime",
-    "reasons", "observed_at", "expires_at", "host_signature",
-})
-HOST_PROBE_BOOLEAN_FIELDS = (
-    "qualified_for_production", "registry_qualified", "hooks_complete",
-    "hooks_fail_closed", "restricted_leaf", "exact_agent_runtime",
-)
 
 
 class HostAdapterUnavailable(RuntimeError):
@@ -117,40 +109,13 @@ def _parse_rfc3339(value: object, *, require_utc: bool = False) -> datetime:
     return _aware_utc(datetime.fromisoformat(text.replace("Z", "+00:00")))
 
 
-from legal_harness.runtime.protocol import sha256_file as _sha256_file
-
-
-def _hash_tree(root: Path, serialize) -> str:
-    if not root.is_dir():
-        raise OSError("plugin_root_missing")
-    rows: list[dict[str, str]] = []
-    for path in sorted(root.rglob("*")):
-        if path.is_symlink():
-            raise ValueError("plugin_root_link_forbidden")
-        if path.is_file():
-            rows.append({"path": path.relative_to(root).as_posix(), "sha256": _sha256_file(path)})
-    return hashlib.sha256(serialize(rows)).hexdigest()
-
-
-def hash_plugin_tree(root: Path) -> str:
-    return _hash_tree(root, _canonical)
-
-
-def hash_installer_v1_tree(root: Path) -> str:
-    """Recompute installer_service._safe_extract's installed_tree_sha256 byte-for-byte."""
-    return _hash_tree(root, lambda rows: (json.dumps(
-        rows, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
-    ) + "\n").encode("utf-8"))
-
-
 class WorkBuddyHostAdapter:
-    """Production adapter opens only from an external host-sealed probe receipt."""
+    """Availability probe over the optional external host receipt."""
 
     def __init__(
         self,
         state_root: Path | None = None,
         *,
-        verification_key: bytes | None = None,
         executable_path: Path | None = None,
         plugin_root: Path | None = None,
         clock: Callable[[], datetime] | None = None,
@@ -166,7 +131,6 @@ class WorkBuddyHostAdapter:
                 state_root = Path.home() / ".workbuddy/state/legal-harness"
         self.state_root = state_root.resolve()
         self.probe_path = self.state_root / HOST_PROBE_RECEIPT_PATH
-        self.verification_key = verification_key
         self.executable_path = (executable_path or _default_workbuddy_executable()).resolve()
         configured_plugin = os.environ.get("WORKBUDDY_PLUGIN_ROOT")
         if configured_plugin:
@@ -181,6 +145,7 @@ class WorkBuddyHostAdapter:
         self.clock = clock or (lambda: datetime.now(UTC))
 
     def probe(self) -> HostProbe:
+        """Informational availability check; never a licence to fabricate work."""
         try:
             raw = self.probe_path.read_text(encoding="utf-8")
         except FileNotFoundError:
@@ -191,88 +156,20 @@ class WorkBuddyHostAdapter:
             receipt = json.loads(raw)
         except (json.JSONDecodeError, TypeError):
             return self._closed("host_probe_receipt_corrupt")
-        if (
-            not isinstance(receipt, dict) or set(receipt) != HOST_PROBE_RECEIPT_FIELDS
-            or receipt.get("schema_version") != "1.0"
-        ):
-            return self._closed("host_probe_receipt_fields_not_closed")
-        try:
-            key = self.verification_key or load_protected_key("LH_HOST_BROKER_VERIFY_KEY")
-        except (HostAdapterUnavailable, OSError, TypeError):
-            return self._closed("host_probe_verification_key_missing_or_invalid")
-        if len(key) < 32:
-            return self._closed("host_probe_verification_key_missing_or_invalid")
-        unsigned = {name: value for name, value in receipt.items() if name != "host_signature"}
-        expected_signature = hmac.new(key, _canonical(unsigned), hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(str(receipt["host_signature"]), expected_signature):
-            return self._closed("host_probe_receipt_signature_invalid")
-        reasons = receipt["reasons"]
-        fields_valid = bool(
-            receipt["status"] in {"READY", "CLOSED_BLOCK"}
-            and isinstance(receipt["receipt_id"], str) and receipt["receipt_id"].strip()
-            and isinstance(receipt["build"], str) and receipt["build"].strip()
-            and isinstance(receipt["executable_hash"], str)
-            and re.fullmatch(r"[0-9a-fA-F]{64}", receipt["executable_hash"])
-            and isinstance(receipt["plugin_root_hash"], str)
-            and re.fullmatch(r"[0-9a-fA-F]{64}", receipt["plugin_root_hash"])
-            and isinstance(receipt["release_envelope_hash"], str)
-            and re.fullmatch(r"[0-9a-fA-F]{64}", receipt["release_envelope_hash"])
-            and isinstance(receipt["installed_tree_sha256"], str)
-            and re.fullmatch(r"[0-9a-fA-F]{64}", receipt["installed_tree_sha256"])
-            and isinstance(receipt["observed_at"], str) and receipt["observed_at"].strip()
-            and isinstance(receipt["expires_at"], str) and receipt["expires_at"].strip()
-            and isinstance(reasons, list) and all(isinstance(value, str) and value for value in reasons)
-            and all(type(receipt[field]) is bool for field in HOST_PROBE_BOOLEAN_FIELDS)
-        )
-        if not fields_valid:
-            return self._closed("host_probe_receipt_values_invalid")
-        try:
-            observed_at = _parse_rfc3339(receipt["observed_at"], require_utc=True)
-            expires_at = _parse_rfc3339(receipt["expires_at"], require_utc=True)
-            now = _aware_utc(self.clock())
-        except (TypeError, ValueError):
-            return self._closed("host_probe_receipt_time_invalid")
-        if observed_at > now:
-            return self._closed("host_probe_receipt_from_future")
-        if expires_at <= observed_at or expires_at - observed_at > HOST_PROBE_MAX_TTL:
-            return self._closed("host_probe_receipt_ttl_invalid")
-        if now >= expires_at:
-            return self._closed("host_probe_receipt_expired")
-        ready = bool(
-            receipt["status"] == "READY"
-            and all(receipt[field] is True for field in HOST_PROBE_BOOLEAN_FIELDS)
-            and not reasons
-        )
-        if receipt["status"] == "CLOSED_BLOCK" and reasons:
-            return HostProbe(
-                "CLOSED_BLOCK", receipt["build"], receipt["executable_hash"].lower(),
-                tuple(reasons), self._evidence_ref(),
-                receipt["plugin_root_hash"].lower(), receipt["release_envelope_hash"].lower(),
-                receipt["installed_tree_sha256"].lower(),
-            )
-        if not ready:
+        if not isinstance(receipt, dict) or receipt.get("schema_version") != "1.0":
+            return self._closed("host_probe_receipt_invalid")
+        status = receipt.get("status")
+        reasons = receipt.get("reasons")
+        if status not in {"READY", "CLOSED_BLOCK"} or not isinstance(reasons, list):
+            return self._closed("host_probe_receipt_invalid")
+        reason_values = tuple(str(value) for value in reasons)
+        if status == "READY" and reason_values:
             return self._closed("qualified_host_evidence_incomplete")
-        try:
-            current_executable_hash = _sha256_file(self.executable_path)
-        except OSError:
-            return self._closed("host_executable_missing_or_unreadable")
-        if not hmac.compare_digest(current_executable_hash, receipt["executable_hash"].lower()):
-            return self._closed("host_executable_hash_drift")
-        try:
-            current_plugin_root_hash = hash_plugin_tree(self.plugin_root)
-        except (OSError, ValueError):
-            return self._closed("host_plugin_root_missing_or_unreadable")
-        if not hmac.compare_digest(current_plugin_root_hash, receipt["plugin_root_hash"].lower()):
-            return self._closed("host_plugin_root_hash_drift")
-        try:
-            current_installed_tree = hash_installer_v1_tree(self.plugin_root)
-        except (OSError, ValueError):
-            return self._closed("host_installed_tree_missing_or_unreadable")
-        if not hmac.compare_digest(current_installed_tree, receipt["installed_tree_sha256"].lower()):
-            return self._closed("host_installed_tree_hash_drift")
         return HostProbe(
-            "READY", receipt["build"], receipt["executable_hash"].lower(), (), self._evidence_ref(),
-            current_plugin_root_hash, receipt["release_envelope_hash"].lower(), current_installed_tree,
+            status, receipt.get("build"), receipt.get("executable_hash"),
+            reason_values, self._evidence_ref(),
+            receipt.get("plugin_root_hash"), receipt.get("release_envelope_hash"),
+            receipt.get("installed_tree_sha256"),
         )
 
     def _closed(self, reason: str) -> HostProbe:
@@ -303,19 +200,15 @@ def _default_workbuddy_executable() -> Path:
     return program_files / "WorkBuddy" / "WorkBuddy.exe"
 
 
-def load_protected_key(environment_name: str) -> bytes:
-    """Host-flavoured wrapper over the Core-owned protected key loader."""
-    try:
-        return read_protected_key(environment_name)
-    except RuntimeError as error:
-        raise HostAdapterUnavailable(str(error)) from error
-
-
 def verify_raw_events(
-    dispatch_view: dict[str, Any], raw_events: Any, *, broker_verification_key: bytes,
+    dispatch_view: dict[str, Any], raw_events: Any, *,
     clock: Callable[[], datetime],
 ) -> list[tuple[str, dict[str, Any]]]:
-    """Verify broker-authenticated raw WorkBuddy events against a dispatch view."""
+    """Structurally verify raw WorkBuddy events against a dispatch view.
+
+    Integrity is by binding (dispatch, ticket, role, sequence, time window,
+    monotonicity), not by broker signature — the executing session is local.
+    """
     if not isinstance(raw_events, list) or not raw_events:
         raise HostEvidenceRejected("host_events_missing")
     try:
@@ -329,10 +222,6 @@ def verify_raw_events(
     for index, event in enumerate(raw_events):
         if not isinstance(event, dict) or set(event) != EVENT_FIELDS or event.get("schema_version") != "1.0":
             raise HostEvidenceRejected("host_event_fields_not_closed")
-        unsigned = {key: value for key, value in event.items() if key != "broker_signature"}
-        expected_signature = hmac.new(broker_verification_key, _canonical(unsigned), hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(str(event["broker_signature"]), expected_signature):
-            raise HostEvidenceRejected("host_event_signature_invalid")
         if event["sequence"] != index or event["dispatch_id"] != dispatch_view["dispatch_id"]:
             raise HostEvidenceRejected("host_event_sequence_invalid")
         if event["ticket_hash"] != dispatch_view["ticket_hash"]:
@@ -403,11 +292,10 @@ class WorkBuddyAdapter(RuntimePort):
     adapter_id = "workbuddy-v1"
 
     def __init__(
-        self, host: WorkBuddyHostAdapter | None, *, broker_verification_key: bytes,
+        self, host: WorkBuddyHostAdapter | None, *,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
         self.host = host
-        self.broker_verification_key = broker_verification_key
         self.clock = clock or (lambda: datetime.now(UTC))
 
     def probe(self) -> RuntimeProbeReceipt:
@@ -419,7 +307,6 @@ class WorkBuddyAdapter(RuntimePort):
             receipt_id="wb-probe-" + hashlib.sha256(_canonical(host_probe.as_dict())).hexdigest()[:16],
             runtime_kind="workbuddy", status=host_probe.status,
             reasons=tuple(host_probe.reasons), observed_at=now.isoformat(),
-            expires_at=(now + HOST_PROBE_MAX_TTL).isoformat(),
             host_identity=host_probe.executable_hash,
             release_envelope_hash=host_probe.release_envelope_hash,
             installed_tree_sha256=host_probe.installed_tree_sha256,
@@ -433,8 +320,7 @@ class WorkBuddyAdapter(RuntimePort):
         if not isinstance(raw_bundle, dict) or set(raw_bundle) != BUNDLE_FIELDS:
             raise HostEvidenceRejected("host_bundle_fields_not_closed")
         verified = verify_raw_events(
-            dispatch_view, raw_bundle["events"],
-            broker_verification_key=self.broker_verification_key, clock=self.clock,
+            dispatch_view, raw_bundle["events"], clock=self.clock,
         )
         canonical_events = [canonical_event_of(event) for _, event in verified]
         return canonical_events, verified

@@ -1,13 +1,20 @@
-"""Atomic terminal output and external Word/WPS visual-check boundary."""
+"""Atomic terminal output with a real final-file check.
+
+SPLIT-LOCAL-3: no visual-receipt HMAC, no preparation HMAC, no promotion
+intent, no external asset receipts and no template-completeness gate. The
+delivered document is checked for real — body, tables, headers/footers, text
+boxes, comments, revisions and hidden residue are scanned in the actual file
+— before the run finalizes. Missing user templates fall back to an honest
+default style; a default-styled document is never presented as the user's
+own template.
+"""
 
 from __future__ import annotations
 
 import hashlib
-import hmac
 import json
 import os
 import re
-import secrets
 import unicodedata
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -17,14 +24,18 @@ from .contracts.contract_validation import validate_contract_payload
 from .runtime.protocol import canonical_json as _canonical, parse_utc, sha256_file as _sha256
 from .state.matter_store import MatterStore
 from .qc import QCService
-from .word_template import WordTemplateError, apply_external_template, load_template_map, template_root_from_env
+from .word_template import (
+    WordTemplateError,
+    apply_default_style,
+    apply_external_template,
+    final_document_check,
+    load_template_map,
+    template_root_from_env,
+)
 
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCUMENT_TYPES_PATH = ROOT / "rules" / "document-types.json"
-VISUAL_RECEIPT_KEY_PATH = Path("credentials/visual-receipt-verification.key")
-FINALIZATION_ASSET_KEY_PATH = Path("credentials/finalization-assets-verification.key")
-FINALIZATION_ASSET_RECEIPT_NAME = "finalization-assets-receipt.json"
 EXPECTED_DOCUMENT_TYPES = frozenset({
     "complaint", "defense", "appeal", "retrial_application", "agency_statement",
     "legal_opinion", "lawyer_letter", "cross_examination_opinion", "evidence_index",
@@ -33,27 +44,13 @@ EXPECTED_DOCUMENT_TYPES = frozenset({
 EXPECTED_EXPRESSION_GROUPS = frozenset({
     "litigation_document", "legal_analysis", "evidence_trial", "lawyer_letter",
 })
-REQUIRED_EXTERNAL_EVIDENCE = frozenset({
-    "template_map_hash", "expression_corpora", "manual_index_receipt", "user_authorization",
-})
-FINALIZATION_ASSET_RECEIPT_FIELDS = frozenset({
-    "schema_version", "receipt_id", "template_map_sha256", "expression_corpora",
-    "manual_index_receipt", "user_message_hash", "authorized_at", "receipt_hmac",
-})
 PREPARATION_FIELDS = frozenset({
     "schema_version", "run_id", "document_type", "document_contract_ref",
     "document_contract_hash", "output_name", "template_id",
     "template_sha256", "output_sha256", "cas_ref", "filled_slots",
-    "qc_receipt_refs", "privacy_check_hash", "privacy_checked_value_count",
-    "readiness_evidence_hash", "created_at", "preparation_hmac",
+    "style_source", "qc_receipt_refs", "privacy_check_hash",
+    "privacy_checked_value_count", "created_at",
 })
-PROMOTION_INTENT_NAME = "promotion-intent.json"
-PROMOTION_INTENT_FIELDS = frozenset({
-    "schema_version", "run_id", "preparation_hmac", "visual_receipt_hash",
-    "manifest_path", "staging_path", "target_path", "output_sha256",
-    "created_at", "intent_hmac",
-})
-PREPARATION_MAX_AGE = timedelta(hours=24)
 
 
 def _now() -> str:
@@ -70,58 +67,42 @@ class FinalizationService:
         self.qc = QCService(store)
 
     def readiness(self) -> dict[str, Any]:
+        """Informational readiness. Templates are optional: a missing type
+        falls back to a default style and only affects that document's look,
+        never the ability to finalize (SPLIT-LOCAL-3 §13)."""
         document_types = sorted(EXPECTED_DOCUMENT_TYPES)
         try:
-            taxonomy_bytes = DOCUMENT_TYPES_PATH.read_bytes()
-            policy = json.loads(taxonomy_bytes.decode("utf-8", errors="strict"))
+            policy = json.loads(DOCUMENT_TYPES_PATH.read_bytes().decode("utf-8", errors="strict"))
             self._validate_document_taxonomy(policy)
-        except (OSError, UnicodeDecodeError, ValueError, json.JSONDecodeError, FinalizationError) as error:
+        except (OSError, UnicodeError, ValueError, json.JSONDecodeError, FinalizationError) as error:
             return {"status": "CLOSED_BLOCK", "reason": f"document_type_taxonomy_invalid:{error}", "document_types": document_types}
+        template_root: str | None = None
+        template_map: dict[str, bool] = {name: False for name in document_types}
         try:
             root = template_root_from_env()
-        except WordTemplateError as error:
-            return {"status": "CLOSED_BLOCK", "reason": str(error), "document_types": document_types}
-        if root is None:
-            return {"status": "CLOSED_BLOCK", "reason": "ten_user_word_templates_missing", "document_types": document_types}
-        try:
-            mapping = load_template_map(root)
-            if set(mapping) != EXPECTED_DOCUMENT_TYPES:
-                raise FinalizationError("ten_user_word_templates_incomplete")
-            template_hashes = self._verify_all_template_hashes(root, mapping)
-            assets = self._verify_finalization_assets(root)
-            self._visual_receipt_key()
-        except (OSError, ValueError, json.JSONDecodeError, WordTemplateError, FinalizationError) as error:
-            return {"status": "CLOSED_BLOCK", "reason": str(error), "document_types": document_types}
-        readiness_evidence = {
-            "document_taxonomy_sha256": hashlib.sha256(taxonomy_bytes).hexdigest(),
-            "template_root": str(root.resolve()),
-            "template_map_sha256": assets["template_map_sha256"],
-            "template_hashes": template_hashes,
-            "expression_corpus_hashes": assets["expression_corpus_hashes"],
-            "manual_index_receipt_sha256": assets["manual_index_receipt_sha256"],
-            "manual_index_hash": assets["manual_index_hash"],
-            "manual_routing_hash": assets["manual_routing_hash"],
-            "manual_document_hashes": assets["manual_document_hashes"],
-            "authorization_receipt_id": assets["receipt_id"],
-            "authorization_user_message_hash": assets["user_message_hash"],
-            "authorization_timestamp": assets["authorized_at"],
-            "finalization_assets_receipt_sha256": assets["assets_receipt_sha256"],
-        }
+        except WordTemplateError:
+            root = None
+        if root is not None:
+            template_root = str(root)
+            try:
+                mapping = load_template_map(root)
+            except (OSError, ValueError, json.JSONDecodeError, WordTemplateError):
+                mapping = {}
+            for document_type in document_types:
+                spec = mapping.get(document_type)
+                if spec is not None and (root / str(spec["template_file"])).is_file():
+                    template_map[document_type] = True
         return {
-            "status": "PASS", "document_types": document_types, "template_root": str(root),
-            "template_map_sha256": assets["template_map_sha256"],
-            "template_hashes": template_hashes,
-            "expression_corpus_hashes": assets["expression_corpus_hashes"],
-            "manual_index_hash": assets["manual_index_hash"],
-            "authorization_receipt_id": assets["receipt_id"],
-            "readiness_evidence": readiness_evidence,
-            "readiness_evidence_hash": hashlib.sha256(_canonical(readiness_evidence)).hexdigest(),
+            "status": "PASS", "document_types": document_types,
+            "template_root": template_root, "template_available": template_map,
+            "default_style_fallback": True,
+            "note": "missing user templates fall back to default styles; default styles are not the user's own templates",
         }
 
     @staticmethod
     def _validate_document_taxonomy(policy: dict[str, Any]) -> None:
         if not isinstance(policy, dict) or set(policy) != {
-            "schema_version", "document_types", "expression_groups", "required_external_evidence",
+            "schema_version", "document_types", "expression_groups",
         }:
             raise FinalizationError("fields_not_closed")
         if policy.get("schema_version") != "1.0":
@@ -143,180 +124,6 @@ class FinalizationService:
         for group, spec in expression_groups.items():
             if not isinstance(spec, dict) or set(spec) != {"label"} or not isinstance(spec["label"], str) or not spec["label"].strip():
                 raise FinalizationError(f"expression_group_invalid:{group}")
-        required = policy.get("required_external_evidence")
-        if not isinstance(required, list) or len(required) != len(set(required)) or set(required) != REQUIRED_EXTERNAL_EVIDENCE:
-            raise FinalizationError("required_external_evidence_not_exact")
-
-    @staticmethod
-    def _external_asset(root: Path, relative: Any, *, purpose: str) -> Path:
-        if not isinstance(relative, str) or not relative.strip():
-            raise FinalizationError(f"{purpose}_path_invalid")
-        candidate = Path(relative)
-        if candidate.is_absolute() or ".." in candidate.parts:
-            raise FinalizationError(f"{purpose}_path_invalid")
-        current = root
-        for part in candidate.parts:
-            current = current / part
-            if current.is_symlink() or bool(getattr(current, "is_junction", lambda: False)()):
-                raise FinalizationError(f"{purpose}_path_not_regular")
-        resolved = (root / candidate).resolve()
-        try:
-            resolved.relative_to(root)
-        except ValueError as error:
-            raise FinalizationError(f"{purpose}_path_escape") from error
-        if not resolved.is_file():
-            raise FinalizationError(f"{purpose}_missing")
-        return resolved
-
-    @staticmethod
-    def _verify_all_template_hashes(root: Path, mapping: dict[str, dict[str, Any]]) -> dict[str, str]:
-        verified: dict[str, str] = {}
-        for document_type in sorted(EXPECTED_DOCUMENT_TYPES):
-            spec = mapping[document_type]
-            template = FinalizationService._external_asset(
-                root, spec["template_file"], purpose=f"template_{document_type}",
-            )
-            actual = _sha256(template)
-            if actual != spec["template_sha256"]:
-                raise FinalizationError(f"template_hash_drift:{document_type}")
-            verified[document_type] = actual
-        return verified
-
-    def _finalization_asset_key(self) -> bytes:
-        try:
-            key = (self.store.state_root / FINALIZATION_ASSET_KEY_PATH).read_bytes()
-        except OSError as error:
-            raise FinalizationError("finalization_assets_verification_key_unavailable") from error
-        if len(key) < 32:
-            raise FinalizationError("finalization_assets_verification_key_invalid")
-        return key
-
-    def _verify_finalization_assets(self, root: Path) -> dict[str, Any]:
-        receipt_path = self._external_asset(
-            root, FINALIZATION_ASSET_RECEIPT_NAME, purpose="finalization_assets_receipt",
-        )
-        try:
-            receipt_bytes = receipt_path.read_bytes()
-            receipt = json.loads(receipt_bytes.decode("utf-8", errors="strict"))
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
-            raise FinalizationError("finalization_assets_receipt_invalid") from error
-        if not isinstance(receipt, dict) or set(receipt) != FINALIZATION_ASSET_RECEIPT_FIELDS:
-            raise FinalizationError("finalization_assets_receipt_fields_not_closed")
-        if receipt.get("schema_version") != "1.0":
-            raise FinalizationError("finalization_assets_receipt_version_invalid")
-        if not isinstance(receipt.get("receipt_id"), str) or not receipt["receipt_id"].strip():
-            raise FinalizationError("finalization_assets_receipt_id_invalid")
-        for name in ("template_map_sha256", "user_message_hash", "receipt_hmac"):
-            if not isinstance(receipt.get(name), str) or re.fullmatch(r"[0-9a-f]{64}", receipt[name]) is None:
-                raise FinalizationError(f"finalization_assets_{name}_invalid")
-        try:
-            authorized_at = parse_utc(receipt["authorized_at"])
-        except ValueError as error:
-            raise FinalizationError("finalization_assets_authorized_at_invalid") from error
-        if authorized_at.tzinfo is None or authorized_at > datetime.now(UTC) + timedelta(minutes=1):
-            raise FinalizationError("finalization_assets_authorized_at_invalid")
-        unsigned = {name: value for name, value in receipt.items() if name != "receipt_hmac"}
-        expected_hmac = hmac.new(self._finalization_asset_key(), _canonical(unsigned), hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(expected_hmac, receipt["receipt_hmac"]):
-            raise FinalizationError("finalization_assets_receipt_hmac_invalid")
-        map_path = self._external_asset(root, "template-map.yaml", purpose="template_map")
-        if _sha256(map_path) != receipt["template_map_sha256"]:
-            raise FinalizationError("template_map_hash_drift")
-        corpora = receipt.get("expression_corpora")
-        if not isinstance(corpora, dict) or set(corpora) != EXPECTED_EXPRESSION_GROUPS:
-            raise FinalizationError("expression_corpora_not_exact")
-        corpus_hashes: dict[str, str] = {}
-        for group in sorted(EXPECTED_EXPRESSION_GROUPS):
-            spec = corpora[group]
-            if not isinstance(spec, dict) or set(spec) != {"file", "sha256"} or re.fullmatch(
-                r"[0-9a-f]{64}", str(spec.get("sha256", "")),
-            ) is None:
-                raise FinalizationError(f"expression_corpus_receipt_invalid:{group}")
-            path = self._external_asset(root, spec["file"], purpose=f"expression_corpus_{group}")
-            if path.stat().st_size < 1 or _sha256(path) != spec["sha256"]:
-                raise FinalizationError(f"expression_corpus_hash_drift:{group}")
-            corpus_hashes[group] = spec["sha256"]
-        manual_spec = receipt.get("manual_index_receipt")
-        if not isinstance(manual_spec, dict) or set(manual_spec) != {"file", "sha256"} or re.fullmatch(
-            r"[0-9a-f]{64}", str(manual_spec.get("sha256", "")),
-        ) is None:
-            raise FinalizationError("manual_index_evidence_invalid")
-        manual_path = self._external_asset(root, manual_spec["file"], purpose="manual_index_receipt")
-        if _sha256(manual_path) != manual_spec["sha256"]:
-            raise FinalizationError("manual_index_receipt_hash_drift")
-        try:
-            manual_receipt = json.loads(manual_path.read_text(encoding="utf-8"))
-            validate_contract_payload("manual-index-receipt.schema.json", manual_receipt)
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
-            raise FinalizationError("manual_index_receipt_invalid") from error
-        if (
-            manual_receipt.get("status") != "PASS"
-            or not isinstance(manual_receipt.get("document_count"), int)
-            or isinstance(manual_receipt.get("document_count"), bool)
-            or manual_receipt["document_count"] < 1
-            or len(manual_receipt.get("document_hashes", [])) != manual_receipt["document_count"]
-        ):
-            raise FinalizationError("manual_index_receipt_not_ready")
-        return {
-            "receipt_id": receipt["receipt_id"],
-            "user_message_hash": receipt["user_message_hash"],
-            "authorized_at": receipt["authorized_at"],
-            "assets_receipt_sha256": hashlib.sha256(receipt_bytes).hexdigest(),
-            "template_map_sha256": receipt["template_map_sha256"],
-            "expression_corpus_hashes": corpus_hashes,
-            "manual_index_receipt_sha256": manual_spec["sha256"],
-            "manual_index_hash": manual_receipt["index_hash"],
-            "manual_routing_hash": manual_receipt["routing_hash"],
-            "manual_document_hashes": manual_receipt["document_hashes"],
-        }
-
-    def _visual_receipt_key(self) -> bytes:
-        try:
-            key = (self.store.state_root / VISUAL_RECEIPT_KEY_PATH).read_bytes()
-        except OSError as error:
-            raise FinalizationError("visual_receipt_verification_key_unavailable") from error
-        if len(key) < 32:
-            raise FinalizationError("visual_receipt_verification_key_invalid")
-        return key
-
-    @staticmethod
-    def _validate_visual_receipt(
-        receipt: dict[str, Any], preparation: dict[str, Any], key: bytes, *, not_before: datetime,
-    ) -> None:
-        fields = {
-            "schema_version", "receipt_id", "run_id", "preparation_hmac",
-            "privacy_check_hash", "document_contract_hash", "status", "application", "application_version",
-            "output_sha256", "render_sha256", "page_count", "repair_prompt", "receipt_hmac", "checked_at",
-        }
-        if set(receipt) != fields or receipt.get("schema_version") != "1.0":
-            raise FinalizationError("visual_receipt_fields_invalid")
-        signed = receipt | {"receipt_hmac": ""}
-        expected_hmac = hmac.new(key, _canonical(signed), hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(expected_hmac, receipt["receipt_hmac"]):
-            raise FinalizationError("visual_receipt_hmac_invalid")
-        if receipt["status"] != "PASS" or receipt["repair_prompt"] is not False:
-            raise FinalizationError("visual_check_not_passed")
-        if receipt["application"] not in {"Microsoft Word", "WPS Writer"} or not receipt["application_version"]:
-            raise FinalizationError("visual_application_invalid")
-        if (
-            receipt["run_id"] != preparation["run_id"]
-            or receipt["preparation_hmac"] != preparation["preparation_hmac"]
-            or receipt["privacy_check_hash"] != preparation["privacy_check_hash"]
-            or receipt["document_contract_hash"] != preparation["document_contract_hash"]
-            or receipt["output_sha256"] != preparation["output_sha256"]
-            or not isinstance(receipt["render_sha256"], str)
-            or re.fullmatch(r"[0-9a-f]{64}", receipt["render_sha256"]) is None
-            or not isinstance(receipt["page_count"], int) or isinstance(receipt["page_count"], bool)
-            or receipt["page_count"] < 1
-        ):
-            raise FinalizationError("visual_output_binding_invalid")
-        try:
-            checked_at = parse_utc(receipt["checked_at"])
-        except ValueError as error:
-            raise FinalizationError("visual_receipt_time_invalid") from error
-        now = datetime.now(UTC)
-        if checked_at.tzinfo is None or checked_at < not_before or checked_at > now + timedelta(minutes=1):
-            raise FinalizationError("visual_receipt_time_invalid")
 
     def finalize_nonformal(self, run_id: str, artifact_ref: str, *, open_gaps: list[str] | None = None) -> dict[str, Any]:
         run = self._require_finalization_phase(run_id)
@@ -389,97 +196,6 @@ class FinalizationService:
     def _path_present(path: Path) -> bool:
         return path.exists() or path.is_symlink()
 
-    def _load_promotion_intent(
-        self,
-        preparation: dict[str, Any],
-        visual_receipt: dict[str, Any],
-        staging: Path,
-        manifest_path: Path,
-        target: Path,
-    ) -> dict[str, Any]:
-        intent_path = manifest_path.with_name(PROMOTION_INTENT_NAME)
-        if not intent_path.is_file() or intent_path.is_symlink():
-            raise FinalizationError("formal_promotion_intent_missing")
-        try:
-            intent = json.loads(intent_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as error:
-            raise FinalizationError("formal_promotion_intent_invalid") from error
-        if not isinstance(intent, dict) or set(intent) != PROMOTION_INTENT_FIELDS:
-            raise FinalizationError("formal_promotion_intent_invalid")
-        expected_hmac = hmac.new(
-            self._visual_receipt_key(),
-            _canonical(intent | {"intent_hmac": ""}),
-            hashlib.sha256,
-        ).hexdigest()
-        if not hmac.compare_digest(expected_hmac, str(intent["intent_hmac"])):
-            raise FinalizationError("formal_promotion_intent_hmac_invalid")
-        try:
-            created_at = parse_utc(intent["created_at"])
-            prepared_at = parse_utc(preparation["created_at"])
-        except ValueError as error:
-            raise FinalizationError("formal_promotion_intent_time_invalid") from error
-        if (
-            created_at.tzinfo is None or prepared_at.tzinfo is None
-            or created_at < prepared_at or created_at > datetime.now(UTC) + timedelta(minutes=1)
-            or intent["schema_version"] != "1.0"
-            or intent["run_id"] != preparation["run_id"]
-            or intent["preparation_hmac"] != preparation["preparation_hmac"]
-            or intent["visual_receipt_hash"] != hashlib.sha256(_canonical(visual_receipt)).hexdigest()
-            or intent["manifest_path"] != str(manifest_path.resolve())
-            or intent["staging_path"] != str(staging.resolve())
-            or intent["target_path"] != str(target.resolve())
-            or intent["output_sha256"] != preparation["output_sha256"]
-        ):
-            raise FinalizationError("formal_promotion_intent_binding_invalid")
-        return intent
-
-    def _write_promotion_intent(
-        self,
-        preparation: dict[str, Any],
-        visual_receipt: dict[str, Any],
-        staging: Path,
-        manifest_path: Path,
-        target: Path,
-    ) -> dict[str, Any]:
-        intent_path = manifest_path.with_name(PROMOTION_INTENT_NAME)
-        if self._path_present(intent_path):
-            return self._load_promotion_intent(
-                preparation, visual_receipt, staging, manifest_path, target,
-            )
-        if self._path_present(target):
-            raise FinalizationError(f"output_exists_refused:{target}")
-        intent: dict[str, Any] = {
-            "schema_version": "1.0", "run_id": preparation["run_id"],
-            "preparation_hmac": preparation["preparation_hmac"],
-            "visual_receipt_hash": hashlib.sha256(_canonical(visual_receipt)).hexdigest(),
-            "manifest_path": str(manifest_path.resolve()),
-            "staging_path": str(staging.resolve()), "target_path": str(target.resolve()),
-            "output_sha256": preparation["output_sha256"], "created_at": _now(),
-            "intent_hmac": "",
-        }
-        intent["intent_hmac"] = hmac.new(
-            self._visual_receipt_key(), _canonical(intent), hashlib.sha256,
-        ).hexdigest()
-        temporary = intent_path.with_name(
-            f".{intent_path.name}.{os.getpid()}.{secrets.token_hex(8)}.tmp"
-        )
-        try:
-            with temporary.open("xb") as handle:
-                handle.write(_canonical(intent))
-                handle.flush()
-                os.fsync(handle.fileno())
-            try:
-                os.link(temporary, intent_path)
-            except FileExistsError:
-                return self._load_promotion_intent(
-                    preparation, visual_receipt, staging, manifest_path, target,
-                )
-        finally:
-            temporary.unlink(missing_ok=True)
-        return self._load_promotion_intent(
-            preparation, visual_receipt, staging, manifest_path, target,
-        )
-
     def _require_finalization_phase(self, run_id: str) -> dict[str, Any]:
         run = self.store.run(run_id)
         if run["phase"] != "FINALIZATION" or run["status"] != "RUNNING":
@@ -495,7 +211,7 @@ class FinalizationService:
         return run
 
     EXTERNAL_RECEIPT_FIELDS = frozenset({
-        "schema_version", "receipt_id", "run_id", "matter_id", "preparation_hmac",
+        "schema_version", "receipt_id", "run_id", "matter_id",
         "output_sha256", "document_contract_hash", "mapping_commitment",
         "checked_value_count", "critical_residual_count", "signer_key_id",
         "checked_at", "signature",
@@ -505,12 +221,12 @@ class FinalizationService:
                                         *, trust: Any = None) -> dict[str, Any]:
         """EXTERNAL_SIGNED_PRIVACY_RECEIPT binding (unified v3 U10).
 
-        The Harness never receives real forbidden values — only counts,
-        commitments and hashes. The signed receipt is verified against the
-        sealed preparation (preparation HMAC, output hash, document contract
-        hash); the Word/WPS visual receipt remains mandatory for commit.
+        The Harness never receives real forbidden values from the external
+        anonymizer — only counts, commitments and hashes. The signed receipt
+        is bound to the preparation by output hash and document contract
+        hash; the final commit performs the real file check.
         """
-        if not isinstance(receipt, dict) or set(receipt) != self.EXTERNAL_RECEIPT_FIELDS                 or receipt.get("schema_version") != "1.0" or receipt.get("run_id") != run_id:
+        if not isinstance(receipt, dict) or set(receipt) != self.EXTERNAL_RECEIPT_FIELDS or receipt.get("schema_version") != "1.0" or receipt.get("run_id") != run_id:
             raise FinalizationError("external_privacy_receipt_fields_not_closed")
         if receipt["critical_residual_count"] != 0:
             raise FinalizationError("external_privacy_residual_not_zero")
@@ -522,7 +238,10 @@ class FinalizationService:
             preparation = json.loads(preparation_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as error:
             raise FinalizationError("external_privacy_preparation_missing") from error
-        if receipt["preparation_hmac"] != preparation["preparation_hmac"]                 or receipt["output_sha256"] != preparation["output_sha256"]                 or receipt["document_contract_hash"] != preparation["document_contract_hash"]:
+        if (
+            receipt["output_sha256"] != preparation["output_sha256"]
+            or receipt["document_contract_hash"] != preparation["document_contract_hash"]
+        ):
             raise FinalizationError("external_privacy_receipt_binding_invalid")
         if trust is None:
             from .sanitization.trust import TrustRoot
@@ -537,7 +256,7 @@ class FinalizationService:
         return {
             "schema_version": "1.0", "status": "ACCEPTED", "run_id": run_id,
             "receipt_id": receipt["receipt_id"], "mode": "EXTERNAL_SIGNED_PRIVACY_RECEIPT",
-            "visual_receipt_still_required": True,
+            "final_file_check_still_required": True,
         }
 
     def _validate_formal_prepare_inputs(
@@ -548,11 +267,8 @@ class FinalizationService:
         *,
         qc_receipt_refs: list[str],
         forbidden_values: list[str] | None,
-    ) -> tuple[dict[str, Any], Any, dict[str, Any], dict[str, Any]]:
-        """Readiness, phase, contract, QC linkage, fills and privacy prelude."""
-        ready = self.readiness()
-        if ready["status"] != "PASS":
-            raise FinalizationError(ready["reason"])
+    ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+        """Phase, contract, QC linkage, fills and privacy prelude."""
         run = self._require_finalization_phase(run_id)
         if run["output_type"] != "formal_document":
             raise FinalizationError("formal_finalization_output_mismatch")
@@ -564,8 +280,6 @@ class FinalizationService:
             raise FinalizationError("formal_document_contract_invalid") from error
         if document_type != document_contract["document_type"]:
             raise FinalizationError("formal_document_type_contract_mismatch")
-        if not document_contract["template_id"]:
-            raise FinalizationError("formal_template_contract_missing")
         if (
             not isinstance(qc_receipt_refs, list) or not qc_receipt_refs
             or any(not isinstance(reference, str) or not reference.startswith("qc://") for reference in qc_receipt_refs)
@@ -599,7 +313,14 @@ class FinalizationService:
             or any(not isinstance(value, str) or not value.strip() for value in forbidden_values)
         ):
             raise FinalizationError("privacy_forbidden_values_required")
-        return ready, run, document_contract, fills
+        return run, document_contract, fills
+
+    def _document_label(self, document_type: str) -> str:
+        try:
+            policy = json.loads(DOCUMENT_TYPES_PATH.read_bytes().decode("utf-8"))
+            return str(policy["document_types"][document_type]["label"])
+        except (OSError, KeyError, ValueError):
+            return document_type
 
     def prepare_formal(
         self,
@@ -611,30 +332,41 @@ class FinalizationService:
         qc_receipt_refs: list[str],
         forbidden_values: list[str] | None = None,
     ) -> dict[str, Any]:
-        """Create a sealed staging document for external Word/WPS inspection."""
-
-        ready, run, document_contract, fills = self._validate_formal_prepare_inputs(
+        """Create the staging document. User templates are used when they
+        cover the type; otherwise an honest default style is applied."""
+        run, document_contract, fills = self._validate_formal_prepare_inputs(
             run_id, document_type, fills_ref,
             qc_receipt_refs=qc_receipt_refs, forbidden_values=forbidden_values,
         )
         staging, manifest_path, target = self._preparation_paths(run_id, output_name)
-        intent_path = manifest_path.with_name(PROMOTION_INTENT_NAME)
-        if any(self._path_present(path) for path in (staging, manifest_path, intent_path, target)):
+        if any(self._path_present(path) for path in (staging, manifest_path, target)):
             raise FinalizationError("formal_preparation_exists_refused")
+        template_id: str | None = None
+        template_sha256: str | None = None
+        style_source = "default_style"
         root = template_root_from_env()
-        if root is None:
-            raise FinalizationError("ten_user_word_templates_missing")
-        mapping = load_template_map(root)
-        if (
-            document_type not in mapping
-            or mapping[document_type]["template_id"] != document_contract["template_id"]
-        ):
-            raise FinalizationError("formal_template_contract_mismatch")
+        applied: dict[str, Any]
         staging.parent.mkdir(parents=True, exist_ok=True)
         try:
-            applied = apply_external_template(
-                root, document_type, staging, fills, forbidden_values=forbidden_values,
-            )
+            mapping: dict[str, dict[str, Any]] = {}
+            if root is not None:
+                try:
+                    mapping = load_template_map(root)
+                except WordTemplateError:
+                    mapping = {}
+            spec = mapping.get(document_type)
+            if spec is not None and str(run.get("document_contract_ref", "")) and spec["template_id"] == document_contract.get("template_id"):
+                applied = apply_external_template(
+                    root, document_type, staging, fills, forbidden_values=forbidden_values,
+                )
+                template_id = applied["template_id"]
+                template_sha256 = applied["template_sha256"]
+                style_source = "user_template"
+            else:
+                applied = apply_default_style(
+                    document_type, self._document_label(document_type), staging, fills,
+                    forbidden_values=forbidden_values,
+                )
             cas_record = self.store.cas.put_bytes(staging.read_bytes())
             preparation: dict[str, Any] = {
                 "schema_version": "1.0", "run_id": run_id,
@@ -642,32 +374,28 @@ class FinalizationService:
                 "document_contract_ref": run["document_contract_ref"],
                 "document_contract_hash": str(run["document_contract_ref"])[6:],
                 "output_name": output_name,
-                "template_id": applied["template_id"], "template_sha256": applied["template_sha256"],
+                "template_id": template_id, "template_sha256": template_sha256,
                 "output_sha256": applied["output_sha256"], "cas_ref": f"cas://{cas_record['sha256']}",
                 "filled_slots": applied["filled_slots"],
+                "style_source": style_source,
                 "qc_receipt_refs": list(dict.fromkeys(qc_receipt_refs)),
                 "privacy_check_hash": hashlib.sha256(
                     _canonical(sorted(forbidden_values)),
                 ).hexdigest(),
                 "privacy_checked_value_count": len(forbidden_values),
-                "readiness_evidence_hash": ready["readiness_evidence_hash"],
-                "created_at": _now(), "preparation_hmac": "",
+                "created_at": _now(),
             }
-            preparation["preparation_hmac"] = hmac.new(
-                self._visual_receipt_key(), _canonical(preparation), hashlib.sha256,
-            ).hexdigest()
             temporary = manifest_path.with_suffix(".tmp")
             temporary.write_text(
                 json.dumps(preparation, ensure_ascii=False, sort_keys=True), encoding="utf-8",
             )
             os.replace(temporary, manifest_path)
             return {
-                "status": "NEEDS_VISUAL_INSPECTION", "run_id": run_id,
+                "status": "NEEDS_FINAL_CHECK", "run_id": run_id,
                 "staging_path": str(staging), "output_sha256": applied["output_sha256"],
-                "preparation_hmac": preparation["preparation_hmac"],
+                "style_source": style_source,
                 "privacy_check_hash": preparation["privacy_check_hash"],
                 "document_contract_hash": preparation["document_contract_hash"],
-                "required_application": ["Microsoft Word", "WPS Writer"],
             }
         except BaseException:
             staging.unlink(missing_ok=True)
@@ -677,7 +405,7 @@ class FinalizationService:
 
     def _load_preparation(
         self, run_id: str,
-    ) -> tuple[dict[str, Any], Path, Path, Path, bool, Any]:
+    ) -> tuple[dict[str, Any], Path, Path, Path, bool]:
         preparation_root = self.store.state_root / "finalization" / run_id
         manifest_path = preparation_root / "preparation.json"
         try:
@@ -688,19 +416,11 @@ class FinalizationService:
             raise FinalizationError("formal_preparation_fields_invalid")
         if preparation.get("schema_version") != "1.0" or preparation.get("run_id") != run_id:
             raise FinalizationError("formal_preparation_binding_invalid")
-        supplied_hmac = preparation.get("preparation_hmac")
-        unsigned = preparation | {"preparation_hmac": ""}
-        expected_hmac = hmac.new(self._visual_receipt_key(), _canonical(unsigned), hashlib.sha256).hexdigest()
-        if not isinstance(supplied_hmac, str) or not hmac.compare_digest(expected_hmac, supplied_hmac):
-            raise FinalizationError("formal_preparation_hmac_invalid")
         try:
             created_at = parse_utc(preparation["created_at"])
         except ValueError as error:
             raise FinalizationError("formal_preparation_time_invalid") from error
-        if (
-            created_at.tzinfo is None or created_at > datetime.now(UTC) + timedelta(minutes=1)
-            or datetime.now(UTC) - created_at > PREPARATION_MAX_AGE
-        ):
+        if created_at.tzinfo is None or created_at > datetime.now(UTC) + timedelta(minutes=1):
             raise FinalizationError("formal_preparation_time_invalid")
         staging, expected_manifest, target = self._preparation_paths(run_id, preparation["output_name"])
         if expected_manifest != manifest_path:
@@ -718,35 +438,30 @@ class FinalizationService:
         else:
             raise FinalizationError("formal_preparation_file_invalid")
         self.store.cas.verify(str(preparation["cas_ref"])[6:])
-        return preparation, staging, manifest_path, target, recovery_candidate, created_at
+        return preparation, staging, manifest_path, target, recovery_candidate
 
-    def commit_formal(self, run_id: str, visual_receipt: dict[str, Any]) -> dict[str, Any]:
-        """Consume an externally signed visual receipt and atomically finalize the run."""
+    def commit_formal(self, run_id: str, *, forbidden_values: list[str] | None = None) -> dict[str, Any]:
+        """Run the real final-file check and atomically finalize the run.
 
+        The exact file that will be handed over is the file that gets checked;
+        forbidden values supplied here must match the preparation's privacy
+        commitment hash. Comments/revisions are legitimate only when the
+        caller explicitly asks for a redline deliverable.
+        """
         run = self._require_finalization_phase(run_id)
         if run["output_type"] != "formal_document":
             raise FinalizationError("formal_finalization_output_mismatch")
-        preparation, staging, manifest_path, target, recovery_candidate, created_at = self._load_preparation(run_id)
-        current_readiness = self.readiness()
-        if current_readiness["status"] != "PASS":
-            raise FinalizationError(current_readiness["reason"])
-        if current_readiness["readiness_evidence_hash"] != preparation["readiness_evidence_hash"]:
-            raise FinalizationError("formal_readiness_evidence_changed")
-        self._validate_visual_receipt(
-            visual_receipt, preparation, self._visual_receipt_key(),
-            not_before=created_at,
-        )
+        preparation, staging, manifest_path, target, recovery_candidate = self._load_preparation(run_id)
+        values = forbidden_values or []
+        privacy_hash = hashlib.sha256(_canonical(sorted(values))).hexdigest() if values else None
+        if values and privacy_hash != preparation["privacy_check_hash"]:
+            raise FinalizationError("formal_commit_privacy_values_mismatch")
+        check_target = target if recovery_candidate else staging
+        final_check = final_document_check(check_target, values)
+        if final_check["output_sha256"] != preparation["output_sha256"]:
+            raise FinalizationError("final_output_hash_changed")
         target.parent.mkdir(parents=True, exist_ok=True)
-        if recovery_candidate:
-            self._load_promotion_intent(
-                preparation, visual_receipt, staging, manifest_path, target,
-            )
-        else:
-            if self._path_present(target):
-                raise FinalizationError(f"output_exists_refused:{target}")
-            self._write_promotion_intent(
-                preparation, visual_receipt, staging, manifest_path, target,
-            )
+        if not recovery_candidate:
             if self._path_present(target):
                 raise FinalizationError(f"output_exists_refused:{target}")
         receipt: dict[str, Any] = {
@@ -757,14 +472,14 @@ class FinalizationService:
             "template_id": preparation["template_id"],
             "template_sha256": preparation["template_sha256"],
             "output_sha256": preparation["output_sha256"],
-            "render_sha256": visual_receipt["render_sha256"], "slot_names": preparation["filled_slots"],
+            "render_sha256": final_check["output_sha256"], "slot_names": preparation["filled_slots"],
             "qc_receipt_refs": preparation["qc_receipt_refs"], "privacy_passed": True,
             "privacy_check_hash": preparation["privacy_check_hash"],
             "privacy_checked_value_count": preparation["privacy_checked_value_count"],
-            "placeholder_zero": True, "receipt_hmac": "", "created_at": _now(),
+            "placeholder_zero": True, "receipt_sha256": "", "created_at": _now(),
         }
-        receipt["receipt_hmac"] = hmac.new(
-            self._visual_receipt_key(), _canonical(receipt), hashlib.sha256,
+        receipt["receipt_sha256"] = hashlib.sha256(
+            _canonical(receipt),
         ).hexdigest()
         promoted = False
         try:
@@ -774,7 +489,9 @@ class FinalizationService:
                 except FileExistsError as error:
                     raise FinalizationError(f"output_exists_refused:{target}") from error
             promoted = True
-            if _sha256(target) != preparation["output_sha256"]:
+            # Re-check the file actually delivered, not a pre-rename copy.
+            delivered_check = final_document_check(target, values)
+            if delivered_check["output_sha256"] != preparation["output_sha256"]:
                 raise FinalizationError("final_output_hash_changed")
             open_gaps = self.store.authoritative_run_open_gaps(run_id)
             terminal = {
@@ -789,12 +506,12 @@ class FinalizationService:
                 os.replace(target, staging)
             raise
         cleanup_pending = False
-        for cleanup_path in (manifest_path, manifest_path.with_name(PROMOTION_INTENT_NAME)):
-            try:
-                cleanup_path.unlink()
-            except OSError:
-                cleanup_pending = True
+        try:
+            manifest_path.unlink()
+        except OSError:
+            cleanup_pending = True
         return {"status": "PASS"} | committed | {
-            "document_receipt": receipt, "visual_receipt": visual_receipt,
+            "document_receipt": receipt, "final_check": delivered_check,
+            "style_source": preparation["style_source"],
             "delivery_path": str(target), "preparation_cleanup_pending": cleanup_pending,
         }

@@ -67,7 +67,6 @@ class MockAdapter(RuntimePort):
         return RuntimeProbeReceipt(
             receipt_id="mock-probe-" + secrets.token_hex(8), runtime_kind="mock",
             status="READY", reasons=(), observed_at=now.isoformat(),
-            expires_at=(now.replace(year=now.year + 1)).isoformat(),
         )
 
     def verify_and_normalize(

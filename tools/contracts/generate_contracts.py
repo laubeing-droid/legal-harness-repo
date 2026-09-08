@@ -93,8 +93,6 @@ def _descriptor(value: str) -> dict[str, Any]:
         return {"type": "array", "items": _descriptor("ref"), "minItems": 1, "uniqueItems": True}
     if value == "hash_list_nonempty":
         return {"type": "array", "items": _descriptor("hash"), "minItems": 1, "uniqueItems": True}
-    if value == "gate_report_hashes_44":
-        return {"type": "array", "items": _descriptor("hash"), "minItems": 44, "maxItems": 44, "uniqueItems": True}
     if value == "closed_object":
         return _closed_object({}, [])
     if value == "nullable_target":
@@ -112,17 +110,6 @@ def _descriptor(value: str) -> dict[str, Any]:
             {"pre": _descriptor("str_list_nonempty"), "post": _descriptor("str_list_nonempty")},
             ["pre", "post"],
         )
-    if value == "diff_entries":
-        entry = _closed_object(
-            {
-                "path": _descriptor("str"),
-                "operation": {"enum": ["add", "modify", "delete"]},
-                "before_sha256": _descriptor("nullable_hash"),
-                "after_sha256": _descriptor("nullable_hash"),
-            },
-            ["path", "operation", "before_sha256", "after_sha256"],
-        )
-        return {"type": "array", "items": entry, "minItems": 1}
     if value == "task_plan_items":
         item = _closed_object(
             {
@@ -156,83 +143,6 @@ def _descriptor(value: str) -> dict[str, Any]:
                 ],
             ),
         }
-    if value == "acceptance_input_rows":
-        item = _closed_object(
-            {
-                "input_id": _descriptor("id"), "owner": _descriptor("id"),
-                "release_envelope_hash": _descriptor("hash"), "package_sha256": _descriptor("hash"),
-                "owner_key_id": _descriptor("id"), "evidence_hashes": _descriptor("hash_list_nonempty"), "status": {"const": "PASS"},
-                "evaluated_at": _descriptor("datetime"), "owner_signature": _descriptor("hash"),
-            },
-            [
-                "input_id", "owner", "release_envelope_hash", "package_sha256",
-                "owner_key_id", "evidence_hashes", "status", "evaluated_at", "owner_signature",
-            ],
-        )
-        return {"type": "array", "items": item, "minItems": 1, "uniqueItems": True}
-    if value == "acceptance_business_rows":
-        item = _closed_object(
-            {
-                "business": {"enum": [
-                    "civil_commercial", "criminal", "administrative_state_compensation",
-                    "commercial_arbitration_judicial_review", "enforcement",
-                ]},
-                "owner": _descriptor("id"), "release_envelope_hash": _descriptor("hash"),
-                "package_sha256": _descriptor("hash"), "runtime_manifest_hash": _descriptor("hash"),
-                "gold_manifest_hash": _descriptor("hash"), "blind_review_hash": _descriptor("hash"),
-                "status": {"const": "PASS"}, "owner_key_id": _descriptor("id"), "evaluated_at": _descriptor("datetime"),
-                "owner_signature": _descriptor("hash"),
-            },
-            [
-                "business", "owner", "release_envelope_hash", "package_sha256",
-                "runtime_manifest_hash", "gold_manifest_hash", "blind_review_hash",
-                "status", "owner_key_id", "evaluated_at", "owner_signature",
-            ],
-        )
-        return {"type": "array", "items": item, "minItems": 5, "maxItems": 5, "uniqueItems": True}
-    if value == "acceptance_performance_receipt":
-        return _closed_object(
-            {
-                "owner": _descriptor("id"), "release_envelope_hash": _descriptor("hash"),
-                "package_sha256": _descriptor("hash"), "p95_latency_ms": _descriptor("uint"),
-                "maximum_p95_latency_ms": _descriptor("uint"), "sample_count": _descriptor("positive_int"),
-                "owner_key_id": _descriptor("id"), "evidence_hashes": _descriptor("hash_list_nonempty"), "status": {"const": "PASS"},
-                "evaluated_at": _descriptor("datetime"), "owner_signature": _descriptor("hash"),
-            },
-            [
-                "owner", "release_envelope_hash", "package_sha256", "p95_latency_ms",
-                "maximum_p95_latency_ms", "sample_count", "owner_key_id", "evidence_hashes", "status",
-                "evaluated_at", "owner_signature",
-            ],
-        )
-    if value == "acceptance_cost_receipt":
-        return _closed_object(
-            {
-                "owner": _descriptor("id"), "release_envelope_hash": _descriptor("hash"),
-                "package_sha256": _descriptor("hash"), "total_cost_minor": _descriptor("uint"),
-                "maximum_cost_minor": _descriptor("uint"), "sample_count": _descriptor("positive_int"),
-                "owner_key_id": _descriptor("id"), "evidence_hashes": _descriptor("hash_list_nonempty"), "status": {"const": "PASS"},
-                "evaluated_at": _descriptor("datetime"), "owner_signature": _descriptor("hash"),
-            },
-            [
-                "owner", "release_envelope_hash", "package_sha256", "total_cost_minor",
-                "maximum_cost_minor", "sample_count", "owner_key_id", "evidence_hashes", "status",
-                "evaluated_at", "owner_signature",
-            ],
-        )
-    if value == "acceptance_independent_review":
-        return _closed_object(
-            {
-                "owner": _descriptor("id"), "reviewer_id": _descriptor("id"),
-                "release_envelope_hash": _descriptor("hash"), "package_sha256": _descriptor("hash"),
-                "decision": {"const": "PASS"}, "owner_key_id": _descriptor("id"), "evidence_hashes": _descriptor("hash_list_nonempty"),
-                "evaluated_at": _descriptor("datetime"), "owner_signature": _descriptor("hash"),
-            },
-            [
-                "owner", "reviewer_id", "release_envelope_hash", "package_sha256",
-                "decision", "owner_key_id", "evidence_hashes", "evaluated_at", "owner_signature",
-            ],
-        )
     if value.startswith("enum:"):
         return {"enum": value[5:].split(",")}
     if value.startswith("const:"):
@@ -242,33 +152,7 @@ def _descriptor(value: str) -> dict[str, Any]:
     raise ValueError(f"unknown_descriptor:{value}")
 
 
-def _authorization_schema(kind: str, draft: str, filename: str) -> dict[str, Any]:
-    properties = {
-        "schema_version": _descriptor("version"),
-        "authorization_id": _descriptor("id"),
-        "authorization_kind": {"const": kind},
-        "subject_ref": _descriptor("ref"),
-        "user_message_hash": _descriptor("hash"),
-        "nonce": _descriptor("nonce"),
-        "issued_at": _descriptor("datetime"),
-        "expires_at": _descriptor("datetime"),
-        "single_use": {"const": True},
-        "allowed_paths": _descriptor("str_list_nonempty"),
-        "allowed_operations": _descriptor("str_list_nonempty"),
-        "revoked_at": _descriptor("unknown_datetime"),
-        "status": {"enum": ["ISSUED", "REVOKED"]},
-    }
-    return {
-        "$schema": draft,
-        "$id": filename,
-        "title": filename.removesuffix(".schema.json"),
-        **_closed_object(properties, list(properties)),
-    }
-
-
 def _schema_from_entry(filename: str, entry: dict[str, Any], draft: str) -> dict[str, Any]:
-    if "authorization" in entry:
-        return _authorization_schema(str(entry["authorization"]), draft, filename)
     properties = {name: _descriptor(descriptor) for name, descriptor in entry["properties"].items()}
     return {
         "$schema": draft,

@@ -1,126 +1,5 @@
 {
   "contracts": {
-    "acceptance-evidence.schema.json": {
-      "properties": {
-        "business_coverage": "acceptance_business_rows",
-        "gate_report_hashes": "gate_report_hashes_44",
-        "independent_review": "acceptance_independent_review",
-        "inputs": "acceptance_input_rows",
-        "model_cost": "acceptance_cost_receipt",
-        "package_sha256": "hash",
-        "release_envelope_hash": "hash",
-        "schema_version": "version",
-        "target_host_performance": "acceptance_performance_receipt"
-      },
-      "required": [
-        "schema_version",
-        "release_envelope_hash",
-        "package_sha256",
-        "gate_report_hashes",
-        "inputs",
-        "business_coverage",
-        "target_host_performance",
-        "model_cost",
-        "independent_review"
-      ]
-    },
-    "activation-authorization.schema.json": {
-      "authorization": "activation"
-    },
-    "activation-command.schema.json": {
-      "properties": {
-        "authorization_consumption_hash": "hash",
-        "authorization_consumption_ref": "ref",
-        "command_id": "id",
-        "cutover_id": "id",
-        "expected_installed_tree_sha256": "hash",
-        "expected_state": "const:ACTIVATION_READY",
-        "idempotency_key": "nonce",
-        "issued_at": "datetime",
-        "manual_bundle_generation": "positive_int",
-        "manual_bundle_hash": "hash",
-        "profile_hash": "hash",
-        "publisher": "id",
-        "publisher_signature": "hash",
-        "release_envelope_hash": "hash",
-        "schema_version": "version",
-        "window_expires_at": "datetime",
-        "window_id": "id",
-        "window_starts_at": "datetime"
-      },
-      "required": [
-        "schema_version",
-        "command_id",
-        "idempotency_key",
-        "cutover_id",
-        "window_id",
-        "window_starts_at",
-        "window_expires_at",
-        "release_envelope_hash",
-        "profile_hash",
-        "manual_bundle_generation",
-        "manual_bundle_hash",
-        "authorization_consumption_ref",
-        "authorization_consumption_hash",
-        "expected_installed_tree_sha256",
-        "publisher",
-        "expected_state",
-        "issued_at",
-        "publisher_signature"
-      ]
-    },
-    "activation-state-receipt.schema.json": {
-      "properties": {
-        "authorization_consumption_hash": "hash",
-        "authorization_consumption_ref": "ref",
-        "command_hash": "hash",
-        "command_id": "id",
-        "controller_signature": "hash",
-        "cutover_id": "id",
-        "gate_report_hashes": "gate_report_hashes_44",
-        "host_receipt_hash": "hash",
-        "idempotency_key": "nonce",
-        "installed_tree_sha256": "hash",
-        "manual_bundle_generation": "positive_int",
-        "manual_bundle_hash": "hash",
-        "new_state": "const:ACTIVATED_OBSERVING",
-        "observed_at": "datetime",
-        "previous_state": "const:ACTIVATION_READY",
-        "profile_hash": "hash",
-        "publisher": "id",
-        "receipt_id": "id",
-        "release_envelope_hash": "hash",
-        "schema_version": "version",
-        "window_expires_at": "datetime",
-        "window_id": "id",
-        "window_starts_at": "datetime"
-      },
-      "required": [
-        "schema_version",
-        "receipt_id",
-        "command_id",
-        "command_hash",
-        "idempotency_key",
-        "cutover_id",
-        "window_id",
-        "window_starts_at",
-        "window_expires_at",
-        "previous_state",
-        "new_state",
-        "release_envelope_hash",
-        "profile_hash",
-        "manual_bundle_generation",
-        "manual_bundle_hash",
-        "authorization_consumption_ref",
-        "authorization_consumption_hash",
-        "installed_tree_sha256",
-        "publisher",
-        "gate_report_hashes",
-        "host_receipt_hash",
-        "observed_at",
-        "controller_signature"
-      ]
-    },
     "artifact-manifest.schema.json": {
       "properties": {
         "artifact_id": "id",
@@ -141,30 +20,6 @@
         "media_type",
         "producer",
         "created_at"
-      ]
-    },
-    "authorization-consumption-receipt.schema.json": {
-      "properties": {
-        "authorization_hash": "hash",
-        "authorization_id": "id",
-        "consumed_at": "datetime",
-        "consumer": "str",
-        "nonce": "nonce",
-        "operation_hash": "hash",
-        "receipt_id": "id",
-        "schema_version": "version",
-        "status": "const:CONSUMED"
-      },
-      "required": [
-        "schema_version",
-        "receipt_id",
-        "authorization_id",
-        "authorization_hash",
-        "nonce",
-        "consumed_at",
-        "consumer",
-        "operation_hash",
-        "status"
       ]
     },
     "benchmark-execution.schema.json": {
@@ -319,14 +174,14 @@
         "privacy_checked_value_count": "uint",
         "privacy_passed": "true",
         "qc_receipt_refs": "ref_list_nonempty",
-        "receipt_hmac": "hash",
+        "receipt_sha256": "hash",
         "receipt_id": "id",
         "render_sha256": "hash",
         "run_id": "id",
         "schema_version": "version",
         "slot_names": "str_list_nonempty",
-        "template_id": "id",
-        "template_sha256": "hash"
+        "template_id": "nullable_id",
+        "template_sha256": "nullable_hash"
       },
       "required": [
         "schema_version",
@@ -345,7 +200,7 @@
         "privacy_check_hash",
         "privacy_checked_value_count",
         "placeholder_zero",
-        "receipt_hmac",
+        "receipt_sha256",
         "created_at"
       ]
     },
@@ -380,7 +235,6 @@
     "host-event.schema.json": {
       "properties": {
         "agent_type": "id",
-        "broker_signature": "hash",
         "child_session_id": "nullable_id",
         "dispatch_id": "id",
         "event_id": "id",
@@ -407,18 +261,16 @@
         "ticket_hash",
         "result_hash",
         "transcript_hash",
-        "observed_at",
-        "broker_signature"
+        "observed_at"
       ]
     },
     "host-evidence.schema.json": {
       "properties": {
         "child_session_id": "id",
         "contract_hash": "hash",
-        "core_signature": "hash",
         "host_event_hashes": "hash_list",
         "issued_at": "datetime",
-        "issued_by": "const:LegalHarnessHostBroker",
+        "issued_by": "const:LegalHarnessRuntime",
         "node_id": "id",
         "receipt_id": "id",
         "result_hash": "hash",
@@ -441,50 +293,7 @@
         "host_event_hashes",
         "child_session_id",
         "issued_by",
-        "issued_at",
-        "core_signature"
-      ]
-    },
-    "host-probe-receipt.schema.json": {
-      "properties": {
-        "build": "str",
-        "exact_agent_runtime": "bool",
-        "executable_hash": "hash",
-        "expires_at": "datetime",
-        "hooks_complete": "bool",
-        "hooks_fail_closed": "bool",
-        "host_signature": "hash",
-        "installed_tree_sha256": "hash",
-        "observed_at": "datetime",
-        "plugin_root_hash": "hash",
-        "qualified_for_production": "bool",
-        "reasons": "str_list",
-        "receipt_id": "id",
-        "registry_qualified": "bool",
-        "release_envelope_hash": "hash",
-        "restricted_leaf": "bool",
-        "schema_version": "version",
-        "status": "enum:READY,CLOSED_BLOCK"
-      },
-      "required": [
-        "schema_version",
-        "receipt_id",
-        "status",
-        "build",
-        "executable_hash",
-        "plugin_root_hash",
-        "release_envelope_hash",
-        "installed_tree_sha256",
-        "qualified_for_production",
-        "registry_qualified",
-        "hooks_complete",
-        "hooks_fail_closed",
-        "restricted_leaf",
-        "exact_agent_runtime",
-        "reasons",
-        "observed_at",
-        "expires_at",
-        "host_signature"
+        "issued_at"
       ]
     },
     "human-decision-receipt.schema.json": {
@@ -493,7 +302,6 @@
         "decision_kind": "const:DEFECT_GAP_ACCEPTANCE",
         "defect_id": "id",
         "expires_at": "datetime",
-        "host_signature": "hash",
         "issued_at": "datetime",
         "matter_id": "id",
         "nonce": "nonce",
@@ -515,12 +323,8 @@
         "nonce",
         "issued_at",
         "expires_at",
-        "single_use",
-        "host_signature"
+        "single_use"
       ]
-    },
-    "implementation-authorization.schema.json": {
-      "authorization": "implementation"
     },
     "improvement-decision.schema.json": {
       "properties": {
@@ -556,109 +360,6 @@
         "suggestion",
         "status",
         "created_at"
-      ]
-    },
-    "incident-signal.schema.json": {
-      "properties": {
-        "capability": "str",
-        "evidence_hashes": "hash_list_nonempty",
-        "expires_at": "datetime",
-        "installed_tree_sha256": "hash",
-        "issuer": "const:IncidentAuthority/v1",
-        "issuer_key_id": "hash",
-        "issuer_signature": "hash",
-        "observed_at": "datetime",
-        "release_envelope_hash": "hash",
-        "requested_action": "const:STOP_NEW_TASKS",
-        "schema_version": "version",
-        "severity": "enum:P0,P1,P2",
-        "signal_id": "id"
-      },
-      "required": [
-        "schema_version",
-        "signal_id",
-        "release_envelope_hash",
-        "installed_tree_sha256",
-        "capability",
-        "severity",
-        "evidence_hashes",
-        "observed_at",
-        "expires_at",
-        "requested_action",
-        "issuer",
-        "issuer_key_id",
-        "issuer_signature"
-      ]
-    },
-    "incident-state-receipt.schema.json": {
-      "properties": {
-        "capability": "str",
-        "controller_signature": "hash",
-        "degraded_at": "datetime",
-        "evidence_hashes": "hash_list_nonempty",
-        "installed_tree_sha256": "hash",
-        "issuer": "const:IncidentAuthority/v1",
-        "issuer_key_id": "hash",
-        "new_state": "const:DEGRADED",
-        "observed_at": "datetime",
-        "previous_state": "const:ACTIVATED_OBSERVING",
-        "receipt_id": "id",
-        "release_envelope_hash": "hash",
-        "requested_action": "const:STOP_NEW_TASKS",
-        "schema_version": "version",
-        "severity": "enum:P0,P1,P2",
-        "signal_hash": "hash",
-        "signal_id": "id"
-      },
-      "required": [
-        "schema_version",
-        "receipt_id",
-        "signal_id",
-        "signal_hash",
-        "previous_state",
-        "new_state",
-        "release_envelope_hash",
-        "installed_tree_sha256",
-        "capability",
-        "severity",
-        "evidence_hashes",
-        "requested_action",
-        "issuer",
-        "issuer_key_id",
-        "observed_at",
-        "degraded_at",
-        "controller_signature"
-      ]
-    },
-    "installation-authorization.schema.json": {
-      "authorization": "installation"
-    },
-    "installation-receipt.schema.json": {
-      "properties": {
-        "authorization_id": "id",
-        "cleanup_pending": "bool",
-        "envelope_sha256": "hash",
-        "installed_tree_sha256": "hash",
-        "nonce": "nonce",
-        "operation": "const:install",
-        "package_sha256": "hash",
-        "recorded_at": "datetime",
-        "release_epoch": "positive_int",
-        "schema_version": "version",
-        "status": "const:INSTALLED"
-      },
-      "required": [
-        "schema_version",
-        "status",
-        "cleanup_pending",
-        "operation",
-        "release_epoch",
-        "envelope_sha256",
-        "package_sha256",
-        "installed_tree_sha256",
-        "authorization_id",
-        "nonce",
-        "recorded_at"
       ]
     },
     "issue.schema.json": {
@@ -739,24 +440,6 @@
         "writable_root",
         "network_access",
         "spawn_agents"
-      ]
-    },
-    "manual-index-receipt.schema.json": {
-      "properties": {
-        "document_count": "uint",
-        "document_hashes": "hash_list",
-        "index_hash": "hash",
-        "routing_hash": "hash",
-        "schema_version": "version",
-        "status": "enum:PASS,CLOSED_BLOCK"
-      },
-      "required": [
-        "schema_version",
-        "routing_hash",
-        "index_hash",
-        "document_hashes",
-        "document_count",
-        "status"
       ]
     },
     "material-segment.schema.json": {
@@ -1027,36 +710,6 @@
         "open_gaps"
       ]
     },
-    "production-gate-report.schema.json": {
-      "properties": {
-        "evaluated_at": "datetime",
-        "evaluator_key_id": "id",
-        "evaluator_owner": "id",
-        "evaluator_signature": "hash",
-        "evidence_hashes": "hash_list_nonempty",
-        "expires_at": "datetime",
-        "gate_id": "id",
-        "phase": "enum:PRE,LIVE",
-        "release_envelope_hash": "hash",
-        "schema_version": "version",
-        "skip_allowed": "false",
-        "status": "enum:PASS,CLOSED_BLOCK,FAIL"
-      },
-      "required": [
-        "schema_version",
-        "gate_id",
-        "phase",
-        "status",
-        "skip_allowed",
-        "release_envelope_hash",
-        "evaluator_owner",
-        "evaluator_key_id",
-        "evidence_hashes",
-        "evaluated_at",
-        "expires_at",
-        "evaluator_signature"
-      ]
-    },
     "provider-block-receipt.schema.json": {
       "properties": {
         "input_hash": "hash",
@@ -1132,7 +785,7 @@
         "output_type": "enum:fact_inventory,legal_research,material_analysis,formal_document,decision_brief",
         "plane": "enum:runtime_integrity,substance_qc,document_check",
         "qc_basis_hash": "hash",
-        "receipt_hmac": "hash",
+        "receipt_sha256": "hash",
         "receipt_id": "id",
         "run_id": "id",
         "schema_version": "version",
@@ -1151,60 +804,8 @@
         "checked_defect_ids",
         "artifact_refs",
         "qc_basis_hash",
-        "receipt_hmac",
+        "receipt_sha256",
         "checked_at"
-      ]
-    },
-    "release-envelope.schema.json": {
-      "properties": {
-        "gate_registry_sha256": "hash",
-        "key_id": "id",
-        "maximum_state_schema": "positive_int",
-        "minimum_state_schema": "positive_int",
-        "package_file": "str",
-        "package_sha256": "hash",
-        "previous_release_envelope_hash": "hash",
-        "release_epoch": "positive_int",
-        "release_identity": "id",
-        "schema_version": "version",
-        "signature": "str",
-        "source_commit": "git_hash",
-        "source_tree": "git_hash"
-      },
-      "required": [
-        "schema_version",
-        "release_identity",
-        "release_epoch",
-        "previous_release_envelope_hash",
-        "package_file",
-        "package_sha256",
-        "source_commit",
-        "source_tree",
-        "key_id",
-        "minimum_state_schema",
-        "maximum_state_schema",
-        "gate_registry_sha256",
-        "signature"
-      ]
-    },
-    "repository-commit-receipt.schema.json": {
-      "properties": {
-        "authorization_consumption_ref": "ref",
-        "base_commit": "git_hash",
-        "commit_hash": "git_hash",
-        "created_at": "datetime",
-        "receipt_id": "id",
-        "schema_version": "version",
-        "sealed_diff_hash": "hash"
-      },
-      "required": [
-        "schema_version",
-        "receipt_id",
-        "authorization_consumption_ref",
-        "sealed_diff_hash",
-        "base_commit",
-        "commit_hash",
-        "created_at"
       ]
     },
     "representation-profile.schema.json": {
@@ -1295,22 +896,6 @@
         "open_gaps"
       ]
     },
-    "sealed-diff-manifest.schema.json": {
-      "properties": {
-        "base_commit": "git_hash",
-        "entries": "diff_entries",
-        "manifest_hash": "hash",
-        "manifest_id": "id",
-        "schema_version": "version"
-      },
-      "required": [
-        "schema_version",
-        "manifest_id",
-        "base_commit",
-        "entries",
-        "manifest_hash"
-      ]
-    },
     "statutory-deadline-receipt.schema.json": {
       "properties": {
         "authority_source_refs": "ref_list_nonempty",
@@ -1361,7 +946,7 @@
       "properties": {
         "decided_at": "datetime",
         "decision": "enum:CONFIRM_INITIAL,ACCEPT,REJECT,REVISE",
-        "decision_signature": "hash",
+        "decision_sha256": "hash",
         "expires_at": "datetime",
         "graph_revision": "uint",
         "matter_id": "id",
@@ -1392,7 +977,7 @@
         "nonce",
         "decided_at",
         "expires_at",
-        "decision_signature"
+        "decision_sha256"
       ]
     },
     "task-plan.schema.json": {
@@ -1441,42 +1026,6 @@
         "output_artifact_refs",
         "open_gaps",
         "terminal_at"
-      ]
-    },
-    "visual-check-receipt.schema.json": {
-      "properties": {
-        "application": "enum:Microsoft Word,WPS Writer",
-        "application_version": "str",
-        "checked_at": "datetime",
-        "document_contract_hash": "hash",
-        "output_sha256": "hash",
-        "page_count": "positive_int",
-        "preparation_hmac": "hash",
-        "privacy_check_hash": "hash",
-        "receipt_hmac": "hash",
-        "receipt_id": "id",
-        "render_sha256": "hash",
-        "repair_prompt": "false",
-        "run_id": "id",
-        "schema_version": "version",
-        "status": "enum:PASS,CLOSED_BLOCK"
-      },
-      "required": [
-        "schema_version",
-        "receipt_id",
-        "run_id",
-        "preparation_hmac",
-        "privacy_check_hash",
-        "document_contract_hash",
-        "status",
-        "application",
-        "application_version",
-        "output_sha256",
-        "render_sha256",
-        "page_count",
-        "repair_prompt",
-        "receipt_hmac",
-        "checked_at"
       ]
     }
   },

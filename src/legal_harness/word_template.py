@@ -258,3 +258,124 @@ def apply_external_template(root: Path, document_type: str, target_path: Path, f
         target.unlink(missing_ok=True)
         raise WordTemplateError("open_gap/template_source_mutated")
     return {"status": "APPLIED", "template_id": spec["template_id"], "template": str(template), "target": str(target), "template_sha256": actual_template_hash, "output_sha256": output_hash, "filled_slots": sorted(expected_names), "protected_fingerprint_unchanged": True, "privacy_passed": True, "placeholder_zero": True}
+
+
+def apply_default_style(document_type: str, label: str, target_path: Path, fills: dict[str, Any], *, forbidden_values: list[str] | None = None) -> dict[str, Any]:
+    """Render fills into a plain default-style DOCX when no user template covers
+    the document type. The output is honestly marked as default style: it is a
+    usable deliverable, never a claim that this is the user's own template."""
+    from docx import Document
+
+    target = target_path.resolve()
+    if target.exists():
+        raise WordTemplateError(f"output_exists_refused:{target}")
+    if not isinstance(fills, dict) or not fills:
+        raise WordTemplateError("open_gap/default_style_fills_invalid")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_name(f".{target.name}.{os.getpid()}.tmp")
+    try:
+        document = Document()
+        document.add_heading(label or document_type, level=0)
+        for slot_name, value in fills.items():
+            document.add_heading(str(slot_name), level=1)
+            if not isinstance(value, dict) or "kind" not in value:
+                raise WordTemplateError(f"open_gap/slot_value_invalid:{slot_name}")
+            kind = value["kind"]
+            if kind == "text":
+                document.add_paragraph(str(value.get("text", "")))
+            elif kind == "paragraphs":
+                for item in value.get("items", []):
+                    document.add_paragraph(str(item))
+            elif kind == "list":
+                for item in value.get("items", []):
+                    document.add_paragraph(str(item), style="List Number")
+            elif kind == "table":
+                rows = value.get("rows") or []
+                if rows:
+                    table = document.add_table(rows=len(rows), cols=len(rows[0]))
+                    table.style = "Table Grid"
+                    for row_index, row in enumerate(rows):
+                        for column_index, cell in enumerate(row):
+                            table.cell(row_index, column_index).text = str(cell)
+            else:
+                raise WordTemplateError(f"open_gap/slot_value_invalid:{kind}")
+        document.save(str(temporary))
+        _privacy_and_placeholder_check(temporary, forbidden_values or [])
+        output_hash = _sha256(temporary)
+        os.replace(temporary, target)
+    except WordTemplateError:
+        temporary.unlink(missing_ok=True)
+        raise
+    except Exception as exc:
+        temporary.unlink(missing_ok=True)
+        raise WordTemplateError(f"open_gap/default_style_apply_failed:{exc}") from exc
+    return {
+        "status": "APPLIED", "template_id": None, "template": None, "target": str(target),
+        "template_sha256": None, "output_sha256": output_hash,
+        "filled_slots": sorted(fills), "style_source": "default_style",
+        "privacy_passed": True, "placeholder_zero": True,
+    }
+
+
+def final_document_check(
+    path: Path, forbidden_values: list[str],
+    *, allow_comments: bool = False, allow_revisions: bool = False,
+) -> dict[str, Any]:
+    """Check the actual delivered file: body, tables, headers/footers, text
+    boxes, comments, revisions and hidden residue are scanned for real
+    (SPLIT-LOCAL-3 §13). The caller passes the exact file it will hand over,
+    so checking A and delivering B is impossible here."""
+    from docx import Document
+
+    resolved = path.resolve()
+    if not resolved.is_file() or resolved.is_symlink():
+        raise WordTemplateError(f"final_check/file_invalid:{resolved}")
+    # Legitimate OOXML parts never carry a DTD; refuse them before parsing.
+    dtd_markers = re.compile(rb"(?i)<!DOCTYPE|<!ENTITY")
+    findings: list[str] = []
+    with zipfile.ZipFile(resolved, "r") as archive:
+        names = set(archive.namelist())
+        scanned_parts = 0
+        for name in sorted(names):
+            if not name.endswith((".xml", ".rels")):
+                continue
+            data = archive.read(name)
+            if dtd_markers.search(data):
+                raise WordTemplateError(f"final_check/dtd_forbidden:{name}")
+            try:
+                root = ElementTree.fromstring(data)
+            except (ElementTree.ParseError, UnicodeError) as exc:
+                raise WordTemplateError(f"final_check/ooxml_invalid:{name}") from exc
+            text = unicodedata.normalize("NFC", "".join(root.itertext()))
+            scanned_parts += 1
+            if UNRESOLVED.search(text):
+                raise WordTemplateError(f"final_check/work_placeholder_residue:{name}")
+            if any(value and unicodedata.normalize("NFC", value) in text for value in forbidden_values):
+                raise WordTemplateError(f"final_check/forbidden_value_residue:{name}")
+        comments_present = bool(
+            names & {"word/comments.xml", "word/commentsExtended.xml", "word/commentsIds.xml"}
+        )
+        if comments_present and not allow_comments:
+            findings.append("comments_present")
+        for name in sorted(names):
+            if not name.endswith(".xml") or not name.startswith("word/"):
+                continue
+            body = archive.read(name).decode("utf-8", errors="strict")
+            if re.search(r"<w:vanish\b", body):
+                raise WordTemplateError(f"final_check/hidden_text_residue:{name}")
+            if not allow_revisions and re.search(r"<w:(?:ins|del|moveFrom|moveTo)\b", body):
+                findings.append(f"tracked_revision:{name}")
+    if findings:
+        raise WordTemplateError(f"final_check/residue_found:{';'.join(sorted(set(findings)))}")
+    try:
+        document = Document(str(resolved))
+        paragraph_count = len(document.paragraphs)
+        table_count = len(document.tables)
+    except Exception as exc:
+        raise WordTemplateError(f"final_check/document_unreadable:{exc}") from exc
+    return {
+        "status": "PASS", "path": str(resolved), "output_sha256": _sha256(resolved),
+        "scanned_parts": scanned_parts, "paragraph_count": paragraph_count,
+        "table_count": table_count, "hidden_text": False, "work_placeholders": False,
+        "forbidden_values_checked": len(forbidden_values),
+    }

@@ -46,12 +46,12 @@
       "type": "array",
       "uniqueItems": true
     },
-    "receipt_hmac": {
-      "pattern": "^[0-9a-f]{64}$",
-      "type": "string"
-    },
     "receipt_id": {
       "minLength": 1,
+      "type": "string"
+    },
+    "receipt_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
       "type": "string"
     },
     "render_sha256": {
@@ -76,11 +76,17 @@
     },
     "template_id": {
       "minLength": 1,
-      "type": "string"
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "template_sha256": {
       "pattern": "^[0-9a-f]{64}$",
-      "type": "string"
+      "type": [
+        "string",
+        "null"
+      ]
     }
   },
   "required": [
@@ -100,7 +106,7 @@
     "privacy_check_hash",
     "privacy_checked_value_count",
     "placeholder_zero",
-    "receipt_hmac",
+    "receipt_sha256",
     "created_at"
   ],
   "title": "document-receipt",

@@ -1,10 +1,12 @@
-"""RuntimeEvidenceImporter: Core canonical evidence sealing (LHRP-1).
+"""RuntimeEvidenceImporter: Core canonical evidence intake (LHRP-1).
 
 Extracted Core duties of the legacy HostEventImporter: dispatch open-state and
 lease verification, canonical event invariant checks, result/transcript/ticket
-triangle enforcement, core-sealed host evidence receipt and atomic NodeResult
-application. Raw-vocabulary verification and raw→canonical mapping belong to
-the adapter, never here.
+triangle enforcement, host evidence receipt with content-hash integrity and
+atomic NodeResult application. Raw-vocabulary verification and raw→canonical
+mapping belong to the adapter, never here. No secret keys are involved
+(SPLIT-LOCAL-3 §3.2): receipts are local records whose integrity is the
+canonical sha256 over their own content.
 """
 
 from __future__ import annotations
@@ -40,11 +42,8 @@ def _parse_rfc3339(value: object) -> datetime:
 
 
 class RuntimeEvidenceImporter:
-    def __init__(self, store: Any, *, core_seal_key: bytes, clock: Callable[[], datetime] | None = None) -> None:
-        if len(core_seal_key) < 32:
-            raise EvidenceRejected("core_seal_key_too_short")
+    def __init__(self, store: Any, *, clock: Callable[[], datetime] | None = None) -> None:
         self.store = store
-        self.core_seal_key = core_seal_key
         self.clock = clock or (lambda: datetime.now(UTC))
 
     def open_dispatch(self, dispatch_id: str, capability_lease: str) -> dict[str, Any]:
@@ -124,19 +123,15 @@ class RuntimeEvidenceImporter:
         if dispatch["state"] == "EVIDENCE_READY":
             evidence = self.store.evidence_for_dispatch(dispatch["dispatch_id"])
             receipt = evidence["receipt"]
-            unsigned_receipt = {key: value for key, value in receipt.items() if key != "core_signature"}
-            expected_signature = hmac.new(
-                self.core_seal_key, _canonical(unsigned_receipt), hashlib.sha256,
-            ).hexdigest()
             bindings = (
                 evidence["run_id"], evidence["node_id"], evidence["role_id"], evidence["contract_hash"],
                 evidence["ticket_hash"], evidence["result_hash"], evidence["transcript_hash"],
-                evidence["child_session_id"], receipt.get("host_event_hashes"), evidence["core_signature"],
+                evidence["child_session_id"], receipt.get("host_event_hashes"),
             )
             expected_bindings = (
                 dispatch["run_id"], dispatch["node_id"], dispatch["role_id"], dispatch["role_contract_hash"],
                 dispatch["ticket_hash"], result_hash, final_event.transcript_hash, child_session_id,
-                [event_hash for event_hash, _ in verified_events], expected_signature,
+                [event_hash for event_hash, _ in verified_events],
             )
             if bindings != expected_bindings:
                 raise EvidenceRejected("sealed_host_evidence_binding_invalid")
@@ -144,19 +139,14 @@ class RuntimeEvidenceImporter:
                 dispatch["run_id"], result, host_evidence_id=receipt["receipt_id"],
             )
             return {"status": "ACCEPTED", "accepted": True, "receipt": receipt, "result": accepted, "resumed": True}
-        receipt_without_signature = {
+        receipt = {
             "schema_version": "1.0", "receipt_id": "evidence-" + secrets.token_hex(16),
             "run_id": dispatch["run_id"], "node_id": dispatch["node_id"], "role_id": dispatch["role_id"],
             "contract_hash": dispatch["role_contract_hash"], "ticket_hash": dispatch["ticket_hash"],
             "result_hash": result_hash, "transcript_hash": final_event.transcript_hash,
             "host_event_hashes": [event_hash for event_hash, _ in verified_events],
-            "child_session_id": child_session_id, "issued_by": "LegalHarnessHostBroker",
+            "child_session_id": child_session_id, "issued_by": "LegalHarnessRuntime",
             "issued_at": self.clock().isoformat(),
-        }
-        receipt = receipt_without_signature | {
-            "core_signature": hmac.new(
-                self.core_seal_key, _canonical(receipt_without_signature), hashlib.sha256,
-            ).hexdigest()
         }
         try:
             self.store.seal_evidence(dispatch["dispatch_id"], verified_events, receipt)

@@ -2,13 +2,6 @@
   "schema_version": "1.0",
   "variables": [
     {
-      "name": "LH_ACTIVATION_PUBLISHER_VERIFY_KEY",
-      "value_kind": "absolute_protected_file_path",
-      "required": true,
-      "consumer": "production-readiness-verifier",
-      "default_behavior": "closed_block"
-    },
-    {
       "name": "LH_AUTOMATION_RETIREMENT_POLICY",
       "value_kind": "absolute_file_path",
       "required": false,
@@ -16,36 +9,8 @@
       "default_behavior": "bundled_fail_closed_policy"
     },
     {
-      "name": "LH_CORE_SEAL_KEY",
-      "value_kind": "absolute_protected_file_path",
-      "required": true,
-      "consumer": "host-event-importer",
-      "default_behavior": "closed_block"
-    },
-    {
-      "name": "LH_HOST_BROKER_VERIFY_KEY",
-      "value_kind": "absolute_protected_file_path",
-      "required": true,
-      "consumer": "workbuddy-host-adapter",
-      "default_behavior": "closed_block"
-    },
-    {
-      "name": "LH_INCIDENT_AUTHORITY_VERIFY_KEY",
-      "value_kind": "absolute_protected_file_path",
-      "required": true,
-      "consumer": "production-incident-controller",
-      "default_behavior": "closed_block"
-    },
-    {
       "name": "LH_KNOWLEDGE_PROVIDER_ROOT",
       "value_kind": "absolute_directory_path",
-      "required": false,
-      "consumer": "local-signed-knowledge-provider",
-      "default_behavior": "knowledge_query_closed_block"
-    },
-    {
-      "name": "LH_KNOWLEDGE_PROVIDER_VERIFY_KEY",
-      "value_kind": "absolute_file_path",
       "required": false,
       "consumer": "local-signed-knowledge-provider",
       "default_behavior": "knowledge_query_closed_block"
@@ -90,14 +55,7 @@
       "value_kind": "absolute_directory_path",
       "required": false,
       "consumer": "formal-document-finalization",
-      "default_behavior": "formal_document_closed_block"
-    },
-    {
-      "name": "LH_WORKBUDDY_BROKER_VERIFY_KEY",
-      "value_kind": "absolute_protected_file_path",
-      "required": false,
-      "consumer": "workbuddy-target-composition",
-      "default_behavior": "legacy_alias_with_conflict_fail_closed"
+      "default_behavior": "default_style_fallback"
     },
     {
       "name": "LH_WORKBUDDY_DB",

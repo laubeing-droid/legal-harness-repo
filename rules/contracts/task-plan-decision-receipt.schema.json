@@ -15,7 +15,7 @@
         "REVISE"
       ]
     },
-    "decision_signature": {
+    "decision_sha256": {
       "pattern": "^[0-9a-f]{64}$",
       "type": "string"
     },
@@ -94,7 +94,7 @@
     "nonce",
     "decided_at",
     "expires_at",
-    "decision_signature"
+    "decision_sha256"
   ],
   "title": "task-plan-decision-receipt",
   "type": "object"

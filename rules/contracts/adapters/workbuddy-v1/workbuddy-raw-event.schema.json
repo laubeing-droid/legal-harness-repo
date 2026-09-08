@@ -17,8 +17,7 @@
     "ticket_hash",
     "result_hash",
     "transcript_hash",
-    "observed_at",
-    "broker_signature"
+    "observed_at"
   ],
   "properties": {
     "schema_version": {
@@ -92,10 +91,6 @@
     "observed_at": {
       "type": "string",
       "format": "date-time"
-    },
-    "broker_signature": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
     }
   },
   "description": "WorkBuddy-raw hook event vocabulary; only the WorkBuddy adapter may map these into canonical runtime events."

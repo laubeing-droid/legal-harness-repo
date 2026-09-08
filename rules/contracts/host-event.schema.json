@@ -7,10 +7,6 @@
       "minLength": 1,
       "type": "string"
     },
-    "broker_signature": {
-      "pattern": "^[0-9a-f]{64}$",
-      "type": "string"
-    },
     "child_session_id": {
       "minLength": 1,
       "type": [
@@ -93,8 +89,7 @@
     "ticket_hash",
     "result_hash",
     "transcript_hash",
-    "observed_at",
-    "broker_signature"
+    "observed_at"
   ],
   "title": "host-event",
   "type": "object"

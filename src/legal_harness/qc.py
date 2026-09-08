@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import hashlib
-import hmac
 import json
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from .runtime.protocol import canonical_json, receipt_hmac
+from .runtime.protocol import canonical_json
 from .state.matter_store import MatterStore
 
 
@@ -88,15 +87,6 @@ class QCService:
         key = "formal_required_planes" if output_type == "formal_document" else "nonformal_required_planes"
         return list(self.policy[key])
 
-    def _receipt_key(self) -> bytes:
-        try:
-            key = (self.store.state_root / "credentials/qc-receipt-verification.key").read_bytes()
-        except OSError as error:
-            raise ValueError("qc_receipt_verification_key_unavailable") from error
-        if len(key) < 32:
-            raise ValueError("qc_receipt_verification_key_invalid")
-        return key
-
     def evaluate(self, run_id: str, plane: str, artifact_refs: list[str]) -> dict[str, Any]:
         run = self.store.run(run_id)
         if plane not in self.required_planes(run["output_type"]):
@@ -112,6 +102,8 @@ class QCService:
             "qc_basis_hash": assessment["qc_basis_hash"],
         }
         payload["receipt_id"] = _id("qc", payload)
-        payload["receipt_hmac"] = ""
-        payload["receipt_hmac"] = receipt_hmac(self._receipt_key(), payload)
+        payload["receipt_sha256"] = ""
+        payload["receipt_sha256"] = hashlib.sha256(
+            canonical_json(payload),
+        ).hexdigest()
         return self.store.record_qc_receipt(payload)

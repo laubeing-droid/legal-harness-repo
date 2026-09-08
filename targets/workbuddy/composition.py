@@ -1,9 +1,10 @@
 """WorkBuddy Target composition (unified v3 U4).
 
-The only place WorkBuddy environment variables are resolved. New
-LH_WORKBUDDY_* variables win over legacy aliases; when both are set and
-disagree the target fails closed. The Target owns no legal rules: it composes
-the Core ApplicationService with the WorkBuddy adapter.
+The only place WorkBuddy environment variables are resolved. The Target owns
+no legal rules: it composes the Core ApplicationService with the WorkBuddy
+adapter. SPLIT-LOCAL-3: no self-built keys — the adapter probe is
+informational and work proceeds in main-session execution when no qualified
+host is present.
 """
 
 from __future__ import annotations
@@ -21,19 +22,10 @@ for _path in (str(_REPO_ROOT / "src"), str(_REPO_ROOT / "tools/workflow-tools"))
 
 from harness.application_service import ApplicationService  # noqa: E402
 from legal_harness.governance.keys import has_link_component as _has_link_component  # noqa: E402
-from legal_harness_adapters.workbuddy_v1 import (  # noqa: E402
-    HostAdapterUnavailable,
-    WorkBuddyHostAdapter,
-    load_protected_key,
-)
-
-PRODUCTION_GATES_PATH = _REPO_ROOT / "rules/production-gates.yaml"
+from legal_harness_adapters.workbuddy_v1 import WorkBuddyHostAdapter  # noqa: E402
 
 
-_WORKBUDDY_ENV_PAIRS = {
-    ("LH_WORKBUDDY_PLUGIN_ROOT", "WORKBUDDY_PLUGIN_ROOT"),
-    ("LH_WORKBUDDY_BROKER_VERIFY_KEY", "LH_HOST_BROKER_VERIFY_KEY"),
-}
+_PLUGIN_ROOT_ENV = ("LH_WORKBUDDY_PLUGIN_ROOT", "WORKBUDDY_PLUGIN_ROOT")
 
 
 def resolve_env(new_name: str, legacy_name: str) -> str | None:
@@ -42,14 +34,10 @@ def resolve_env(new_name: str, legacy_name: str) -> str | None:
     Environment reads are literal per supported pair so the runtime-environment
     contract stays statically verifiable.
     """
-    if (new_name, legacy_name) not in _WORKBUDDY_ENV_PAIRS:
+    if (new_name, legacy_name) not in {_PLUGIN_ROOT_ENV}:
         raise ValueError(f"workbuddy_env_pair_unknown:{new_name}:{legacy_name}")
-    if new_name == "LH_WORKBUDDY_PLUGIN_ROOT":
-        new_value = os.environ.get("LH_WORKBUDDY_PLUGIN_ROOT")
-        legacy_value = os.environ.get("WORKBUDDY_PLUGIN_ROOT")
-    else:
-        new_value = os.environ.get("LH_WORKBUDDY_BROKER_VERIFY_KEY")
-        legacy_value = os.environ.get("LH_HOST_BROKER_VERIFY_KEY")
+    new_value = os.environ.get("LH_WORKBUDDY_PLUGIN_ROOT")
+    legacy_value = os.environ.get("WORKBUDDY_PLUGIN_ROOT")
     if new_value is not None and legacy_value is not None and new_value != legacy_value:
         raise ValueError(f"workbuddy_env_conflict:{new_name}:{legacy_name}")
     return new_value if new_value is not None else legacy_value
@@ -70,19 +58,6 @@ def workbuddy_plugin_root(repo_root: Path) -> Path:
     if not resolved.is_dir() or resolved.is_symlink():
         raise ValueError("workbuddy_plugin_root_not_absolute_regular_directory")
     return resolved
-
-
-def broker_verification_key(state_root: Path) -> bytes:
-    value = resolve_env("LH_WORKBUDDY_BROKER_VERIFY_KEY", "LH_HOST_BROKER_VERIFY_KEY")
-    if value is None:
-        return load_protected_key("LH_HOST_BROKER_VERIFY_KEY")
-    candidate = _safe_absolute(value, "workbuddy_broker_verify_key_not_absolute_protected_file")
-    if candidate.parent != (state_root / "credentials").resolve() or not candidate.is_file() or candidate.is_symlink():
-        raise ValueError("workbuddy_broker_verify_key_outside_protected_credentials")
-    content = candidate.read_bytes()
-    if len(content) < 32:
-        raise ValueError("workbuddy_broker_verify_key_invalid")
-    return content
 
 
 def state_root() -> Path:
@@ -106,14 +81,12 @@ def material_root() -> Path | None:
 
 def local_knowledge_provider() -> Any | None:
     configured_root = os.environ.get("LH_KNOWLEDGE_PROVIDER_ROOT")
-    configured_key = os.environ.get("LH_KNOWLEDGE_PROVIDER_VERIFY_KEY")
-    if not configured_root or not configured_key:
+    if not configured_root:
         return None
     from harness.providers import LocalSignedSnapshotProvider
 
     root = _safe_absolute(configured_root, "lh_knowledge_provider_paths_not_absolute_regular")
-    key = _safe_absolute(configured_key, "lh_knowledge_provider_paths_not_absolute_regular")
-    return LocalSignedSnapshotProvider(root, key)
+    return LocalSignedSnapshotProvider(root)
 
 
 def sanitized_roots() -> tuple[Path, Path]:
@@ -126,17 +99,7 @@ def sanitized_roots() -> tuple[Path, Path]:
 def build_application() -> ApplicationService:
     """Compose the Core application with the WorkBuddy adapter and resolved config."""
     root = state_root()
-    # The broker key may legitimately be absent on an unqualified host; the
-    # adapter and the probe path fail closed later, at use time.
-    try:
-        broker_key = broker_verification_key(root)
-    except HostAdapterUnavailable:
-        broker_key = None
-    adapter = WorkBuddyHostAdapter(
-        root,
-        verification_key=broker_key,
-        plugin_root=workbuddy_plugin_root(_REPO_ROOT),
-    )
+    adapter = WorkBuddyHostAdapter(root, plugin_root=workbuddy_plugin_root(_REPO_ROOT))
     knowledge_provider = local_knowledge_provider()
     application = ApplicationService(
         root,
@@ -144,6 +107,5 @@ def build_application() -> ApplicationService:
         material_root=material_root(),
         knowledge_provider=knowledge_provider,
         holiday_calendar=knowledge_provider,
-        broker_verification_key=broker_key,
     )
     return application

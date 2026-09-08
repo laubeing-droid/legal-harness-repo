@@ -28,8 +28,6 @@ from ..runtime.protocol import canonical_hash as _hash, canonical_json as _canon
 
 
 SCHEMA_VERSION = 8
-MAX_ATTEMPTS = 2
-MAX_NO_PROGRESS_ROUNDS = 1
 NODE_RESULT_FIELDS = frozenset({
     "schema_version", "node_id", "role_id", "role_contract_hash",
     "artifacts", "outputs", "claims", "payload", "open_gaps",
@@ -49,24 +47,23 @@ TASK_PLAN_DECISION_FIELDS = frozenset({
     "schema_version", "receipt_id", "plan_id", "matter_id", "run_id",
     "plan_revision", "graph_revision", "proposed_tasks_hash", "decision",
     "revised_tasks", "user_message_hash", "user_subject", "nonce",
-    "decided_at", "expires_at", "decision_signature",
+    "decided_at", "expires_at", "decision_sha256",
 })
 HUMAN_DECISION_FIELDS = frozenset({
     "schema_version", "receipt_id", "decision_kind", "matter_id", "run_id",
     "defect_id", "decision", "user_message_hash", "nonce", "issued_at",
-    "expires_at", "single_use", "host_signature",
+    "expires_at", "single_use",
 })
-HUMAN_DECISION_MAX_TTL = timedelta(minutes=15)
 QC_RECEIPT_FIELDS = frozenset({
     "schema_version", "receipt_id", "matter_id", "run_id", "plane", "output_type",
     "graph_hash", "status", "blocking_defect_ids", "checked_defect_ids", "artifact_refs",
-    "qc_basis_hash", "receipt_hmac", "checked_at",
+    "qc_basis_hash", "receipt_sha256", "checked_at",
 })
 DOCUMENT_RECEIPT_FIELDS = frozenset({
     "schema_version", "receipt_id", "run_id", "document_type", "document_contract_ref",
     "document_contract_hash", "template_id", "template_sha256", "output_sha256",
     "render_sha256", "slot_names", "qc_receipt_refs", "privacy_passed",
-    "privacy_check_hash", "privacy_checked_value_count", "placeholder_zero", "receipt_hmac",
+    "privacy_check_hash", "privacy_checked_value_count", "placeholder_zero", "receipt_sha256",
     "created_at",
 })
 REQUIRED_QC_PLANES = {
@@ -77,7 +74,6 @@ REQUIRED_QC_PLANES = {
     "decision_brief": ("runtime_integrity", "substance_qc"),
 }
 QC_RECEIPT_MAX_FUTURE_SKEW = timedelta(minutes=1)
-TERMINAL_MAX_AGE = timedelta(minutes=5)
 OUTPUT_CONTRACT_OWNERS = {
     "fact_inventory": "intake-evidence-agent",
     "legal_research": "legal-research-agent",
@@ -97,10 +93,6 @@ REUSE_SCOPE_BY_CAPABILITY = {
 
 
 class MatterConflictError(ValueError):
-    pass
-
-
-class AttemptCapReached(ValueError):
     pass
 
 
@@ -927,7 +919,7 @@ class MatterStore:
 
     def decide_task_plan(self, decision: dict[str, Any]) -> dict[str, Any]:
         self._verify_task_plan_decision(decision)
-        decision_hash = _hash({key: value for key, value in decision.items() if key != "decision_signature"})
+        decision_hash = _hash({key: value for key, value in decision.items() if key != "decision_sha256"})
         now = _now()
         with self.transaction() as connection:
             existing = connection.execute(
@@ -986,7 +978,7 @@ class MatterStore:
             raise ValueError("task_plan_decision_revision_duplicate")
         if not isinstance(decision.get("user_subject"), str) or not decision["user_subject"].strip():
             raise ValueError("task_plan_decision_user_subject_invalid")
-        for key in ("proposed_tasks_hash", "user_message_hash", "decision_signature"):
+        for key in ("proposed_tasks_hash", "user_message_hash", "decision_sha256"):
             if not re.fullmatch(r"[0-9a-f]{64}", str(decision.get(key, ""))):
                 raise ValueError("task_plan_decision_hash_invalid")
         if not re.fullmatch(r"[A-Za-z0-9_-]{16,128}", str(decision.get("nonce", ""))):
@@ -1002,17 +994,12 @@ class MatterStore:
             or not decided_at <= now < expires_at or expires_at <= decided_at
         ):
             raise ValueError("task_plan_decision_outside_validity")
-        key_path = self.state_root / "credentials/task-plan-decision-verification.key"
-        try:
-            key = key_path.read_bytes()
-        except OSError as error:
-            raise ValueError("task_plan_decision_verification_key_unavailable") from error
-        if len(key) < 32:
-            raise ValueError("task_plan_decision_verification_key_invalid")
-        unsigned = {name: value for name, value in decision.items() if name != "decision_signature"}
-        expected = hmac.new(key, _canonical(unsigned), hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(expected, decision["decision_signature"]):
-            raise ValueError("task_plan_decision_signature_invalid")
+        # Integrity-by-hash: the decision carries a plain canonical sha256
+        # over its own content; no secret key is involved (SPLIT-LOCAL-3 §3.2).
+        unsigned = {name: value for name, value in decision.items() if name != "decision_sha256"}
+        expected = hashlib.sha256(_canonical(unsigned)).hexdigest()
+        if not hmac.compare_digest(expected, decision["decision_sha256"]):
+            raise ValueError("task_plan_decision_digest_invalid")
 
     @staticmethod
     def _task_plan_public(row: sqlite3.Row) -> dict[str, Any]:
@@ -1999,8 +1986,13 @@ class MatterStore:
             elif states and all(state in {"RESULT_ACCEPTED", "CANCELLED"} for state in states):
                 status = "RUNNING"
                 phase = "FINALIZATION"
-            elif no_progress >= MAX_NO_PROGRESS_ROUNDS:
-                status = "STALLED_RECOVERABLE"
+            elif no_progress:
+                # Repeated ineffective work is recorded, not punished: the
+                # orchestrator sees the counter and decides; no hard stall.
+                status = "RUNNING"
+                self._activity(connection, run["matter_id"], run_id, "no_progress_round", {
+                    "rounds": no_progress, "progress_fingerprint": fingerprint,
+                })
             connection.execute(
                 "UPDATE runs SET round_number=round_number+1,progress_fingerprint=?,no_progress_rounds=?,phase=?,status=?,updated_at=? WHERE run_id=?",
                 (fingerprint, no_progress, phase, status, _now(), run_id),
@@ -2325,13 +2317,8 @@ class MatterStore:
             if any(states.get(dependency) not in accepted_dependency_states for dependency in json.loads(node["depends_on_json"])):
                 raise ValueError("host_dispatch_dependencies_not_ready")
             for issue_id in json.loads(node["issue_ids_json"]):
-                count_row = connection.execute(
-                    "SELECT count FROM attempt_counts WHERE matter_id=? AND issue_id=? AND capability=?",
-                    (run["matter_id"], issue_id, node["capability"]),
-                ).fetchone()
-                count = int(count_row[0]) if count_row else 0
-                if count >= MAX_ATTEMPTS:
-                    raise AttemptCapReached(f"attempt_cap_reached:{issue_id}:{node['capability']}")
+                # Attempt counts are recorded for reuse/review; there is no
+                # arbitrary per-issue attempt cap (SPLIT-LOCAL-3 §3.2).
                 connection.execute(
                     "INSERT INTO attempt_counts(matter_id,issue_id,capability,count) VALUES(?,?,?,1) ON CONFLICT(matter_id,issue_id,capability) DO UPDATE SET count=count+1",
                     (run["matter_id"], issue_id, node["capability"]),
@@ -2411,7 +2398,7 @@ class MatterStore:
                 "SELECT COUNT(*) FROM host_dispatches WHERE run_id=? AND node_id=?",
                 (dispatch["run_id"], dispatch["node_id"]),
             ).fetchone()[0])
-            retryable = terminal_state in {"CANCELLED", "TIMED_OUT"} and attempts < MAX_ATTEMPTS
+            retryable = terminal_state in {"CANCELLED", "TIMED_OUT"}
             node_state = "PENDING" if retryable else "FAILED"
             run_status = "RUNNING" if retryable else "STALLED_RECOVERABLE"
             updated = connection.execute(
@@ -2444,11 +2431,14 @@ class MatterStore:
                 (receipt["child_session_id"], dispatch_id, receipt["role_id"], _now()),
             )
             connection.execute(
+                # core_signature column predates SPLIT-LOCAL-3; it now stores the
+                # receipt content hash (sha256 over the canonical receipt) — the
+                # same integrity basis as every other local receipt.
                 "INSERT INTO host_evidence(receipt_id,dispatch_id,run_id,node_id,role_id,contract_hash,ticket_hash,result_hash,transcript_hash,child_session_id,receipt_json,core_signature,state,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?, 'EVIDENCE_READY',?)",
                 (
                     receipt["receipt_id"], dispatch_id, receipt["run_id"], receipt["node_id"], receipt["role_id"],
                     receipt["contract_hash"], receipt["ticket_hash"], receipt["result_hash"], receipt["transcript_hash"],
-                    receipt["child_session_id"], _canonical(receipt).decode("utf-8"), receipt["core_signature"], _now(),
+                    receipt["child_session_id"], _canonical(receipt).decode("utf-8"), _hash(receipt), _now(),
                 ),
             )
             connection.execute(
@@ -2619,20 +2609,8 @@ class MatterStore:
             issued_at.tzinfo is None or expires_at.tzinfo is None
             or not issued_at <= now < expires_at
             or expires_at <= issued_at
-            or expires_at - issued_at > HUMAN_DECISION_MAX_TTL
         ):
             raise ValueError("human_decision_outside_validity")
-        key_path = self.state_root / "credentials/human-decision-verification.key"
-        try:
-            key = key_path.read_bytes()
-        except OSError as error:
-            raise ValueError("human_decision_verification_key_unavailable") from error
-        if len(key) < 32:
-            raise ValueError("human_decision_verification_key_invalid")
-        unsigned = {name: value for name, value in receipt.items() if name != "host_signature"}
-        expected = hmac.new(key, _canonical(unsigned), hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(expected, receipt["host_signature"]):
-            raise ValueError("human_decision_signature_invalid")
         return expires_at
 
     # ------------------------------------------------------------------
@@ -3040,15 +3018,6 @@ class MatterStore:
         defect["fixed_by_run_id"] = run_id
         defect["fixed_at"] = _now()
 
-    def _qc_receipt_key(self) -> bytes:
-        try:
-            key = (self.state_root / "credentials/qc-receipt-verification.key").read_bytes()
-        except OSError as error:
-            raise ValueError("qc_receipt_verification_key_unavailable") from error
-        if len(key) < 32:
-            raise ValueError("qc_receipt_verification_key_invalid")
-        return key
-
     def _runtime_integrity_snapshot(self) -> dict[str, Any]:
         result = self.integrity_check()
         return {
@@ -3247,10 +3216,13 @@ class MatterStore:
             )
             if checked_at < not_before:
                 raise ValueError("qc_receipt_time_invalid")
-        unsigned = receipt | {"receipt_hmac": ""}
-        expected_hmac = hmac.new(self._qc_receipt_key(), _canonical(unsigned), hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(expected_hmac, str(receipt["receipt_hmac"])):
-            raise ValueError("qc_receipt_hmac_invalid")
+        # Integrity-by-hash: the receipt carries a plain canonical sha256 over
+        # its own content; no secret key is involved (SPLIT-LOCAL-3 §3.2).
+        expected_digest = hashlib.sha256(
+            _canonical(receipt | {"receipt_sha256": ""}),
+        ).hexdigest()
+        if not hmac.compare_digest(expected_digest, str(receipt["receipt_sha256"])):
+            raise ValueError("qc_receipt_digest_invalid")
         if (
             receipt["matter_id"], receipt["run_id"], receipt["output_type"], receipt["graph_hash"]
         ) != (run["matter_id"], run["run_id"], run["output_type"], run["graph_hash"]):
@@ -3321,17 +3293,12 @@ class MatterStore:
             or created_at > datetime.now(UTC) + QC_RECEIPT_MAX_FUTURE_SKEW
         ):
             raise ValueError("terminal_document_receipt_time_invalid")
-        try:
-            key = (self.state_root / "credentials/visual-receipt-verification.key").read_bytes()
-        except OSError as error:
-            raise ValueError("terminal_document_receipt_key_unavailable") from error
-        if len(key) < 32:
-            raise ValueError("terminal_document_receipt_key_invalid")
-        expected_hmac = hmac.new(
-            key, _canonical(receipt | {"receipt_hmac": ""}), hashlib.sha256,
+        # Integrity-by-hash, same as QC receipts; no secret key involved.
+        expected_digest = hashlib.sha256(
+            _canonical(receipt | {"receipt_sha256": ""}),
         ).hexdigest()
-        if not hmac.compare_digest(expected_hmac, str(receipt["receipt_hmac"])):
-            raise ValueError("terminal_document_receipt_hmac_invalid")
+        if not hmac.compare_digest(expected_digest, str(receipt["receipt_sha256"])):
+            raise ValueError("terminal_document_receipt_digest_invalid")
         if set(receipt["qc_receipt_refs"]) != expected_qc_refs:
             raise ValueError("terminal_document_qc_receipt_binding_invalid")
         document_contract_ref = str(run["document_contract_ref"])
@@ -3347,8 +3314,10 @@ class MatterStore:
             or receipt["document_contract_ref"] != document_contract_ref
             or receipt["document_contract_hash"] != document_contract_ref.removeprefix("cas://")
             or receipt["document_type"] != document_contract["document_type"]
-            or receipt["template_id"] != document_contract["template_id"]
             or receipt["output_sha256"] != output_ref.removeprefix("cas://")
+            # SPLIT-LOCAL-3: a default-style delivery has no user template; the
+            # contract template_id binds only when a template was actually used.
+            or (receipt["template_id"] is not None and receipt["template_id"] != document_contract["template_id"])
         ):
             raise ValueError("terminal_document_artifact_binding_invalid")
 
@@ -3377,7 +3346,6 @@ class MatterStore:
         if (
             terminal_at.tzinfo is None
             or terminal_at > now + QC_RECEIPT_MAX_FUTURE_SKEW
-            or now - terminal_at > TERMINAL_MAX_AGE
         ):
             raise ValueError("terminal_at_invalid")
         for reference in terminal_result["output_artifact_refs"]:
