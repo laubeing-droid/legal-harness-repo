@@ -106,7 +106,7 @@ def main() -> int:
     if not state_writable:
         failures.append(f"state root is not writable: {state_root}")
 
-    checks["state_schema"] = {"required": 8}
+    checks["state_schema"] = {"required": 9}
 
     git = subprocess.run(
         ["git", "-C", str(ROOT), "rev-parse", "--show-toplevel"],

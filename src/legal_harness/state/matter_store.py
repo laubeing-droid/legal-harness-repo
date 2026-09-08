@@ -27,7 +27,7 @@ from ..orchestration.reuse import ReuseBasis
 from ..runtime.protocol import canonical_hash as _hash, canonical_json as _canonical, parse_utc
 
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 NODE_RESULT_FIELDS = frozenset({
     "schema_version", "node_id", "role_id", "role_contract_hash",
     "artifacts", "outputs", "claims", "payload", "open_gaps",
@@ -211,7 +211,7 @@ CREATE TABLE IF NOT EXISTS host_evidence (
     transcript_hash TEXT NOT NULL,
     child_session_id TEXT NOT NULL UNIQUE,
     receipt_json TEXT NOT NULL,
-    core_signature TEXT NOT NULL,
+    receipt_sha256 TEXT NOT NULL,
     state TEXT NOT NULL CHECK(state IN ('EVIDENCE_READY','CONSUMED')),
     created_at TEXT NOT NULL,
     FOREIGN KEY(run_id,node_id) REFERENCES graph_nodes(run_id,node_id)
@@ -392,14 +392,15 @@ CREATE TABLE IF NOT EXISTS manual_bundles (
 ) STRICT;
 CREATE TABLE IF NOT EXISTS provider_receipts (
     receipt_id TEXT PRIMARY KEY,
-    task_id TEXT NOT NULL UNIQUE,
+    task_id TEXT NOT NULL,
     matter_id TEXT NOT NULL,
     operation TEXT NOT NULL CHECK(operation IN ('MATERIAL_INGEST','KNOWLEDGE_QUERY','CALCULATE_AMOUNT','CALCULATE_STATUTORY_DEADLINE','REGISTER_SANITIZED_BUNDLE')),
     input_hash TEXT NOT NULL,
     artifact_hash TEXT NOT NULL,
     outcome TEXT NOT NULL CHECK(outcome IN ('PASS','CLOSED_BLOCK')),
     receipt_json TEXT NOT NULL,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    UNIQUE(matter_id, task_id)
 ) STRICT;
 CREATE TABLE IF NOT EXISTS cas_provenance (
     sha256 TEXT PRIMARY KEY,
@@ -532,7 +533,7 @@ class MatterStore:
                         or not str(existing_version[0]).isdigit()
                         or int(existing_version[0]) != SCHEMA_VERSION
                     ):
-                        # Legacy state roots (schema < 8) are rejected, not migrated:
+                        # Legacy state roots (schema < 9) are rejected, not migrated:
                         # no release was ever signed or installed against them, so
                         # a one-time reset is the documented recovery path.
                         raise StoreCorruptionError(
@@ -2220,11 +2221,14 @@ class MatterStore:
             "REGISTER_SANITIZED_BUNDLE": "SANITIZED_SOURCE",
         }.get(operation, "PUBLIC_KNOWLEDGE")
         with self.transaction() as connection:
-            existing = connection.execute("SELECT * FROM provider_receipts WHERE task_id=?", (task_id,)).fetchone()
+            existing = connection.execute(
+                "SELECT * FROM provider_receipts WHERE matter_id=? AND task_id=?",
+                (matter_id, task_id),
+            ).fetchone()
             if existing:
-                if (existing["operation"], existing["input_hash"], existing["artifact_hash"], existing["outcome"]) != (
-                    operation, input_hash, artifact_hash, outcome,
-                ):
+                if (
+                    existing["operation"], existing["input_hash"], existing["artifact_hash"], existing["outcome"],
+                ) != (operation, input_hash, artifact_hash, outcome):
                     raise MatterConflictError("provider_task_id_conflict")
                 return dict(existing) | {"receipt": json.loads(existing["receipt_json"])}
             connection.execute(
@@ -2236,13 +2240,16 @@ class MatterStore:
                 connection, matter_id, None, "provider_receipt_recorded",
                 {"receipt_id": receipt_id, "task_id": task_id, "operation": operation, "outcome": outcome, "artifact_hash": artifact_hash},
             )
-        return self.provider_receipt(task_id)
+        return self.provider_receipt(matter_id, task_id)
 
-    def provider_receipt(self, task_id: str) -> dict[str, Any]:
+    def provider_receipt(self, matter_id: str, task_id: str) -> dict[str, Any]:
         with contextlib.closing(self._connect()) as connection:
-            row = connection.execute("SELECT * FROM provider_receipts WHERE task_id=?", (task_id,)).fetchone()
+            row = connection.execute(
+                "SELECT * FROM provider_receipts WHERE matter_id=? AND task_id=?",
+                (matter_id, task_id),
+            ).fetchone()
             if row is None:
-                raise KeyError(f"provider_receipt_not_found:{task_id}")
+                raise KeyError(f"provider_receipt_not_found:{matter_id}:{task_id}")
             return dict(row) | {"receipt": json.loads(row["receipt_json"])}
 
     def provider_receipt_by_artifact(self, artifact_hash: str) -> dict[str, Any]:
@@ -2431,10 +2438,9 @@ class MatterStore:
                 (receipt["child_session_id"], dispatch_id, receipt["role_id"], _now()),
             )
             connection.execute(
-                # core_signature column predates SPLIT-LOCAL-3; it now stores the
-                # receipt content hash (sha256 over the canonical receipt) — the
-                # same integrity basis as every other local receipt.
-                "INSERT INTO host_evidence(receipt_id,dispatch_id,run_id,node_id,role_id,contract_hash,ticket_hash,result_hash,transcript_hash,child_session_id,receipt_json,core_signature,state,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?, 'EVIDENCE_READY',?)",
+                # Integrity-by-hash: the receipt's own canonical sha256 —
+                # the same basis as every other local receipt.
+                "INSERT INTO host_evidence(receipt_id,dispatch_id,run_id,node_id,role_id,contract_hash,ticket_hash,result_hash,transcript_hash,child_session_id,receipt_json,receipt_sha256,state,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?, 'EVIDENCE_READY',?)",
                 (
                     receipt["receipt_id"], dispatch_id, receipt["run_id"], receipt["node_id"], receipt["role_id"],
                     receipt["contract_hash"], receipt["ticket_hash"], receipt["result_hash"], receipt["transcript_hash"],

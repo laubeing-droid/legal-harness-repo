@@ -971,7 +971,7 @@ class ProviderHub:
             raise ValueError("tool_operation_not_allowed")
         input_hash = _hash(input_value)
         try:
-            existing = self.store.provider_receipt(task_id)
+            existing = self.store.provider_receipt(matter_id, task_id)
         except KeyError:
             existing = None
         if existing:

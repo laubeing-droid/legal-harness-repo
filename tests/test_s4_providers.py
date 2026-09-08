@@ -167,7 +167,7 @@ class S4ProviderTests(unittest.TestCase):
                 },
             )
         with self.assertRaises(KeyError):
-            service.store.provider_receipt("ingest-caller-root")
+            service.store.provider_receipt("matter-A", "ingest-caller-root")
 
         material = service.providers.execute(
             task_id="ingest-A", matter_id="matter-A", operation="MATERIAL_INGEST",
@@ -556,6 +556,68 @@ class S4ProviderTests(unittest.TestCase):
         with contextlib.closing(sqlite3.connect(database)) as connection:
             tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         self.assertEqual(tables, {"metadata", "marker"})
+
+
+class CrossCaseIdempotencyTests(unittest.TestCase):
+    """SPLIT-LOCAL-3 §9.3 / H4: provider receipts never cross matters."""
+
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.materials_root = self.root / "materials"
+        (self.materials_root / "matter-A").mkdir(parents=True)
+        (self.materials_root / "matter-B").mkdir(parents=True)
+        (self.materials_root / "matter-A/shared.txt").write_text("材料A内容", encoding="utf-8")
+        (self.materials_root / "matter-B/shared.txt").write_text("材料B内容", encoding="utf-8")
+        self.service = ApplicationService(
+            self.root / "state", material_root=self.materials_root,
+            knowledge_provider=SyntheticKnowledgeProvider(),
+        )
+        self.service.store.create_matter("matter-A", "cas://" + "a" * 64)
+        self.service.store.create_matter("matter-B", "cas://" + "b" * 64)
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def _ingest(self, matter_id: str, task_id: str):
+        return self.service.providers.execute(
+            task_id=task_id, matter_id=matter_id, operation="MATERIAL_INGEST",
+            input_value={
+                "schema_version": "1.0",
+                "sources": [
+                    {"source_path": "shared.txt", "media_type": "text/plain", "expected_pages": 1},
+                ],
+            },
+        )
+
+    def test_same_task_id_in_two_matters_is_independent(self) -> None:
+        first = self._ingest("matter-A", "same-task")
+        second = self._ingest("matter-B", "same-task")
+        self.assertEqual(first["status"], "PASS")
+        self.assertEqual(second["status"], "PASS")
+        self.assertNotEqual(first["artifact_ref"], second["artifact_ref"])
+        receipt_a = self.service.store.provider_receipt("matter-A", "same-task")
+        receipt_b = self.service.store.provider_receipt("matter-B", "same-task")
+        self.assertNotEqual(receipt_a["artifact_hash"], receipt_b["artifact_hash"])
+        # Replaying in the same matter stays idempotent.
+        replay = self._ingest("matter-A", "same-task")
+        self.assertTrue(replay["idempotent"])
+        self.assertEqual(replay["artifact_ref"], first["artifact_ref"])
+
+    def test_conflicting_input_same_matter_same_task_is_rejected(self) -> None:
+        self._ingest("matter-A", "clash")
+        with self.assertRaises(MatterConflictError):
+            # Same task id, different input shape: rejected as a conflict
+            # (identical input would legitimately replay idempotently).
+            self.service.providers.execute(
+                task_id="clash", matter_id="matter-A", operation="MATERIAL_INGEST",
+                input_value={
+                    "schema_version": "1.0",
+                    "sources": [
+                        {"source_path": "shared.txt", "media_type": "text/markdown", "expected_pages": 1},
+                    ],
+                },
+            )
 
 
 class RealExtractionTests(unittest.TestCase):
