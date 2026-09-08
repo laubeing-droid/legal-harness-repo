@@ -29,7 +29,7 @@ def main() -> int:
     entry = frontmatter(ROOT / "skills/legal-harness/ENTRY_CONTRACT.md")
     if entry.get("connectors") != {
         "upstream": ["user"],
-        "downstream": ["core-application-service", "legal-harness-host-broker"],
+        "downstream": ["core-application-service", "runtime-dispatch"],
     }:
         errors.append("public_entry_connectors_invalid")
     if len(list((ROOT / "commands").glob("*.md"))) != 1:

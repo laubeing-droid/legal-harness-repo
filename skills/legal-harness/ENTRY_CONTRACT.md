@@ -1,61 +1,54 @@
 ---
 name: legal-harness-entry-contract
-description: Legal Harness 主会话薄桥、closed request 与真实 WorkBuddy 宿主边界
+description: Legal Harness 主会话入口、模式语义与真实执行边界（SPLIT-LOCAL-3）
 connectors:
   upstream:
     - user
   downstream:
     - core-application-service
-    - legal-harness-host-broker
+    - runtime-dispatch
 ---
 
 # Legal Harness 入口合同
 
 ## 唯一入口
 
-`commands/legal-harness.md` 是唯一用户 Command；`tools/workflow-tools/harness/public_entry.py` 是唯一机械入口。主会话只负责把用户任务映射为 `rules/contracts/public-request.schema.json` 的闭字段请求并转交 Core，不执行法律节点。
+`commands/legal-harness.md` 是唯一用户 Command；`tools/workflow-tools/harness/public_entry.py` 是唯一机械入口。主会话把用户任务映射为 `rules/contracts/public-request.schema.json` 的闭字段请求并转交 Core。
 
-## 请求与模式
+## 模式与确认
 
-- 模式仅为 `FULL_CASE / TARGETED_ISSUE / FAST_DELIVERY / RECOVER_RUN`。
-- 输出为 `fact_inventory / legal_research / material_analysis / formal_document / decision_brief`；纯工具请求使用 `tool_artifact` 并走 provider 端口。
-- `decision_brief`（评审提纲、策略摘要、庭审重点等非正式决策稿）的终局所有者固定为 `case-conductor`；默认不启动 drafting-agent、正式 DOCX 模板、document_check 与 Word/WPS 视觉终局，用户明确要求正式 Word 文件时才进入文档链。主文约三页，一级关键问题默认不超过五个；正常通过检查保持静默，完整内部分析留在内部底稿按需展开。
-- 每次 task 只有一个终局所有者；Agent 由六个能力缺口（need_fact/law/strategy/draft/review/document_check）按需组成最小 DAG，不作为固定流水线。`FAST_DELIVERY` 复用仍有效的事实、法源和策略成果，只执行本次终局缺失的能力；通过 QC 且 basis 未变的产物按 reuse basis 复用，basis 变化只失效受影响范围。
-- `TARGETED_ISSUE` 必须绑定 target；正式文书定点修改还必须绑定 base artifact 与 DocumentContract。
-- `RECOVER_RUN` 必须绑定父 run/output/document contract；恢复不得重置 matter×issue×capability attempt。
-- 初始事项和新增事项都只能形成 `proposed_task`，用户未决定前不得执行。
+- 交互模式 `GUIDED / RUN_TO_COMPLETE / BENCHMARK`；工作模式 `FULL_CASE / TARGETED_ISSUE / FAST_DELIVERY / RECOVER_RUN`。
+- 用户未说明模式时先问"先看主攻路线，还是直接完整预审稿"；说清了就直接做。
+- `RUN_TO_COMPLETE`：初始任务计划自动确认（响应含 `task_plan_auto_confirmed: true`）——"直接给完整预审稿"本身就是任务依据，不再卡第二次确认。`GUIDED` 仍返回 `NEEDS_TASK_DECISION` 等用户决定。
+- 输出为 `fact_inventory / legal_research / material_analysis / formal_document / decision_brief`；纯工具请求 `tool_artifact` 走 provider 端口。
+- `TARGETED_ISSUE` 必须绑定 target；正式文书定点修改绑定 base artifact 与 DocumentContract；`RECOVER_RUN` 绑定父 run。
 
-## 工具 Provider
+## 执行边界（无自建密钥，无激活）
 
-纯工具请求固定 `FAST_DELIVERY/GUIDED/tool_artifact`，必须带白名单 `tool_operation` 与 CAS `tool_input_ref`。ProviderHub 只提供材料覆盖、知识查询、金额和法定期限四端口；receipt 与 Activity 写 MatterStore 同一 Core。外部 KnowledgeProvider、OCR/parser 或节假日 provider 缺失时明确 BLOCK/open_gaps，不以内置法条、固定期限或旧 fixture 兜底。
+- 宿主探测是**信息性**的：有合格宿主 → `execution_mode="host_subsession"`，节点按票据派发子会话；无合格宿主 → `execution_mode="main_session"`，主会话按派发单执行节点工作并如实记录，不伪造五个身份的运行日志。
+- 事件按绑定校验（dispatch、票据、角色、序列、时间窗、单调性）；回执为内容哈希（无 HMAC、无密钥、无 TTL）。
+- Agent result 不得携带 `PASS / HostEvidence / FIXED / active`；Core 事务式消费结果并写 MatterStore。
+- 失败与缺口是局部的：无全局 readiness 阻断，缺项只影响依赖它的部分，且必须如实记录，不得编造。
 
-## WorkBuddyHostAdapter 与 Host broker
+## 个人经验与 persona
 
-1. `WorkBuddyHostAdapter` 只接受 hash-backed 当前 Host probe。build、正式 registry、全部必要 Hook、异常/超时 fail-closed 或受限叶子边界任一缺失，返回 `CLOSED_BLOCK/no_qualified_workbuddy_host`。
-2. 只有专用 `LegalHarnessHostBroker` 可取得 dispatch。每张票据绑定 node、capability、五个插件 Agent 真名、RoleContract hash、leaf policy、结果要求和不可重用 capability lease。
-3. 每个 accepted node 必须绑定不同 child session；Agent 类型必须与 role_id 完全相等。任何内置通用 Agent、叶子自报身份、无受保护事件、缺 transcript 或缺 ticket/result/transcript 三角绑定均拒绝。
-4. `PreToolUse / SubagentStart / SubagentStop / PostToolUse` 由 broker 签名导入；成功序列才形成 Core-sealed HostEvidence。Pre 拒绝、setup 失败、运行失败、cancel、timeout、Desktop restart、迟到、重复事件和 session 重用按真实终态保存，不补造不存在的 SubagentStop。
-5. 叶子只能读票据引用，只能写 broker 分配的输出根；工具 allow/deny、禁网、禁止再派 Agent 由 leaf policy 机械绑定。AppContainer/service principal/pipe ACL 未取得 S7 外部安装证据前保持 closed BLOCK。
+- 确认后的个人执业包提供总纲（首个理解任务节点）、persona 与本人认可范例（起草节点）与按案由/争点/用途选择的具体方法；未确认包如实按 EMPTY 工作。
+- 派发单输入含 `personal_layer_inputs` 描述符（PERSONAL_PACK 溯源）；正文按 `read_pack_record` 按需读取。
+- 起草硬约束见角色合同：不得把"不足以支持"改为"不存在"；不得把条件备位删为无条件断言；不得把法条改写后冒充原文；不得把禁止对外的己方口径塞进正文或修订批注。
 
-## 结果权威
+## 人工说明书与蒸馏包
 
-Agent result 不得携带 `PASS / HostEvidence / FIXED / active`。Core 只在 broker 签名、事件序列、角色、RoleContract、ticket、result、transcript、session 和时限全部验证后，事务式消费 HostEvidence 并写 MatterStore。测试专用 contract mode 不得作为生产证据。
+- `rules/manual-routing.yaml` 保留案由/业务分类映射；仓内 `manuals/**` 可为空（空树照常启动）。
+- 蒸馏包（目录或 ZIP，最小 `manifest.json` + `records.jsonl` + 被引用正文）经 `KnowledgePackService` 普通导入：安全解压、正文内容寻址去重、坏记录跳过并报告、更新只影响相关内容；个人包整包确认是普通工作状态记录，新版未确认不偷换。
+- 工具候选/规则候选保持候选身份：未接线不进默认上下文，导入不等于成为 JC 法律规则。
+- 共用工具：`search_manuals / read_manual_section / search_packs / read_pack_record`。
 
-三 QC 控制面固定为 `runtime_integrity / substance_qc / document_check`。Defect 由唯一 Core Registry 执行 `OPEN → IN_REPAIR → FIXED`；hard defect 禁 `ACCEPTED_GAP`。正式文书还须外置 content-control 模板、Word/WPS 无修复打开、render/视觉 HMAC 和原子 TerminalResult。十类真实模板与四类表达语料缺失时保持 `CLOSED_BLOCK`。
+## QC 与终局
 
-## 失败关闭
-
-- 无合格宿主：`CLOSED_BLOCK/no_qualified_workbuddy_host`。
-- 宿主无法提供真实独立 Agent：`BLOCK/no_real_agent_runtime`。
-- provider、模板、人工说明书或验收材料缺失：记录对应 closed BLOCK，继续其他不依赖施工。
-- 主会话不得补做法律结果，不得把离线 fixture、测试签名或旧回执升级为 production evidence。
-
-## 人工说明书
-
-`rules/manual-routing.yaml` 是唯一说明书路由。五个 Agent 共用 `search_manuals` 与 `read_manual_section`，每次搜索必须带预算，并以路径、文档哈希、标题、字节范围和节哈希回读原文。当前 Git commit/package 中的 `manuals/**` 直接构成运行权威；缺失时返回 `CLOSED_BLOCK/manuals_missing`，路径、内容、索引或 locator 漂移时关闭拒绝，不得回退旧 taxonomy、practice、persona、experience、routing 或 registry。
-
-工程 Agent 收到待蒸馏书籍或外部技能包时执行 [外部法律材料统一并入人工说明书 SOP（第五版 · 来源蒸馏 v5.3）](manual-merge-sop.md)：用户只提供材料本身，书籍全文和技能包全部相关文件按争点线程闭合拆解、洁净重写并合并进 `manuals/**`，每条方法收口前回答激活、静默与升级三个审计问题；不得要求 JSON、知识单元或候选复核包。
+- 三控制面 `runtime_integrity / substance_qc / document_check`；同一稿一次四项综合审查（法律判断、引用、事实证据、文字结构含 persona）由 substance_qc 承担，机械检查并行，不拆四套长流程。审稿记录即评审节点结果与缺陷账本，不是签章许可证。
+- 正式文书：用户模板可用则用并逐字节核验；缺项回落默认样式并如实标注 `style_source`。`prepare` 返回 `NEEDS_FINAL_CHECK`；`commit` 对**实际交付文件**做真实检查（正文/表格/页眉页脚/文本框/批注/修订/隐藏残留/占位符/禁值），rename 前后各一次。检查 A 稿交付 B 稿不可能发生。
+- 合同原件不覆盖；副本上出审查意见/红线稿/清洁稿。系统提醒与内部金额不进成品；真实案件依法必要的当事人信息不被一刀切删除。
 
 ## 观察与改进建议
 
-公共入口在请求校验和任何状态推进前只读验证已退役 WorkBuddy automation；拒绝回执写入唯一 MatterStore。旧 evolution、runlog 和 state writer 已删除。Core 只记录闭字段脱敏 ObservationEvent，Observer 只读其导出并形成 `PENDING_USER_DECISION` 人话建议；接受建议只表示可交工程 Agent 评估，不修改代码、参数、路由、说明书或启用状态。
+公共入口在请求校验前只读验证已退役 WorkBuddy automation；Observer 只读导出的脱敏事件并形成 `PENDING_USER_DECISION` 建议，接受建议不自动修改任何行为。

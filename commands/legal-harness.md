@@ -11,10 +11,32 @@ disable-model-invocation: true
 
 $ARGUMENTS
 
-当前主会话仅作薄桥：读取 `${WORKBUDDY_PLUGIN_ROOT}/skills/legal-harness/ENTRY_CONTRACT.md`，构造 closed public request 并调用 `skills/legal-harness/run_harness.py --request-json`。不得由主会话分析材料、研究、起草、审查或补写法律结果。
+## 模式
 
-运行图只能由 Core 生成。叶子节点只能由 `LegalHarnessHostBroker` 按票据中的五个插件 Agent 真名派发；主会话不得调用中间编排 Agent，不得以任何内置通用 Agent 类型替代插件 Agent，不得接受叶子自报的 session、PASS 或宿主证据。
+用户没有说明时，先问一句：本次先看主攻路线，还是直接形成完整预审稿？
 
-当前 Host probe 不满足生产条件时，原样返回 `CLOSED_BLOCK/no_qualified_workbuddy_host` 与 probe evidence；不得创建伪 dispatch。未来 probe 合格时，主会话只转交 broker 的进度、失败终态、三 QC 控制面和最终成果引用。
+- 只看路线/分步确认 → `GUIDED`（初始计划仍需用户确认）。
+- "直接给完整预审稿"/一次性完成 → `RUN_TO_COMPLETE`：初始计划自动确认，用户这句指令就是任务依据，不再要求第二次确认。
+- 执行中可切换模式；切换不自动改变已确定的正式主张。
+
+## 执行方式
+
+主会话把任务映射为 `rules/contracts/public-request.schema.json` 闭字段请求并调用
+`skills/legal-harness/run_harness.py --request-json`。
+
+- 有合格宿主（子会话可用）时：节点按票据派发给五个插件 Agent 子会话执行，主会话只转交进度与结果。
+- 无合格宿主时：**主会话就是执行者**。逐个取 `--next-run` 的派发单（含角色指令、输入引用、个人层方法/persona 描述符），按角色合同完成节点工作，把真实结果经 `--host-event-bundle/--result-json` 交回 Core。执行方式如实记录为 `main_session`，不伪称独立子会话。
+- 不伪造 PASS、HostEvidence、FIXED 或 active；不确定就如实标注，交由 Core 状态权威记账。
+
+## 材料、方法与个人包
+
+- 材料放在案件材料根目录下，经 `tool_artifact` 请求（MATERIAL_INGEST）真实解析入库。
+- 蒸馏包（目录或 ZIP：manifest.json + records.jsonl）经导入命令入库；个人执业包经用户一句"就用这一版"整包确认后，其总纲/persona/范例按角色注入。
+- 未确认个人包时如实按通用方法工作，不宣称"按本人经验完成"。
+
+## 出稿
+
+- 预审稿/简报在对话中交付；用户明确要求成文件才落正式文书链（真实文件检查后交付）。
+- 合同原件不覆盖；修订意见出在副本。
 
 `$ARGUMENTS` 未展开或为空时返回 `CLOSED_BLOCK/arguments_missing`。
