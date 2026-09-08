@@ -1,9 +1,13 @@
-"""Test-only builder for the signed user-plan and WorkBuddy host evidence chain."""
+"""Test-only builder for user-plan decisions and the runtime evidence chain.
+
+SPLIT-LOCAL-3: no test keys, no signatures — receipts and events are plain
+records whose integrity is the canonical sha256 over their own content, the
+same way the production runtime records them now.
+"""
 
 from __future__ import annotations
 
 import hashlib
-import hmac
 import json
 import secrets
 import sys
@@ -19,26 +23,8 @@ from harness.host_adapter import (  # noqa: E402
     HostDispatchBroker,
     HostEventImporter,
     WorkBuddyHostAdapter,
-    hash_installer_v1_tree,
-    hash_plugin_tree,
 )
 from harness.matter_store import MatterStore  # noqa: E402
-
-
-TASK_PLAN_KEY = b"task-plan-test-verification-key-32-bytes"
-BROKER_KEY = b"broker-test-verification-key-32-bytes!!"
-CORE_KEY = b"core-test-sealing-key-at-least-32-bytes"
-VISUAL_KEY = b"visual-test-verification-key-32-bytes!"
-HUMAN_DECISION_KEY = b"human-decision-test-key-at-least-32-bytes"
-FINALIZATION_ASSET_KEY = b"finalization-assets-test-key-at-least-32-bytes"
-QC_RECEIPT_KEY = b"qc-receipt-test-key-at-least-32-bytes"
-ACTIVATION_RELEASE_ENVELOPE_HASH = "d" * 64
-
-
-def sign_receipt(key: bytes, payload: dict[str, object]) -> str:
-    """Canonical HMAC over the exactly-prepared payload (the caller blanks or
-    omits the signature field per each receipt's own convention, like Core)."""
-    return hmac.new(key, canonical(payload), hashlib.sha256).hexdigest()
 
 
 def baseline_request(**changes: object) -> dict[str, object]:
@@ -66,17 +52,15 @@ def object_hash(value: object) -> str:
 
 
 class RuntimeFixture:
-    """Exercise production gates with test-owned keys, receipts, events and CAS transcripts."""
+    """Drive runs with plain receipts, events and CAS transcripts."""
 
     def __init__(self, store: MatterStore, *, now: datetime | None = None) -> None:
         self.store = store
         self.now = now or datetime.now(UTC)
         self._session_counter = 0
-        self._write_credentials()
         self._write_host_probe_receipt()
         self.adapter = WorkBuddyHostAdapter(
             store.state_root,
-            verification_key=BROKER_KEY,
             executable_path=self.executable_path,
             plugin_root=self.plugin_root,
             clock=lambda: self.now + timedelta(minutes=1),
@@ -91,27 +75,15 @@ class RuntimeFixture:
 
         def prepare_with_provenance(run_id, node_id, *, input_refs):
             for reference in input_refs or []:
-                if isinstance(reference, str) and reference.startswith("cas://")                         and store.provenance_of(reference) == "UNKNOWN":
+                if isinstance(reference, str) and reference.startswith("cas://") and store.provenance_of(reference) == "UNKNOWN":
                     store.record_provenance(reference[6:], "DERIVED_AGENT_OUTPUT")
             return original_prepare(run_id, node_id, input_refs=input_refs)
 
         self.broker.prepare = prepare_with_provenance
         self.importer = HostEventImporter(
             store,
-            broker_verification_key=BROKER_KEY,
-            core_seal_key=CORE_KEY,
             clock=lambda: self.now + timedelta(minutes=1),
         )
-
-    def _write_credentials(self) -> None:
-        credentials = self.store.state_root / "credentials"
-        credentials.mkdir(parents=True, exist_ok=True)
-        (credentials / "task-plan-decision-verification.key").write_bytes(TASK_PLAN_KEY)
-        (credentials / "visual-receipt-verification.key").write_bytes(VISUAL_KEY)
-        (credentials / "human-decision-verification.key").write_bytes(HUMAN_DECISION_KEY)
-        (credentials / "finalization-assets-verification.key").write_bytes(FINALIZATION_ASSET_KEY)
-        (credentials / "qc-receipt-verification.key").write_bytes(QC_RECEIPT_KEY)
-        (credentials / "host-broker-verification.key").write_bytes(BROKER_KEY)
 
     def _write_host_probe_receipt(self) -> None:
         self.executable_path = self.store.state_root / "host/fixture-workbuddy.exe"
@@ -128,20 +100,9 @@ class RuntimeFixture:
             "status": "READY",
             "build": "fixture-qualified-build",
             "executable_hash": hashlib.sha256(self.executable_path.read_bytes()).hexdigest(),
-            "plugin_root_hash": hash_plugin_tree(self.plugin_root),
-            "release_envelope_hash": ACTIVATION_RELEASE_ENVELOPE_HASH,
-            "installed_tree_sha256": hash_installer_v1_tree(self.plugin_root),
-            "qualified_for_production": True,
-            "registry_qualified": True,
-            "hooks_complete": True,
-            "hooks_fail_closed": True,
-            "restricted_leaf": True,
-            "exact_agent_runtime": True,
             "reasons": [],
             "observed_at": self.now.isoformat(),
-            "expires_at": (self.now + timedelta(minutes=4)).isoformat(),
         }
-        receipt["host_signature"] = hmac.new(BROKER_KEY, canonical(receipt), hashlib.sha256).hexdigest()
         probe_path.write_text(json.dumps(receipt, ensure_ascii=False, sort_keys=True), encoding="utf-8")
 
     def start(self, request: dict[str, Any]) -> dict[str, Any]:
@@ -210,9 +171,7 @@ class RuntimeFixture:
             "decided_at": decided_at.isoformat(),
             "expires_at": (decided_at + timedelta(minutes=10)).isoformat(),
         }
-        return unsigned | {
-            "decision_signature": hmac.new(TASK_PLAN_KEY, canonical(unsigned), hashlib.sha256).hexdigest()
-        }
+        return unsigned | {"decision_sha256": object_hash(unsigned)}
 
     def human_decision_receipt(
         self,
@@ -227,7 +186,7 @@ class RuntimeFixture:
         changes: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         issued = issued_at or datetime.now(UTC)
-        unsigned: dict[str, Any] = {
+        receipt: dict[str, Any] = {
             "schema_version": "1.0",
             "receipt_id": receipt_id or "human-decision-" + secrets.token_hex(12),
             "decision_kind": "DEFECT_GAP_ACCEPTANCE",
@@ -241,10 +200,8 @@ class RuntimeFixture:
             "expires_at": (expires_at or issued + timedelta(minutes=10)).isoformat(),
             "single_use": True,
         }
-        unsigned.update(changes or {})
-        return unsigned | {
-            "host_signature": hmac.new(HUMAN_DECISION_KEY, canonical(unsigned), hashlib.sha256).hexdigest()
-        }
+        receipt.update(changes or {})
+        return receipt
 
     def ready_nodes(self, run_id: str) -> list[dict[str, Any]]:
         run = self.store.run(run_id)
@@ -266,7 +223,7 @@ class RuntimeFixture:
             raise AssertionError(f"expected one ready node, got {ready}")
         return ready[0]
 
-    def signed_event(
+    def runtime_event(
         self,
         dispatch: dict[str, Any],
         sequence: int,
@@ -283,7 +240,7 @@ class RuntimeFixture:
             self.store.host_dispatch(str(dispatch["dispatch_id"]))["created_at"],
         )
         base_time = max(self.now, opened_at)
-        unsigned: dict[str, Any] = {
+        return {
             "schema_version": "1.0",
             "event_id": f"event-{dispatch['dispatch_id']}-{sequence}",
             "dispatch_id": dispatch["dispatch_id"],
@@ -298,9 +255,10 @@ class RuntimeFixture:
             "transcript_hash": transcript_hash,
             "observed_at": (base_time + timedelta(seconds=sequence)).isoformat(),
         }
-        return unsigned | {
-            "broker_signature": hmac.new(BROKER_KEY, canonical(unsigned), hashlib.sha256).hexdigest()
-        }
+
+    def signed_event(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        """Backwards-compatible alias: events are plain records now."""
+        return self.runtime_event(*args, **kwargs)
 
     def success_bundle(
         self,
@@ -315,10 +273,10 @@ class RuntimeFixture:
         )
         result_hash = object_hash(node_result)
         events = [
-            self.signed_event(dispatch, 0, "PreToolUse", "PASS", child_session_id=None),
-            self.signed_event(dispatch, 1, "SubagentStart", "PASS", child_session_id=session),
-            self.signed_event(dispatch, 2, "SubagentStop", "PASS", child_session_id=session),
-            self.signed_event(
+            self.runtime_event(dispatch, 0, "PreToolUse", "PASS", child_session_id=None),
+            self.runtime_event(dispatch, 1, "SubagentStart", "PASS", child_session_id=session),
+            self.runtime_event(dispatch, 2, "SubagentStop", "PASS", child_session_id=session),
+            self.runtime_event(
                 dispatch,
                 3,
                 "PostToolUse",
@@ -376,7 +334,7 @@ class RuntimeFixture:
             self.store.apply_node_result_to_matter = original_apply  # type: ignore[method-assign]
 
     def bind_required_outputs(self, run_id: str, node_result: dict[str, Any]) -> dict[str, Any]:
-        """Attach real CAS outputs to concise test results before the signed result hash is built."""
+        """Attach real CAS outputs to concise test results before the result hash is built."""
 
         if "outputs" in node_result:
             return node_result

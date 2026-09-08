@@ -25,7 +25,7 @@ from legal_harness.runtime import (  # noqa: E402
     RuntimePort,
 )
 from tests.helpers.runtime_fixture import (  # noqa: E402
-    BROKER_KEY, CORE_KEY, RuntimeFixture, baseline_request, object_hash,
+    RuntimeFixture, baseline_request, object_hash,
 )
 
 NOW = datetime.now(UTC) + timedelta(seconds=1)
@@ -104,13 +104,8 @@ class U2RuntimePackageTests(unittest.TestCase):
 
     def test_evidence_sealing_through_core_importer_matches_legacy(self) -> None:
         store, fixture, run, node = self._fresh("evidence")
-        core_importer = RuntimeEvidenceImporter(
-            store, core_seal_key=CORE_KEY, clock=fixture.adapter.clock,
-        )
-        raw_importer = HostEventImporter(
-            store, broker_verification_key=BROKER_KEY, core_seal_key=CORE_KEY,
-            clock=fixture.adapter.clock,
-        )
+        core_importer = RuntimeEvidenceImporter(store, clock=fixture.adapter.clock)
+        raw_importer = HostEventImporter(store, clock=fixture.adapter.clock)
         raw_importer._core = core_importer
         broker = HostDispatchBroker(store, fixture.adapter, clock=fixture.adapter.clock)
         dispatch = broker.prepare(run["run_id"], node["node_id"], input_refs=["cas://materials"])
@@ -120,7 +115,8 @@ class U2RuntimePackageTests(unittest.TestCase):
         self.assertTrue(accepted["accepted"])
         self.assertEqual(accepted["status"], "ACCEPTED")
         receipt = accepted["receipt"]
-        self.assertEqual(receipt["issued_by"], "LegalHarnessHostBroker")
+        self.assertEqual(receipt["issued_by"], "LegalHarnessRuntime")
+        self.assertNotIn("core_signature", receipt)
         self.assertEqual(store.nodes(run["run_id"])[0]["state"], "RESULT_ACCEPTED")
 
     def test_matter_store_runtime_neutral_aliases_exist(self) -> None:
@@ -150,16 +146,23 @@ class U2RuntimePackageTests(unittest.TestCase):
             self.assertNotIn("UNSANITIZED_LOCAL_ONLY", profile["allowed_ref_provenance"])
             self.assertNotIn("PRIVATE_FORBIDDEN", profile["allowed_ref_provenance"])
 
-    def test_generic_cli_preflight_runs(self) -> None:
+    def test_generic_cli_start_reaches_task_plan_decision(self) -> None:
         env = os.environ.copy()
         env["PYTHONPATH"] = str(ROOT / "src")
-        result = subprocess.run(
-            [sys.executable, "-B", "-m", "legal_harness", "--preflight"],
-            cwd=ROOT, capture_output=True, text=True, env=env,
-        )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        payload = json.loads(result.stdout)
-        self.assertEqual(payload["schema_version"], "1.0")
+        with tempfile.TemporaryDirectory() as temporary:
+            env["LH_LEGAL_STATE_ROOT"] = str(Path(temporary) / "state")
+            request_path = Path(temporary) / "request.json"
+            request_path.write_text(json.dumps(baseline_request(
+                matter_id="cli-u2", task_id="cli-u2", materials_manifest_ref=None,
+            )), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-B", "-m", "legal_harness", "--request-json", str(request_path)],
+                cwd=ROOT, capture_output=True, text=True, env=env,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            payload = json.loads(result.stdout)
+            self.assertEqual(payload["schema_version"], "1.0")
+            self.assertEqual(payload["status"], "NEEDS_TASK_DECISION")
 
     def test_runtime_port_is_abstract_surface(self) -> None:
         self.assertEqual(

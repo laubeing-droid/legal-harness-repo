@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hashlib
-import hmac
 import io
 import json
 import os
@@ -19,20 +18,18 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools/workflow-tools"))
 
+from docx import Document
+
 from harness.finalization import FinalizationError, FinalizationService  # noqa: E402
 from harness.application_service import ApplicationService  # noqa: E402
 from harness.matter_store import MatterStore  # noqa: E402
 from harness.manuals import ManualService  # noqa: E402
 from harness.public_entry import main as public_main  # noqa: E402
 from harness.qc import DefectRegistry, QCService  # noqa: E402
-from tests.helpers.runtime_fixture import (
-
-  # noqa: E402
-    FINALIZATION_ASSET_KEY,
+from harness.word_template import WordTemplateError  # noqa: E402
+from tests.helpers.runtime_fixture import (  # noqa: E402
     RuntimeFixture,
-    VISUAL_KEY,
     baseline_request,
-    sign_receipt,
 )
 
 
@@ -40,6 +37,7 @@ DOCUMENT_TYPES = (
     "complaint", "defense", "appeal", "retrial_application", "agency_statement",
     "legal_opinion", "lawyer_letter", "cross_examination_opinion", "evidence_index", "hearing_outline",
 )
+FORBIDDEN = ["prior-client-marker"]
 
 
 def request(matter_id: str, output_type: str) -> dict[str, object]:
@@ -54,7 +52,7 @@ def request(matter_id: str, output_type: str) -> dict[str, object]:
 def node_result(
     node: dict[str, object], artifact: str,
     defects: list[dict[str, object]] | None = None,
-    open_gaps: list[str] | None = None,
+    open_gaps: list[str, object] | None = None,
 ) -> dict[str, object]:
     return {
         "schema_version": "1.0", "node_id": node["node_id"], "role_id": node["role_id"],
@@ -69,7 +67,7 @@ def complete_graph(
     run_id: str,
     artifact: str,
     first_defects: list[dict[str, object]] | None = None,
-    first_open_gaps: list[str] | None = None,
+    first_open_gaps: list[str, object] | None = None,
 ) -> None:
     runtime.complete_graph(
         run_id,
@@ -82,15 +80,45 @@ def complete_graph(
 
 
 def build_templates(root: Path) -> None:
-    document = '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>固定</w:t></w:r></w:p><w:sdt><w:sdtPr><w:alias w:val="正文"/></w:sdtPr><w:sdtContent><w:p><w:r><w:t>待填正文</w:t></w:r></w:p></w:sdtContent></w:sdt><w:sectPr/></w:body></w:document>'
+    """User template root: minimal-but-valid DOCX per type plus template-map.yaml."""
+    ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+    document = f'<w:document {ns}><w:body><w:p><w:r><w:t>固定</w:t></w:r></w:p><w:sdt><w:sdtPr><w:alias w:val="正文"/></w:sdtPr><w:sdtContent><w:p><w:r><w:t>待填正文</w:t></w:r></w:p></w:sdtContent></w:sdt><w:sectPr/></w:body></w:document>'
+    content_types = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        '<Default Extension="xml" ContentType="application/xml"/>'
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+        '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
+        '<Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>'
+        '<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>'
+        '</Types>'
+    )
+    root_rels = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
+        '</Relationships>'
+    )
+    document_rels = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>'
+        '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>'
+        '</Relationships>'
+    )
     lines = ['schema_version: "1.0"', "document_types:"]
     for document_type in DOCUMENT_TYPES:
         path = root / f"{document_type}.docx"
         with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("[Content_Types].xml", content_types)
+            archive.writestr("_rels/.rels", root_rels)
+            archive.writestr("word/_rels/document.xml.rels", document_rels)
             archive.writestr("word/document.xml", document)
-            archive.writestr("word/styles.xml", '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:styleId="Normal"/></w:styles>')
-            archive.writestr("word/numbering.xml", '<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>')
-            archive.writestr("word/header1.xml", "<header>fixed</header>")
+            archive.writestr("word/styles.xml", f'<w:styles {ns}><w:style w:type="paragraph" w:styleId="Normal"/></w:styles>')
+            archive.writestr("word/numbering.xml", f'<w:numbering {ns}/>')
+            archive.writestr("word/header1.xml", f'<w:hdr {ns}><w:p><w:r><w:t>固定页眉</w:t></w:r></w:p></w:hdr>')
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         lines.extend((
             f"  {document_type}:",
@@ -101,42 +129,7 @@ def build_templates(root: Path) -> None:
             "      - slot_name: 正文",
             "        content_kind: paragraphs",
         ))
-    map_path = root / "template-map.yaml"
-    map_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    expression_corpora: dict[str, dict[str, str]] = {}
-    for group in ("litigation_document", "legal_analysis", "evidence_trial", "lawyer_letter"):
-        corpus_path = root / "expressions" / f"{group}.md"
-        corpus_path.parent.mkdir(exist_ok=True)
-        corpus_path.write_text(f"# {group}\n\n用户确认的表达证据。\n", encoding="utf-8")
-        expression_corpora[group] = {
-            "file": corpus_path.relative_to(root).as_posix(),
-            "sha256": hashlib.sha256(corpus_path.read_bytes()).hexdigest(),
-        }
-    manual_receipt = {
-        "schema_version": "1.0", "routing_hash": "1" * 64, "index_hash": "2" * 64,
-        "document_hashes": ["3" * 64], "document_count": 1, "status": "PASS",
-    }
-    manual_path = root / "manual-index-receipt.json"
-    manual_path.write_text(
-        json.dumps(manual_receipt, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
-        encoding="utf-8",
-    )
-    unsigned: dict[str, object] = {
-        "schema_version": "1.0", "receipt_id": "fixture-finalization-assets",
-        "template_map_sha256": hashlib.sha256(map_path.read_bytes()).hexdigest(),
-        "expression_corpora": expression_corpora,
-        "manual_index_receipt": {
-            "file": manual_path.name, "sha256": hashlib.sha256(manual_path.read_bytes()).hexdigest(),
-        },
-        "user_message_hash": hashlib.sha256(b"fixture user authorized finalization assets").hexdigest(),
-        "authorized_at": datetime.now(UTC).isoformat(),
-    }
-    receipt = unsigned | {
-        "receipt_hmac": sign_receipt(FINALIZATION_ASSET_KEY, unsigned),
-    }
-    (root / "finalization-assets-receipt.json").write_text(
-        json.dumps(receipt, ensure_ascii=False, sort_keys=True), encoding="utf-8",
-    )
+    (root / "template-map.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 class S6QCTests(unittest.TestCase):
@@ -158,6 +151,7 @@ class S6QCTests(unittest.TestCase):
         *,
         request_changes: dict[str, object] | None = None,
         add_rule_issue: bool = False,
+        fills_items: list[str] | None = None,
     ) -> tuple[MatterStore, RuntimeFixture, str, str]:
         store = MatterStore(self.root / matter_id)
         store.create_matter(matter_id, "cas://profile")
@@ -172,14 +166,22 @@ class S6QCTests(unittest.TestCase):
         if output_type == "formal_document":
             run_request["document_contract_ref"] = runtime.document_contract_ref()
         run = runtime.start(run_request)
+        items = fills_items if fills_items is not None else ["事实与理由"]
         content = (
             json.dumps({
-                "正文": {"kind": "paragraphs", "items": ["事实与理由"], "style_id": "Normal"},
+                "正文": {"kind": "paragraphs", "items": items, "style_id": "Normal"},
             }, ensure_ascii=False).encode("utf-8")
             if output_type == "formal_document" else b"accepted source"
         )
         artifact = f"cas://{store.cas.put_bytes(content)['sha256']}"
         return store, runtime, run["run_id"], artifact
+
+    def qc_refs(self, store: MatterStore, run_id: str, artifact: str) -> list[str]:
+        qc = QCService(store)
+        return [
+            f"qc://{qc.evaluate(run_id, plane, [artifact])['receipt_id']}"
+            for plane in qc.required_planes("formal_document")
+        ]
 
     def test_defect_open_repair_fix_history_and_hard_gap_rule(self) -> None:
         store, runtime, run_id, artifact = self.make_run("fact_inventory")
@@ -274,7 +276,7 @@ class S6QCTests(unittest.TestCase):
             receipt["blocking_defect_ids"],
         )
 
-    def test_qc_pass_is_signed_state_bound_and_terminal_denominator_is_store_owned(self) -> None:
+    def test_qc_pass_is_state_bound_and_terminal_denominator_is_store_owned(self) -> None:
         store, runtime, run_id, artifact = self.make_run(
             "fact_inventory", "matter-qc-authority",
         )
@@ -288,9 +290,9 @@ class S6QCTests(unittest.TestCase):
             "blocking_defect_ids": assessment["blocking_defect_ids"],
             "checked_defect_ids": assessment["checked_defect_ids"],
             "artifact_refs": [artifact], "qc_basis_hash": assessment["qc_basis_hash"],
-            "receipt_hmac": "0" * 64, "checked_at": datetime.now(UTC).isoformat(),
+            "receipt_sha256": "0" * 64, "checked_at": datetime.now(UTC).isoformat(),
         }
-        with self.assertRaisesRegex(ValueError, "qc_receipt_hmac_invalid"):
+        with self.assertRaisesRegex(ValueError, "qc_receipt_digest_invalid"):
             store.record_qc_receipt(forged)
 
         qc = QCService(store)
@@ -303,11 +305,13 @@ class S6QCTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(TypeError, "required_planes"):
             store.finalize_run_atomic(terminal, required_planes=[])  # type: ignore[call-arg]
-        stale_terminal = terminal | {
-            "terminal_at": (datetime.now(UTC) - timedelta(minutes=10)).isoformat(),
+        # SPLIT-LOCAL-3: only future terminal times are rejected; a completed
+        # moment in the past is a legitimate terminal time (no 5-minute cap).
+        future_terminal = terminal | {
+            "terminal_at": (datetime.now(UTC) + timedelta(minutes=5)).isoformat(),
         }
         with self.assertRaisesRegex(ValueError, "terminal_at_invalid"):
-            store.finalize_run_atomic(stale_terminal)
+            store.finalize_run_atomic(future_terminal)
 
         source_node = store.nodes(run_id)[0]
         blocking_defect = {
@@ -328,11 +332,7 @@ class S6QCTests(unittest.TestCase):
             "formal_document", "matter-formal-store-boundary",
         )
         complete_graph(runtime, run_id, artifact)
-        qc = QCService(store)
-        qc_refs = [
-            f"qc://{qc.evaluate(run_id, plane, [artifact])['receipt_id']}"
-            for plane in qc.required_planes("formal_document")
-        ]
+        qc_refs = self.qc_refs(store, run_id, artifact)
         terminal = {
             "schema_version": "1.0", "run_id": run_id, "release_status": "DRAFT_READY",
             "output_artifact_refs": [artifact], "open_gaps": [],
@@ -343,7 +343,7 @@ class S6QCTests(unittest.TestCase):
             "document_contract_ref": store.run(run_id)["document_contract_ref"],
             "document_contract_hash": str(store.run(run_id)["document_contract_ref"])[6:],
         }
-        with self.assertRaisesRegex(ValueError, "document_receipt_fields_invalid"):
+        with self.assertRaisesRegex(ValueError, "terminal_document_receipt_fields_invalid"):
             store.finalize_run_atomic(terminal, document_receipt=simplified_receipt)
         self.assertEqual(store.run(run_id)["status"], "RUNNING")
 
@@ -380,7 +380,7 @@ class S6QCTests(unittest.TestCase):
         self.assertEqual(result["terminal_result"]["release_status"], "DRAFT_READY_WITH_RESERVATIONS")
         self.assertIn("accepted_gap_defect:note-1", result["terminal_result"]["open_gaps"])
 
-    def test_human_decision_receipt_is_sealed_bounded_atomic_and_single_use(self) -> None:
+    def test_human_decision_receipt_is_bounded_atomic_and_single_use(self) -> None:
         store, runtime, run_id, artifact = self.make_run("legal_research", "matter-decision")
         defects = [
             {
@@ -434,9 +434,12 @@ class S6QCTests(unittest.TestCase):
             store.authoritative_run_open_gaps(recovery["run_id"]),
         )
         receipt = runtime.human_decision_receipt("matter-decision", run_id, "note-a")
+        recorded = store.record_human_decision(receipt)
+        # SPLIT-LOCAL-3: receipts carry no host signature; replay protection is
+        # by receipt hash and nonce — a same-nonce mutated copy is a conflict.
         tampered = dict(receipt)
         tampered["user_message_hash"] = "0" * 64
-        with self.assertRaisesRegex(ValueError, "signature_invalid"):
+        with self.assertRaisesRegex(ValueError, "replay_conflict"):
             store.record_human_decision(tampered)
         expired_at = datetime.now(UTC) - timedelta(minutes=20)
         expired = runtime.human_decision_receipt(
@@ -445,8 +448,13 @@ class S6QCTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "outside_validity"):
             store.record_human_decision(expired)
+        # No 15-minute TTL cap: a user-issued two-hour window is legitimate.
+        long_window = runtime.human_decision_receipt(
+            "matter-decision", run_id, "note-b",
+            expires_at=datetime.now(UTC) + timedelta(hours=2),
+        )
+        self.assertEqual(store.record_human_decision(long_window)["status"], "ACCEPTED")
 
-        recorded = store.record_human_decision(receipt)
         replayed = store.record_human_decision(receipt)
         self.assertTrue(replayed["replayed"])
         same_nonce = runtime.human_decision_receipt(
@@ -467,9 +475,9 @@ class S6QCTests(unittest.TestCase):
         registry.accept_gap(
             "matter-decision", run_id, "note-a", decision_ref=recorded["decision_ref"],
         )
-        with self.assertRaisesRegex(ValueError, "already_consumed"):
+        with self.assertRaisesRegex(ValueError, "defect_transition_forbidden"):
             registry.accept_gap(
-                "matter-decision", run_id, "note-b", decision_ref=recorded["decision_ref"],
+                "matter-decision", run_id, "note-a", decision_ref=recorded["decision_ref"],
             )
         with self.assertRaisesRegex(ValueError, "already_consumed"):
             store.record_human_decision(receipt)
@@ -519,15 +527,11 @@ class S6QCTests(unittest.TestCase):
         research_node = next(node for node in store.nodes(run_id) if node["capability"] == "LEGAL_RESEARCH")
         self.assertEqual(research_node["state"], "CANCELLED")
         runtime.complete_graph(run_id, lambda node, _: node_result(node, artifact))
-        template_root = self.root / "deadline-word"
-        template_root.mkdir()
-        build_templates(template_root)
-        os.environ["LH_WORD_TEMPLATE_ROOT"] = str(template_root)
         service = FinalizationService(store)
         with self.assertRaisesRegex(FinalizationError, "run_not_ready_for_finalization"):
             service.prepare_formal(
                 run_id, "complaint", "deadline.docx", artifact,
-                qc_receipt_refs=["qc://not-reachable"], forbidden_values=["prior-client-marker"],
+                qc_receipt_refs=["qc://not-reachable"], forbidden_values=FORBIDDEN,
             )
         self.assertFalse((store.state_root / "deliveries" / run_id / "deadline.docx").exists())
 
@@ -542,10 +546,6 @@ class S6QCTests(unittest.TestCase):
                 "WHERE run_id=? AND capability='LEGAL_RESEARCH'",
                 (run_id,),
             )
-        template_root = self.root / "missing-research-word"
-        template_root.mkdir()
-        build_templates(template_root)
-        os.environ["LH_WORD_TEMPLATE_ROOT"] = str(template_root)
         with self.assertRaisesRegex(FinalizationError, "formal_legal_research_not_accepted"):
             FinalizationService(store).prepare_formal(
                 run_id, "complaint", "missing-research.docx", artifact,
@@ -569,238 +569,174 @@ class S6QCTests(unittest.TestCase):
             ),
         )
         store.advance_round(run_id)
-        template_root = self.root / "research-gap-word"
-        template_root.mkdir()
-        build_templates(template_root)
-        os.environ["LH_WORD_TEMPLATE_ROOT"] = str(template_root)
         with self.assertRaisesRegex(FinalizationError, "formal_legal_research_critical_gap"):
             FinalizationService(store).prepare_formal(
                 run_id, "complaint", "research-gap.docx", artifact,
                 qc_receipt_refs=["qc://not-reachable"], forbidden_values=[],
             )
 
-    def test_formal_finalization_binds_visual_hmac_and_commits_atomically(self) -> None:
+    def test_formal_default_style_prepare_and_commit_with_real_file_check(self) -> None:
+        """New core flow: no user template → honest default style; commit runs
+        the real final-file check on the exact delivered file."""
         store, runtime, run_id, artifact = self.make_run("formal_document", "matter-formal")
         complete_graph(runtime, run_id, artifact)
-        qc = QCService(store)
-        refs = []
-        for plane in qc.required_planes("formal_document"):
-            refs.append(f"qc://{qc.evaluate(run_id, plane, [artifact])['receipt_id']}")
-        template_root = self.root / "word"
-        template_root.mkdir()
-        build_templates(template_root)
-        os.environ["LH_WORD_TEMPLATE_ROOT"] = str(template_root)
-
-        def inspector(path: Path) -> dict[str, object]:
-            preparation = json.loads((path.parent / "preparation.json").read_text(encoding="utf-8"))
-            payload: dict[str, object] = {
-                "schema_version": "1.0", "receipt_id": "visual-1", "run_id": run_id,
-                "preparation_hmac": preparation["preparation_hmac"],
-                "privacy_check_hash": preparation["privacy_check_hash"],
-                "document_contract_hash": preparation["document_contract_hash"],
-                "status": "PASS",
-                "application": "Microsoft Word", "application_version": "16.0-test",
-                "output_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                "render_sha256": hashlib.sha256(b"rendered-pages").hexdigest(), "page_count": 1,
-                "repair_prompt": False, "receipt_hmac": "", "checked_at": datetime.now(UTC).isoformat(),
-            }
-            payload["receipt_hmac"] = sign_receipt(VISUAL_KEY, payload)
-            return payload
-
+        refs = self.qc_refs(store, run_id, artifact)
         target = store.state_root / "deliveries" / run_id / "complaint.docx"
         service = FinalizationService(store)
-        self.assertEqual(service.readiness()["status"], "PASS")
-        with self.subTest(finalization_assets="externally_hash_bound"):
-            key_path = store.state_root / "credentials/visual-receipt-verification.key"
-            key_path.unlink()
-            with self.assertRaisesRegex(FinalizationError, "verification_key_unavailable"):
-                service.prepare_formal(
-                    run_id, "complaint", target.name, artifact,
-                    qc_receipt_refs=refs, forbidden_values=["prior-client-marker"],
-                )
-            key_path.write_bytes(VISUAL_KEY)
-            unlinked = f"cas://{store.cas.put_bytes(json.dumps({
-                '正文': {'kind': 'paragraphs', 'items': ['未审内容'], 'style_id': 'Normal'},
-            }, ensure_ascii=False).encode('utf-8'))['sha256']}"
-            with self.assertRaisesRegex(FinalizationError, "not_linked_to_run"):
-                service.prepare_formal(
-                    run_id, "complaint", target.name, unlinked,
-                    qc_receipt_refs=refs, forbidden_values=["prior-client-marker"],
-                )
-            with self.assertRaisesRegex(FinalizationError, "privacy_forbidden_values_required"):
-                service.prepare_formal(
-                    run_id, "complaint", target.name, artifact,
-                    qc_receipt_refs=refs, forbidden_values=[],
-                )
-            with self.assertRaisesRegex(FinalizationError, "document_type_contract_mismatch"):
-                service.prepare_formal(
-                    run_id, "defense", target.name, artifact,
-                    qc_receipt_refs=refs, forbidden_values=["prior-client-marker"],
-                )
-            prepared = service.prepare_formal(
+        unlinked = f"cas://{store.cas.put_bytes(json.dumps({
+            '正文': {'kind': 'paragraphs', 'items': ['未审内容'], 'style_id': 'Normal'},
+        }, ensure_ascii=False).encode('utf-8'))['sha256']}"
+        with self.assertRaisesRegex(FinalizationError, "not_linked_to_run"):
+            service.prepare_formal(
+                run_id, "complaint", target.name, unlinked,
+                qc_receipt_refs=refs, forbidden_values=FORBIDDEN,
+            )
+        with self.assertRaisesRegex(FinalizationError, "privacy_forbidden_values_required"):
+            service.prepare_formal(
                 run_id, "complaint", target.name, artifact,
-                qc_receipt_refs=refs,
-                forbidden_values=["prior-client-marker"],
+                qc_receipt_refs=refs, forbidden_values=[],
             )
-            preparation = json.loads(
-                (Path(prepared["staging_path"]).parent / "preparation.json").read_text(encoding="utf-8"),
+        with self.assertRaisesRegex(FinalizationError, "document_type_contract_mismatch"):
+            service.prepare_formal(
+                run_id, "defense", target.name, artifact,
+                qc_receipt_refs=refs, forbidden_values=FORBIDDEN,
             )
-            self.assertEqual(
-                preparation["readiness_evidence_hash"], service.readiness()["readiness_evidence_hash"],
+        with self.assertRaisesRegex(FinalizationError, "formal_fills_not_document_check_passed"):
+            service.prepare_formal(
+                run_id, "complaint", target.name, artifact,
+                qc_receipt_refs=["qc://not-reachable"], forbidden_values=FORBIDDEN,
             )
-            with self.assertRaisesRegex(FinalizationError, "visual_receipt_fields_invalid"):
-                service.commit_formal(run_id, {})
-            visual = inspector(Path(prepared["staging_path"]))
-            tampered_visual = dict(visual)
-            tampered_visual["document_contract_hash"] = "0" * 64
-            tampered_visual["receipt_hmac"] = ""
-            tampered_visual["receipt_hmac"] = sign_receipt(VISUAL_KEY, tampered_visual)
-            with self.assertRaisesRegex(FinalizationError, "visual_output_binding_invalid"):
-                service.commit_formal(run_id, tampered_visual)
-            template_path = template_root / "complaint.docx"
-            template_bytes = template_path.read_bytes()
-            template_path.write_bytes(template_bytes + b"drift")
-            with self.assertRaisesRegex(FinalizationError, "template_hash_drift"):
-                service.commit_formal(run_id, visual)
-            template_path.write_bytes(template_bytes)
-            corpus_path = template_root / "expressions/legal_analysis.md"
-            corpus_bytes = corpus_path.read_bytes()
-            corpus_path.write_bytes(corpus_bytes + b"drift")
-            with self.assertRaisesRegex(FinalizationError, "expression_corpus_hash_drift"):
-                service.commit_formal(run_id, visual)
-            corpus_path.write_bytes(corpus_bytes)
-            manual_receipt_path = template_root / "manual-index-receipt.json"
-            manual_receipt_bytes = manual_receipt_path.read_bytes()
-            manual_receipt_path.unlink()
-            with self.assertRaisesRegex(FinalizationError, "manual_index_receipt_missing"):
-                service.commit_formal(run_id, visual)
-            manual_receipt_path.write_bytes(manual_receipt_bytes)
-            assets_receipt_path = template_root / "finalization-assets-receipt.json"
-            assets_receipt_bytes = assets_receipt_path.read_bytes()
-            assets_receipt_path.unlink()
-            with self.assertRaisesRegex(FinalizationError, "finalization_assets_receipt_missing"):
-                service.commit_formal(run_id, visual)
-            assets_receipt_path.write_bytes(assets_receipt_bytes)
-            changed_assets = json.loads(assets_receipt_bytes.decode("utf-8"))
-            changed_assets["receipt_id"] = "fixture-finalization-assets-changed"
-            changed_unsigned = {
-                name: value for name, value in changed_assets.items() if name != "receipt_hmac"
-            }
-            changed_assets["receipt_hmac"] = sign_receipt(FINALIZATION_ASSET_KEY, changed_unsigned)
-            assets_receipt_path.write_text(
-                json.dumps(changed_assets, ensure_ascii=False, sort_keys=True), encoding="utf-8",
-            )
-            self.assertEqual(service.readiness()["status"], "PASS")
-            with self.assertRaisesRegex(FinalizationError, "readiness_evidence_changed"):
-                service.commit_formal(run_id, visual)
-            assets_receipt_path.write_bytes(assets_receipt_bytes)
+        prepared = service.prepare_formal(
+            run_id, "complaint", target.name, artifact,
+            qc_receipt_refs=refs, forbidden_values=FORBIDDEN,
+        )
+        self.assertEqual(prepared["status"], "NEEDS_FINAL_CHECK")
+        self.assertEqual(prepared["style_source"], "default_style")
+        staging = Path(prepared["staging_path"])
+        preparation = json.loads((staging.parent / "preparation.json").read_text(encoding="utf-8"))
+        self.assertEqual(preparation["style_source"], "default_style")
+        self.assertNotIn("preparation_hmac", preparation)
+        self.assertEqual(preparation["privacy_checked_value_count"], 1)
 
-            original_finalize = store.finalize_run_atomic
+        # A mismatched forbidden-value list at commit is refused.
+        with self.assertRaisesRegex(FinalizationError, "formal_commit_privacy_values_mismatch"):
+            service.commit_formal(run_id, forbidden_values=["different-value"])
 
-            def reject_extra_output_then_commit(
-                terminal: dict[str, object], *, document_receipt: dict[str, object] | None = None,
-            ) -> dict[str, object]:
-                forged_receipt = dict(document_receipt or {})
-                forged_receipt["receipt_hmac"] = "0" * 64
-                with self.assertRaisesRegex(ValueError, "document_receipt_hmac_invalid"):
-                    original_finalize(terminal, document_receipt=forged_receipt)
-                extra_ref = f"cas://{store.cas.put_bytes(b'extra formal output')['sha256']}"
-                with self.assertRaisesRegex(ValueError, "formal_output_not_exact"):
-                    original_finalize(
-                        terminal | {"output_artifact_refs": [*terminal["output_artifact_refs"], extra_ref]},
-                        document_receipt=document_receipt,
-                    )
-                return original_finalize(terminal, document_receipt=document_receipt)
-
-            with patch.object(store, "finalize_run_atomic", side_effect=reject_extra_output_then_commit):
-                result = service.commit_formal(run_id, visual)
+        result = service.commit_formal(run_id, forbidden_values=FORBIDDEN)
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["style_source"], "default_style")
+        self.assertEqual(result["final_check"]["status"], "PASS")
         self.assertTrue(target.is_file())
+        self.assertEqual(str(target), result["delivery_path"])
+        document = Document(str(target))  # python-docx can open the delivery
+        self.assertTrue(document.paragraphs)
         self.assertEqual(result["document_receipt"]["output_sha256"], hashlib.sha256(target.read_bytes()).hexdigest())
         self.assertEqual(result["document_receipt"]["privacy_checked_value_count"], 1)
+        self.assertIn("receipt_sha256", result["document_receipt"])
         self.assertEqual(store.run(run_id)["status"], "TERMINAL")
+        self.assertFalse(staging.exists())
+        self.assertFalse((staging.parent / "preparation.json").exists())
 
-    def test_formal_commit_recovers_only_signed_promotion_after_process_crash(self) -> None:
-        store, runtime, run_id, artifact = self.make_run("formal_document", "matter-crash-recovery")
+    def test_formal_commit_rejects_placeholder_and_forbidden_value_residue(self) -> None:
+        # {{...}} fills survive into the file: the real check must refuse them.
+        store, runtime, run_id, artifact = self.make_run(
+            "formal_document", "matter-placeholder", fills_items=["事实与理由", "{{未填占位符}}"],
+        )
         complete_graph(runtime, run_id, artifact)
-        qc = QCService(store)
-        refs = [
-            f"qc://{qc.evaluate(run_id, plane, [artifact])['receipt_id']}"
-            for plane in qc.required_planes("formal_document")
-        ]
-        template_root = self.root / "crash-recovery-word"
+        refs = self.qc_refs(store, run_id, artifact)
+        service = FinalizationService(store)
+        with self.assertRaisesRegex(WordTemplateError, "placeholder"):
+            service.prepare_formal(
+                run_id, "complaint", "placeholder.docx", artifact,
+                qc_receipt_refs=refs, forbidden_values=FORBIDDEN,
+            )
+
+        store, runtime, run_id, artifact = self.make_run(
+            "formal_document", "matter-privacy-residue", fills_items=["prior-client-marker 出现在正文"],
+        )
+        complete_graph(runtime, run_id, artifact)
+        refs = self.qc_refs(store, run_id, artifact)
+        with self.assertRaisesRegex(WordTemplateError, "privacy_violation"):
+            FinalizationService(store).prepare_formal(
+                run_id, "complaint", "privacy.docx", artifact,
+                qc_receipt_refs=refs, forbidden_values=FORBIDDEN,
+            )
+
+    def test_formal_user_template_is_used_when_it_covers_the_type(self) -> None:
+        store, runtime, run_id, artifact = self.make_run("formal_document", "matter-user-template")
+        complete_graph(runtime, run_id, artifact)
+        refs = self.qc_refs(store, run_id, artifact)
+        template_root = self.root / "user-templates"
         template_root.mkdir()
         build_templates(template_root)
         os.environ["LH_WORD_TEMPLATE_ROOT"] = str(template_root)
+        service = FinalizationService(store)
+        target = store.state_root / "deliveries" / run_id / "complaint.docx"
+        prepared = service.prepare_formal(
+            run_id, "complaint", target.name, artifact,
+            qc_receipt_refs=refs, forbidden_values=FORBIDDEN,
+        )
+        self.assertEqual(prepared["status"], "NEEDS_FINAL_CHECK")
+        self.assertEqual(prepared["style_source"], "user_template")
+        preparation = json.loads(
+            (Path(prepared["staging_path"]).parent / "preparation.json").read_text(encoding="utf-8"),
+        )
+        self.assertEqual(preparation["template_id"], "complaint-v1")
+        self.assertIsNotNone(preparation["template_sha256"])
+        committed = service.commit_formal(run_id, forbidden_values=FORBIDDEN)
+        self.assertEqual(committed["status"], "PASS")
+        self.assertEqual(committed["style_source"], "user_template")
+        self.assertTrue(target.is_file())
+
+    def test_formal_commit_recovers_after_crash_between_rename_and_commit(self) -> None:
+        store, runtime, run_id, artifact = self.make_run("formal_document", "matter-crash-recovery")
+        complete_graph(runtime, run_id, artifact)
+        refs = self.qc_refs(store, run_id, artifact)
         service = FinalizationService(store)
         prepared = service.prepare_formal(
             run_id, "complaint", "crash-recovery.docx", artifact,
-            qc_receipt_refs=refs, forbidden_values=["prior-client-marker"],
+            qc_receipt_refs=refs, forbidden_values=FORBIDDEN,
         )
         staging = Path(prepared["staging_path"])
         manifest_path = staging.parent / "preparation.json"
         preparation = json.loads(manifest_path.read_text(encoding="utf-8"))
         target = store.state_root / "deliveries" / run_id / "crash-recovery.docx"
-        visual: dict[str, object] = {
-            "schema_version": "1.0", "receipt_id": "visual-crash-recovery", "run_id": run_id,
-            "preparation_hmac": preparation["preparation_hmac"],
-            "privacy_check_hash": preparation["privacy_check_hash"],
-            "document_contract_hash": preparation["document_contract_hash"],
-            "status": "PASS", "application": "Microsoft Word", "application_version": "16-test",
-            "output_sha256": preparation["output_sha256"],
-            "render_sha256": hashlib.sha256(b"crash-recovery-render").hexdigest(),
-            "page_count": 1, "repair_prompt": False, "receipt_hmac": "",
-            "checked_at": datetime.now(UTC).isoformat(),
-        }
-        visual["receipt_hmac"] = sign_receipt(VISUAL_KEY, visual)
 
+        # Crash before rename but with a leftover target: refused, nothing lost.
         target.parent.mkdir(parents=True)
         target.write_bytes(staging.read_bytes())
         with self.assertRaisesRegex(FinalizationError, "output_exists_refused"):
-            service.commit_formal(run_id, visual)
-        intent_path = manifest_path.with_name("promotion-intent.json")
-        self.assertFalse(intent_path.exists())
+            service.commit_formal(run_id, forbidden_values=FORBIDDEN)
+        self.assertEqual(store.run(run_id)["status"], "RUNNING")
         target.unlink()
 
-        service._write_promotion_intent(
-            preparation, visual, staging, manifest_path, target,
-        )
-        intent_bytes = intent_path.read_bytes()
-        competing_visual = dict(visual)
-        competing_visual["receipt_id"] = "visual-crash-recovery-competing"
-        competing_visual["render_sha256"] = hashlib.sha256(b"competing-render").hexdigest()
-        competing_visual["receipt_hmac"] = ""
-        competing_visual["receipt_hmac"] = sign_receipt(VISUAL_KEY, competing_visual)
-        with patch.object(service, "_path_present", return_value=False):
-            with self.assertRaisesRegex(FinalizationError, "promotion_intent_binding_invalid"):
-                service._write_promotion_intent(
-                    preparation, competing_visual, staging, manifest_path, target,
-                )
-        self.assertEqual(intent_path.read_bytes(), intent_bytes)
+        # Crash after rename: commit verifies the delivered file and recovers.
         os.rename(staging, target)
         self.assertFalse(staging.exists())
         self.assertTrue(target.is_file())
         self.assertEqual(store.run(run_id)["status"], "RUNNING")
-
-        tampered_intent = json.loads(intent_bytes)
-        tampered_intent["target_path"] = str(target.with_name("other.docx"))
-        intent_path.write_text(json.dumps(tampered_intent), encoding="utf-8")
-        with self.assertRaisesRegex(FinalizationError, "promotion_intent_hmac_invalid"):
-            service.commit_formal(run_id, visual)
-        self.assertEqual(store.run(run_id)["status"], "RUNNING")
-        intent_path.write_bytes(intent_bytes)
-
-        result = service.commit_formal(run_id, visual)
+        result = service.commit_formal(run_id, forbidden_values=FORBIDDEN)
         self.assertEqual(result["status"], "PASS")
         self.assertEqual(store.run(run_id)["status"], "TERMINAL")
         self.assertEqual(hashlib.sha256(target.read_bytes()).hexdigest(), preparation["output_sha256"])
         self.assertFalse(manifest_path.exists())
-        self.assertFalse(intent_path.exists())
 
-    def test_production_readiness_is_honestly_blocked(self) -> None:
-        store, _, _, _ = self.make_run("formal_document", "matter-block")
-        ready = FinalizationService(store).readiness()
-        self.assertEqual(ready["status"], "CLOSED_BLOCK")
-        self.assertIn("ten_user_word_templates", ready["reason"])
+    def test_finalization_readiness_is_informational_with_default_style_fallback(self) -> None:
+        store = MatterStore(self.root / "readiness-state")
+        RuntimeFixture(store)
+        service = FinalizationService(store)
+        without_templates = service.readiness()
+        self.assertEqual(without_templates["status"], "PASS")
+        self.assertTrue(without_templates["default_style_fallback"])
+        self.assertEqual(set(without_templates["template_available"]), set(DOCUMENT_TYPES))
+        self.assertFalse(any(without_templates["template_available"].values()))
+        template_root = self.root / "readiness-word"
+        template_root.mkdir()
+        build_templates(template_root)
+        os.environ["LH_WORD_TEMPLATE_ROOT"] = str(template_root)
+        with_templates = service.readiness()
+        self.assertEqual(with_templates["status"], "PASS")
+        self.assertTrue(all(with_templates["template_available"].values()))
 
     def test_formal_output_name_uses_win32_safe_segment_rules(self) -> None:
         store = MatterStore(self.root / "output-name-state")
@@ -821,49 +757,18 @@ class S6QCTests(unittest.TestCase):
         with self.assertRaisesRegex(FinalizationError, "case_collision"):
             service._preparation_paths(run_id, "report.docx")
 
-    def test_finalization_readiness_is_dynamic_hash_bound_and_fail_closed(self) -> None:
-        store = MatterStore(self.root / "readiness-state")
-        RuntimeFixture(store)
-        service = FinalizationService(store)
-        self.assertEqual(service.readiness()["status"], "CLOSED_BLOCK")
-        template_root = self.root / "readiness-word"
-        template_root.mkdir()
-        build_templates(template_root)
-        os.environ["LH_WORD_TEMPLATE_ROOT"] = str(template_root)
-        ready = service.readiness()
-        self.assertEqual(ready["status"], "PASS")
-        self.assertEqual(len(ready["template_hashes"]), 10)
-        self.assertEqual(len(ready["expression_corpus_hashes"]), 4)
-        corpus = template_root / "expressions/legal_analysis.md"
-        corpus.write_text("tampered", encoding="utf-8")
-        self.assertIn("expression_corpus_hash_drift", service.readiness()["reason"])
-        build_templates(template_root)
-        receipt_path = template_root / "finalization-assets-receipt.json"
-        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
-        receipt["user_message_hash"] = "0" * 64
-        receipt_path.write_text(json.dumps(receipt, sort_keys=True), encoding="utf-8")
-        self.assertIn("receipt_hmac_invalid", service.readiness()["reason"])
-
     def test_public_entry_reaches_two_step_formal_finalization(self) -> None:
         store, runtime, run_id, artifact = self.make_run(
             "formal_document", "matter-public-formal",
             request_changes={"interaction_mode": "BENCHMARK"},
         )
         complete_graph(runtime, run_id, artifact)
-        qc = QCService(store)
-        qc_refs = [
-            f"qc://{qc.evaluate(run_id, plane, [artifact])['receipt_id']}"
-            for plane in qc.required_planes("formal_document")
-        ]
-        template_root = self.root / "public-word"
-        template_root.mkdir()
-        build_templates(template_root)
-        os.environ["LH_WORD_TEMPLATE_ROOT"] = str(template_root)
+        qc_refs = self.qc_refs(store, run_id, artifact)
         prepare_command = {
             "schema_version": "1.0", "run_id": run_id, "document_type": "complaint",
             "output_name": "public-complaint.docx",
             "fills_ref": artifact,
-            "qc_receipt_refs": qc_refs, "forbidden_values": ["prior-client-marker"],
+            "qc_receipt_refs": qc_refs, "forbidden_values": FORBIDDEN,
         }
         prepare_path = self.root / "prepare.json"
         prepare_path.write_text(json.dumps(prepare_command, ensure_ascii=False), encoding="utf-8")
@@ -878,39 +783,19 @@ class S6QCTests(unittest.TestCase):
         manual_bytes = "# 测试说明书\n\n## 终局核对\n\n用户确认的测试办案方法。\n".encode("utf-8")
         manual_path.write_bytes(manual_bytes)
         application.manuals = ManualService(store.state_root, repository_root=manual_repository)
-        protected_host_env = {
-            "LH_LEGAL_STATE_ROOT": str(store.state_root),
-            "LH_HOST_BROKER_VERIFY_KEY": str(
-                store.state_root / "credentials/host-broker-verification.key",
-            ),
-        }
         with (
-            patch.dict(os.environ, protected_host_env),
             patch("harness.public_entry.service", return_value=application),
             redirect_stdout(io.StringIO()) as output,
         ):
             self.assertEqual(public_main(["--prepare-formal-json", str(prepare_path)]), 0)
         prepared = json.loads(output.getvalue())
-        self.assertEqual(prepared["status"], "NEEDS_VISUAL_INSPECTION", prepared)
-        staging = Path(prepared["staging_path"])
-        visual: dict[str, object] = {
-            "schema_version": "1.0", "receipt_id": "visual-public", "run_id": run_id,
-            "preparation_hmac": prepared["preparation_hmac"],
-            "privacy_check_hash": prepared["privacy_check_hash"],
-            "document_contract_hash": prepared["document_contract_hash"],
-            "status": "PASS",
-            "application": "WPS Writer", "application_version": "test",
-            "output_sha256": hashlib.sha256(staging.read_bytes()).hexdigest(),
-            "render_sha256": hashlib.sha256(b"public-render").hexdigest(), "page_count": 1,
-            "repair_prompt": False, "receipt_hmac": "", "checked_at": datetime.now(UTC).isoformat(),
-        }
-        visual["receipt_hmac"] = sign_receipt(VISUAL_KEY, visual)
+        self.assertEqual(prepared["status"], "NEEDS_FINAL_CHECK", prepared)
+        self.assertEqual(prepared["style_source"], "default_style")
         commit_path = self.root / "commit.json"
         commit_path.write_text(json.dumps({
-            "schema_version": "1.0", "run_id": run_id, "visual_receipt": visual,
+            "schema_version": "1.0", "run_id": run_id, "forbidden_values": FORBIDDEN,
         }, ensure_ascii=False), encoding="utf-8")
         with (
-            patch.dict(os.environ, protected_host_env),
             patch("harness.public_entry.service", return_value=application),
             redirect_stdout(io.StringIO()) as output,
         ):
@@ -919,6 +804,9 @@ class S6QCTests(unittest.TestCase):
         self.assertEqual(committed["status"], "PASS")
         self.assertEqual(application.status(run_id)["run"]["status"], "TERMINAL")
         self.assertIsNotNone(application.status(run_id)["terminal_result"])
+        delivery = store.state_root / "deliveries" / run_id / "public-complaint.docx"
+        self.assertTrue(delivery.is_file())
+        self.assertTrue(Document(str(delivery)).paragraphs)
 
 
 if __name__ == "__main__":

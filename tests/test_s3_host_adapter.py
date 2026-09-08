@@ -1,13 +1,11 @@
 from __future__ import annotations
 
 import contextlib
-import hashlib
-import hmac
 import json
 import sys
 import tempfile
 import unittest
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 
@@ -22,15 +20,10 @@ from harness.host_adapter import (  # noqa: E402
     HostEventImporter,
     HostEvidenceRejected,
     WorkBuddyHostAdapter,
-    hash_installer_v1_tree,
-    hash_plugin_tree,
 )
 from harness.matter_store import MatterStore  # noqa: E402
 from tests.helpers.runtime_fixture import (  # noqa: E402
-    BROKER_KEY,
-    CORE_KEY,
     RuntimeFixture,
-    canonical,
     object_hash,
 )
 
@@ -38,22 +31,13 @@ from tests.helpers.runtime_fixture import (  # noqa: E402
 NOW = datetime.now(UTC) + timedelta(seconds=1)
 
 
-def host_probe_receipt(
-    executable_hash: str, plugin_root_hash: str, installed_tree_sha256: str, **changes: object,
-) -> dict[str, object]:
+def host_probe_receipt(**changes: object) -> dict[str, object]:
     value: dict[str, object] = {
         "schema_version": "1.0", "receipt_id": "host-probe-1", "status": "READY",
-        "build": "5.3.14-qualified", "executable_hash": executable_hash,
-        "plugin_root_hash": plugin_root_hash, "release_envelope_hash": "d" * 64,
-        "installed_tree_sha256": installed_tree_sha256,
-        "qualified_for_production": True, "registry_qualified": True,
-        "hooks_complete": True, "hooks_fail_closed": True,
-        "restricted_leaf": True, "exact_agent_runtime": True,
+        "build": "5.3.14-qualified", "executable_hash": "a" * 64,
         "reasons": [], "observed_at": NOW.isoformat(),
-        "expires_at": (NOW + timedelta(minutes=4)).isoformat(),
     }
     value.update(changes)
-    value["host_signature"] = hmac.new(BROKER_KEY, canonical(value), hashlib.sha256).hexdigest()
     return value
 
 
@@ -78,33 +62,18 @@ def result(store: MatterStore, node: dict[str, object]) -> dict[str, object]:
     }
 
 
-def signed_event(
-    dispatch: dict[str, object], sequence: int, event_type: str, outcome: str, *,
-    child_session_id: str | None, result_hash: str | None = None,
-    transcript_hash: str | None = None, role_id: str | None = None,
-    observed_at: datetime | None = None,
+def success_bundle(
+    store: MatterStore, dispatch: dict[str, object], node_result: dict[str, object],
+    session: str, runtime: RuntimeFixture,
 ) -> dict[str, object]:
-    role = role_id or dispatch["ticket"]["role_id"]
-    value: dict[str, object] = {
-        "schema_version": "1.0", "event_id": f"event-{dispatch['dispatch_id']}-{sequence}",
-        "dispatch_id": dispatch["dispatch_id"], "sequence": sequence,
-        "event_type": event_type, "outcome": outcome, "role_id": role, "agent_type": role,
-        "child_session_id": child_session_id, "ticket_hash": dispatch["ticket_hash"],
-        "result_hash": result_hash, "transcript_hash": transcript_hash,
-        "observed_at": ((observed_at or NOW) + timedelta(seconds=sequence)).isoformat(),
-    }
-    return value | {"broker_signature": hmac.new(BROKER_KEY, canonical(value), hashlib.sha256).hexdigest()}
-
-
-def success_bundle(store: MatterStore, dispatch: dict[str, object], node_result: dict[str, object], session: str) -> dict[str, object]:
     transcript = store.cas.put_bytes(f"transcript:{session}".encode("utf-8"))["sha256"]
     result_hash = object_hash(node_result)
     opened_at = datetime.fromisoformat(store.host_dispatch(str(dispatch["dispatch_id"]))["created_at"])
     events = [
-        signed_event(dispatch, 0, "PreToolUse", "PASS", child_session_id=None, observed_at=opened_at),
-        signed_event(dispatch, 1, "SubagentStart", "PASS", child_session_id=session, observed_at=opened_at),
-        signed_event(dispatch, 2, "SubagentStop", "PASS", child_session_id=session, observed_at=opened_at),
-        signed_event(dispatch, 3, "PostToolUse", "PASS", child_session_id=session, result_hash=result_hash, transcript_hash=str(transcript), observed_at=opened_at),
+        runtime.runtime_event(dispatch, 0, "PreToolUse", "PASS", child_session_id=None, result_hash=None, transcript_hash=None, role_id=None) | {"observed_at": opened_at.isoformat()},
+        runtime.runtime_event(dispatch, 1, "SubagentStart", "PASS", child_session_id=session, result_hash=None, transcript_hash=None, role_id=None) | {"observed_at": (opened_at + timedelta(seconds=1)).isoformat()},
+        runtime.runtime_event(dispatch, 2, "SubagentStop", "PASS", child_session_id=session, result_hash=None, transcript_hash=None, role_id=None) | {"observed_at": (opened_at + timedelta(seconds=2)).isoformat()},
+        runtime.runtime_event(dispatch, 3, "PostToolUse", "PASS", child_session_id=session, result_hash=result_hash, transcript_hash=str(transcript), role_id=None) | {"observed_at": (opened_at + timedelta(seconds=3)).isoformat()},
     ]
     return {
         "schema_version": "1.0", "dispatch_id": dispatch["dispatch_id"],
@@ -113,121 +82,69 @@ def success_bundle(store: MatterStore, dispatch: dict[str, object], node_result:
 
 
 class HostProbeReceiptTests(unittest.TestCase):
-    @staticmethod
-    def probe_inputs(root: Path) -> tuple[Path, Path, str, str, str]:
-        executable = root / "WorkBuddy.exe"
-        executable.write_bytes(b"qualified-workbuddy-executable")
-        plugin_root = root / "legal-harness"
-        plugin_root.mkdir()
-        (plugin_root / "plugin.json").write_text('{"name":"legal-harness"}\n', encoding="utf-8")
-        return (
-            executable,
-            plugin_root,
-            hashlib.sha256(executable.read_bytes()).hexdigest(),
-            hash_plugin_tree(plugin_root),
-            hash_installer_v1_tree(plugin_root),
-        )
+    """The probe is informational availability — no HMAC, no TTL, no tree hash."""
 
-    def test_missing_external_receipt_is_closed(self) -> None:
+    @staticmethod
+    def write_receipt(root: Path, receipt: dict[str, object] | None, *, raw: str | None = None) -> None:
+        path = root / "host" / "host-probe-receipt.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if raw is not None:
+            path.write_text(raw, encoding="utf-8")
+        else:
+            path.write_text(json.dumps(receipt), encoding="utf-8")
+
+    def plugin_root(self, root: Path) -> Path:
+        plugin_root = root / "legal-harness"
+        plugin_root.mkdir(exist_ok=True)
+        (plugin_root / "plugin.json").write_text('{"name":"legal-harness"}\n', encoding="utf-8")
+        return plugin_root
+
+    def test_missing_receipt_reports_closed_block_without_raising(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
-            adapter = WorkBuddyHostAdapter(Path(temporary), verification_key=BROKER_KEY)
+            root = Path(temporary)
+            adapter = WorkBuddyHostAdapter(root, plugin_root=self.plugin_root(root))
             probe = adapter.probe()
             self.assertFalse(probe.ready)
+            self.assertEqual(probe.status, "CLOSED_BLOCK")
             self.assertEqual(probe.reasons, ("host_probe_receipt_missing",))
+            self.assertEqual(probe.evidence_ref, "state://host/host-probe-receipt.json")
             with self.assertRaises(HostAdapterUnavailable):
                 adapter.require_ready()
 
-    def test_host_sealed_ready_receipt_opens_and_tampering_closes(self) -> None:
+    def test_ready_receipt_without_reasons_marks_host_ready(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
-            state_root = Path(temporary)
-            executable, plugin_root, executable_hash, plugin_root_hash, installed_tree = self.probe_inputs(state_root)
-            receipt_path = state_root / "host/host-probe-receipt.json"
-            receipt_path.parent.mkdir(parents=True)
-            receipt = host_probe_receipt(executable_hash, plugin_root_hash, installed_tree)
-            receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+            root = Path(temporary)
+            self.write_receipt(root, host_probe_receipt())
             adapter = WorkBuddyHostAdapter(
-                state_root,
-                verification_key=BROKER_KEY,
-                executable_path=executable,
-                plugin_root=plugin_root,
-                clock=lambda: NOW + timedelta(minutes=1),
+                root, plugin_root=self.plugin_root(root), clock=lambda: NOW + timedelta(minutes=1),
             )
             probe = adapter.probe()
             self.assertTrue(probe.ready)
             self.assertEqual(probe.build, "5.3.14-qualified")
-            self.assertEqual(probe.evidence_ref, "state://host/host-probe-receipt.json")
+            self.assertEqual(probe.reasons, ())
 
-            receipt["build"] = "tampered-build"
-            receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
-            tampered = adapter.probe()
-            self.assertFalse(tampered.ready)
-            self.assertEqual(tampered.reasons, ("host_probe_receipt_signature_invalid",))
-
-    def test_probe_rejects_invalid_window_and_current_binary_or_plugin_drift(self) -> None:
+    def test_corrupt_or_invalid_receipts_close_with_specific_reasons(self) -> None:
         cases = (
-            (
-                "non_utc",
-                {"observed_at": NOW.astimezone(timezone(timedelta(hours=8))).isoformat()},
-                "host_probe_receipt_time_invalid",
-            ),
-            (
-                "future",
-                {
-                    "observed_at": (NOW + timedelta(minutes=2)).isoformat(),
-                    "expires_at": (NOW + timedelta(minutes=4)).isoformat(),
-                },
-                "host_probe_receipt_from_future",
-            ),
-            (
-                "expired",
-                {"expires_at": (NOW + timedelta(seconds=30)).isoformat()},
-                "host_probe_receipt_expired",
-            ),
-            (
-                "unbounded_ttl",
-                {"expires_at": (NOW + timedelta(minutes=6)).isoformat()},
-                "host_probe_receipt_ttl_invalid",
-            ),
+            ("corrupt", None, "{not json", "host_probe_receipt_corrupt"),
+            ("bad_version", host_probe_receipt(schema_version="2.0"), None, "host_probe_receipt_invalid"),
+            ("bad_status", host_probe_receipt(status="MAYBE"), None, "host_probe_receipt_invalid"),
+            ("ready_with_reasons", host_probe_receipt(reasons=["registration_pending"]), None, "qualified_host_evidence_incomplete"),
+            ("closed_by_host", host_probe_receipt(status="CLOSED_BLOCK", reasons=["host_offline"]), None, None),
         )
-        for name, changes, reason in cases:
+        for name, receipt, raw, expected_reason in cases:
             with self.subTest(case=name), tempfile.TemporaryDirectory() as temporary:
-                state_root = Path(temporary)
-                executable, plugin_root, executable_hash, plugin_root_hash, installed_tree = self.probe_inputs(state_root)
-                receipt_path = state_root / "host/host-probe-receipt.json"
-                receipt_path.parent.mkdir(parents=True)
-                receipt_path.write_text(
-                    json.dumps(host_probe_receipt(executable_hash, plugin_root_hash, installed_tree, **changes)),
-                    encoding="utf-8",
-                )
+                root = Path(temporary)
+                self.write_receipt(root, receipt, raw=raw)
                 adapter = WorkBuddyHostAdapter(
-                    state_root,
-                    verification_key=BROKER_KEY,
-                    executable_path=executable,
-                    plugin_root=plugin_root,
-                    clock=lambda: NOW + timedelta(minutes=1),
+                    root, plugin_root=self.plugin_root(root), clock=lambda: NOW + timedelta(minutes=1),
                 )
-                self.assertEqual(adapter.probe().reasons, (reason,))
-
-        with tempfile.TemporaryDirectory() as temporary:
-            state_root = Path(temporary)
-            executable, plugin_root, executable_hash, plugin_root_hash, installed_tree = self.probe_inputs(state_root)
-            receipt_path = state_root / "host/host-probe-receipt.json"
-            receipt_path.parent.mkdir(parents=True)
-            receipt_path.write_text(
-                json.dumps(host_probe_receipt(executable_hash, plugin_root_hash, installed_tree)), encoding="utf-8",
-            )
-            adapter = WorkBuddyHostAdapter(
-                state_root,
-                verification_key=BROKER_KEY,
-                executable_path=executable,
-                plugin_root=plugin_root,
-                clock=lambda: NOW + timedelta(minutes=1),
-            )
-            executable.write_bytes(b"drifted")
-            self.assertEqual(adapter.probe().reasons, ("host_executable_hash_drift",))
-            executable.write_bytes(b"qualified-workbuddy-executable")
-            (plugin_root / "runtime.py").write_text("drift\n", encoding="utf-8")
-            self.assertEqual(adapter.probe().reasons, ("host_plugin_root_hash_drift",))
+                probe = adapter.probe()
+                self.assertFalse(probe.ready)
+                if expected_reason is None:
+                    # a host-declared CLOSED_BLOCK keeps its own reasons verbatim
+                    self.assertEqual(probe.reasons, ("host_offline",))
+                else:
+                    self.assertEqual(probe.reasons, (expected_reason,))
 
 
 class S3HostAdapterTests(unittest.TestCase):
@@ -249,11 +166,17 @@ class S3HostAdapterTests(unittest.TestCase):
         selected = node or self.node
         return self.broker.prepare(self.run["run_id"], selected["node_id"], input_refs=["cas://materials"])
 
-    def test_closed_host_probe_cannot_dispatch(self) -> None:
-        adapter = WorkBuddyHostAdapter(Path(self.temporary.name) / "missing-host-state", verification_key=BROKER_KEY)
-        with self.assertRaises(HostAdapterUnavailable):
-            HostDispatchBroker(self.store, adapter).prepare(self.run["run_id"], self.node["node_id"], input_refs=[])
-        self.assertEqual(self.store.nodes(self.run["run_id"])[0]["state"], "PENDING")
+    def test_closed_host_probe_does_not_block_dispatch(self) -> None:
+        """SPLIT-LOCAL-3: the probe is informational; the main session may dispatch."""
+        root = Path(self.temporary.name) / "missing-host-state"
+        adapter = WorkBuddyHostAdapter(root, plugin_root=Path(self.temporary.name) / "state")
+        self.assertFalse(adapter.probe().ready)
+        dispatch = HostDispatchBroker(self.store, adapter).prepare(
+            self.run["run_id"], self.node["node_id"], input_refs=[],
+        )
+        self.assertIn("dispatch_id", dispatch)
+        self.assertEqual(dispatch["host_probe"]["status"], "CLOSED_BLOCK")
+        self.assertEqual(self.store.nodes(self.run["run_id"])[0]["state"], "DISPATCHED")
 
     def test_exact_role_ticket_and_successful_evidence_triangle(self) -> None:
         dispatch = self.prepare()
@@ -261,11 +184,14 @@ class S3HostAdapterTests(unittest.TestCase):
         self.assertIsNone(dispatch["ticket"]["knowledge_provider_handle"])
         self.assertNotIn("runtime_identity", dispatch["ticket"])
         node_result = result(self.store, self.node)
-        accepted = self.importer.accept(success_bundle(self.store, dispatch, node_result, "child-session-A"), node_result)
+        accepted = self.importer.accept(
+            success_bundle(self.store, dispatch, node_result, "child-session-A", self.runtime), node_result,
+        )
         self.assertTrue(accepted["accepted"])
         self.assertEqual(self.store.nodes(self.run["run_id"])[0]["state"], "RESULT_ACCEPTED")
         receipt = accepted["receipt"]
-        self.assertEqual(receipt["issued_by"], "LegalHarnessHostBroker")
+        self.assertEqual(receipt["issued_by"], "LegalHarnessRuntime")
+        self.assertNotIn("core_signature", receipt)
         self.assertEqual(len(receipt["host_event_hashes"]), 4)
 
     def test_ticket_binds_latest_core_accepted_knowledge_snapshot(self) -> None:
@@ -283,8 +209,8 @@ class S3HostAdapterTests(unittest.TestCase):
         self.assertIn(handle, dispatch["ticket"]["input_refs"])
         self.assertIn(handle, dispatch["leaf_policy"]["readable_refs"])
 
-    def test_signature_role_ticket_result_and_session_tampering_are_rejected(self) -> None:
-        cases = ("signature", "role", "ticket", "result", "session", "lease")
+    def test_binding_role_ticket_result_and_session_tampering_are_rejected(self) -> None:
+        cases = ("role", "ticket", "result", "session", "lease", "fields")
         for index, case in enumerate(cases):
             with self.subTest(case=case):
                 matter_id = f"matter-{index + 2}"
@@ -293,23 +219,20 @@ class S3HostAdapterTests(unittest.TestCase):
                 node = self.store.nodes(run["run_id"])[0]
                 dispatch = self.broker.prepare(run["run_id"], node["node_id"], input_refs=[])
                 node_result = result(self.store, node)
-                bundle = success_bundle(self.store, dispatch, node_result, f"child-{index}")
-                if case == "signature":
-                    bundle["events"][0]["broker_signature"] = "0" * 64
-                elif case == "role":
-                    event = bundle["events"][1]
-                    bundle["events"][1] = signed_event(dispatch, 1, "SubagentStart", "PASS", child_session_id=f"child-{index}", role_id="wrong-agent", observed_at=datetime.fromisoformat(str(event["observed_at"])) - timedelta(seconds=1))
+                bundle = success_bundle(self.store, dispatch, node_result, f"child-{index}", self.runtime)
+                if case == "role":
+                    bundle["events"][1]["role_id"] = "wrong-agent"
+                    bundle["events"][1]["agent_type"] = "wrong-agent"
                 elif case == "ticket":
                     bundle["events"][0]["ticket_hash"] = "0" * 64
                 elif case == "result":
-                    event = bundle["events"][-1]
-                    bundle["events"][-1] = signed_event(dispatch, 3, "PostToolUse", "PASS", child_session_id=f"child-{index}", result_hash="0" * 64, transcript_hash=event["transcript_hash"], observed_at=datetime.fromisoformat(str(event["observed_at"])) - timedelta(seconds=3))
+                    bundle["events"][-1]["result_hash"] = "0" * 64
+                elif case == "session":
+                    bundle["events"][2]["child_session_id"] = "changed"
+                elif case == "fields":
+                    bundle["events"][0]["unexpected_field"] = True
                 else:
-                    if case == "session":
-                        event = bundle["events"][2]
-                        bundle["events"][2] = signed_event(dispatch, 2, "SubagentStop", "PASS", child_session_id="changed", observed_at=datetime.fromisoformat(str(event["observed_at"])) - timedelta(seconds=2))
-                    else:
-                        bundle["capability_lease"] = "wrong-lease"
+                    bundle["capability_lease"] = "wrong-lease"
                 with self.assertRaises(HostEvidenceRejected):
                     self.importer.accept(bundle, node_result)
                 self.assertEqual(self.store.nodes(run["run_id"])[0]["state"], "DISPATCHED")
@@ -327,7 +250,7 @@ class S3HostAdapterTests(unittest.TestCase):
                 node = self.store.nodes(run["run_id"])[0]
                 dispatch = self.broker.prepare(run["run_id"], node["node_id"], input_refs=[])
                 node_result = result(self.store, node)
-                bundle = success_bundle(self.store, dispatch, node_result, f"window-child-{index}")
+                bundle = success_bundle(self.store, dispatch, node_result, f"window-child-{index}", self.runtime)
                 if mutation.endswith("session_missing"):
                     event_index = {"start_session_missing": 1, "stop_session_missing": 2, "post_session_missing": 3}[mutation]
                     event = dict(bundle["events"][event_index])
@@ -354,8 +277,6 @@ class S3HostAdapterTests(unittest.TestCase):
                     event["observed_at"] = (
                         datetime.fromisoformat(str(dispatch["expires_at"])) + timedelta(seconds=1)
                     ).isoformat()
-                unsigned = {key: value for key, value in event.items() if key != "broker_signature"}
-                event["broker_signature"] = hmac.new(BROKER_KEY, canonical(unsigned), hashlib.sha256).hexdigest()
                 bundle["events"][event_index] = event
                 with self.assertRaises(HostEvidenceRejected):
                     self.importer.accept(bundle, node_result)
@@ -365,10 +286,9 @@ class S3HostAdapterTests(unittest.TestCase):
         pre_reject = {
             "schema_version": "1.0", "dispatch_id": dispatch["dispatch_id"],
             "capability_lease": dispatch["capability_lease"],
-            "events": [signed_event(
+            "events": [self.runtime.runtime_event(
                 dispatch, 0, "PreToolUse", "REJECT", child_session_id=None,
-                observed_at=datetime.fromisoformat(self.store.host_dispatch(str(dispatch["dispatch_id"]))["created_at"]),
-            )],
+            ) | {"observed_at": self.store.host_dispatch(str(dispatch["dispatch_id"]))["created_at"]}],
         }
         rejected = self.importer.accept(pre_reject, result(self.store, self.node))
         self.assertEqual(rejected["status"], "REJECTED")
@@ -391,10 +311,10 @@ class S3HostAdapterTests(unittest.TestCase):
                 dispatch = self.broker.prepare(run["run_id"], node["node_id"], input_refs=[])
                 opened_at = datetime.fromisoformat(self.store.host_dispatch(str(dispatch["dispatch_id"]))["created_at"])
                 events = [
-                    signed_event(
+                    self.runtime.runtime_event(
                         dispatch, sequence, event_type, outcome,
-                        child_session_id=session, observed_at=opened_at,
-                    )
+                        child_session_id=session,
+                    ) | {"observed_at": (opened_at + timedelta(seconds=sequence)).isoformat()}
                     for sequence, (event_type, outcome, session) in enumerate(steps)
                 ]
                 terminal = self.importer.accept(
@@ -412,15 +332,15 @@ class S3HostAdapterTests(unittest.TestCase):
                     "RUNNING" if expected_node == "PENDING" else "STALLED_RECOVERABLE",
                 )
 
-    def test_transient_terminal_can_redispatch_and_preserves_dispatch_history(self) -> None:
+    def test_transient_terminal_can_redispatch_without_any_attempt_cap(self) -> None:
         first = self.prepare()
         opened_at = datetime.fromisoformat(self.store.host_dispatch(str(first["dispatch_id"]))["created_at"])
         timeout = {
             "schema_version": "1.0", "dispatch_id": first["dispatch_id"],
             "capability_lease": first["capability_lease"],
-            "events": [signed_event(
-                first, 0, "PreToolUse", "TIMEOUT", child_session_id=None, observed_at=opened_at,
-            )],
+            "events": [self.runtime.runtime_event(
+                first, 0, "PreToolUse", "TIMEOUT", child_session_id=None,
+            ) | {"observed_at": opened_at.isoformat()}],
         }
         terminal = self.importer.accept(timeout, result(self.store, self.node))
         self.assertEqual(terminal["status"], "TIMED_OUT")
@@ -431,7 +351,7 @@ class S3HostAdapterTests(unittest.TestCase):
 
         second = self.prepare()
         accepted = self.importer.accept(
-            success_bundle(self.store, second, result(self.store, self.node), "retry-child"),
+            success_bundle(self.store, second, result(self.store, self.node), "retry-child", self.runtime),
             result(self.store, self.node),
         )
         self.assertTrue(accepted["accepted"])
@@ -444,11 +364,13 @@ class S3HostAdapterTests(unittest.TestCase):
             (first["dispatch_id"], "TIMED_OUT"), (second["dispatch_id"], "ACCEPTED"),
         ])
 
-        matter_id = "matter-retry-cap"
+        # SPLIT-LOCAL-3: no MAX_ATTEMPTS — repeated transient failures stay
+        # retryable and the run keeps RUNNING.
+        matter_id = "matter-retry-no-cap"
         self.store.create_matter(matter_id, "cas://profile")
-        capped_run = self.runtime.start(request(matter_id, "task-retry-cap"))
+        capped_run = self.runtime.start(request(matter_id, "task-retry-no-cap"))
         capped_node = self.store.nodes(capped_run["run_id"])[0]
-        for attempt in range(2):
+        for attempt in range(3):
             capped_dispatch = self.broker.prepare(capped_run["run_id"], capped_node["node_id"], input_refs=[])
             capped_opened = datetime.fromisoformat(
                 self.store.host_dispatch(str(capped_dispatch["dispatch_id"]))["created_at"],
@@ -456,21 +378,18 @@ class S3HostAdapterTests(unittest.TestCase):
             self.importer.accept({
                 "schema_version": "1.0", "dispatch_id": capped_dispatch["dispatch_id"],
                 "capability_lease": capped_dispatch["capability_lease"],
-                "events": [signed_event(
+                "events": [self.runtime.runtime_event(
                     capped_dispatch, 0, "PreToolUse", "TIMEOUT",
-                    child_session_id=None, observed_at=capped_opened,
-                )],
+                    child_session_id=None,
+                ) | {"observed_at": capped_opened.isoformat()}],
             }, result(self.store, capped_node))
-            self.assertEqual(
-                self.store.nodes(capped_run["run_id"])[0]["state"],
-                "PENDING" if attempt == 0 else "FAILED",
-            )
-        self.assertEqual(self.store.run(capped_run["run_id"])["status"], "STALLED_RECOVERABLE")
+            self.assertEqual(self.store.nodes(capped_run["run_id"])[0]["state"], "PENDING")
+        self.assertEqual(self.store.run(capped_run["run_id"])["status"], "RUNNING")
 
     def test_late_result_replay_and_child_session_reuse_are_rejected(self) -> None:
         dispatch = self.prepare()
         node_result = result(self.store, self.node)
-        bundle = success_bundle(self.store, dispatch, node_result, "unique-child")
+        bundle = success_bundle(self.store, dispatch, node_result, "unique-child", self.runtime)
         self.importer.accept(bundle, node_result)
         with self.assertRaisesRegex(HostEvidenceRejected, "not_open"):
             self.importer.accept(bundle, node_result)
@@ -480,7 +399,7 @@ class S3HostAdapterTests(unittest.TestCase):
         second_dispatch = self.broker.prepare(second["run_id"], second_node["node_id"], input_refs=[])
         with self.assertRaisesRegex(HostEvidenceRejected, "session_reuse"):
             self.importer.accept(
-                success_bundle(self.store, second_dispatch, result(self.store, second_node), "unique-child"),
+                success_bundle(self.store, second_dispatch, result(self.store, second_node), "unique-child", self.runtime),
                 result(self.store, second_node),
             )
 
@@ -496,19 +415,19 @@ class S3HostAdapterTests(unittest.TestCase):
             self.store.host_dispatch(str(late_dispatch["dispatch_id"]))["created_at"],
         )
         late_importer = HostEventImporter(
-            self.store, broker_verification_key=BROKER_KEY, core_seal_key=CORE_KEY,
+            self.store,
             clock=lambda: late_created_at + timedelta(minutes=31),
         )
         with self.assertRaisesRegex(HostEvidenceRejected, "late"):
             late_importer.accept(
-                success_bundle(self.store, late_dispatch, result(self.store, late_node), "late-child"),
+                success_bundle(self.store, late_dispatch, result(self.store, late_node), "late-child", self.runtime),
                 result(self.store, late_node),
             )
 
     def test_sealed_evidence_resumes_after_apply_interruption_even_after_deadline(self) -> None:
         dispatch = self.prepare()
         node_result = result(self.store, self.node)
-        bundle = success_bundle(self.store, dispatch, node_result, "resume-child")
+        bundle = success_bundle(self.store, dispatch, node_result, "resume-child", self.runtime)
         original_apply = self.store.apply_node_result_to_matter
 
         def interrupt_after_seal(*args: object, **kwargs: object) -> dict[str, object]:
@@ -519,11 +438,12 @@ class S3HostAdapterTests(unittest.TestCase):
             self.importer.accept(bundle, node_result)
         self.assertEqual(self.store.host_dispatch(dispatch["dispatch_id"])["state"], "EVIDENCE_READY")
         sealed_receipt = self.store.host_evidence_for_dispatch(dispatch["dispatch_id"])["receipt"]
+        self.assertNotIn("core_signature", sealed_receipt)
 
         self.store.apply_node_result_to_matter = original_apply  # type: ignore[method-assign]
         expired_importer = HostEventImporter(
-            self.store, broker_verification_key=BROKER_KEY, core_seal_key=CORE_KEY,
-            clock=lambda: NOW + timedelta(hours=2),
+            self.store,
+            clock=lambda: self.runtime.now + timedelta(hours=2),
         )
         resumed = expired_importer.accept(bundle, node_result)
         self.assertTrue(resumed["resumed"])

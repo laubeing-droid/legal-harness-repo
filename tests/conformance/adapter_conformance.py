@@ -177,9 +177,7 @@ class RuntimeAdapterConformance(unittest.TestCase):
         stored = env.store.dispatch(str(dispatch["dispatch_id"]))
         normalize = getattr(env, "normalize", None) or (lambda b, s: env.adapter.verify_and_normalize(b))
         canonical_events, verified = normalize(bundle, stored)
-        importer = RuntimeEvidenceImporter(
-            env.store, core_seal_key=env.core_seal_key, clock=env.clock,
-        )
+        importer = RuntimeEvidenceImporter(env.store, clock=env.clock)
         importer.open_dispatch(str(dispatch["dispatch_id"]), str(bundle["capability_lease"]))
         importer.verify_canonical_events(stored, canonical_events)
         return importer.accept_canonical(stored, canonical_events, verified, result)

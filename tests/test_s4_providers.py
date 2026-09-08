@@ -371,6 +371,8 @@ class S4ProviderTests(unittest.TestCase):
         key = b"local-snapshot-test-key-material-32"
         key_path.write_bytes(key)
         provider = SyntheticKnowledgeProvider()
+        # SPLIT-LOCAL-3: the snapshot signature is optional; the public entry
+        # wires no verify key, and an optional key still verifies when set.
         response = provider.fetch({"query": "诉讼期限"})
         unsigned = {
             "schema_version": "1.0", "provider_id": "local-signed-snapshot",
@@ -393,7 +395,6 @@ class S4ProviderTests(unittest.TestCase):
         with patch.dict(os.environ, {
             "LH_LEGAL_STATE_ROOT": str(state),
             "LH_KNOWLEDGE_PROVIDER_ROOT": str(snapshot_root),
-            "LH_KNOWLEDGE_PROVIDER_VERIFY_KEY": str(key_path),
         }, clear=False):
             application = public_service()
             query = {
@@ -416,27 +417,15 @@ class S4ProviderTests(unittest.TestCase):
         self.assertEqual(result["provider_runtime"], {
             "mode": "LOCAL_SIGNED_SNAPSHOT", "mock": False, "external_service": False,
         })
+        # With a verify key configured, a tampered signature still fails closed
+        # at the provider itself (signature optional, never forgeable).
         bundle["signature"] = "0" * 64
         (snapshot_root / "snapshot.json").write_bytes(_canonical(bundle))
-        with patch.dict(os.environ, {
-            "LH_LEGAL_STATE_ROOT": str(self.root / "public-bad-signature-state"),
-            "LH_KNOWLEDGE_PROVIDER_ROOT": str(snapshot_root),
-            "LH_KNOWLEDGE_PROVIDER_VERIFY_KEY": str(key_path),
-        }, clear=False):
-            blocked_application = public_service()
-            blocked_input_ref = f"cas://{blocked_application.store.cas.put_bytes(_canonical(query))['sha256']}"
-            blocked = blocked_application.start({
-                "schema_version": "1.0", "task_id": "bad-signature-query", "matter_id": "matter-local",
-                "task_type": "tool", "work_mode": "FAST_DELIVERY", "output_type": "tool_artifact",
-                "interaction_mode": "GUIDED", "objective": "local query", "matter_profile_ref": None,
-                "materials_manifest_ref": None, "target_scope": None, "base_artifact_ref": None,
-                "resume_run_id": None, "parent_output_contract_ref": None,
-                "document_contract_ref": None, "benchmark_execution_ref": None,
-                "deadline_at": None, "delivery_reserve_minutes": None,
-                "tool_operation": "KNOWLEDGE_QUERY", "tool_input_ref": blocked_input_ref,
-            })
-        self.assertEqual(blocked["status"], "CLOSED_BLOCK")
-        self.assertEqual(blocked["receipt"]["reason"], "knowledge_snapshot_signature_invalid")
+        from harness.providers import LocalSignedSnapshotProvider, ProviderClosedBlock
+
+        verified_provider = LocalSignedSnapshotProvider(snapshot_root, verify_key_path=key_path)
+        with self.assertRaisesRegex(ProviderClosedBlock, "knowledge_snapshot_signature_invalid"):
+            verified_provider.fetch(query)
 
     def test_legal_request_only_consumes_complete_core_accepted_material_manifest(self) -> None:
         materials_root = self.root / "legal-materials"

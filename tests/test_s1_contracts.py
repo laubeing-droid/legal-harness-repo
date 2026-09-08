@@ -22,20 +22,19 @@ class TargetRequestTests(unittest.TestCase):
         task_plan = json.loads((ROOT / "rules/contracts/task-plan.schema.json").read_text(encoding="utf-8"))
         qc_receipt = json.loads((ROOT / "rules/contracts/qc-receipt.schema.json").read_text(encoding="utf-8"))
         document_receipt = json.loads((ROOT / "rules/contracts/document-receipt.schema.json").read_text(encoding="utf-8"))
-        visual_receipt = json.loads((ROOT / "rules/contracts/visual-check-receipt.schema.json").read_text(encoding="utf-8"))
         node_ticket = json.loads((ROOT / "rules/contracts/node-ticket.schema.json").read_text(encoding="utf-8"))
         knowledge_snapshot = json.loads((ROOT / "rules/contracts/knowledge-snapshot.schema.json").read_text(encoding="utf-8"))
         deadline_receipt = json.loads((ROOT / "rules/contracts/statutory-deadline-receipt.schema.json").read_text(encoding="utf-8"))
         node_result = json.loads((ROOT / "rules/contracts/node-results/issue_frame.schema.json").read_text(encoding="utf-8"))
         self.assertIn("task_items", task_plan["required"])
         self.assertIn("graph_hash", qc_receipt["required"])
+        self.assertIn("receipt_sha256", qc_receipt["required"])
+        self.assertNotIn("receipt_hmac", qc_receipt["properties"])
         self.assertTrue({
-            "privacy_check_hash", "privacy_checked_value_count",
+            "privacy_check_hash", "privacy_checked_value_count", "receipt_sha256",
             "document_contract_ref", "document_contract_hash",
         }.issubset(document_receipt["required"]))
-        self.assertTrue({
-            "run_id", "preparation_hmac", "privacy_check_hash", "document_contract_hash",
-        }.issubset(visual_receipt["required"]))
+        self.assertNotIn("receipt_hmac", document_receipt["properties"])
         self.assertIn("outputs", node_result["required"])
         self.assertEqual(node_result["properties"]["outputs"]["minItems"], 1)
         self.assertIn("knowledge_provider_handle", node_ticket["required"])

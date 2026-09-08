@@ -26,7 +26,6 @@ from tests.conformance.adapter_conformance import RuntimeAdapterConformance  # n
 from tests.helpers.runtime_fixture import RuntimeFixture  # noqa: E402
 
 MOCK_VERIFY_KEY = b"mock-conformance-verification-key-32b"
-MOCK_CORE_SEAL_KEY = b"mock-core-sealing-key-at-least-32b"
 
 
 def build_mock_env():
@@ -65,7 +64,7 @@ def build_mock_env():
         }
 
     env = _Env(
-        store=store, adapter=adapter, core_seal_key=MOCK_CORE_SEAL_KEY, clock=clock,
+        store=store, adapter=adapter, clock=clock,
         start_run=start_run, synthetic_interaction_mode="BENCHMARK",
         build_success=build_success, forge_event=forge_event,
     )

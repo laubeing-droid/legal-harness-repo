@@ -19,7 +19,6 @@ from harness.finalization import FinalizationService  # noqa: E402
 from harness.matter_store import MatterStore  # noqa: E402
 from harness.qc import QCService  # noqa: E402
 from legal_harness.delivery.projection import (  # noqa: E402
-    MAX_FIRST_LEVEL_QUESTIONS,
     SEVERITIES,
     DeliveryProjection,
 )
@@ -47,7 +46,6 @@ class U9ProjectionTests(unittest.TestCase):
         self.assertIn("决策简报", brief["main_body_markdown"])
         self.assertEqual(brief["projection_defects"], [])
         self.assertEqual(brief["key_question_count"], 1)
-        self.assertLessEqual(brief["key_question_count"], MAX_FIRST_LEVEL_QUESTIONS)
 
     def test_passed_checks_stay_silent_and_defect_is_additive(self) -> None:
         brief = DeliveryProjection(basis(passed_checks=["三平面 QC 全部 PASS"])).project()
@@ -74,9 +72,14 @@ class U9ProjectionTests(unittest.TestCase):
         )).project()
         self.assertIn("duplicate_analysis", {d["defect_type"] for d in brief["projection_defects"]})
 
-    def test_more_than_five_questions_rejected(self) -> None:
+    def test_more_than_five_questions_project_normally(self) -> None:
+        # SPLIT-LOCAL-3: no arbitrary cap — a case with many first-level
+        # questions projects them all; only an empty list is invalid.
+        questions = [f"问题{i}" for i in range(7)]
+        brief = DeliveryProjection(basis(key_questions=questions)).project()
+        self.assertEqual(brief["key_question_count"], 7)
         with self.assertRaises(ValueError):
-            DeliveryProjection(basis(key_questions=[f"问题{i}" for i in range(6)]))
+            DeliveryProjection(basis(key_questions=[]))
 
     def test_unknown_fields_fail_closed(self) -> None:
         with self.assertRaises(ValueError):

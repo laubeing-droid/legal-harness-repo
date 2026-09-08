@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import hashlib
 import json
 import sys
 import tempfile
@@ -25,7 +27,7 @@ from tests.helpers.sanitized_fixture import canonical_json_bytes  # noqa: E402
 
 def _external_receipt(store: MatterStore, run_id: str, *, sign: bool = True,
                       residual: int = 0, drift_output: bool = False,
-                      drift_preparation: bool = False) -> tuple[dict, Path]:
+                      drift_contract: bool = False) -> tuple[dict, contextlib._TempFile]:  # type: ignore[name-defined]
     """Build a signed external receipt bound to a real preparation manifest."""
     # seed a preparation manifest the receipt can bind to
     preparation_root = store.state_root / "finalization" / run_id
@@ -34,12 +36,12 @@ def _external_receipt(store: MatterStore, run_id: str, *, sign: bool = True,
         "schema_version": "1.0", "run_id": run_id, "document_type": "complaint",
         "document_contract_ref": "cas://" + "d" * 64,
         "document_contract_hash": "d" * 64, "output_name": "complaint.docx",
-        "template_id": "complaint-v1", "template_sha256": "a" * 64,
+        "template_id": None, "template_sha256": None,
         "output_sha256": "b" * 64, "cas_ref": "cas://" + "c" * 64,
-        "filled_slots": [], "qc_receipt_refs": ["qc://x"],
+        "filled_slots": [], "style_source": "default_style",
+        "qc_receipt_refs": ["qc://x"],
         "privacy_check_hash": "e" * 64, "privacy_checked_value_count": 3,
-        "readiness_evidence_hash": "f" * 64, "created_at": datetime.now(UTC).isoformat(),
-        "preparation_hmac": "1" * 64,
+        "created_at": datetime.now(UTC).isoformat(),
     }
     (preparation_root / "preparation.json").write_text(
         json.dumps(preparation, ensure_ascii=False, sort_keys=True), encoding="utf-8")
@@ -59,9 +61,9 @@ def _external_receipt(store: MatterStore, run_id: str, *, sign: bool = True,
 
     receipt = {
         "schema_version": "1.0", "receipt_id": "ext-privacy-1", "run_id": run_id,
-        "matter_id": "matter-u10", "preparation_hmac": "2" * 64 if drift_preparation else preparation["preparation_hmac"],
+        "matter_id": "matter-u10",
         "output_sha256": ("9" * 64 if drift_output else preparation["output_sha256"]),
-        "document_contract_hash": preparation["document_contract_hash"],
+        "document_contract_hash": ("7" * 64 if drift_contract else preparation["document_contract_hash"]),
         "mapping_commitment": {"algorithm": "sha256", "digest": "8" * 64},
         "checked_value_count": 3, "critical_residual_count": residual,
         "signer_key_id": key_id, "checked_at": datetime.now(UTC).isoformat(),
@@ -75,10 +77,6 @@ def _external_receipt(store: MatterStore, run_id: str, *, sign: bool = True,
     return receipt, temporary
 
 
-import hashlib  # noqa: E402
-import contextlib  # noqa: E402
-
-
 class U10ExternalPrivacyReceiptTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
@@ -90,7 +88,7 @@ class U10ExternalPrivacyReceiptTests(unittest.TestCase):
         with patch.dict("os.environ", {"LH_SANITIZATION_TRUST_ROOT": str(self._trust_root)}):
             return self.service.accept_external_privacy_receipt(run_id, receipt)
 
-    def test_valid_signed_receipt_is_accepted_and_visual_still_required(self) -> None:
+    def test_valid_signed_receipt_is_accepted_and_final_file_check_still_required(self) -> None:
         run_id = "run-u10"
         receipt, temporary = _external_receipt(self.store, run_id)
         self._trust_root = Path(temporary.name) / "trust"
@@ -98,7 +96,7 @@ class U10ExternalPrivacyReceiptTests(unittest.TestCase):
             outcome = self._accept(run_id, receipt)
             self.assertEqual(outcome["status"], "ACCEPTED")
             self.assertEqual(outcome["mode"], "EXTERNAL_SIGNED_PRIVACY_RECEIPT")
-            self.assertTrue(outcome["visual_receipt_still_required"])
+            self.assertTrue(outcome["final_file_check_still_required"])
             accepted = json.loads((self.store.state_root / "finalization" / run_id
                                    / "external-privacy-receipt.json").read_text(encoding="utf-8"))
             self.assertEqual(accepted["receipt_id"], "ext-privacy-1")
@@ -115,9 +113,9 @@ class U10ExternalPrivacyReceiptTests(unittest.TestCase):
         finally:
             temporary.cleanup()
 
-    def test_preparation_drift_rejected(self) -> None:
+    def test_contract_drift_rejected(self) -> None:
         run_id = "run-u10"
-        receipt, temporary = _external_receipt(self.store, run_id, drift_preparation=True)
+        receipt, temporary = _external_receipt(self.store, run_id, drift_contract=True)
         self._trust_root = Path(temporary.name) / "trust"
         try:
             with self.assertRaises(FinalizationError):

@@ -19,7 +19,6 @@ sys.path.insert(0, str(ROOT / "tools/workflow-tools"))
 from harness.cas_store import CASCorruptionError  # noqa: E402
 from harness.graph_compiler import GraphCompiler  # noqa: E402
 from harness.matter_store import (  # noqa: E402
-    AttemptCapReached,
     MatterConflictError,
     MatterStore,
     StoreCorruptionError,
@@ -582,7 +581,7 @@ class S2MatterStoreTests(unittest.TestCase):
             outcomes = list(executor.map(conflict, range(2)))
         self.assertCountEqual(outcomes, ["accepted", "conflict"])
 
-    def test_progress_deadline_recovery_fingerprint_and_attempt_cap(self) -> None:
+    def test_progress_deadline_recovery_fingerprint_and_no_progress_activity(self) -> None:
         store = self.make_store()
         document_contract_ref = self.runtime(store).document_contract_ref()
         parent = self.start(
@@ -594,9 +593,15 @@ class S2MatterStoreTests(unittest.TestCase):
         )
         root = self.ready_root(store, parent["run_id"])
         self.accept(store, parent["run_id"], result(root))
-        store.advance_round(parent["run_id"])
-        stalled = store.advance_round(parent["run_id"])
-        self.assertEqual(stalled["status"], "STALLED_RECOVERABLE")
+        progressed = store.advance_round(parent["run_id"])
+        self.assertEqual(progressed["status"], "RUNNING")
+        # SPLIT-LOCAL-3: an ineffective round is recorded as activity, never a
+        # hard stall — the run stays RUNNING and the counter is visible.
+        ineffective = store.advance_round(parent["run_id"])
+        self.assertEqual(ineffective["status"], "RUNNING")
+        activities = [row for row in store.activities() if row["event_type"] == "no_progress_round"]
+        self.assertTrue(activities)
+        self.assertGreaterEqual(json.loads(activities[-1]["payload_json"])["rounds"], 1)
 
         recover_request = request(
             "matter-1", task_id="recover-1", work_mode="RECOVER_RUN", output_type="formal_document",
@@ -612,10 +617,14 @@ class S2MatterStoreTests(unittest.TestCase):
         self.assertEqual(recovery["output_type"], parent["output_type"])
         recovery_node = self.ready_root(store, recovery["run_id"])
         self.runtime(store).broker.prepare(recovery["run_id"], recovery_node["node_id"], input_refs=[])
+        # SPLIT-LOCAL-3: no arbitrary attempt cap — a second recovery run can
+        # dispatch its node as well.
         second_recovery = self.start(store, recover_request | {"task_id": "recover-2"})
         second_node = self.ready_root(store, second_recovery["run_id"])
-        with self.assertRaises(AttemptCapReached):
-            self.runtime(store).broker.prepare(second_recovery["run_id"], second_node["node_id"], input_refs=[])
+        second_dispatch = self.runtime(store).broker.prepare(
+            second_recovery["run_id"], second_node["node_id"], input_refs=[],
+        )
+        self.assertIn("dispatch_id", second_dispatch)
 
         deadline_store = self.make_store("deadline", matter_id="deadline-matter", add_issue=False)
         deadline_document_contract_ref = self.runtime(deadline_store).document_contract_ref()
