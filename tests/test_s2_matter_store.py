@@ -491,6 +491,61 @@ class S2MatterStoreTests(unittest.TestCase):
         with contextlib.closing(sqlite3.connect(store.database_path)) as connection:
             self.assertEqual(connection.execute("SELECT count(*) FROM issue_history").fetchone()[0], 2)
 
+    def test_scoped_node_inputs_slice_by_the_nodes_issues(self) -> None:
+        """SPLIT-LOCAL-3 §15: a node bound to issue-A sees only issue-A.
+        Claims carry no contractual issue binding, so they stay whole —
+        a scoped node is lighter, never emptier of substance."""
+        store = self.make_store()
+        run = self.start(store, request("matter-1"))
+        root = self.ready_root(store, run["run_id"])
+        artifact = str(store.cas.put_bytes(b"sliced-claim-evidence")["sha256"])
+        self.accept(store, run["run_id"], result(root, issues=[
+            issue("issue-1") | {"schema_version": "1.0"},
+            issue("issue-2") | {"schema_version": "1.0"},
+        ], artifacts=[artifact], claims=[
+            claim("claim-a", "无绑定主张", source_refs=[f"cas://{artifact}"]),
+        ]))
+        scoped = next(
+            candidate for candidate in store.nodes(run["run_id"])
+            if candidate["state"] == "PENDING" and json.loads(candidate["issue_ids_json"]) == ["issue-1"]
+        )
+        def read_contexts(refs):
+            contexts = []
+            for reference in refs:
+                if not (reference.startswith("cas://") and len(reference) == 70):
+                    continue
+                try:
+                    payload = json.loads(store.cas.read_bytes(reference[6:]))
+                except (ValueError, UnicodeDecodeError):
+                    continue
+                if isinstance(payload, dict) and payload.get("kind") == "node_input_context":
+                    contexts.append(payload)
+            return contexts
+
+        contexts = read_contexts(store.node_input_refs(run["run_id"], scoped["node_id"]))
+        node_context = contexts[0]
+        self.assertEqual(
+            [issue_item["issue_id"] for issue_item in node_context["matter"]["issues"]],
+            ["issue-1"],
+        )
+        self.assertEqual(
+            [claim_item["claim_id"] for claim_item in node_context["matter"]["claims"]],
+            ["claim-a"],
+        )
+        # Slicing follows each node's own issue binding; every node in this
+        # minimal DAG is bound to issue-1, so the substance_qc node — bound
+        # to the same issue — also sees exactly that issue.
+        wide = next(
+            candidate for candidate in store.nodes(run["run_id"])
+            if candidate["state"] == "PENDING" and candidate["capability"] == "SUBSTANCE_QC"
+        )
+        wide_contexts = read_contexts(store.node_input_refs(run["run_id"], wide["node_id"]))
+        wide_context = wide_contexts[0]
+        self.assertEqual(
+            [issue_item["issue_id"] for issue_item in wide_context["matter"]["issues"]],
+            ["issue-1"],
+        )
+
     def test_cas_precheck_and_disk_full_are_atomic(self) -> None:
         store = self.make_store()
         run = self.start(store, request("matter-1"))

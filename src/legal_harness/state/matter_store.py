@@ -1309,6 +1309,12 @@ class MatterStore:
         claims = [json.loads(row[0]) for row in connection.execute(
             "SELECT claim_json FROM claims WHERE matter_id=? ORDER BY claim_id", (node["matter_id"],),
         )]
+        # Slice by the node's own issues (§15): a scoped node sees its issues
+        # only. Claims carry no contractual issue binding, so they stay whole
+        # — withholding them on a guessed mapping would lose substance.
+        node_issue_ids = {str(value) for value in json.loads(node["issue_ids_json"] or "[]")}
+        if node_issue_ids:
+            issues = [issue for issue in issues if str(issue["issue_id"]) in node_issue_ids]
         defects = [json.loads(row[0]) for row in connection.execute(
             "SELECT defect_json FROM defects WHERE matter_id=? ORDER BY defect_id", (node["matter_id"],),
         )]
