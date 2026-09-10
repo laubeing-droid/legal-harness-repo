@@ -51,6 +51,12 @@ RECORD_REQUIRED = frozenset({"id", "kind", "title", "source_refs"})
 # A zip bomb is a safety boundary, not a workflow cap: generous fixed ceiling.
 MAX_UNCOMPRESSED_BYTES = 2 * 1024 * 1024 * 1024
 RECORD_REF_FIELDS = frozenset({"pack_id", "version", "record_id", "body_sha256"})
+# R2/R3 producer assets carry their origin in the manifest extras; retirement
+# instructions are only honored when they name the same producer/snapshot.
+SEVEN_AXES = (
+    "who", "what", "basis", "when", "conditions", "protected_output", "effect",
+)
+AXIS_STATUS_VALUES = frozenset({"SUPPORTED", "UNKNOWN", "NOT_APPLICABLE"})
 
 
 class PackImportError(ValueError):
@@ -207,32 +213,49 @@ class KnowledgePackService:
         records_store = self.pack_root / f"{pack_id}.{version}.records.jsonl"
         lines: list[str] = []
         for record in imported:
-            lines.append(json.dumps({
+            stored = {
                 "pack_id": pack_id, "version": version,
                 "id": record.record_id, "kind": record.kind,
                 "original_kind": record.original_kind, "title": record.title,
                 "source_refs": record.source_refs, "body_sha256": record.body_sha256,
                 "attributes": record.attributes,
-            }, ensure_ascii=False, sort_keys=True))
+            }
+            # Full-record snapshot identity: body AND attributes AND sources
+            # together (BC30) — a metadata-only change can never pass as the
+            # same record.
+            stored["record_sha256"] = _sha256_bytes(
+                json.dumps(stored, ensure_ascii=False, sort_keys=True).encode("utf-8"),
+            )
+            lines.append(json.dumps(stored, ensure_ascii=False, sort_keys=True))
         content = ("\n".join(lines) + "\n") if lines else ""
         records_hash = _sha256_bytes(content.encode("utf-8"))
         previous = self._load_index()
         pack_entry = previous["packs"].get(pack_id, {"versions": {}})
-        unchanged = pack_entry.get("versions", {}).get(version, {}).get("records_sha256") == records_hash
+        existing_version = pack_entry.get("versions", {}).get(version)
+        unchanged = existing_version is not None and existing_version.get("records_sha256") == records_hash
+        if existing_version is not None and not unchanged:
+            # Immutable-version convention (H04/BC30): same pack+version with
+            # different content is rejected in place. Producers issue a new
+            # version; user-confirmed selections are never silently replaced.
+            raise PackImportError(
+                f"pack_version_conflict:{pack_id}@{version} already imported with "
+                "different content; publish a new version"
+            )
         if not unchanged:
             temporary = records_store.with_suffix(".tmp")
             temporary.write_text(content, encoding="utf-8")
             temporary.replace(records_store)
+        if existing_version is None:
+            entry_versions = {**pack_entry.get("versions", {}), version: {
+                "imported_at": _now(), "records_sha256": records_hash,
+                "record_count": len(imported), "skipped_count": len(skipped),
+            }}
+        else:
+            entry_versions = pack_entry.get("versions", {})
         previous["packs"][pack_id] = {
             "kind": kind,
             "manifest_extra": {key: value for key, value in manifest.items() if key not in MANIFEST_REQUIRED},
-            "versions": {
-                **pack_entry.get("versions", {}),
-                version: {
-                    "imported_at": _now(), "records_sha256": records_hash,
-                    "record_count": len(imported), "skipped_count": len(skipped),
-                },
-            },
+            "versions": entry_versions,
         }
         self._save_index(previous)
         confirmed = self._load_confirmations().get(pack_id)
@@ -240,6 +263,7 @@ class KnowledgePackService:
             "status": "PASS", "pack_id": pack_id, "version": version, "kind": kind,
             "record_count": len(imported), "skipped": skipped, "unchanged": unchanged,
             "confirmed_version": confirmed.get("version") if confirmed else None,
+            "active_version": self.active_version(pack_id),
             "note": "unconfirmed new versions never replace a confirmed one",
         }
 
@@ -343,14 +367,127 @@ class KnowledgePackService:
         return self._load_confirmations().get(pack_id)
 
     # ------------------------------------------------------------------
-    # Retrieval (§5.3, §7)
+    # Retirement overlay (H04/BC31): local, replayable, producer-scoped
     # ------------------------------------------------------------------
 
-    def _iter_records(self) -> list[dict[str, Any]]:
+    @property
+    def retirement_path(self) -> Path:
+        return self.pack_root / "retirements.json"
+
+    def _load_retirements(self) -> list[dict[str, Any]]:
+        try:
+            data = json.loads(self.retirement_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return []
+        if isinstance(data, dict) and isinstance(data.get("retirements"), list):
+            return data["retirements"]
+        return []
+
+    def _save_retirements(self, retirements: list[dict[str, Any]]) -> None:
+        self.retirement_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = self.retirement_path.with_suffix(".tmp")
+        temporary.write_text(
+            json.dumps(
+                {"schema_version": "1.0", "retirements": retirements},
+                ensure_ascii=False, indent=2, sort_keys=True,
+            ) + "\n",
+            encoding="utf-8",
+        )
+        temporary.replace(self.retirement_path)
+
+    RETIREMENT_REQUIRED = frozenset({
+        "retirement_id", "producer", "pack_id", "reason", "retired_at",
+    })
+
+    def apply_retirement(self, entry: dict[str, Any]) -> dict[str, Any]:
+        """Record one producer-scoped retirement as a replayable overlay.
+
+        Retirements never delete history, never rewrite bodies and never
+        unconfirm a personal pack; they only take records out of future
+        default selections. An instruction naming a producer/pack that does
+        not match the local import is recorded but has no local effect.
+        """
+        if not isinstance(entry, dict) or not self.RETIREMENT_REQUIRED <= set(entry):
+            raise PackImportError("retirement_fields_missing")
+        for name in ("retirement_id", "producer", "pack_id", "reason"):
+            if not isinstance(entry[name], str) or not entry[name].strip():
+                raise PackImportError(f"retirement_field_invalid:{name}")
+        for optional in ("version", "record_id", "snapshot_id"):
+            if optional in entry and entry[optional] is not None and (
+                not isinstance(entry[optional], str) or not entry[optional].strip()
+            ):
+                raise PackImportError(f"retirement_field_invalid:{optional}")
+        retirements = self._load_retirements()
+        if any(item.get("retirement_id") == entry["retirement_id"] for item in retirements):
+            return {"status": "ACCEPTED", "retirement_id": entry["retirement_id"], "replayed": True}
+        retirements.append({
+            key: entry[key] for key in sorted(
+                set(entry) & (self.RETIREMENT_REQUIRED | {"version", "record_id", "snapshot_id"}),
+            )
+        })
+        self._save_retirements(retirements)
+        return {"status": "ACCEPTED", "retirement_id": entry["retirement_id"], "replayed": False}
+
+    def _retirement_matches(self, record: dict[str, Any], retirement: dict[str, Any]) -> bool:
+        if record["pack_id"] != retirement["pack_id"]:
+            return False
+        if retirement.get("version") and record["version"] != retirement["version"]:
+            return False
+        if retirement.get("record_id") and record["id"] != retirement["record_id"]:
+            return False
+        if retirement.get("snapshot_id"):
+            entry = self._load_index()["packs"].get(retirement["pack_id"], {})
+            local_snapshot = str(entry.get("manifest_extra", {}).get("snapshot_id") or "")
+            if local_snapshot != retirement["snapshot_id"]:
+                return False
+        return True
+
+    def is_retired(self, record: dict[str, Any]) -> dict[str, Any] | None:
+        """The matching retirement for a record, or None. History stays."""
+        entry = self._load_index()["packs"].get(record["pack_id"], {})
+        producer = str(entry.get("manifest_extra", {}).get("producer") or "")
+        for retirement in self._load_retirements():
+            if producer and retirement["producer"] != producer:
+                continue
+            if self._retirement_matches(record, retirement):
+                return retirement
+        return None
+
+    # ------------------------------------------------------------------
+    # Version selection (H04): default reads see the active version only
+    # ------------------------------------------------------------------
+
+    def active_version(self, pack_id: str) -> str | None:
+        """The confirmed version for personal packs; otherwise latest import."""
+        index = self._load_index()
+        entry = index["packs"].get(pack_id)
+        if entry is None:
+            return None
+        confirmation = self._load_confirmations().get(pack_id)
+        if (
+            confirmation is not None
+            and entry.get("kind") == "personal_practice"
+            and confirmation.get("version") in entry.get("versions", {})
+        ):
+            return str(confirmation["version"])
+        versions = entry.get("versions", {})
+        if not versions:
+            return None
+        return max(
+            versions,
+            key=lambda name: (versions[name].get("imported_at", ""), name),
+        )
+
+    def _iter_records(self, *, include_history: bool = False) -> list[dict[str, Any]]:
         index = self._load_index()
         records: list[dict[str, Any]] = []
         for pack_id, entry in index["packs"].items():
-            for version in entry.get("versions", {}):
+            if include_history:
+                versions = list(entry.get("versions", {}))
+            else:
+                active = self.active_version(pack_id)
+                versions = [active] if active else []
+            for version in versions:
                 store = self.pack_root / f"{pack_id}.{version}.records.jsonl"
                 if not store.is_file():
                     continue
@@ -361,16 +498,32 @@ class KnowledgePackService:
 
     def search(
         self, query: str, *, kind: str | None = None, pack_id: str | None = None,
+        include_history: bool = False,
     ) -> list[dict[str, Any]]:
-        """Short descriptors first (§7): the caller picks, then reads full bodies."""
+        """Short descriptors first (§7): the caller picks, then reads full bodies.
+
+        Default retrieval covers the active version of each pack only; prior
+        versions stay reachable with an explicit ``include_history`` request,
+        flagged as historical. Retired records are excluded from default
+        results and flagged in historical ones — never deleted.
+        """
         if not isinstance(query, str) or len(query.strip()) < 2:
             raise ValueError("pack_search_query_too_short")
         needle = query.strip().lower()
         results: list[dict[str, Any]] = []
-        for record in self._iter_records():
+        active_by_pack = {
+            pack: self.active_version(pack) for pack in self._load_index()["packs"]
+        }
+        for record in self._iter_records(include_history=True):
+            historical = record["version"] != active_by_pack.get(record["pack_id"])
+            if historical and not include_history:
+                continue
             if kind is not None and record["kind"] != kind:
                 continue
             if pack_id is not None and record["pack_id"] != pack_id:
+                continue
+            retirement = self.is_retired(record)
+            if retirement is not None and not include_history:
                 continue
             title = record["title"].lower()
             if needle in title or title in needle or any(
@@ -381,16 +534,21 @@ class KnowledgePackService:
                     "record_id": record["id"], "kind": record["kind"],
                     "title": record["title"], "source_refs": record["source_refs"],
                     "body_sha256": record["body_sha256"],
+                    "record_sha256": record.get("record_sha256"),
                     "route_keys": record.get("attributes", {}).get("route_keys", []),
+                    "historical": historical,
+                    "retirement_id": retirement["retirement_id"] if retirement else None,
                 })
         return results
 
-    def read_record(self, reference: dict[str, Any]) -> dict[str, Any]:
+    def read_record(
+        self, reference: dict[str, Any], *, matter_id: str | None = None,
+    ) -> dict[str, Any]:
         # Search descriptors are supersets of the reference fields; the four
         # identity fields are what matters, extra display keys are ignored.
         if not isinstance(reference, dict) or not RECORD_REF_FIELDS <= set(reference):
             raise ValueError("record_ref_fields_not_closed")
-        for record in self._iter_records():
+        for record in self._iter_records(include_history=True):
             if (
                 record["pack_id"] == reference["pack_id"]
                 and record["version"] == reference["version"]
@@ -398,10 +556,14 @@ class KnowledgePackService:
             ):
                 if record["body_sha256"] != reference["body_sha256"]:
                     raise ValueError("record_body_hash_drift")
+                expected_snapshot = reference.get("record_sha256")
+                if expected_snapshot is not None and record.get("record_sha256") != expected_snapshot:
+                    raise ValueError("record_snapshot_hash_drift")
                 body_path = self.content_root / record["body_sha256"]
                 data = body_path.read_bytes()
                 if _sha256_bytes(data) != record["body_sha256"]:
                     raise ValueError("record_body_corrupt")
+                retirement = self.is_retired(record)
                 return {
                     "status": "PASS",
                     "pack_id": record["pack_id"], "version": record["version"],
@@ -409,7 +571,92 @@ class KnowledgePackService:
                     "original_kind": record["original_kind"], "title": record["title"],
                     "source_refs": record["source_refs"],
                     "attributes": record.get("attributes", {}),
+                    "record_sha256": record.get("record_sha256"),
+                    "retirement": retirement,
+                    "axes": normalized_axes(record),
                     "body": data.decode("utf-8"),
                     "body_sha256": record["body_sha256"],
                 }
         raise ValueError("record_not_found")
+
+    # ------------------------------------------------------------------
+    # Candidate consumption (H05/BC32): import is never wiring
+    # ------------------------------------------------------------------
+
+    def candidates(self, kind: str) -> list[dict[str, Any]]:
+        """Tool or rule candidates with their honest consumer status.
+
+        A ``tool_capability`` record is a candidate pool entry — ``wired`` is
+        false until a real adapter executes it with a real receipt. A
+        ``rule_candidate`` is source material for JC-side compilation —
+        ``compiled`` is false until JC compiles it with its sources.
+        """
+        if kind not in {"tool_capability", "rule_candidate"}:
+            raise ValueError("candidate_kind_invalid")
+        results: list[dict[str, Any]] = []
+        for record in self._iter_records():
+            if record["kind"] != kind:
+                continue
+            retirement = self.is_retired(record)
+            results.append({
+                "pack_id": record["pack_id"], "version": record["version"],
+                "record_id": record["id"], "title": record["title"],
+                "source_refs": record["source_refs"],
+                "body_sha256": record["body_sha256"],
+                "record_sha256": record.get("record_sha256"),
+                "attributes": record.get("attributes", {}),
+                "axes": normalized_axes(record),
+                "retirement_id": retirement["retirement_id"] if retirement else None,
+                "wired": False if kind == "tool_capability" else None,
+                "compiled": False if kind == "rule_candidate" else None,
+                "status": "candidate",
+            })
+        return results
+
+
+def normalized_axes(record: dict[str, Any]) -> dict[str, Any]:
+    """Seven-axis normalized view over R2/R3 attributes (H03/BC08).
+
+    R2 keeps ``attributes.route2.axes``; R3's ``attributes.route3.record.axes``
+    maps its ``delivery`` axis onto the shared ``protected_output`` name. The
+    original fields and their values stay verbatim — SUPPORTED, UNKNOWN and
+    NOT_APPLICABLE are never renamed or merged, and a conflict between the
+    outer candidate status and the inner semantic review is preserved as a
+    conflict, not resolved toward the higher label.
+    """
+    attributes = record.get("attributes", {})
+    axes: dict[str, Any] | None = None
+    origin: str | None = None
+    route2 = attributes.get("route2")
+    if isinstance(route2, dict) and isinstance(route2.get("axes"), dict):
+        axes = route2["axes"]
+        origin = "route2"
+    route3 = attributes.get("route3")
+    if isinstance(route3, dict):
+        inner = route3.get("record")
+        if isinstance(inner, dict) and isinstance(inner.get("axes"), dict):
+            axes = inner["axes"]
+            origin = "route3"
+    normalized: dict[str, Any] = {}
+    if axes is not None:
+        for name, value in axes.items():
+            if origin == "route3" and name == "delivery":
+                normalized["protected_output"] = value
+            else:
+                normalized[str(name)] = value
+    conflicts: list[dict[str, str]] = []
+    candidate_status = attributes.get("candidate_status")
+    semantic_review = (
+        route3.get("record", {}).get("semantic_review")
+        if isinstance(route3, dict) and isinstance(route3.get("record"), dict)
+        else attributes.get("semantic_review")
+    )
+    if isinstance(candidate_status, str) and isinstance(semantic_review, dict) \
+            and isinstance(semantic_review.get("status"), str) \
+            and candidate_status != semantic_review["status"]:
+        conflicts.append({
+            "kind": "status_conflict",
+            "outer": candidate_status, "inner": semantic_review["status"],
+            "resolution": "kept_separate_low_evidence_not_upgraded",
+        })
+    return {"origin": origin, "axes": normalized, "conflicts": conflicts}

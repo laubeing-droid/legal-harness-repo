@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterator
 
 from .cas_store import CASStore
+from ..business.inputs import BusinessInputError, validate_payload_structure
 from ..contracts.contract_validation import validate_contract_payload, validate_node_result
 from ..contracts.generated_contracts import ROLE_CONTRACT_HASHES
 from ..delivery.projection import DeliveryProjection
@@ -27,7 +28,67 @@ from ..orchestration.reuse import ReuseBasis
 from ..runtime.protocol import canonical_hash as _hash, canonical_json as _canonical, parse_utc
 
 
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
+# Additive v9→v10 migration: the business-root tables only. Existing v9 state
+# (matters, CAS, personal adoptions) is preserved in place; legacy roots below
+# 9 stay rejected with the documented reset path.
+SCHEMA_MIGRATIONS: dict[int, str] = {
+    10: """\
+CREATE TABLE IF NOT EXISTS business_input_snapshots (
+    snapshot_ref TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    snapshot_sha256 TEXT NOT NULL UNIQUE,
+    business_task_id TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    payload_sha256 TEXT NOT NULL,
+    basis_event TEXT NOT NULL CHECK(basis_event IN ('USER','RUN_TO_COMPLETE')),
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS business_task_selection (
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    business_task_id TEXT NOT NULL,
+    revision INTEGER NOT NULL CHECK(revision >= 1),
+    snapshot_ref TEXT NOT NULL REFERENCES business_input_snapshots(snapshot_ref),
+    run_id TEXT,
+    established_by TEXT NOT NULL CHECK(established_by IN ('USER','RUN_TO_COMPLETE')),
+    created_at TEXT NOT NULL,
+    superseded_at TEXT,
+    PRIMARY KEY(matter_id,business_task_id,revision)
+) STRICT;
+CREATE INDEX IF NOT EXISTS idx_business_selection_current
+    ON business_task_selection(matter_id,business_task_id,superseded_at);
+CREATE TABLE IF NOT EXISTS business_run_links (
+    link_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    run_id TEXT NOT NULL REFERENCES runs(run_id) ON DELETE CASCADE,
+    business_task_id TEXT NOT NULL,
+    selection_ref TEXT NOT NULL,
+    selection_revision INTEGER NOT NULL,
+    jc_run_ref TEXT,
+    checker_profile TEXT,
+    result_sha256 TEXT,
+    harness_contract_version TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    UNIQUE(run_id,business_task_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS business_delivery_checks (
+    check_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    run_id TEXT NOT NULL REFERENCES runs(run_id) ON DELETE CASCADE,
+    business_task_id TEXT NOT NULL,
+    selection_ref TEXT NOT NULL,
+    selection_revision INTEGER NOT NULL,
+    jc_run_ref TEXT NOT NULL,
+    artifact_bindings_json TEXT NOT NULL,
+    verification_ref TEXT,
+    status TEXT NOT NULL CHECK(status IN ('PENDING','VERIFIED','STALE','REJECTED','COMPLETED')),
+    reasons_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+) STRICT;
+""",
+}
 NODE_RESULT_FIELDS = frozenset({
     "schema_version", "node_id", "role_id", "role_contract_hash",
     "artifacts", "outputs", "claims", "payload", "open_gaps",
@@ -472,6 +533,9 @@ CREATE TABLE IF NOT EXISTS terminal_results (
     created_at TEXT NOT NULL
 ) STRICT;
 """
+# Fresh roots get the business tables in the same canonical script; the
+# migration map above stays the single source of their DDL.
+_SCHEMA_DDL += SCHEMA_MIGRATIONS[10]
 
 class MatterStore:
     def __init__(self, state_root: Path, *, busy_timeout_ms: int = 10_000) -> None:
@@ -528,11 +592,27 @@ class MatterStore:
                     existing_version = connection.execute(
                         "SELECT value FROM metadata WHERE key='schema_version'"
                     ).fetchone()
-                    if (
-                        existing_version is None
-                        or not str(existing_version[0]).isdigit()
-                        or int(existing_version[0]) != SCHEMA_VERSION
-                    ):
+                    if existing_version is not None and str(existing_version[0]).isdigit():
+                        source_version = int(existing_version[0])
+                    else:
+                        source_version = None
+                    if source_version == SCHEMA_VERSION:
+                        pass
+                    elif source_version is not None and 0 < source_version < SCHEMA_VERSION \
+                            and all(version in SCHEMA_MIGRATIONS
+                                    for version in range(source_version + 1, SCHEMA_VERSION + 1)):
+                        # Additive migration path (9→10): each step only creates
+                        # new tables and indexes; existing rows are untouched.
+                        # IF NOT EXISTS keeps an interrupted migration idempotent.
+                        for version in range(source_version + 1, SCHEMA_VERSION + 1):
+                            connection.executescript(SCHEMA_MIGRATIONS[version])
+                        connection.execute("BEGIN IMMEDIATE")
+                        connection.execute(
+                            "UPDATE metadata SET value=? WHERE key='schema_version'",
+                            (str(SCHEMA_VERSION),),
+                        )
+                        connection.execute("COMMIT")
+                    else:
                         # Legacy state roots (schema < 9) are rejected, not migrated:
                         # no release was ever signed or installed against them, so
                         # a one-time reset is the documented recovery path.
@@ -3516,6 +3596,553 @@ class MatterStore:
                 "result_hash": result_hash, "release_status": terminal_result["release_status"],
             })
         return {"terminal_result": terminal_result, "result_hash": result_hash, "committed": True}
+
+    # ------------------------------------------------------------------
+    # Business input custody (route-1 H01/H10/H11)
+    #
+    # I0 snapshots, selection pointers, JC run links and delivery checks live
+    # in these Core-only tables. NodeResult intake can never reach them: the
+    # only writers are these methods, reachable solely through
+    # ApplicationService, so an agent cannot rewrite an expected input, a
+    # selection pointer or a verification outcome.
+    # ------------------------------------------------------------------
+
+    BUSINESS_SNAPSHOT_FIELDS = frozenset({
+        "snapshot_ref", "matter_id", "business_task_id", "payload_sha256",
+        "basis_event", "created_at",
+    })
+    BUSINESS_SELECTION_FIELDS = frozenset({
+        "matter_id", "business_task_id", "revision", "snapshot_ref",
+        "run_id", "established_by", "created_at", "superseded_at",
+    })
+    BUSINESS_RUN_LINK_FIELDS = frozenset({
+        "link_id", "matter_id", "run_id", "business_task_id", "selection_ref",
+        "selection_revision", "jc_run_ref", "checker_profile", "result_sha256",
+        "harness_contract_version", "created_at", "updated_at",
+    })
+    BUSINESS_DELIVERY_CHECK_FIELDS = frozenset({
+        "check_id", "matter_id", "run_id", "business_task_id", "selection_ref",
+        "selection_revision", "jc_run_ref", "artifact_bindings",
+        "verification_ref", "status", "reasons", "created_at", "updated_at",
+    })
+
+    def record_business_input_snapshot(
+        self,
+        matter_id: str,
+        business_task_id: str,
+        payload: dict[str, Any],
+        *,
+        established_by: str,
+    ) -> dict[str, Any]:
+        """Persist one immutable I0 snapshot in CAS and the snapshot table.
+
+        Idempotent on content: the same payload for the same matter/task maps
+        to the same snapshot_ref. There is no update or delete path — a new
+        input is a new snapshot and a new selection revision.
+        """
+        if not isinstance(matter_id, str) or not matter_id.strip():
+            raise ValueError("matter_identity_invalid")
+        if not isinstance(business_task_id, str) or not business_task_id.strip():
+            raise ValueError("business_task_identity_invalid")
+        if established_by not in {"USER", "RUN_TO_COMPLETE"}:
+            raise ValueError("business_snapshot_basis_invalid")
+        try:
+            validate_payload_structure(payload)
+        except BusinessInputError as error:
+            raise ValueError(str(error)) from error
+        payload_bytes = _canonical(payload)
+        payload_sha256 = hashlib.sha256(payload_bytes).hexdigest()
+        self.cas.put_bytes(payload_bytes)
+        record = {
+            "matter_id": matter_id, "business_task_id": business_task_id,
+            "payload_sha256": payload_sha256, "basis_event": established_by,
+        }
+        record_bytes = _canonical(record)
+        snapshot_sha256 = hashlib.sha256(record_bytes).hexdigest()
+        self.cas.put_bytes(record_bytes)
+        snapshot_ref = f"cas://{snapshot_sha256}"
+        with self.transaction() as connection:
+            if connection.execute(
+                "SELECT 1 FROM matters WHERE matter_id=?", (matter_id,),
+            ).fetchone() is None:
+                raise KeyError(f"matter_not_found:{matter_id}")
+            existing = connection.execute(
+                "SELECT snapshot_ref FROM business_input_snapshots WHERE snapshot_sha256=?",
+                (snapshot_sha256,),
+            ).fetchone()
+            if existing is None:
+                connection.execute(
+                    "INSERT INTO business_input_snapshots(snapshot_ref,matter_id,snapshot_sha256,"
+                    "business_task_id,payload_json,payload_sha256,basis_event,created_at) "
+                    "VALUES(?,?,?,?,?,?,?,?)",
+                    (snapshot_ref, matter_id, snapshot_sha256, business_task_id,
+                     payload_bytes.decode("utf-8"), payload_sha256, established_by, _now()),
+                )
+                self._activity(connection, matter_id, None, "business_input_snapshot_recorded", {
+                    "business_task_id": business_task_id, "snapshot_ref": snapshot_ref,
+                    "basis_event": established_by,
+                })
+        return {
+            "snapshot_ref": snapshot_ref, "matter_id": matter_id,
+            "business_task_id": business_task_id, "payload_sha256": payload_sha256,
+            "basis_event": established_by, "created_at": self._business_snapshot_created_at(snapshot_ref),
+        }
+
+    def _business_snapshot_created_at(self, snapshot_ref: str) -> str:
+        with contextlib.closing(self._connect()) as connection:
+            row = connection.execute(
+                "SELECT created_at FROM business_input_snapshots WHERE snapshot_ref=?",
+                (snapshot_ref,),
+            ).fetchone()
+        return str(row["created_at"])
+
+    def business_snapshot(self, snapshot_ref: str, *, matter_id: str | None = None) -> dict[str, Any]:
+        """Recover a snapshot payload; cross-matter reads are refused (H13)."""
+        if not isinstance(snapshot_ref, str) or not snapshot_ref.startswith("cas://"):
+            raise ValueError("business_snapshot_ref_not_cas")
+        with contextlib.closing(self._connect()) as connection:
+            row = connection.execute(
+                "SELECT * FROM business_input_snapshots WHERE snapshot_ref=?",
+                (snapshot_ref,),
+            ).fetchone()
+        if row is None:
+            raise KeyError(f"business_snapshot_not_found:{snapshot_ref}")
+        if matter_id is not None and row["matter_id"] != matter_id:
+            raise MatterConflictError("business_snapshot_matter_mismatch")
+        payload = json.loads(row["payload_json"])
+        # CAS is the equality basis: re-verify the stored bytes really hash to
+        # the recorded payload digest before returning them.
+        if hashlib.sha256(_canonical(payload)).hexdigest() != row["payload_sha256"]:
+            raise StoreCorruptionError(f"business_snapshot_payload_drift:{snapshot_ref}")
+        self.cas.verify(str(row["payload_sha256"]))
+        return {
+            "snapshot_ref": snapshot_ref, "matter_id": row["matter_id"],
+            "business_task_id": row["business_task_id"],
+            "payload_sha256": row["payload_sha256"],
+            "basis_event": row["basis_event"], "payload": payload,
+        }
+
+    def select_business_input(
+        self,
+        matter_id: str,
+        business_task_id: str,
+        snapshot_ref: str,
+        *,
+        expected_current_revision: int,
+        established_by: str,
+        run_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Advance the selection pointer with an optimistic revision check.
+
+        ``expected_current_revision`` must equal the live revision (0 before
+        the first selection). A stale expectation is a conflict, never a
+        blind overwrite; superseded revisions stay readable history and any
+        non-COMPLETED delivery checks for this task go STALE (BC27).
+        """
+        if established_by not in {"USER", "RUN_TO_COMPLETE"}:
+            raise ValueError("business_selection_basis_invalid")
+        if not isinstance(expected_current_revision, int) or expected_current_revision < 0:
+            raise ValueError("business_selection_expectation_invalid")
+        snapshot = self.business_snapshot(snapshot_ref, matter_id=matter_id)
+        if snapshot["business_task_id"] != business_task_id:
+            raise MatterConflictError("business_selection_task_mismatch")
+        if run_id is not None:
+            run = self.run(run_id)
+            if run["matter_id"] != matter_id:
+                raise MatterConflictError("business_selection_run_matter_mismatch")
+        now = _now()
+        with self.transaction() as connection:
+            current = connection.execute(
+                "SELECT MAX(revision) FROM business_task_selection "
+                "WHERE matter_id=? AND business_task_id=?",
+                (matter_id, business_task_id),
+            ).fetchone()[0] or 0
+            if current != expected_current_revision:
+                raise MatterConflictError(
+                    f"business_selection_revision_conflict:expected={expected_current_revision},current={current}"
+                )
+            revision = current + 1
+            connection.execute(
+                "INSERT INTO business_task_selection(matter_id,business_task_id,revision,"
+                "snapshot_ref,run_id,established_by,created_at) VALUES(?,?,?,?,?,?,?)",
+                (matter_id, business_task_id, revision, snapshot_ref, run_id,
+                 established_by, now),
+            )
+            connection.execute(
+                "UPDATE business_task_selection SET superseded_at=? "
+                "WHERE matter_id=? AND business_task_id=? AND revision<? AND superseded_at IS NULL",
+                (now, matter_id, business_task_id, revision),
+            )
+            connection.execute(
+                "UPDATE business_delivery_checks SET status='STALE',reasons_json=?,updated_at=? "
+                "WHERE matter_id=? AND business_task_id=? AND status IN ('PENDING','VERIFIED')",
+                (_canonical({"reason": "selection_superseded"}).decode("utf-8"), now,
+                 matter_id, business_task_id),
+            )
+            self._activity(connection, matter_id, run_id, "business_input_selected", {
+                "business_task_id": business_task_id, "revision": revision,
+                "snapshot_ref": snapshot_ref, "established_by": established_by,
+            })
+        return self.current_business_selection(matter_id, business_task_id)  # type: ignore[return-value]
+
+    def current_business_selection(self, matter_id: str, business_task_id: str) -> dict[str, Any] | None:
+        with contextlib.closing(self._connect()) as connection:
+            row = connection.execute(
+                "SELECT * FROM business_task_selection "
+                "WHERE matter_id=? AND business_task_id=? AND superseded_at IS NULL",
+                (matter_id, business_task_id),
+            ).fetchone()
+        return self._business_selection_row(row) if row else None
+
+    def business_selections(self, matter_id: str) -> list[dict[str, Any]]:
+        """Every current (non-superseded) selection of the matter."""
+        with contextlib.closing(self._connect()) as connection:
+            rows = connection.execute(
+                "SELECT * FROM business_task_selection "
+                "WHERE matter_id=? AND superseded_at IS NULL ORDER BY business_task_id",
+                (matter_id,),
+            ).fetchall()
+        return [self._business_selection_row(row) for row in rows]
+
+    def business_selection_history(self, matter_id: str, business_task_id: str) -> list[dict[str, Any]]:
+        with contextlib.closing(self._connect()) as connection:
+            rows = connection.execute(
+                "SELECT * FROM business_task_selection "
+                "WHERE matter_id=? AND business_task_id=? ORDER BY revision",
+                (matter_id, business_task_id),
+            ).fetchall()
+        return [self._business_selection_row(row) for row in rows]
+
+    @staticmethod
+    def _business_selection_row(row: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "matter_id": row["matter_id"], "business_task_id": row["business_task_id"],
+            "revision": row["revision"], "snapshot_ref": row["snapshot_ref"],
+            "run_id": row["run_id"], "established_by": row["established_by"],
+            "created_at": row["created_at"], "superseded_at": row["superseded_at"],
+        }
+
+    def link_business_run(
+        self,
+        matter_id: str,
+        run_id: str,
+        business_task_id: str,
+        *,
+        harness_contract_version: str,
+    ) -> dict[str, Any]:
+        """Bind one run+task to the CURRENT selection before the single call."""
+        run = self.run(run_id)
+        if run["matter_id"] != matter_id:
+            raise MatterConflictError("business_link_run_matter_mismatch")
+        selection = self.current_business_selection(matter_id, business_task_id)
+        if selection is None:
+            raise ValueError("business_selection_required_before_dispatch")
+        link_id = f"blink-{_hash({'matter_id': matter_id, 'run_id': run_id, 'business_task_id': business_task_id})}"
+        now = _now()
+        with self.transaction() as connection:
+            existing = connection.execute(
+                "SELECT * FROM business_run_links WHERE link_id=?", (link_id,),
+            ).fetchone()
+            if existing is not None:
+                if (
+                    existing["selection_ref"] != selection["snapshot_ref"]
+                    or existing["selection_revision"] != selection["revision"]
+                ):
+                    raise MatterConflictError("business_link_selection_changed")
+                return self._business_run_link_row(existing)
+            connection.execute(
+                "INSERT INTO business_run_links(link_id,matter_id,run_id,business_task_id,"
+                "selection_ref,selection_revision,harness_contract_version,created_at,updated_at) "
+                "VALUES(?,?,?,?,?,?,?,?,?)",
+                (link_id, matter_id, run_id, business_task_id, selection["snapshot_ref"],
+                 selection["revision"], harness_contract_version, now, now),
+            )
+            self._activity(connection, matter_id, run_id, "business_run_linked", {
+                "business_task_id": business_task_id, "link_id": link_id,
+                "selection_revision": selection["revision"],
+            })
+            row = connection.execute(
+                "SELECT * FROM business_run_links WHERE link_id=?", (link_id,),
+            ).fetchone()
+        return self._business_run_link_row(row)
+
+    def attach_business_run_result(
+        self,
+        link_id: str,
+        *,
+        jc_run_ref: str,
+        checker_profile: str,
+        result: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Seal the single evaluation's structured result against the link.
+
+        The result bytes go to CAS once; a later attach with different content
+        is a conflict, never a silent replacement (BC28: sealed runs stay).
+        """
+        if not isinstance(jc_run_ref, str) or not jc_run_ref.strip():
+            raise ValueError("business_jc_run_ref_invalid")
+        if not isinstance(checker_profile, str) or not checker_profile.strip():
+            raise ValueError("business_checker_profile_invalid")
+        result_bytes = _canonical(result)
+        result_sha256 = hashlib.sha256(result_bytes).hexdigest()
+        self.cas.put_bytes(result_bytes)
+        # Closed provenance vocabulary: the JC structure result is a derived
+        # structured output; its run binding lives on the link row itself.
+        self.record_provenance(result_sha256, "DERIVED_AGENT_OUTPUT")
+        now = _now()
+        with self.transaction() as connection:
+            row = connection.execute(
+                "SELECT * FROM business_run_links WHERE link_id=?", (link_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError(f"business_run_link_not_found:{link_id}")
+            if row["jc_run_ref"] is not None:
+                if row["jc_run_ref"] != jc_run_ref or row["result_sha256"] != result_sha256:
+                    raise MatterConflictError("business_run_result_sealed")
+                return self._business_run_link_row(row)
+            connection.execute(
+                "UPDATE business_run_links SET jc_run_ref=?,checker_profile=?,result_sha256=?,updated_at=? "
+                "WHERE link_id=?",
+                (jc_run_ref, checker_profile, result_sha256, now, link_id),
+            )
+            self._activity(connection, row["matter_id"], row["run_id"], "business_run_result_attached", {
+                "business_task_id": row["business_task_id"], "jc_run_ref": jc_run_ref,
+            })
+            row = connection.execute(
+                "SELECT * FROM business_run_links WHERE link_id=?", (link_id,),
+            ).fetchone()
+        return self._business_run_link_row(row)
+
+    def business_run_link(
+        self, run_id: str, business_task_id: str, *, matter_id: str | None = None,
+    ) -> dict[str, Any] | None:
+        with contextlib.closing(self._connect()) as connection:
+            row = connection.execute(
+                "SELECT * FROM business_run_links WHERE run_id=? AND business_task_id=?",
+                (run_id, business_task_id),
+            ).fetchone()
+        if row is None:
+            return None
+        if matter_id is not None and row["matter_id"] != matter_id:
+            raise MatterConflictError("business_link_matter_mismatch")
+        return self._business_run_link_row(row)
+
+    @staticmethod
+    def _business_run_link_row(row: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "link_id": row["link_id"], "matter_id": row["matter_id"],
+            "run_id": row["run_id"], "business_task_id": row["business_task_id"],
+            "selection_ref": row["selection_ref"],
+            "selection_revision": row["selection_revision"],
+            "jc_run_ref": row["jc_run_ref"], "checker_profile": row["checker_profile"],
+            "result_sha256": row["result_sha256"],
+            "harness_contract_version": row["harness_contract_version"],
+            "created_at": row["created_at"], "updated_at": row["updated_at"],
+        }
+
+    def business_run_result(self, link_id: str, *, matter_id: str | None = None) -> dict[str, Any]:
+        with contextlib.closing(self._connect()) as connection:
+            row = connection.execute(
+                "SELECT * FROM business_run_links WHERE link_id=?", (link_id,),
+            ).fetchone()
+        if row is None:
+            raise KeyError(f"business_run_link_not_found:{link_id}")
+        if matter_id is not None and row["matter_id"] != matter_id:
+            raise MatterConflictError("business_link_matter_mismatch")
+        if row["result_sha256"] is None:
+            raise ValueError("business_run_result_not_attached")
+        return json.loads(self.cas.read_bytes(str(row["result_sha256"])))
+
+    def record_business_delivery_check(
+        self,
+        matter_id: str,
+        run_id: str,
+        business_task_id: str,
+        *,
+        jc_run_ref: str,
+        artifact_bindings: dict[str, dict[str, Any]],
+        status: str = "PENDING",
+        verification_ref: str | None = None,
+        reasons: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Open one delivery-check record bound to the CURRENT selection."""
+        if status not in {"PENDING", "VERIFIED", "REJECTED"}:
+            raise ValueError("business_delivery_status_invalid")
+        selection = self.current_business_selection(matter_id, business_task_id)
+        if selection is None:
+            raise ValueError("business_selection_required_for_delivery_check")
+        self._validate_artifact_bindings(artifact_bindings)
+        link = self.business_run_link(run_id, business_task_id, matter_id=matter_id)
+        if link is None or link["jc_run_ref"] != jc_run_ref:
+            raise MatterConflictError("business_delivery_run_link_invalid")
+        check_id = f"bcheck-{_hash({
+            'matter_id': matter_id, 'run_id': run_id,
+            'business_task_id': business_task_id,
+            'selection_revision': selection['revision'], 'artifact_bindings': artifact_bindings,
+        })}"
+        now = _now()
+        with self.transaction() as connection:
+            existing = connection.execute(
+                "SELECT * FROM business_delivery_checks WHERE check_id=?", (check_id,),
+            ).fetchone()
+            if existing is not None:
+                return self._business_delivery_check_row(existing)
+            connection.execute(
+                "INSERT INTO business_delivery_checks(check_id,matter_id,run_id,business_task_id,"
+                "selection_ref,selection_revision,jc_run_ref,artifact_bindings_json,verification_ref,"
+                "status,reasons_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (check_id, matter_id, run_id, business_task_id, selection["snapshot_ref"],
+                 selection["revision"], jc_run_ref,
+                 _canonical(artifact_bindings).decode("utf-8"), verification_ref, status,
+                 _canonical(reasons or []).decode("utf-8"), now, now),
+            )
+            self._activity(connection, matter_id, run_id, "business_delivery_check_recorded", {
+                "business_task_id": business_task_id, "check_id": check_id, "status": status,
+            })
+            row = connection.execute(
+                "SELECT * FROM business_delivery_checks WHERE check_id=?", (check_id,),
+            ).fetchone()
+        return self._business_delivery_check_row(row)
+
+    def update_business_delivery_check(
+        self,
+        check_id: str,
+        *,
+        status: str,
+        verification_ref: str | None = None,
+        reasons: list[str] | None = None,
+    ) -> dict[str, Any]:
+        if status not in {"VERIFIED", "REJECTED", "STALE"}:
+            raise ValueError("business_delivery_status_invalid")
+        now = _now()
+        with self.transaction() as connection:
+            row = connection.execute(
+                "SELECT * FROM business_delivery_checks WHERE check_id=?", (check_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError(f"business_delivery_check_not_found:{check_id}")
+            if row["status"] == "COMPLETED":
+                raise MatterConflictError("business_delivery_completed_immutable")
+            connection.execute(
+                "UPDATE business_delivery_checks SET status=?,verification_ref=COALESCE(?,verification_ref),"
+                "reasons_json=?,updated_at=? WHERE check_id=?",
+                (status, verification_ref, _canonical(reasons or []).decode("utf-8"), now, check_id),
+            )
+            row = connection.execute(
+                "SELECT * FROM business_delivery_checks WHERE check_id=?", (check_id,),
+            ).fetchone()
+        return self._business_delivery_check_row(row)
+
+    def business_delivery_check(self, check_id: str, *, matter_id: str | None = None) -> dict[str, Any]:
+        with contextlib.closing(self._connect()) as connection:
+            row = connection.execute(
+                "SELECT * FROM business_delivery_checks WHERE check_id=?", (check_id,),
+            ).fetchone()
+        if row is None:
+            raise KeyError(f"business_delivery_check_not_found:{check_id}")
+        if matter_id is not None and row["matter_id"] != matter_id:
+            raise MatterConflictError("business_delivery_check_matter_mismatch")
+        return self._business_delivery_check_row(row)
+
+    def business_delivery_checks_for_run(self, run_id: str, *, matter_id: str | None = None) -> list[dict[str, Any]]:
+        with contextlib.closing(self._connect()) as connection:
+            rows = connection.execute(
+                "SELECT * FROM business_delivery_checks WHERE run_id=? ORDER BY created_at,check_id",
+                (run_id,),
+            ).fetchall()
+        checks = [self._business_delivery_check_row(row) for row in rows]
+        if matter_id is not None:
+            for check in checks:
+                if check["matter_id"] != matter_id:
+                    raise MatterConflictError("business_delivery_check_matter_mismatch")
+        return checks
+
+    @staticmethod
+    def _business_delivery_check_row(row: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "check_id": row["check_id"], "matter_id": row["matter_id"],
+            "run_id": row["run_id"], "business_task_id": row["business_task_id"],
+            "selection_ref": row["selection_ref"],
+            "selection_revision": row["selection_revision"],
+            "jc_run_ref": row["jc_run_ref"],
+            "artifact_bindings": json.loads(row["artifact_bindings_json"]),
+            "verification_ref": row["verification_ref"], "status": row["status"],
+            "reasons": json.loads(row["reasons_json"]),
+            "created_at": row["created_at"], "updated_at": row["updated_at"],
+        }
+
+    @staticmethod
+    def _validate_artifact_bindings(artifact_bindings: Any) -> None:
+        if not isinstance(artifact_bindings, dict) or not artifact_bindings:
+            raise ValueError("business_artifact_bindings_invalid")
+        for name, binding in artifact_bindings.items():
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError("business_artifact_name_invalid")
+            if not isinstance(binding, dict) or set(binding) != {"sha256", "length"}:
+                raise ValueError("business_artifact_binding_invalid")
+            if (
+                not isinstance(binding["sha256"], str) or len(binding["sha256"]) != 64
+                or any(ch not in "0123456789abcdef" for ch in binding["sha256"])
+                or not isinstance(binding["length"], int) or binding["length"] < 0
+            ):
+                raise ValueError("business_artifact_binding_invalid")
+
+    def finalize_business_delivery(
+        self,
+        check_id: str,
+        *,
+        expected_selection_revision: int,
+        artifact_bindings: dict[str, dict[str, Any]],
+    ) -> dict[str, Any]:
+        """Atomic business completion (H11/BC27): the whole chain re-checked.
+
+        Inside ONE transaction: the delivery check is VERIFIED, the current
+        selection revision still equals the expected one, and the artifact
+        bindings are byte-identical to what was verified. Any mismatch marks
+        the check STALE and refuses — an old verification never lands on new
+        input or new bytes.
+        """
+        self._validate_artifact_bindings(artifact_bindings)
+        if not isinstance(expected_selection_revision, int) or expected_selection_revision < 1:
+            raise ValueError("business_delivery_expectation_invalid")
+        stale_reason: str | None = None
+        with self.transaction() as connection:
+            row = connection.execute(
+                "SELECT * FROM business_delivery_checks WHERE check_id=?", (check_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError(f"business_delivery_check_not_found:{check_id}")
+            if row["status"] == "COMPLETED":
+                return self._business_delivery_check_row(row)
+            if row["status"] != "VERIFIED":
+                raise MatterConflictError(f"business_delivery_not_verified:{row['status']}")
+            current = connection.execute(
+                "SELECT MAX(revision) FROM business_task_selection "
+                "WHERE matter_id=? AND business_task_id=?",
+                (row["matter_id"], row["business_task_id"]),
+            ).fetchone()[0] or 0
+            if current != expected_selection_revision or current != row["selection_revision"]:
+                stale_reason = "selection_changed_after_verification"
+            elif json.loads(row["artifact_bindings_json"]) != artifact_bindings:
+                stale_reason = "artifact_bytes_changed_after_verification"
+            else:
+                connection.execute(
+                    "UPDATE business_delivery_checks SET status='COMPLETED',updated_at=? WHERE check_id=?",
+                    (_now(), check_id),
+                )
+                self._activity(connection, row["matter_id"], row["run_id"], "business_delivery_completed", {
+                    "business_task_id": row["business_task_id"], "check_id": check_id,
+                })
+                row = connection.execute(
+                    "SELECT * FROM business_delivery_checks WHERE check_id=?", (check_id,),
+                ).fetchone()
+                return self._business_delivery_check_row(row)
+        # Stale marking commits in its own transaction: the failed attempt
+        # above rolls back, but the verdict must survive it (BC27).
+        self.update_business_delivery_check(
+            check_id, status="STALE", reasons=[stale_reason],
+        )
+        raise MatterConflictError(f"business_delivery_stale:{stale_reason}")
 
     @staticmethod
     def _apply_proposed_task(connection: sqlite3.Connection, matter_id: str, node_id: str, task: dict[str, Any]) -> None:

@@ -201,7 +201,19 @@ class S7ReleaseTests(unittest.TestCase):
 
     def test_repository_allowlist_matches_tracked_tree(self) -> None:
         policy = json.loads((ROOT / "rules/package-allowlist.json").read_bytes())
-        entries = _tree_entries(ROOT, "HEAD")
+        # Compare against the INDEX (the tree being committed). On a clean
+        # checkout the index equals HEAD, so the guarantee is identical; an
+        # atomic commit that adds packaged files together with their
+        # allowlist entries would otherwise be unsatisfiable at pre-commit
+        # time, when HEAD necessarily lags the staged tree.
+        raw = subprocess.run(
+            ["git", "-C", str(ROOT), "ls-files", "-z"],
+            check=True, capture_output=True,
+        ).stdout
+        entries = {
+            path.decode("utf-8"): ("100644", "blob")
+            for path in raw.split(b"\0") if path
+        }
         selected = _selected(entries, policy)
         self.assertEqual(selected, sorted(policy["exact_files"]))
         for path in selected:

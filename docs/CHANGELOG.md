@@ -3,6 +3,7 @@
 ## 当前索引
 
 - 当前事实入口：本文件。
+- 2026-09-11：Route-1 业务根消费侧落地：CI 历史基线修复、MatterStore schema v10（v9 增量迁移保留旧数据）、I0 宿主保管/选择指针/原子业务终局、类型化 I0 输入、知识包版本不可变+整记录快照+退休 overlay、JC 业务能力协商与 verify-only、双文件交付链、业务结果投影、BUSINESS 复用域、版本元组报告（见下方该日记录）。
 - 2026-09-09：SPLIT-LOCAL-3 阶段 B 收口：拆除激活/签章/密钥总闸，回执全面内容哈希化，合同目录与验证/发行工具同步（见下方该日记录）。
 - 2026-09-06：v2.3 升级方案 V23-0～V23-8 全波次本地收口（见下方该日记录）。
 - 2026-09-06：D 线去重精简十波收口，总净减 5,087 行（见下方该日记录）。
@@ -16,6 +17,20 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+
+## 2026-09-11 — Route-1 业务根消费侧落地（H00–H19）
+
+- H00：core-portability checkout `fetch-depth: 0`；check_breaking 区分 `baseline_commit_unavailable`（浅克隆提示）与 `baseline_ref_unverifiable`；breaking 检查保留未绕过。本地对 `1dab9b18` 通过。
+- H01/H11：MatterStore SCHEMA_VERSION 10，v9 增量迁移（IF NOT EXISTS 新表 + metadata 升版，旧案件/CAS/个人采用保留，v8 以下仍拒绝）；新增 business_input_snapshots / business_task_selection / business_run_links / business_delivery_checks 四表与 Core-only 方法面；选择指针乐观并发（expected_revision 不符即冲突）；业务终局单事务复核 revision+bindings，STALE 裁决在独立事务落库不被回滚吞掉；COMPLETED 不可改写、重复 finalize 幂等。
+- H02：`business/inputs.py`——I0 七段闭合、20 维 Context 闭字段、有理数字符串强校验、world key 唯一双射、expected/checker/approval 字段结构化拒绝、严格 JSON（拒重复键/NaN）、编解码往返相等。
+- H03/H04/H05：knowledge_packs 版本不可变（同版异内容拒绝）、`record_sha256` 整记录快照绑定、R2/R3 七轴规范化（delivery→protected_output，原字段与状态值透传，状态冲突保留）、退休 overlay（producer 限定、可回放、不删历史不解确认包）、search 默认 active 版本 + include_history 显式回看、candidates 导入不等于接线。
+- H07：JCAdapter `business_capabilities()` 只认客户端自declared；`evaluate_business` 未声明能力抛 `JCBusinessUnsupported` 不剥字段重试；`verify_business_delivery` 零求值、只收固定文件名实际 bytes；业务-only 允许空规范查询。
+- H08/H15：`business/projection.py` R/C/U 名称锁定、EXACT/INNER/OUTER/PENDING 分级文案、未决不冒充排除、区间端点不称全范围、合成概率强制标注非校准非认定、open_obligations 强制留存、未决项不被吸收。
+- H09/H10：`business/delivery.py` 渲染器归 Harness（有理数字符串直排，无浮点）；staging→读实际 bytes→CAS→verify-only→核验落账；finalize 原子门槛后同目录改名并再哈希。
+- H12/H13：ReuseBasis 增 BUSINESS scope（选择集合为业务影响基域）；快照/链接/核验跨案读取全部 MatterConflict。
+- H14/H16：ApplicationService 增 select/dispatch/render/verify/finalize 业务门面；派发输入只来自 Core 快照；jc_adapter 未组合时 CLOSED_BLOCK 如实报告。
+- H17/H18：新增六个业务测试套件（62 例）与真实 JC 能力协商集成测试；CI 增业务套件段与 `tools/release/report_version_tuple.py`（repo commit/schema/合同/能力声明/declared_deployed:false，job/skip/error 分列）。
+- 边界如实：真实 JC（e6be0c5）尚未声明 jc-business-root/1，正向生产路径未走通（集成测试当前验证显式未支持）；本轮未触发远端 CI；整机安装产物联调待双仓产物就绪。详见 `docs/upgrades/20260911-route1-business-consumer.md`。
 
 ## 2026-09-09 — SPLIT-LOCAL-3 阶段 B 收口：拆除激活/签章/密钥总闸
 

@@ -45,3 +45,6 @@ Microsoft/Windows/PowerShell/ModuleAnalysisCache
 
 # session tooling state (never enters the repo)
 .mimosa/
+
+# local working artifacts (install receipts, scratch state; never enters the repo)
+work/

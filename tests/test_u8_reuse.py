@@ -30,7 +30,13 @@ class U8ReuseBasisTests(unittest.TestCase):
         self.basis = ReuseBasis(self.store)
 
     def test_scope_vocabulary(self) -> None:
-        self.assertEqual(set(REUSE_SCOPES), {"FACTS", "LAW", "STRATEGY", "DOCUMENT", "QC"})
+        # BUSINESS joined in route-1 H12: business input selections are their
+        # own reuse influence basis (invalidating only business-dependent
+        # results).
+        self.assertEqual(
+            set(REUSE_SCOPES),
+            {"FACTS", "LAW", "STRATEGY", "DOCUMENT", "QC", "BUSINESS"},
+        )
 
     def test_same_basis_is_reusable_and_change_is_scoped(self) -> None:
         run = self.fixture.start({

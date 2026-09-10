@@ -19,6 +19,8 @@ from pathlib import Path
 from typing import Any, Callable
 
 from ..contracts.contract_validation import validate_target_public_request
+from ..business.delivery import BusinessDeliveryService
+from ..business.inputs import BusinessTaskInput
 from ..experience import PersonalLayer
 from ..finalization import FinalizationService
 from ..knowledge_packs import KnowledgePackService
@@ -43,6 +45,7 @@ class ApplicationService:
         probe_provider: Callable[[], Any] | None = None,
         event_importer_factory: Callable[[], Any] | None = None,
         dispatch_broker: Callable[..., dict[str, Any]] | None = None,
+        jc_adapter: Any | None = None,
     ) -> None:
         self.store = MatterStore(state_root)
         # Runtime Adapter Port injection point (LHRP-1).
@@ -50,6 +53,13 @@ class ApplicationService:
         self._probe_provider = probe_provider
         self._event_importer_factory = event_importer_factory
         self._dispatch_broker = dispatch_broker
+        # Route-1: the JC consumer adapter is injected by the composition
+        # root; without one, business dispatch reports honestly that no JC
+        # path is composed (never a fabricated evaluation).
+        self.jc_adapter = jc_adapter
+        self.business_delivery = (
+            BusinessDeliveryService(self.store, jc_adapter) if jc_adapter is not None else None
+        )
         # request-scoped HostProbe cache: one probe per ApplicationService call
         # window; dispatch always re-probes when a host is used.
         self._probe_cache: tuple[Any, float] | None = None
@@ -461,3 +471,145 @@ class ApplicationService:
 
     def _verify_material_manifest_ref(self, reference: str | None, matter_id: str) -> None:
         self.store.verify_material_manifest_ref(reference, matter_id)
+
+    # ------------------------------------------------------------------
+    # Business-root consumer facade (route-1 H01/H07/H09–H11/H14)
+    #
+    # These are the only paths through which business inputs are selected,
+    # dispatched, verified and finished. The input payload always comes from
+    # the Core's own snapshot store — a caller cannot hand in a replacement
+    # "expected" input at dispatch time.
+    # ------------------------------------------------------------------
+
+    _SELECT_BUSINESS_FIELDS = frozenset({
+        "schema_version", "matter_id", "business_task_id", "payload",
+        "established_by", "expected_current_revision", "run_id",
+    })
+
+    def select_business_input(self, command: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(command, dict) or set(command) != self._SELECT_BUSINESS_FIELDS \
+                or command.get("schema_version") != "1.0":
+            raise ValueError("business_selection_fields_not_closed")
+        if command["established_by"] not in {"USER", "RUN_TO_COMPLETE"}:
+            raise ValueError("business_selection_basis_invalid")
+        snapshot = self.store.record_business_input_snapshot(
+            str(command["matter_id"]), str(command["business_task_id"]),
+            command["payload"], established_by=command["established_by"],
+        )
+        selection = self.store.select_business_input(
+            str(command["matter_id"]), str(command["business_task_id"]),
+            snapshot["snapshot_ref"],
+            expected_current_revision=command["expected_current_revision"],
+            established_by=command["established_by"],
+            run_id=command["run_id"],
+        )
+        return {
+            "schema_version": "1.0", "entrypoint": "legal-harness",
+            "status": "ACCEPTED", "snapshot": snapshot, "selection": selection,
+        }
+
+    def dispatch_business_task(
+        self,
+        run_id: str,
+        business_task_id: str,
+        *,
+        case_bundle: Any,
+        issue_queries: list[Any],
+    ) -> dict[str, Any]:
+        """One Application evaluation over the stored selection (H07/H14)."""
+        if self.jc_adapter is None:
+            return {
+                "schema_version": "1.0", "entrypoint": "legal-harness",
+                "status": "CLOSED_BLOCK", "reason": "jc_adapter_not_composed",
+                "production_ready": False, "formal_legal_conclusion": False,
+            }
+        run = self.store.run(run_id)
+        matter_id = str(run["matter_id"])
+        selection = self.store.current_business_selection(matter_id, business_task_id)
+        if selection is None:
+            raise ValueError("business_selection_required_before_dispatch")
+        snapshot = self.store.business_snapshot(selection["snapshot_ref"], matter_id=matter_id)
+        task = BusinessTaskInput(
+            task_id=business_task_id,
+            issue_id=str(snapshot["payload"].get("context", {}).get("issue") or business_task_id),
+            requirement_id=str(
+                snapshot["payload"].get("requirement", {}).get("requirement_id") or business_task_id
+            ),
+            profile=str(snapshot["payload"].get("execution_profile", {}).get("profile") or ""),
+            input=snapshot["payload"],
+            source_refs=[
+                str(ref) for ref in snapshot["payload"].get("sources", {}).get("refs", [])
+            ],
+            selection_ref=selection["snapshot_ref"],
+        )
+        link = self.store.link_business_run(
+            matter_id, run_id, business_task_id,
+            harness_contract_version="jc-harness-local/1",
+        )
+        try:
+            result = self.jc_adapter.evaluate_business(
+                matter_id, case_bundle, issue_queries, [task],
+            )
+        except Exception as error:
+            reason = getattr(error, "args", (str(error),))[0] if getattr(error, "args", None) else str(error)
+            return {
+                "schema_version": "1.0", "entrypoint": "legal-harness",
+                "status": "CLOSED_BLOCK", "reason": f"jc_business_dispatch_failed:{reason}",
+                "capability": getattr(error, "capability", None),
+                "production_ready": False, "formal_legal_conclusion": False,
+                "link_id": link["link_id"],
+            }
+        checker = ""
+        business_results = result.get("business_results") or []
+        if business_results and isinstance(business_results[0], dict):
+            checker = str(business_results[0].get("checker_version") or "")
+        sealed = self.store.attach_business_run_result(
+            link["link_id"], jc_run_ref=str(result.get("run_identity_ref") or link["link_id"]),
+            checker_profile=checker, result=result,
+        )
+        return {
+            "schema_version": "1.0", "entrypoint": "legal-harness",
+            "status": "ACCEPTED", "link": sealed,
+            "business_results": result.get("business_results"),
+        }
+
+    def render_business_delivery(self, run_id: str, business_task_id: str) -> dict[str, Any]:
+        if self.business_delivery is None:
+            raise RuntimeError("jc_adapter_not_composed")
+        matter_id = str(self.store.run(run_id)["matter_id"])
+        rendered = self.business_delivery.render_bytes(
+            matter_id, business_task_id, run_id=run_id,
+        )
+        return {
+            "schema_version": "1.0", "entrypoint": "legal-harness",
+            "status": "PASS",
+            "artifacts": {
+                name: {
+                    "sha256": self.store.cas.digest(payload),
+                    "length": len(payload),
+                }
+                for name, payload in rendered.items()
+            },
+        }
+
+    def verify_business_delivery(self, run_id: str, business_task_id: str) -> dict[str, Any]:
+        if self.business_delivery is None:
+            raise RuntimeError("jc_adapter_not_composed")
+        matter_id = str(self.store.run(run_id)["matter_id"])
+        outcome = self.business_delivery.stage_and_verify(matter_id, run_id, business_task_id)
+        return {
+            "schema_version": "1.0", "entrypoint": "legal-harness",
+        } | outcome
+
+    def finalize_business_delivery(
+        self, run_id: str, business_task_id: str, check_id: str,
+    ) -> dict[str, Any]:
+        if self.business_delivery is None:
+            raise RuntimeError("jc_adapter_not_composed")
+        matter_id = str(self.store.run(run_id)["matter_id"])
+        outcome = self.business_delivery.finalize_delivery(
+            matter_id, run_id, business_task_id, check_id,
+        )
+        return {
+            "schema_version": "1.0", "entrypoint": "legal-harness",
+        } | outcome

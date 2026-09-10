@@ -12,7 +12,7 @@ from typing import Any
 
 from ..runtime.protocol import canonical_hash as _hash
 
-REUSE_SCOPES = ("FACTS", "LAW", "STRATEGY", "DOCUMENT", "QC")
+REUSE_SCOPES = ("FACTS", "LAW", "STRATEGY", "DOCUMENT", "QC", "BUSINESS")
 
 
 class ReuseBasis:
@@ -35,6 +35,15 @@ class ReuseBasis:
         elif scope == "DOCUMENT":
             run = self.store.run(run_id)
             basis = {"document_contract_ref": run.get("document_contract_ref")}
+        elif scope == "BUSINESS":
+            # Route-1 H12: the business influence basis is every current
+            # input selection of the matter. A new selection revision
+            # invalidates exactly the business-dependent results; unrelated
+            # facts/law/strategy work stays reusable.
+            selections = self.store.business_selections(matter_id)
+            basis = {"selections": sorted(
+                (s["business_task_id"], s["revision"], s["snapshot_ref"]) for s in selections
+            )}
         else:  # QC
             basis = {"qc_receipts": self.store.qc_receipt_hashes(run_id)}
         return _hash(basis)

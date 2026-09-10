@@ -37,6 +37,24 @@ def git_exists(ref: str, relative: str) -> bool:
     return proc.returncode == 0
 
 
+def ref_commit_available(ref: str) -> bool:
+    """Whether the baseline commit object itself is present locally."""
+    proc = subprocess.run(
+        ["git", "cat-file", "-e", f"{ref}^{{commit}}"], cwd=ROOT, capture_output=True
+    )
+    return proc.returncode == 0
+
+
+def is_shallow_checkout() -> bool:
+    git_dir = subprocess.run(
+        ["git", "rev-parse", "--git-dir"], cwd=ROOT, capture_output=True, text=True
+    )
+    if git_dir.returncode != 0:
+        return False
+    shallow = Path(git_dir.stdout.strip()) / "shallow"
+    return shallow.is_file()
+
+
 def contract_files() -> list[str]:
     rows: list[str] = []
     for root in ("rules/contracts", "rules/role-contracts", "rules/generated"):
@@ -113,7 +131,17 @@ def main() -> int:
         if current.get("files") != baseline.get("files"):
             errors.append("external_contract_lock_files_changed")  # crypto/wire dimension
     # operational: breaking-baseline ref must exist and be verifiable
-    if not git_exists(ref, "verify.ps1"):
+    if not ref_commit_available(ref):
+        # The baseline commit object is absent (typical cause: a shallow CI
+        # checkout). This is a real verification failure — the comparison
+        # never ran — so it stays a failure. Fetch the real history
+        # (fetch-depth: 0 or a directed fetch of the baseline commit) instead
+        # of pointing the baseline at HEAD.
+        message = "baseline_commit_unavailable"
+        if is_shallow_checkout():
+            message += ":shallow_checkout_fetch_full_history"
+        errors.append(message)
+    elif not git_exists(ref, "verify.ps1"):
         errors.append("baseline_ref_unverifiable")
     if errors:
         for error in errors:

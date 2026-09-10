@@ -52,4 +52,4 @@ evaluator gold、私钥和本机路径。权威清单为 `rules/package-allowlis
 
 ## 旧版本状态根处理
 
-MatterStore 仅打开 schema_version=8 的状态根。发现更早版本（1–7）的外置状态根时，安装与运行会以 `matter_store_schema_unsupported` 关闭拒绝：这些版本从未随任何已签名 release 分发，按文档一次性重置该状态根（备份材料与凭证后删除并重新初始化）即可，不做自动迁移。
+MatterStore 当前打开 schema_version=10 的状态根。版本 9 的外置状态根在首次打开时自动执行增量迁移：仅新建业务保管四表（business_input_snapshots / business_task_selection / business_run_links / business_delivery_checks）并更新版本号，既有案件、CAS 工件与个人采用记录原样保留；迁移幂等，中断后重开即续。发现版本 8 及更早（1–8）的外置状态根时，安装与运行会以 `matter_store_schema_unsupported` 关闭拒绝：这些版本从未随任何已签名 release 分发，按文档一次性重置该状态根（备份材料与凭证后删除并重新初始化）即可，不做自动迁移。需要降级回旧版代码时，先备份 `state/` 目录——旧代码遇到 v10 根会按同一政策拒绝打开。

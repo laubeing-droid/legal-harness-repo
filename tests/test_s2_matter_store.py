@@ -269,7 +269,10 @@ class S2MatterStoreTests(unittest.TestCase):
     def test_legacy_state_roots_are_rejected_not_migrated(self) -> None:
         store = self.make_store()
         self.start(store, request("matter-1", task_id="legacy-check"))
-        for legacy_version in ("4", "5", "6", "7", "8", "10"):
+        # Pre-9 roots stay rejected (never shipped). Version 9 migrates
+        # additively to the current schema instead of rejecting — covered by
+        # the migration tests in tests.test_business_selection.
+        for legacy_version in ("4", "5", "6", "7", "8"):
             with contextlib.closing(sqlite3.connect(store.database_path)) as connection:
                 connection.execute("UPDATE metadata SET value=? WHERE key='schema_version'", (legacy_version,))
                 connection.commit()
