@@ -15,8 +15,17 @@
 - 唯一公共入口仍为 `commands/legal-harness.md` → `ApplicationService`；公共面保持
   1 Command / 5 Agents / 0 Skills。
 - SPLIT-LOCAL-3 起不再有 current-readiness/activation 总闸；机器可用性以本仓验证脚本与测试为准。
+- Route-1 业务根消费侧已落地（2026-09-11，`bfcae4d7`）：CI 历史基线修复、MatterStore
+  schema v10（v9 增量迁移保留旧数据）、I0 宿主保管与选择指针、类型化业务输入、知识包
+  版本不可变/七轴映射/退休 overlay、`jc-business-root/1` 能力协商与 verify-only 交付链、
+  业务结果投影、BUSINESS 复用域。差量与边界见
+  [Route-1 落地记录](upgrades/20260911-route1-business-consumer.md)。
 
 ## 尚未完成
+
+- 真实 JC 尚未声明 `jc-business-root/1`：业务求值与 verify-only 的正向生产路径未与真实
+  JC 走通，集成测试当前验证显式未支持路径；待第一路 JC 侧任务交付后闭合。
+- 双仓安装 wheel 的整机端到端联调（篡改/恢复/并发全套真实日志）待 JC 侧产物就绪后执行。
 
 - 合格 WorkBuddy 宿主、外部 KnowledgeProvider、十类真实 DOCX 模板和用户说明书材料尚未提供。
 - 真实业务材料、外部 gold/rubric、独立律师盲审和 44 份 PRE/LIVE 签名报告尚未闭合。

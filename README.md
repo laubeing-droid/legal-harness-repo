@@ -57,6 +57,12 @@ case_id, issue_queries)` 一次调用，结果绑定案件与争点。JC 产物�
 测试替身（`TEST_DOUBLE_ONLY_SHAPE_CHECK`，仅 `LH_JC_TEST_DOUBLE=1` 显式启用，真实合同
 可导入时自动拒构造）；未接 JC 的问题如实返回未完成，不补造结果。
 
+业务扩展按能力协商接入：只向显式声明 `jc-business-root/1` 的 JC 提交业务任务，未声明时
+类型化拒绝、不剥字段重试。业务输入（I0）在派发前由 Core 存为不可变快照与 revision 化
+选择指针，结果渲染为 `conditional_principal.txt` + `calculation.json` 落盘后读回实际
+字节交 JC verify-only 核验，输入版本或字节变化即判 STALE 重验，全链原子终局。详见
+[Route-1 落地记录](docs/upgrades/20260911-route1-business-consumer.md)。
+
 ## Observer
 
 Core 只记录脱敏枚举 ObservationEvent。外置 Observer 只能把已导出的事件转成人话建议，状态固定为 `PENDING_USER_DECISION`；用户接受建议也不自动修改或启用任何行为。
@@ -75,7 +81,8 @@ Core src/legal_harness（ApplicationService + MatterStore/CAS 唯一状态权威
   orchestration: GraphCompiler/CapabilityResolver/ReuseBasis/ManualBundle；
   runtime: LHRP-1 RuntimeDispatchService/RuntimeEvidenceImporter；
   sanitization: 信任根/注册链/binding；delivery: DeliveryProjection；
-  knowledge_packs + experience: 蒸馏包与个人层；integrations: JC 消费端）
+  knowledge_packs + experience: 蒸馏包与个人层；integrations: JC 消费端；
+  business: 类型化业务输入/结果投影/双文件交付核验）
   → Runtime Adapter Port（LHRP-1）
   → legal_harness_adapters/{mock_v1, workbuddy_v1}（统一 Conformance）
   → targets/workbuddy（组合 + 1 Command / 5 Agents / 0 Skills）
