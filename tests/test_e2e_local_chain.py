@@ -11,6 +11,7 @@ draft→JC loop.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import sys
 import tempfile
@@ -60,6 +61,10 @@ def _pdf_bytes() -> bytes:
     return data
 
 
+@unittest.skipUnless(
+    importlib.util.find_spec("fitz") is not None,
+    "PyMuPDF not installed (not in requirements.lock); exercised on machines that ship it",
+)
 class EndToEndLocalChainTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
