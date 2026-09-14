@@ -63,5 +63,15 @@ jobs:
             tests.test_business_delivery_integration \
             -v
 
+      - name: LMM contract mirror suites (offline tier)
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          python -B -m unittest \
+            tests.test_lmm_contracts \
+            tests.test_lmm_source \
+            tests.test_lmm_e2e \
+            -v
+
       - name: Record the joint-acceptance version tuple
         run: python -B tools/release/report_version_tuple.py
