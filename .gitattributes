@@ -6,3 +6,4 @@ agents/*.md text eol=lf
 manuals/**/*.md text eol=lf
 tools/workflow-tools/harness/generated_contracts.py text eol=lf
 tools/workflow-tools/harness/generated-contracts.ts text eol=lf
+src/legal_harness/contracts/generated_contracts.py text eol=lf

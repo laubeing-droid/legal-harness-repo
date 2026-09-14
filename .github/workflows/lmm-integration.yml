@@ -60,7 +60,31 @@ jobs:
             --state-root work/harness-integration/state \
             --output work/harness-integration/integration-evidence.json
 
-      - name: Upload integration evidence
+      - name: Evidence content is the deliverable of record (storage-quota proof)
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          python -B - <<'PY'
+          import json, sys
+          from pathlib import Path
+          path = Path("work/harness-integration/integration-evidence.json")
+          payload = json.loads(path.read_text(encoding="utf-8"))
+          assert payload["task"] == "ROOT07-PRODUCTION"
+          assert payload["math"]["math_identity"]["commit"].startswith("5084f25e69ae")
+          assert payload["stages"]["custody"]["exclusion_residue_free"] is True
+          assert payload["stages"]["custody"]["b07_stale_forward_refused"] is True
+          assert payload["stages"]["cas_revision"]["incomplete_gate"]["terminal_effect"] is None
+          assert payload["stages"]["docx_finalization"]["unique_keys"] is True
+          assert payload["stages"]["docx_finalization"]["reconciled_with_sequential"] is True
+          assert "E01_real_data_validation" in payload["honest_boundaries"]["not_closed_by_this_integration"]
+          print(path.read_text(encoding="utf-8"))
+          PY
+
+      # Best-effort only: artifact storage may be quota-blocked at the account
+      # level; the step above (content check + full JSON in the run log) is
+      # the acceptance record, not this upload.
+      - name: Upload integration evidence (best effort)
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: root07-integration-evidence

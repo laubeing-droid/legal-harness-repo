@@ -24,6 +24,7 @@ from legal_harness.runtime import (  # noqa: E402
     RuntimeEvidenceImporter,
     RuntimePort,
 )
+from tests.helpers.retirement_fixture import workbuddy_guard_env  # noqa: E402
 from tests.helpers.runtime_fixture import (  # noqa: E402
     RuntimeFixture, baseline_request, object_hash,
 )
@@ -151,6 +152,9 @@ class U2RuntimePackageTests(unittest.TestCase):
         env["PYTHONPATH"] = str(ROOT / "src")
         with tempfile.TemporaryDirectory() as temporary:
             env["LH_LEGAL_STATE_ROOT"] = str(Path(temporary) / "state")
+            # Hermetic guard: the retirement check must never depend on a
+            # developer machine's ~/.workbuddy database (missing on CI).
+            env.update(workbuddy_guard_env(None, Path(temporary) / "guard"))
             request_path = Path(temporary) / "request.json"
             request_path.write_text(json.dumps(baseline_request(
                 matter_id="cli-u2", task_id="cli-u2", materials_manifest_ref=None,

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import importlib.util
 import hmac
 import json
 import os
@@ -20,6 +21,7 @@ sys.path.insert(0, str(ROOT / "tools/workflow-tools"))
 from harness.application_service import ApplicationService  # noqa: E402
 from harness.matter_store import MatterConflictError, MatterStore, StoreCorruptionError, _canonical, _hash  # noqa: E402
 from harness.public_entry import service as public_service  # noqa: E402
+from tests.helpers.retirement_fixture import workbuddy_guard_env  # noqa: E402
 from harness.providers import (  # noqa: E402
     CalculationProvider,
     KnowledgeSnapshotService,
@@ -396,9 +398,11 @@ class S4ProviderTests(unittest.TestCase):
         }
         (snapshot_root / "snapshot.json").write_bytes(_canonical(bundle))
         state = self.root / "public-local-state"
+        guard_env = workbuddy_guard_env(None, self.root / "guard")
         with patch.dict(os.environ, {
             "LH_LEGAL_STATE_ROOT": str(state),
             "LH_KNOWLEDGE_PROVIDER_ROOT": str(snapshot_root),
+            **guard_env,
         }, clear=False):
             application = public_service()
             query = {
@@ -644,6 +648,10 @@ class RealExtractionTests(unittest.TestCase):
         document.close()
         return data
 
+    @unittest.skipUnless(
+        importlib.util.find_spec("fitz") is not None,
+        "PyMuPDF not installed (not in requirements.lock); exercised on machines that ship it",
+    )
     def test_real_pdf_and_docx_are_parsed_by_default_builder(self) -> None:
         (self.materials_root / "matter-1/evidence.pdf").write_bytes(
             self._pdf_bytes(["Loan principal CNY 200,000", "Monthly rate 1.5 percent"]),
