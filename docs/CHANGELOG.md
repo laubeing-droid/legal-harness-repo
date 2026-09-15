@@ -3,6 +3,7 @@
 ## 当前索引
 
 - 当前事实入口：本文件。
+- 2026-09-14：ROOT07 数学仓契约绑定落地：legal-math-modeling 固定 ref（`5084f25e`，run `34797682659`）接入托管/CAS任务修订/DOCX定稿/并发定稿（`integrations/lmm/` 契约镜像），CI 四 workflow 全绿 + LMM Integration 真跨仓链路通过；同轮修复四类存量 CI 故障（浅克隆基线、生成物 CRLF 漂移、托管守卫测试宿主依赖、fitz 缺依赖）（见下方该日记录）。
 - 2026-09-11：Route-1 业务根消费侧落地：CI 历史基线修复、MatterStore schema v10（v9 增量迁移保留旧数据）、I0 宿主保管/选择指针/原子业务终局、类型化 I0 输入、知识包版本不可变+整记录快照+退休 overlay、JC 业务能力协商与 verify-only、双文件交付链、业务结果投影、BUSINESS 复用域、版本元组报告（见下方该日记录）。
 - 2026-09-09：SPLIT-LOCAL-3 阶段 B 收口：拆除激活/签章/密钥总闸，回执全面内容哈希化，合同目录与验证/发行工具同步（见下方该日记录）。
 - 2026-09-06：v2.3 升级方案 V23-0～V23-8 全波次本地收口（见下方该日记录）。
@@ -17,6 +18,18 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+
+## 2026-09-14 — ROOT07 数学仓契约绑定（legal-math-modeling 消费端）
+
+- 固定 ref：数学仓 `laubeing-droid/legal-math-modeling` full-release subject（commit `5084f25e`、tree `184a766a`、lean-toolchain `54727eec…`、lake-manifest `7230ea7e…`，run `34797682659`）四要素钉定于 `lmm_source.py`；解析优先 `LH_MATH_MODELING_ROOT`，从检出本身验证 subject，不符即硬错误。数学仓零改动。
+- `integrations/lmm/lmm_contracts.py`：B07 身份缓存（换 identity 即失效、陈旧条目永不返回）、P04 证据账本（同 id 不二更、冲突不覆盖、排除无残留）、B02 三道就绪门与构造器分离（lawyerOpinion/courtJudgment 永不互转、未证完成态声明不利效果）、C05 只产 conditional（courtAct 不可达）、DOCUMENT_DELIVERY 字节语法与透镜律（quote/escape 往返、docPut/eraseKey 幂等与交换、受保护观察者、UniqueKeys）。镜像与形式命题的绑定是测试，不是内核证明。
+- `lmm_custody.py`：工件携带四要素指纹、追加式接收（同 id 异字节拒绝）、转发前比对 subject（不符抛 CustodyStale）；复用既有 CAS。
+- `lmm_revision.py`：门不全 → PENDING 无终局效果；条件裁决必须携带 assumptionId 且拒绝 courtAct。
+- `lmm_document.py`：逐段 Plain 判定——语法内段 `parse_render_roundtrip` 记 `FORMAL_VERIFIED_BYTE_GRAMMAR_ONLY`，超语法段记 `UNFORMALIZED_DELIVERY` 并在 DOCX 内加声明（整体状态取最弱）；并发修订按唯一键收敛（重复键拒绝、首定稿胜出、与声明顺序串行执行逐项相等）；真实 DOCX 走 `apply_default_style` + `final_document_check`；渲染器拒绝 courtAct。
+- `lmm_e2e.py` + `tools/release/lmm_integration_evidence.py`：托管→CAS修订→DOCX定稿→交付回执一次跑通，证据 JSON（双方 commit、run id、subject/契约指纹、逐环节结果、诚实边界）。E01/法源审核/外部事实单列未关闭。
+- CI：新 `lmm-integration.yml`（检出数学仓@`5084f25e` 真跨仓验证，证据 JSON 进 run log，artifact 上传因账号存储配额降级 continue-on-error）；core-portability 增 LMM 离线套件；verify.ps1 `$Tests` 追加三模块。CI（`bda4c3cb`）四 workflow 全绿：Verify `34870213126`、Core Portability `34870213165`、Unified v3 `34870213150`、LMM Integration `34870213120`。
+- 同轮存量 CI 修复：verify.yml/unified-v3.yml checkout `fetch-depth: 0`（baseline_commit_unavailable）；`.gitattributes` 补 `src/legal_harness/contracts/generated_contracts.py text eol=lf`（generated_output_drift/role_contract_trace_drift）；`tests/helpers/retirement_fixture.py` 让 u2/s4 不再依赖宿主 `~/.workbuddy`（retired_automation_guard_violation，生产行为未改）；s4 PDF 与 e2e 本地链对 fitz（不在 requirements.lock）加 skipUnless 诚实门控。
+- 边界如实：镜像测试不是 CPython 内核证明；受支持语法之外一律 UNFORMALIZED_DELIVERY；数学仓契约文件本体未提交（该仓 gitignore），CI 只钉 subject 指纹；artifact 上传受配额限制。详见 `docs/upgrades/20260914-root07-lmm-integration.md`。
 
 ## 2026-09-11 — Route-1 业务根消费侧落地（H00–H19）
 

@@ -20,6 +20,13 @@
   版本不可变/七轴映射/退休 overlay、`jc-business-root/1` 能力协商与 verify-only 交付链、
   业务结果投影、BUSINESS 复用域。差量与边界见
   [Route-1 落地记录](upgrades/20260911-route1-business-consumer.md)。
+- ROOT07 数学仓契约绑定已落地并推送（2026-09-14，`bda4c3cb`）：legal-math-modeling
+  full-release subject（`5084f25e`，run `34797682659`）以固定 ref 接入托管/CAS任务修订/
+  DOCX定稿/并发定稿四条链路（`src/legal_harness/integrations/lmm/`）；CI 四 workflow
+  全绿，LMM Integration workflow 在检出的数学仓上跑通真跨仓链路并产出集成证据
+  （run `34870213120`）。同轮修复四类存量 CI 故障（浅克隆基线、生成物 CRLF 漂移、
+  托管守卫测试宿主依赖、fitz 缺依赖）。差量、证据与边界见
+  [ROOT07 落地记录](upgrades/20260914-root07-lmm-integration.md)。
 
 ## 尚未完成
 

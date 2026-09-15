@@ -25,6 +25,8 @@
 - [当前 HANDOFF](HANDOFF.md)：检查点、外部阻断和下一执行面。
 - [Route-1 业务根消费侧落地](upgrades/20260911-route1-business-consumer.md)：I0 宿主保管、
   schema v10 迁移、业务交付链与能力协商的本轮差量和未闭合项。
+- [ROOT07 数学仓契约绑定](upgrades/20260914-root07-lmm-integration.md)：legal-math-modeling
+  固定 ref 接入托管/CAS修订/DOCX定稿/并发收敛的差量、跨仓验收证据与诚实边界。
 - [集成认证](upgrades/evidence/unified-v3/unified-integration-certification.json)：U0–U12 本地门禁证据与禁止声明。
 - [去重精简对账](upgrades/evidence/dedup-slim/d10-final.json)：D 线十波与 A 档收尾波的行数对账、提交链与 DoD 偏差。
 - [WorkBuddy 脱敏证据索引](workbuddy-evidence-index.md)：历史运行记录的来源、范围和处置结论。
