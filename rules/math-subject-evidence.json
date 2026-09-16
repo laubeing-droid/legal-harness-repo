@@ -1,0 +1,54 @@
+{
+  "schema_version": "math-subject-evidence/2",
+  "kind": "registered_ci_evidence_not_runtime_certificate",
+  "repository": "laubeing-droid/legal-math-modeling",
+  "semantic_subject": {
+    "commit": "5084f25e69ae27332404dc9f341a61d46ef0fc53",
+    "tree": "184a766a2d22b1c4be31bb119e4b82b76f0be540",
+    "lean_toolchain_sha256": "54727eec5cba149c18842e6deb5c41b369d66455c93ce135d7d5347c782b2325",
+    "lake_manifest_sha256": "7230ea7eeaf37899cdf17d1c878e853e3650d276e6ec6b7f1d2f4c841952963e"
+  },
+  "registered_evidence": [
+    {
+      "run_id": "34797682659",
+      "attempt": 1,
+      "role": "original_pinned_evidence",
+      "action": "preserve_original_documents_and_hashes",
+      "notes": "Original MATH_COMPLETION/EXPORT_CONTRACT receipts are preserved byte-for-byte; the B-01 registration does not modify or re-point them."
+    },
+    {
+      "run_id": "35124268367",
+      "attempt": 1,
+      "role": "supplementary_same_subject",
+      "workflow_status": "success",
+      "completed_at_utc": "2026-09-16T16:56:34Z",
+      "completion_log": "MATH_BUILD_COMPLETE; errors=0",
+      "final_gate_log": "PASS: retained obligations + fixed typed seven-axis root. Not production, legal, or empirical acceptance.",
+      "artifact": {
+        "name": "full-math-completion-35124268367-1",
+        "id": "10458606882",
+        "zip_sha256": "d6b571a8a538ed9f6b03813b107bab3d44b62a0a81c3a62cffe9486ac745e3cf",
+        "bytes_independently_downloaded": false
+      },
+      "observed_via": [
+        "run API",
+        "job summaries",
+        "mathematics-completion job log",
+        "final-gate job log"
+      ],
+      "action": "B-01: same semantic subject recorded as separate supplementary evidence; no semantic repin; run 34797682659 records untouched",
+      "registered_at": "2026-09-17"
+    }
+  ],
+  "guarantee_layers": {
+    "offline_subject_identity": "granted_by_this_asset",
+    "local_final_contract_evidence": "requires_verified_checkout_evidence_verified_state",
+    "semantic_cache_invalidation": "only_on_subject_change_not_on_run_only_change"
+  },
+  "not_established_by_math": [
+    "actual_JC_Harness_integration",
+    "E01_real_data_validation",
+    "truth_of_external_facts",
+    "unrestricted_natural_language_or_entire_legal_system"
+  ]
+}
