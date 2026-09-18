@@ -5,6 +5,10 @@ repo_root="$(git rev-parse --show-toplevel)"
 program_files="${ProgramFiles:-${SystemDrive:-C:}\Program Files}"
 system_root="${SystemRoot:-${SystemDrive:-C:}\WINDOWS}"
 export PSModulePATH="$program_files\WindowsPowerShell\Modules;$system_root\system32\WindowsPowerShell\v1.0\Modules"
+# Same hook-env leakage guard as pre-commit: subprocesses (tests, release
+# fixtures) must not inherit GIT_DIR/GIT_INDEX_FILE and hijack this repository.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY \
+    GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX
 
 head_ref="$(git symbolic-ref --quiet HEAD || true)"
 head_sha="$(git rev-parse --verify 'HEAD^{commit}')"
