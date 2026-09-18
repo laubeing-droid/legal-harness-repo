@@ -23,15 +23,20 @@ from ..business.inputs import BusinessInputError, validate_payload_structure
 from ..contracts.contract_validation import validate_contract_payload, validate_node_result
 from ..contracts.generated_contracts import ROLE_CONTRACT_HASHES
 from ..delivery.projection import DeliveryProjection
+from ..integrations.lmm import lmm_main_chain
 from ..orchestration.graph_compiler import CompiledGraph, GraphCompiler
 from ..orchestration.reuse import ReuseBasis
 from ..runtime.protocol import canonical_hash as _hash, canonical_json as _canonical, parse_utc
 
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 # Additive v9→v10 migration: the business-root tables only. Existing v9 state
 # (matters, CAS, personal adoptions) is preserved in place; legacy roots below
 # 9 stay rejected with the documented reset path.
+# Additive v10→v11 migration (JusBench full-construction §3.2.2): object/dependency/
+# receipt/change-event machinery, IFC-1/2/3 object tables, W05—W15f business
+# objects, W25 audit chain, W15f work events and machine decisions. Existing v10
+# state is preserved in place; each step only creates new tables and indexes.
 SCHEMA_MIGRATIONS: dict[int, str] = {
     10: """\
 CREATE TABLE IF NOT EXISTS business_input_snapshots (
@@ -85,6 +90,497 @@ CREATE TABLE IF NOT EXISTS business_delivery_checks (
     status TEXT NOT NULL CHECK(status IN ('PENDING','VERIFIED','STALE','REJECTED','COMPLETED')),
     reasons_json TEXT NOT NULL,
     created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+) STRICT;
+""",
+    # v10→v11: JusBench 全量施工 §3.2.2 增量。只建新表/索引，不动既有行；
+    # IF NOT EXISTS 保证中断迁移幂等重跑一致。
+    11: """\
+CREATE TABLE IF NOT EXISTS object_revisions (
+    object_id TEXT PRIMARY KEY,
+    owner TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    matter_id TEXT,
+    revision INTEGER NOT NULL CHECK(revision >= 1),
+    state TEXT NOT NULL CHECK(state IN ('active','invalidated','withdrawn','superseded')),
+    ref_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS object_dependencies (
+    dependent_owner TEXT NOT NULL,
+    dependent_id TEXT NOT NULL,
+    dependent_version TEXT NOT NULL,
+    source_owner TEXT NOT NULL,
+    source_id TEXT NOT NULL,
+    source_version TEXT NOT NULL,
+    relation TEXT NOT NULL CHECK(relation IN ('uses','quotes','derived_from','rendered_from','approved_against')),
+    recorded_at TEXT NOT NULL,
+    PRIMARY KEY(dependent_owner,dependent_id,dependent_version,source_owner,source_id,source_version,relation)
+) STRICT;
+CREATE INDEX IF NOT EXISTS idx_object_dependencies_source
+    ON object_dependencies(source_owner,source_id,source_version);
+CREATE TABLE IF NOT EXISTS command_receipts (
+    actor_id TEXT NOT NULL,
+    scope_key TEXT NOT NULL,
+    request_id TEXT NOT NULL,
+    command_json TEXT NOT NULL,
+    result_json TEXT NOT NULL,
+    PRIMARY KEY(actor_id,scope_key,request_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS change_events (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    matter_id TEXT,
+    kind TEXT NOT NULL,
+    ref_json TEXT NOT NULL,
+    recorded_at TEXT NOT NULL
+) STRICT;
+CREATE INDEX IF NOT EXISTS idx_change_events_matter ON change_events(matter_id,seq);
+CREATE TABLE IF NOT EXISTS audit_entries (
+    stream_id TEXT NOT NULL,
+    seq INTEGER NOT NULL,
+    event_json TEXT NOT NULL,
+    previous_hash TEXT NOT NULL,
+    entry_hash TEXT NOT NULL,
+    PRIMARY KEY(stream_id,seq)
+) STRICT;
+CREATE TABLE IF NOT EXISTS audit_mirror_state (
+    stream_id TEXT PRIMARY KEY,
+    requested_seq INTEGER NOT NULL,
+    exported_seq INTEGER NOT NULL DEFAULT 0,
+    exported_head TEXT
+) STRICT;
+CREATE TABLE IF NOT EXISTS material_candidates (
+    material_id TEXT NOT NULL,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    revision INTEGER NOT NULL CHECK(revision >= 1),
+    material_json TEXT NOT NULL,
+    record_hash TEXT NOT NULL,
+    admission TEXT NOT NULL CHECK(admission IN ('candidate','accepted','rejected','withdrawn')),
+    source_manifest_ref TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY(matter_id,material_id,revision)
+) STRICT;
+CREATE TABLE IF NOT EXISTS material_decisions (
+    decision_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    material_id TEXT NOT NULL,
+    material_revision INTEGER NOT NULL,
+    decision TEXT NOT NULL CHECK(decision IN ('accept','reject','withdraw','needs_review')),
+    decision_ref TEXT NOT NULL,
+    recorded_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS case_facts (
+    fact_id TEXT NOT NULL,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    revision INTEGER NOT NULL CHECK(revision >= 1),
+    fact_json TEXT NOT NULL,
+    record_hash TEXT NOT NULL,
+    establishment TEXT NOT NULL CHECK(establishment IN ('candidate','established','disputed','withdrawn')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY(matter_id,fact_id,revision)
+) STRICT;
+CREATE TABLE IF NOT EXISTS case_issues (
+    issue_id TEXT NOT NULL,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    revision INTEGER NOT NULL CHECK(revision >= 1),
+    issue_json TEXT NOT NULL,
+    record_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY(matter_id,issue_id,revision)
+) STRICT;
+CREATE TABLE IF NOT EXISTS case_object_links (
+    link_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    dependent_ref_json TEXT NOT NULL,
+    source_ref_json TEXT NOT NULL,
+    relation TEXT NOT NULL CHECK(relation IN ('uses','quotes','derived_from','rendered_from','approved_against')),
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS review_rounds (
+    round_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    purpose TEXT NOT NULL,
+    material_refs_json TEXT NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('open','closed')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS case_notes (
+    note_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    round_id TEXT REFERENCES review_rounds(round_id),
+    note_ref TEXT NOT NULL,
+    source_locations_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS procedure_events (
+    event_id TEXT NOT NULL,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    revision INTEGER NOT NULL CHECK(revision >= 1),
+    event_json TEXT NOT NULL,
+    record_hash TEXT NOT NULL,
+    admission TEXT NOT NULL CHECK(admission IN ('candidate','accepted','withdrawn')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY(matter_id,event_id,revision)
+) STRICT;
+CREATE TABLE IF NOT EXISTS deadlines (
+    deadline_id TEXT NOT NULL,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    revision INTEGER NOT NULL CHECK(revision >= 1),
+    event_id TEXT NOT NULL,
+    event_revision INTEGER NOT NULL,
+    deadline_json TEXT NOT NULL,
+    record_hash TEXT NOT NULL,
+    current INTEGER NOT NULL DEFAULT 1,
+    supersedes_revision INTEGER,
+    manual_override INTEGER NOT NULL DEFAULT 0,
+    recorded_at TEXT NOT NULL,
+    PRIMARY KEY(matter_id,deadline_id,revision)
+) STRICT;
+CREATE TABLE IF NOT EXISTS derived_tasks (
+    task_id TEXT NOT NULL,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    revision INTEGER NOT NULL CHECK(revision >= 1),
+    deadline_id TEXT NOT NULL,
+    deadline_revision INTEGER NOT NULL,
+    event_id TEXT NOT NULL,
+    event_revision INTEGER NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('proposed','accepted','running','done','cancelled')),
+    due_date TEXT,
+    task_json TEXT NOT NULL,
+    recorded_at TEXT NOT NULL,
+    PRIMARY KEY(matter_id,task_id,revision)
+) STRICT;
+CREATE TABLE IF NOT EXISTS reminders (
+    reminder_id TEXT NOT NULL,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    revision INTEGER NOT NULL CHECK(revision >= 1),
+    task_id TEXT NOT NULL,
+    task_revision INTEGER NOT NULL,
+    scheduled_at TEXT NOT NULL,
+    channel TEXT NOT NULL CHECK(channel IN ('desktop','email','im')),
+    state TEXT NOT NULL CHECK(state IN ('pending','sent','cancelled','delivery_unknown')),
+    reminder_json TEXT NOT NULL,
+    recorded_at TEXT NOT NULL,
+    PRIMARY KEY(matter_id,reminder_id,revision)
+) STRICT;
+CREATE TABLE IF NOT EXISTS matter_lifecycle_events (
+    lifecycle_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    transition TEXT NOT NULL,
+    source_refs_json TEXT NOT NULL,
+    decision_ref TEXT,
+    recorded_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS parties (
+    party_id TEXT PRIMARY KEY,
+    display_name TEXT NOT NULL,
+    normalized_name TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS party_aliases (
+    alias_id TEXT PRIMARY KEY,
+    party_id TEXT NOT NULL REFERENCES parties(party_id) ON DELETE CASCADE,
+    alias TEXT NOT NULL,
+    normalized_alias TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    UNIQUE(party_id,normalized_alias)
+) STRICT;
+CREATE INDEX IF NOT EXISTS idx_party_aliases_normalized ON party_aliases(normalized_alias);
+CREATE TABLE IF NOT EXISTS party_relationships (
+    relationship_id TEXT PRIMARY KEY,
+    party_id TEXT NOT NULL REFERENCES parties(party_id) ON DELETE CASCADE,
+    related_party_id TEXT NOT NULL REFERENCES parties(party_id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS conflict_checks (
+    check_id TEXT PRIMARY KEY,
+    party_ids_json TEXT NOT NULL,
+    search_matter_ids_json TEXT NOT NULL,
+    matches_json TEXT NOT NULL,
+    checked_matter_ids_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS conflict_decisions (
+    check_id TEXT PRIMARY KEY REFERENCES conflict_checks(check_id),
+    decision_json TEXT NOT NULL,
+    decision_ref TEXT NOT NULL,
+    recorded_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS workflow_applications (
+    application_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    template_record_ref TEXT NOT NULL,
+    stage_event_ref TEXT NOT NULL,
+    task_plan_ref TEXT NOT NULL,
+    proposed_tasks_json TEXT NOT NULL,
+    application_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS playbook_selections (
+    selection_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    stance TEXT NOT NULL CHECK(stance IN ('plaintiff','defendant','neutral','criminal_defence')),
+    record_ref TEXT NOT NULL,
+    document_set_ref TEXT NOT NULL,
+    revision INTEGER NOT NULL CHECK(revision >= 1),
+    created_at TEXT NOT NULL,
+    superseded_at TEXT
+) STRICT;
+CREATE TABLE IF NOT EXISTS template_versions (
+    template_id TEXT PRIMARY KEY,
+    document_type TEXT NOT NULL,
+    template_type TEXT NOT NULL CHECK(template_type IN ('docxtpl','legacy-content-control')),
+    template_ref TEXT NOT NULL,
+    field_schema_ref TEXT NOT NULL,
+    structural_contract_ref TEXT NOT NULL,
+    revision INTEGER NOT NULL CHECK(revision >= 1),
+    active INTEGER NOT NULL DEFAULT 0,
+    registered_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS document_set_snapshots (
+    snapshot_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    stance TEXT NOT NULL,
+    required_document_types_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS improvement_activations (
+    activation_id TEXT PRIMARY KEY,
+    proposal_id TEXT NOT NULL,
+    decision_ref TEXT NOT NULL,
+    activated_at TEXT NOT NULL,
+    rolled_back_at TEXT,
+    rollback_reason_ref TEXT
+) STRICT;
+CREATE TABLE IF NOT EXISTS contract_findings (
+    finding_id TEXT PRIMARY KEY,
+    review_id TEXT NOT NULL,
+    finding_json TEXT NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('open','applied','rejected','deferred')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS communications (
+    communication_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    channel TEXT NOT NULL,
+    occurred_at TEXT NOT NULL,
+    summary_ref TEXT NOT NULL,
+    attachment_refs_json TEXT NOT NULL,
+    party_ids_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS communication_links (
+    link_id TEXT PRIMARY KEY,
+    communication_id TEXT NOT NULL REFERENCES communications(communication_id) ON DELETE CASCADE,
+    target_kind TEXT NOT NULL CHECK(target_kind IN ('event','task')),
+    target_ref TEXT NOT NULL,
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS execution_items (
+    item_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    item_type TEXT NOT NULL CHECK(item_type IN ('asset_lead','investigation_order','disposal','court_event')),
+    item_ref TEXT NOT NULL,
+    source_refs_json TEXT NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('open','advanced','closed')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS execution_transitions (
+    transition_id TEXT PRIMARY KEY,
+    item_id TEXT NOT NULL REFERENCES execution_items(item_id) ON DELETE CASCADE,
+    event_ref TEXT NOT NULL,
+    decision_ref TEXT NOT NULL,
+    recorded_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS archive_versions (
+    archive_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    closed_event_ref TEXT NOT NULL,
+    catalog_ref TEXT,
+    document_refs_json TEXT NOT NULL,
+    missing_items_json TEXT NOT NULL,
+    retention_policy_ref TEXT NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('prepared','committed')),
+    created_at TEXT NOT NULL,
+    committed_at TEXT
+) STRICT;
+CREATE TABLE IF NOT EXISTS disposal_authorizations (
+    authorization_id TEXT PRIMARY KEY,
+    archive_id TEXT NOT NULL REFERENCES archive_versions(archive_id),
+    target_refs_json TEXT NOT NULL,
+    policy_ref TEXT NOT NULL,
+    reason_ref TEXT NOT NULL,
+    decision_ref TEXT NOT NULL,
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS advisory_items (
+    item_id TEXT PRIMARY KEY,
+    client_party_id TEXT NOT NULL,
+    contract_ref TEXT NOT NULL,
+    obligations_ref TEXT NOT NULL,
+    renewal_terms_ref TEXT NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('open','notified','closed')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS law_change_impacts (
+    impact_id TEXT PRIMARY KEY,
+    diff_ref TEXT NOT NULL,
+    advisory_item_ids_json TEXT NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('pending','decided')),
+    decision_ref TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS portfolio_snapshots (
+    snapshot_id TEXT PRIMARY KEY,
+    report_type TEXT NOT NULL CHECK(report_type IN ('deadline_risk','weekly','billing','advisory')),
+    matter_ids_json TEXT NOT NULL,
+    from_at TEXT NOT NULL,
+    to_at TEXT NOT NULL,
+    as_of_revision INTEGER NOT NULL,
+    report_ref TEXT NOT NULL,
+    coverage_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS time_entries (
+    entry_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    revision INTEGER NOT NULL CHECK(revision >= 1),
+    started_at TEXT NOT NULL,
+    ended_at TEXT NOT NULL,
+    duration_seconds INTEGER NOT NULL CHECK(duration_seconds >= 0),
+    activity_kind TEXT NOT NULL,
+    source_ref TEXT NOT NULL,
+    unattributed_seconds INTEGER NOT NULL CHECK(unattributed_seconds >= 0),
+    travel_seconds INTEGER NOT NULL DEFAULT 0,
+    billable INTEGER NOT NULL DEFAULT 1,
+    entry_json TEXT NOT NULL,
+    record_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS time_allocations (
+    entry_id TEXT NOT NULL REFERENCES time_entries(entry_id) ON DELETE CASCADE,
+    issue_id TEXT NOT NULL,
+    issue_revision INTEGER NOT NULL,
+    seconds INTEGER NOT NULL CHECK(seconds > 0),
+    PRIMARY KEY(entry_id,issue_id)
+) STRICT;
+CREATE TABLE IF NOT EXISTS calibration_datasets (
+    dataset_id TEXT PRIMARY KEY,
+    time_entry_refs_json TEXT NOT NULL,
+    feature_refs_json TEXT NOT NULL,
+    feature_definition_version TEXT NOT NULL,
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS calibration_adoptions (
+    calibration_id TEXT PRIMARY KEY,
+    dataset_id TEXT NOT NULL REFERENCES calibration_datasets(dataset_id),
+    calibration_json TEXT NOT NULL,
+    decision_ref TEXT NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1,
+    activated_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS quote_versions (
+    quote_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    model_version TEXT NOT NULL,
+    quote_json TEXT NOT NULL,
+    record_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS bill_versions (
+    bill_id TEXT NOT NULL,
+    version TEXT NOT NULL,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    bill_json TEXT NOT NULL,
+    record_hash TEXT NOT NULL,
+    decision_ref TEXT NOT NULL,
+    supersedes_version TEXT,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY(bill_id,version)
+) STRICT;
+CREATE TABLE IF NOT EXISTS payments (
+    payment_id TEXT PRIMARY KEY,
+    bill_id TEXT NOT NULL,
+    bill_version TEXT NOT NULL,
+    paid_minor INTEGER NOT NULL CHECK(paid_minor >= 0),
+    occurred_at TEXT NOT NULL,
+    source_ref TEXT NOT NULL,
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS work_events (
+    event_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    revision INTEGER NOT NULL CHECK(revision >= 1),
+    actor_kind TEXT NOT NULL CHECK(actor_kind IN ('human','ai')),
+    actor_id TEXT NOT NULL,
+    task_id TEXT,
+    phase TEXT,
+    start_at TEXT NOT NULL,
+    end_at TEXT NOT NULL,
+    confirmed INTEGER NOT NULL DEFAULT 0,
+    effort_seconds INTEGER NOT NULL CHECK(effort_seconds >= 0),
+    effort_energy TEXT,
+    event_json TEXT NOT NULL,
+    record_hash TEXT NOT NULL,
+    merged_into TEXT REFERENCES work_events(event_id),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+) STRICT;
+CREATE INDEX IF NOT EXISTS idx_work_events_owner_time
+    ON work_events(actor_kind,actor_id,start_at,end_at);
+CREATE TABLE IF NOT EXISTS forecasts (
+    forecast_id TEXT PRIMARY KEY,
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    model_version TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('open','completed','refit','insufficient_data')),
+    actual_seconds INTEGER,
+    forecast_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS machine_decisions (
+    decision_id TEXT PRIMARY KEY,
+    decision_scope TEXT NOT NULL,
+    candidate_refs_json TEXT NOT NULL,
+    sources_json TEXT NOT NULL,
+    decision TEXT NOT NULL CHECK(decision IN ('accept','reject','withdraw','conditional')),
+    applicable_conditions TEXT NOT NULL,
+    rationale TEXT NOT NULL,
+    actor_json TEXT NOT NULL,
+    rule_version TEXT,
+    receipt_ref TEXT NOT NULL,
+    command_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS method_adoption_records (
+    adoption_id TEXT PRIMARY KEY,
+    matter_id TEXT,
+    run_id TEXT,
+    node_id TEXT,
+    method_ref TEXT NOT NULL,
+    purpose TEXT NOT NULL,
+    output_ref TEXT NOT NULL,
+    adopted_at TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value_json TEXT NOT NULL,
+    settings_version TEXT NOT NULL,
     updated_at TEXT NOT NULL
 ) STRICT;
 """,
@@ -535,7 +1031,16 @@ CREATE TABLE IF NOT EXISTS terminal_results (
 """
 # Fresh roots get the business tables in the same canonical script; the
 # migration map above stays the single source of their DDL.
-_SCHEMA_DDL += SCHEMA_MIGRATIONS[10]
+# Fresh databases get the full additive chain; migrated databases replay only
+# the steps above their stored schema_version inside _initialize(). The dispatch
+# listing index lives in the base DDL (not the v11 step) because migration steps
+# run before the base tables they index exist on legacy roots.
+_SCHEMA_DDL += """\
+CREATE INDEX IF NOT EXISTS idx_host_dispatches_run
+    ON host_dispatches(run_id,created_at,dispatch_id);
+"""
+for _version in sorted(SCHEMA_MIGRATIONS):
+    _SCHEMA_DDL += SCHEMA_MIGRATIONS[_version]
 
 class MatterStore:
     def __init__(self, state_root: Path, *, busy_timeout_ms: int = 10_000) -> None:
@@ -1944,6 +2449,27 @@ class MatterStore:
             matter_id = node["matter_id"]
             for claim in result["claims"]:
                 self._apply_claim(connection, matter_id, claim)
+            # H-05: the P04 evidence-aggregation invariants are verified over
+            # the matter's ACTUAL persisted claim set at the real revision
+            # point, and the closed-field result is recorded in the same
+            # transaction (no claim content, only counts and mirror names).
+            aggregation = lmm_main_chain.check_claim_aggregation(
+                [
+                    row["claim_id"]
+                    for row in connection.execute(
+                        "SELECT claim_id FROM claims WHERE matter_id=? ORDER BY rowid",
+                        (matter_id,),
+                    )
+                ]
+            )
+            if not aggregation["holds"]:
+                raise StoreCorruptionError("claim_aggregation_invariant_violated")
+            self._activity(connection, matter_id, run_id, "math_contract_check", {
+                "check": aggregation["check"],
+                "mirrors": aggregation["mirrors"],
+                "claim_count": aggregation["claim_count"],
+                "holds": True,
+            })
             for issue in payload.get("issues", []):
                 self._apply_issue(connection, matter_id, issue)
             defect_opened_at = [

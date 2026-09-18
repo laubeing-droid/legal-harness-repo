@@ -19,7 +19,7 @@ from harness.qc import load_qc_policy  # noqa: E402
 
 def main() -> int:
     errors: list[str] = []
-    if SCHEMA_VERSION != 10:
+    if SCHEMA_VERSION != 11:
         errors.append(f"matter_store_schema_outdated:{SCHEMA_VERSION}")
     policy = load_qc_policy()
     if policy["formal_required_planes"] != ["runtime_integrity", "substance_qc", "document_check"]:
@@ -66,7 +66,8 @@ def main() -> int:
         "formal_document_type_contract_mismatch", "formal_output_name_case_collision",
         "formal_promotion_recovery_hash_changed", "os.rename(staging, target)",
         "formal_fills_not_document_check_passed", '"NEEDS_FINAL_CHECK"',
-        "final_document_check(check_target, values)", "final_document_check(target, values)",
+        "self._final_check_typed(check_target, values)", "self._final_check_typed(target, values)",
+        "return final_document_check(path, values)",
         '"style_source"', '"default_style"', '"user_template"', "apply_default_style",
     ):
         if marker not in finalization:

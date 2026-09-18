@@ -49,7 +49,7 @@ def main() -> int:
         import legal_harness.state.matter_store as _matter_store_module
         from legal_harness.state.matter_store import MatterStore as _MatterStore
 
-        if _matter_store_module.SCHEMA_VERSION != 10:
+        if _matter_store_module.SCHEMA_VERSION != 11:
             errors.append("matter_store_schema_version_drift")
         with tempfile.TemporaryDirectory(prefix="lh-verify-harness-") as _probe_root:
             _probe_store = _MatterStore(Path(_probe_root))

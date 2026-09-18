@@ -256,7 +256,7 @@ class DeliveryFinishTests(unittest.TestCase):
 
 
 class MigrationTests(unittest.TestCase):
-    """v9 → v10 additive migration keeps every pre-existing record."""
+    """v9 → v10 → v11 additive migration keeps every pre-existing record."""
 
     def setUp(self) -> None:
         import sqlite3
@@ -293,7 +293,7 @@ class MigrationTests(unittest.TestCase):
             version = connection.execute(
                 "SELECT value FROM metadata WHERE key='schema_version'",
             ).fetchone()[0]
-        self.assertEqual(version, "10")
+        self.assertEqual(version, "11")
 
     def test_migration_is_idempotent(self) -> None:
         MatterStore(self.root)
