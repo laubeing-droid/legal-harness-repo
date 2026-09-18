@@ -21,6 +21,7 @@ from typing import Any, Callable
 from ..contracts.contract_validation import validate_target_public_request
 from ..business.delivery import BusinessDeliveryService
 from ..business.inputs import BusinessTaskInput
+from ..business.units import HarnessUnits
 from ..experience import PersonalLayer
 from ..finalization import FinalizationService
 from ..knowledge_packs import KnowledgePackService
@@ -29,7 +30,9 @@ from ..manuals import ManualService
 from ..orchestration.manual_bundle import ManualBundle
 from ..providers import HolidayCalendarPort, KnowledgeProviderPort, ProviderHub, load_cas_json
 from ..qc import DefectRegistry, QCService
-from ..runtime.protocol import canonical_json
+from ..runtime.dispatch import RuntimeDispatchService
+from ..runtime.evidence import RuntimeEvidenceImporter
+from ..runtime.protocol import CanonicalRuntimeEvent, canonical_json
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -73,6 +76,8 @@ class ApplicationService:
         self.defects = DefectRegistry(self.store)
         self.qc = QCService(self.store)
         self.finalization = FinalizationService(self.store)
+        self.units = HarnessUnits(self.store)
+        self._dispatch_service = RuntimeDispatchService(self.store)
 
     def _probe(self, *, use_cache: bool = True) -> Any:
         """Runtime-neutral probe; provider injected by composition.
@@ -613,3 +618,63 @@ class ApplicationService:
         return {
             "schema_version": "1.0", "entrypoint": "legal-harness",
         } | outcome
+
+    # ------------------------------------------------------------------
+    # Runtime public facades (0b step 9, 单体 §3.1.6/.3.1.7). The bridge
+    # calls these names; it never touches store.cas or fabricates canonical
+    # completion events itself.
+    # ------------------------------------------------------------------
+
+    def runtime_open_dispatch(
+        self, run_id: str, node_id: str, *, input_refs: list[str],
+        probe_dict: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Build the canonical dispatch request + ticket + lease (prepare)."""
+        return self._dispatch_service.prepare(
+            run_id, node_id, input_refs=list(input_refs), probe_dict=probe_dict,
+        )
+
+    def runtime_record_transcript(
+        self, dispatch_id: str, capability_lease: str, transcript: bytes,
+    ) -> dict[str, Any]:
+        """Verify the dispatch is open and the lease matches, then write the
+        real transcript bytes into CAS. Returns the transcript binding; the
+        digest is what canonical events must reference."""
+        RuntimeEvidenceImporter(self.store).open_dispatch(dispatch_id, capability_lease)
+        stored = self.store.cas.put_bytes(transcript)
+        return {
+            "transcript_ref": f"cas://{stored['sha256']}",
+            "transcript_hash": str(stored["sha256"]),
+            "length": len(transcript),
+        }
+
+    def runtime_accept_canonical(
+        self,
+        dispatch_id: str,
+        capability_lease: str,
+        canonical_events: list[CanonicalRuntimeEvent],
+        verified_events: list[tuple[str, dict[str, Any]]],
+        result: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Verify the canonical event chain and accept (or reject) the host
+        result against the sealed evidence triangle."""
+        importer = RuntimeEvidenceImporter(self.store)
+        dispatch = importer.open_dispatch(dispatch_id, capability_lease)
+        importer.verify_canonical_events(dispatch, canonical_events)
+        return importer.accept_canonical(
+            dispatch, canonical_events, verified_events, result,
+        )
+
+    def list_dispatches(
+        self,
+        run_id: str,
+        *,
+        matter_id: str,
+        after_dispatch_id: str | None = None,
+        limit: int = 100,
+    ) -> dict[str, Any]:
+        """§3.1.7 public query: matter-bound, stable order, UI fields only."""
+        return self.units.list_dispatches(
+            run_id, matter_id=matter_id,
+            after_dispatch_id=after_dispatch_id, limit=limit,
+        )

@@ -3328,15 +3328,35 @@ class MatterStore:
     def invalidate_closure(
         self, *, source_ref: dict[str, Any], decision_ref: str,
     ) -> dict[str, Any]:
-        """Withdrawal closure (§3.2.5): mark dependents invalidated, keep bytes
-        and history, open recheck tasks, cancel unsent derived reminders.
-        Never deletes unrelated indexes, other facts, actual time, old bills
-        or historical formal deliveries."""
+        connection = self._connect()
+        connection.row_factory = sqlite3.Row
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            result = self.invalidate_closure_tx(
+                connection, source_ref=source_ref, decision_ref=decision_ref,
+            )
+            connection.execute("COMMIT")
+            return result
+        except BaseException:
+            if connection.in_transaction:
+                connection.execute("ROLLBACK")
+            raise
+        finally:
+            connection.close()
+
+    def invalidate_closure_tx(
+        self, connection: sqlite3.Connection, *, source_ref: dict[str, Any],
+        decision_ref: str,
+    ) -> dict[str, Any]:
+        """Withdrawal closure (§3.2.5) inside a caller-owned transaction: mark
+        dependents invalidated, keep bytes and history, open recheck tasks,
+        cancel unsent derived reminders. Never deletes unrelated indexes,
+        other facts, actual time, old bills or historical formal deliveries."""
         now = _now()
         affected: list[dict[str, Any]] = []
         rechecks: list[str] = []
         cancelled_reminders = 0
-        with self.transaction() as connection:
+        if True:  # body operates on the caller-owned connection
             rows = connection.execute(
                 self._INVALIDATION_CTE,
                 (source_ref["owner"], source_ref["id"], str(source_ref["version"])),

@@ -8,6 +8,7 @@ MatterStore/CAS/main-chain with synthetic data only — no mocks. Entry:
 
 from __future__ import annotations
 
+import json
 import sqlite3
 import sys
 import tempfile
@@ -644,6 +645,375 @@ class InvalidationClosureTests(TransactionalTestCase):
                 dependent_owner="harness", dependent_id="doc-1", dependent_version="1",
             )
         self.assertIn("dependency_invalidated", str(caught.exception))
+
+
+def _key(request_id: str) -> dict:
+    return {"requestId": request_id, "targetId": None, "expectedRevision": None,
+            "inputRefs": []}
+
+
+def _scope(matter_id: str = "m-1") -> dict:
+    return {"kind": "matter", "matterId": matter_id, "runId": None}
+
+
+def _ref(kind: str, ref_id: str, version: str = "1") -> dict:
+    return {"owner": "harness", "kind": kind, "id": ref_id, "version": version,
+            "matterId": "m-1"}
+
+
+class UnitsTests(TransactionalTestCase):
+    """0b steps 1+8: every unit command leaves real, restart-readable rows."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.units = self.store.units if hasattr(self.store, "units") else None
+        from legal_harness.business.units import HarnessUnits
+
+        self.units = HarnessUnits(self.store)
+
+    def _register_candidate(self, material_id: str = "mat-reg-1") -> None:
+        from tests.helpers.sanitized_fixture import complete_digital_manifest, sanitized_bundle
+
+        manifest = complete_digital_manifest(document_id=material_id)
+        with sanitized_bundle(self.store, matter_id="m-1", manifest=manifest) as ref:
+            self.manifest_ref = ref
+
+    def test_materials_propose_decide_withdraw(self) -> None:
+        self._register_candidate()
+        proposed = self.units.propose_materials(
+            "lawyer-1", _scope(), _key("pm-1"),
+            _ref("bundle", "b-1"), {"owner": "harness", "kind": "source-manifest",
+                                    "id": self.manifest_ref.removeprefix("cas://"),
+                                    "version": "1"},
+        )
+        self.assertGreaterEqual(len(proposed["materials"]), 1)
+        material_id = proposed["materials"][0]["id"]
+        decided = self.units.decide_materials(
+            "lawyer-1", _scope(), _key("dm-1"),
+            [_ref("material", material_id)],
+            {"action": "accept", "reasonRef": _ref("reason", "r-1"),
+             "receiptRef": _ref("receipt", "rc-1")},
+        )
+        self.assertEqual(decided["acceptedRefs"][0]["id"], material_id)
+        with contextlib_db(self.store) as read:
+            self.assertEqual(
+                read.execute(
+                    "SELECT admission FROM material_candidates WHERE matter_id='m-1'"
+                    " AND material_id=?",
+                    (material_id,),
+                ).fetchone()["admission"],
+                "accepted",
+            )
+        withdrawn = self.units.withdraw_material(
+            "lawyer-1", _scope(), _key("wm-1"),
+            _ref("material", material_id),
+            {"action": "withdraw", "reasonRef": _ref("reason", "r-2"),
+             "receiptRef": _ref("receipt", "rc-2")},
+        )
+        self.assertIsInstance(withdrawn["invalidatedRefs"], list)
+
+    def test_facts_and_issues_versioned_and_restart_readable(self) -> None:
+        fact = {
+            "id": "fact-77", "revision": 1, "text": "合成：被告于2026-01-01交付",
+            "establishment": "candidate",
+            "sourceLocations": [{"materialRef": _ref("material", "mat-1"),
+                                 "documentId": "doc-1", "pageIndex": 3,
+                                 "blockId": "b-1",
+                                 "span": {"startCodePoint": 0, "endCodePoint": 10}}],
+            "partyIds": [], "issueIds": [],
+        }
+        saved = self.units.save_fact("lawyer-1", _scope(), _key("sf-1"), fact)
+        self.assertEqual(saved["ref"]["id"], "fact-77")
+        established = self.units.save_fact(
+            "lawyer-1", _scope(), _key("sf-2"),
+            {**fact, "revision": 2, "establishment": "established",
+             "decisionRef": _ref("decision", "d-1")},
+        )
+        self.assertEqual(established["revision"], 2)
+        # established without decision refused
+        with self.assertRaises(Exception) as caught:
+            self.units.save_fact(
+                "lawyer-1", _scope(), _key("sf-3"),
+                {**fact, "revision": 3, "establishment": "established"},
+            )
+        self.assertIn("established_requires_decision", str(caught.exception))
+        with contextlib_db(self.store) as read:
+            self.assertEqual(
+                read.execute("SELECT COUNT(*) AS n FROM case_facts WHERE fact_id='fact-77'")
+                .fetchone()["n"],
+                2,
+            )
+        restarted = MatterStore(self.root)
+        with contextlib_db(restarted) as read:
+            self.assertEqual(
+                read.execute("SELECT COUNT(*) AS n FROM case_facts").fetchone()["n"], 2,
+            )
+
+    def test_span_and_page_contract_enforced(self) -> None:
+        bad_span = {
+            "id": "fact-9", "revision": 1, "text": "x", "establishment": "candidate",
+            "sourceLocations": [{"materialRef": _ref("material", "m"),
+                                 "documentId": "d", "pageIndex": 0, "blockId": "b"}],
+            "partyIds": [], "issueIds": [],
+        }
+        with self.assertRaises(Exception) as caught:
+            self.units.save_fact("lawyer-1", _scope(), _key("bad-span"), bad_span)
+        self.assertIn("page_index_must_start_at_1", str(caught.exception))
+
+    def test_contacts_conflict_chain(self) -> None:
+        self.units.contacts_upsert(
+            "lawyer-1", _scope(), _key("cu-1"),
+            {**_ref("party", "p-1"), "displayName": "合成对方甲"},
+            [{"id": "a-1", "alias": "甲公司"}], [],
+        )
+        found = self.units.contacts_search(_scope(), "甲公司", None)
+        self.assertTrue(any(item["id"] == "p-1" for item in found["items"]))
+        checked = self.units.contacts_check_conflicts(
+            _scope(), ["p-1"], ["m-1", "m-2"],
+        )
+        self.assertTrue(checked["matchRefs"])
+        decided = self.units.contacts_decide_conflict(
+            "lawyer-1", _scope(), _key("cd-1"), checked["checkRef"],
+            {"action": "accept", "reasonRef": _ref("reason", "r"),
+             "receiptRef": _ref("receipt", "rc")},
+        )
+        self.assertEqual(decided["ref"]["kind"], "conflict-decision")
+        # a decided conflict cannot be re-decided (no replay as a new decision)
+        with self.assertRaises(Exception) as caught:
+            self.units.contacts_decide_conflict(
+                "lawyer-1", _scope(), _key("cd-2"), checked["checkRef"],
+                {"action": "reject", "reasonRef": _ref("reason", "r"),
+                 "receiptRef": _ref("receipt", "rc")},
+            )
+        self.assertIn("revision_conflict", str(caught.exception))
+
+    def test_playbook_selection_and_read(self) -> None:
+        selected = self.units.select_playbook(
+            "lawyer-1", _scope(), _key("sp-1"), "plaintiff",
+            _ref("manual-bundle", "mb-1"), _ref("document-set", "ds-1"),
+        )
+        self.assertEqual(selected["revision"], 1)
+        selection_ref = selected["ref"]
+        view = self.units.read_playbook(_scope(), selection_ref)
+        self.assertEqual(view["selectionRevision"], 1)
+        # defendant switch supersedes without touching stored facts
+        self.units.select_playbook(
+            "lawyer-1", _scope(), _key("sp-2"), "defendant",
+            _ref("manual-bundle", "mb-1"), _ref("document-set", "ds-2"),
+        )
+        old_view = self.units.read_playbook(_scope(), selection_ref)
+        self.assertEqual(old_view["selectionRevision"], 1)
+
+    def test_record_time_invariant_and_bill_payment(self) -> None:
+        entry = {
+            "id": "te-1", "revision": 1, "matterId": "m-1",
+            "startedAt": "2026-09-19T01:00:00Z", "endedAt": "2026-09-19T02:00:00Z",
+            "durationSeconds": 3600, "activityKind": "research",
+            "sourceRef": _ref("time-source", "ts-1"),
+            "allocations": [{"issueId": "issue-1", "issueRevision": 1, "seconds": 1200}],
+            "unattributedSeconds": 2400, "travelSeconds": 0, "billable": True,
+        }
+        with self.assertRaises(Exception) as caught:
+            self.units.record_time("lawyer-1", _scope(), _key("rt-bad"),
+                                   {**entry, "unattributedSeconds": 1000})
+        self.assertIn("overlap_merge_required", str(caught.exception))
+        entry_ok = {**entry,
+                    "allocations": [{"issueId": "issue-1", "issueRevision": 1, "seconds": 1200},
+                                    {"issueId": "issue-2", "issueRevision": 1, "seconds": 1200}],
+                    "unattributedSeconds": 1200}
+        saved = self.units.record_time("lawyer-1", _scope(), _key("rt-1"), entry_ok)
+        self.assertEqual(saved["revision"], 1)
+        bill = {
+            "id": "bill-1", "revision": 1, "version": "v1",
+            "quoteRef": None, "timeSnapshotRef": None, "basis": "actual_time",
+            "feePolicySnapshotRef": _ref("fee-policy", "fp-1"),
+            "totalMinor": 100000, "currency": "CNY",
+            "decisionRef": _ref("decision", "d-9"),
+            "supersedesBillVersion": None, "adjustmentReason": None,
+        }
+        self.units.issue_bill("lawyer-1", _scope(), _key("ib-1"), bill)
+        paid = self.units.record_payment(
+            "lawyer-1", _scope(), _key("rp-1"),
+            {"id": "pay-1", "revision": 1, "billId": "bill-1", "billVersion": "v1",
+             "paidMinor": 40000, "occurredAt": "2026-09-19T03:00:00Z",
+             "sourceRef": _ref("payment-source", "ps-1")},
+        )
+        self.assertEqual(paid["balanceMinor"], 60000)
+
+    def test_work_event_ai_seconds_not_human_and_overlap_merges(self) -> None:
+        human = {
+            "eventId": "we-1", "revision": 1, "actorKind": "human", "actorId": "lawyer-1",
+            "matterId": "m-1", "taskId": None, "phase": "research",
+            "start": "2026-09-19T01:00:00Z", "end": "2026-09-19T02:00:00Z",
+            "confirmed": True, "effort": {"seconds": 3600, "energy": None},
+        }
+        self.units.record_work_event("lawyer-1", _scope(), _key("we-a"), human)
+        overlapping = {**human, "eventId": "we-2",
+                       "start": "2026-09-19T01:30:00Z", "end": "2026-09-19T02:30:00Z",
+                       "effort": {"seconds": 1800, "energy": None}}
+        merged = self.units.record_work_event("lawyer-1", _scope(), _key("we-b"), overlapping)
+        self.assertTrue(merged["merged"])
+        with contextlib_db(self.store) as read:
+            absorbed = read.execute(
+                "SELECT effort_seconds, merged_into FROM work_events WHERE event_id='we-1'"
+            ).fetchone()
+            self.assertEqual(absorbed["effort_seconds"], 5400)
+            self.assertIsNotNone(read.execute(
+                "SELECT merged_into FROM work_events WHERE event_id='we-2'"
+            ).fetchone()["merged_into"])
+        ai_event = {
+            "eventId": "we-3", "revision": 1, "actorKind": "ai", "actorId": "agent-1",
+            "matterId": "m-1", "taskId": None, "phase": None,
+            "start": None, "end": None, "confirmed": True,
+            "effort": {"seconds": 90, "energy": None},
+        }
+        with self.assertRaises(Exception) as caught:
+            self.units.record_work_event("lawyer-1", _scope(), _key("we-c"), ai_event)
+        self.assertIn("ai_event_requires_task", str(caught.exception))
+
+    def test_machine_decision_actor_and_scope(self) -> None:
+        result = self.units.record_machine_decision(
+            "maintenance-bot", _scope(), _key("md-1"),
+            decision_scope="rule_pack_admission",
+            candidate_refs=[_ref("rule-pack", "rp-1")],
+            sources=[{"url": "https://example.test/rule", "title": "合成规则来源",
+                      "publishedAt": "2026-01-01", "quote": "……", "locatedAt": "§1"}],
+            decision="accept", applicable_conditions="仅限合成测试案由",
+            rationale="来源核验通过（合成）",
+            actor={"kind": "machine", "id": "maintenance-bot@v1"},
+        )
+        self.assertEqual(result["savedRef"]["kind"], "machine-decision")
+        # non-machine actor refused
+        with self.assertRaises(Exception) as caught:
+            self.units.record_machine_decision(
+                "lawyer-1", _scope(), _key("md-2"),
+                decision_scope="rule_pack_admission", candidate_refs=[], sources=[],
+                decision="accept", applicable_conditions="x", rationale="y",
+                actor={"kind": "human", "id": "lawyer-1"},
+            )
+        self.assertIn("actor_not_machine", str(caught.exception))
+        # persisted and restart-readable
+        with contextlib_db(self.store) as read:
+            row = read.execute(
+                "SELECT actor_json, decision FROM machine_decisions WHERE decision_id=?",
+                (result["savedRef"]["id"],),
+            ).fetchone()
+            self.assertEqual(json_loads(row["actor_json"])["kind"], "machine")
+
+    def test_deadline_result_atomic_with_late_and_manual_guards(self) -> None:
+        deadline = {
+            "id": "dl-1", "revision": 2, "eventId": "pe-1", "eventRevision": 2,
+            "dueDate": "2026-10-01", "dueAt": "2026-10-01T00:00:00Z",
+            "dateOrigin": "calculated",
+        }
+        tasks = [{"id": "task-dl-1", "revision": 1, "deadlineId": "dl-1",
+                  "deadlineRevision": 2, "eventId": "pe-1", "eventRevision": 2,
+                  "state": "proposed", "dueDate": "2026-09-28"}]
+        reminders = [{"id": "rem-dl-1", "revision": 1, "taskId": "task-dl-1",
+                      "taskRevision": 1, "scheduledAt": "2026-09-27T09:00:00Z",
+                      "channel": "desktop", "state": "pending"}]
+        first = self.units.record_deadline_result(
+            "lawyer-1", _scope(), _key("dr-1"),
+            deadline=deadline, derived_tasks=tasks, reminders=reminders,
+        )
+        self.assertTrue(first["accepted"])
+        # late older result (eventRevision 1) must not overwrite
+        late = self.units.record_deadline_result(
+            "lawyer-1", _scope(), _key("dr-2"),
+            deadline={**deadline, "revision": 1, "eventRevision": 1},
+            derived_tasks=[], reminders=[],
+        )
+        self.assertFalse(late["accepted"])
+        self.assertEqual(late["reason"], "late_result_not_overwriting")
+        # court-specified manual date preserved against a newer calculated result
+        self.units.record_deadline_result(
+            "lawyer-1", _scope(), _key("dr-3"),
+            deadline={**deadline, "revision": 3, "eventRevision": 3,
+                      "dateOrigin": "manual", "dueAt": "2026-10-09T00:00:00Z"},
+            derived_tasks=[], reminders=[],
+        )
+        guarded = self.units.record_deadline_result(
+            "lawyer-1", _scope(), _key("dr-4"),
+            deadline={**deadline, "revision": 4, "eventRevision": 4},
+            derived_tasks=[], reminders=[],
+        )
+        self.assertFalse(guarded["accepted"])
+        self.assertEqual(guarded["reason"], "manual_date_preserved")
+        calendar = self.units.calendar_list(
+            _scope(), "2026-09-01", "2026-10-31", 0,
+        )
+        self.assertTrue(any(item["id"] == "dl-1" for item in calendar["items"]))
+        polled = self.units.events_poll(_scope(), 0, 100)
+        self.assertGreaterEqual(polled["nextSeq"], 1)
+
+    def test_scope_mismatch_refuses_unknown_matter(self) -> None:
+        with self.assertRaises(Exception) as caught:
+            self.units.save_fact(
+                "lawyer-1", _scope("ghost"), _key("x"),
+                {"id": "f", "revision": 1, "text": "t",
+                 "establishment": "candidate", "sourceLocations": [],
+                 "partyIds": [], "issueIds": []},
+            )
+        self.assertIn("scope_mismatch", str(caught.exception))
+
+
+class DispatchFacadeTests(unittest.TestCase):
+    """0b step 9: runtime facades + list_dispatches contract."""
+
+    def setUp(self) -> None:
+        import contextlib as _contextlib
+
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        from legal_harness.application.service import ApplicationService
+
+        self.service = ApplicationService(self.root / "state")
+        self.store = self.service.store
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def _start_run(self):
+        from tests.helpers.runtime_fixture import RuntimeFixture, baseline_request
+        from tests.helpers.sanitized_fixture import (
+            complete_digital_manifest,
+            sanitized_bundle,
+        )
+
+        manifest = complete_digital_manifest(document_id="matter-1")
+        with sanitized_bundle(self.store, matter_id="matter-1", manifest=manifest) as ref:
+            started = self.service.start(baseline_request(
+                interaction_mode="RUN_TO_COMPLETE", materials_manifest_ref=ref,
+            ))
+        run_id = str(started["start_receipt"]["run_id"])
+        fixture = RuntimeFixture(self.store)
+        node = fixture.one_ready_node(run_id)
+        return fixture, run_id, node["node_id"]
+
+    def test_list_dispatches_matter_bound_and_ui_fields_only(self) -> None:
+        fixture, run_id, node_id = self._start_run()
+        prepared = self.service.runtime_open_dispatch(
+            run_id, node_id, input_refs=["state://fixture"], probe_dict={},
+        )
+        listing = self.service.list_dispatches(run_id, matter_id="matter-1")
+        self.assertEqual(listing["items"][0]["dispatch_id"], prepared["dispatch_id"])
+        self.assertEqual(
+            set(listing["items"][0].keys()),
+            {"dispatch_id", "run_id", "node_id", "role_id", "state",
+             "created_at", "updated_at", "expires_at"},
+        )
+        serialized = json.dumps(listing)
+        self.assertNotIn("capability_lease", serialized)
+        self.assertNotIn(prepared["capability_lease"], serialized)
+        with self.assertRaises(Exception) as caught:
+            self.service.list_dispatches(run_id, matter_id="matter-other")
+        self.assertIn("scope_mismatch", str(caught.exception))
+        # transcript facade binds real bytes and the digest matches CAS
+        transcript = self.service.runtime_record_transcript(
+            prepared["dispatch_id"], prepared["capability_lease"], b"synthetic transcript",
+        )
+        stored = self.store.cas.read_bytes(transcript["transcript_hash"])
+        self.assertEqual(stored, b"synthetic transcript")
 
 
 def json_loads(text: str) -> dict:
