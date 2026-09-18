@@ -78,6 +78,15 @@ class ApplicationService:
         self.finalization = FinalizationService(self.store)
         self.units = HarnessUnits(self.store)
         self._dispatch_service = RuntimeDispatchService(self.store)
+        # persona activation is held by the host (bridge settings, freeze
+        # ruling 8); the composition injects a reader for the active bundle.
+        self.experience.attach_persona_reader(None)
+
+    def set_persona_bundle_reader(
+        self, reader: Callable[[], dict[str, Any] | None] | None,
+    ) -> None:
+        """Compose the optional 06 persona consumption (absent = no persona)."""
+        self.experience.attach_persona_reader(reader)
 
     def _probe(self, *, use_cache: bool = True) -> Any:
         """Runtime-neutral probe; provider injected by composition.

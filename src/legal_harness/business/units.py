@@ -2121,6 +2121,44 @@ class HarnessUnits:
         )
 
     # ------------------------------------------------------------------
+    # W06/step 12 method adoption: a search hit is not an adoption
+    # ------------------------------------------------------------------
+
+    def record_method_adoption(self, actor_id: str, scope: dict, key: dict, *,
+                               method_ref: dict, purpose: str, output_ref: dict,
+                               run_id: str | None = None,
+                               node_id: str | None = None) -> dict:
+        """Bind a manual.* method to THIS use and output; the persisted
+        binding is what makes the method change the runtime step."""
+        matter_id, _ = _matter_scope(scope)
+        adoption_id = f"adopt-{key['requestId'][:24]}"
+        command: dict[str, Any] = {"op": "record_method_adoption",
+                                   "adoptionId": adoption_id, "purpose": purpose}
+
+        def _apply(connection: sqlite3.Connection) -> dict[str, Any]:
+            connection.execute(
+                """
+                INSERT INTO method_adoption_records(adoption_id, matter_id, run_id,
+                    node_id, method_ref, purpose, output_ref, adopted_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(adoption_id) DO NOTHING
+                """,
+                (adoption_id, matter_id, run_id, node_id,
+                 _ref_text(method_ref), purpose, _ref_text(output_ref), _now()),
+            )
+            receipt = self._receipt(connection, scope, [method_ref], [output_ref])
+            return {"ref": {"owner": "harness", "kind": "method-adoption",
+                            "id": adoption_id, "version": "1", "matterId": matter_id},
+                    "revision": 1, "changeSeq": receipt["changeSeq"], "receipt": receipt}
+
+        return self._run(
+            actor_id=actor_id, scope=scope, key=key, command=command, apply=_apply,
+            event_kind="method_adopted",
+            audit={"adoptionId": adoption_id, "methodRef": _ref_text(method_ref),
+                   "purpose": purpose},
+        )
+
+    # ------------------------------------------------------------------
     # W05 propose + IFC-1 ingestion (§0b.3) + reads
     # ------------------------------------------------------------------
 

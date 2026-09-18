@@ -23,7 +23,7 @@ ids), ``purpose`` (``internal_check`` | ``internal_calculation`` |
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Callable
 
 from .knowledge_packs import KnowledgePackService
 
@@ -40,6 +40,37 @@ class PersonalLayer:
     """Read-side view over the confirmed personal practice pack."""
 
     def __init__(self, packs: KnowledgePackService) -> None:
+        self.packs = packs
+        # Optional 06 persona consumption (0b step 15): a reader returning the
+        # active persona bundle ({"version": ..., "methods": [...]}) or None
+        # when no persona package is installed. Absence never blocks the main
+        # chain; when present, persona methods take priority over generic
+        # advice but never modify evidence or rule truth.
+        self._persona_reader: Callable[[], dict[str, Any] | None] | None = None
+
+    def attach_persona_reader(self, reader: Callable[[], dict[str, Any] | None] | None) -> None:
+        self._persona_reader = reader
+
+    def persona_methods_for_role(self, role_id: str, *, route_key: str | None = None) -> list[dict[str, Any]]:
+        if self._persona_reader is None:
+            return []
+        bundle = self._persona_reader()
+        if not bundle:
+            return []
+        selected = []
+        for method in bundle.get("methods", []):
+            roles = method.get("roles") or []
+            if roles and role_id not in roles:
+                continue
+            route_keys = method.get("routeKeys") or []
+            if route_key is not None and route_keys and route_key not in route_keys:
+                continue
+            selected.append({
+                "source": "persona", "personaVersion": bundle.get("version"),
+                "methodId": method.get("id"), "title": method.get("title"),
+                "purpose": method.get("purpose"), "bodyRef": method.get("bodyRef"),
+            })
+        return selected
         self.packs = packs
 
     def _confirmed_records(self) -> list[dict[str, Any]]:

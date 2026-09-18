@@ -1016,6 +1016,129 @@ class DispatchFacadeTests(unittest.TestCase):
         self.assertEqual(stored, b"synthetic transcript")
 
 
+class Step121415Tests(TransactionalTestCase):
+    """0b steps 12/14/15: manual reroute, V4 mapper, persona, C13 render gate."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        from legal_harness.business.units import HarnessUnits
+
+        self.units = HarnessUnits(self.store)
+
+    def test_v4_source_packet_mapper_assumptions_never_facts(self) -> None:
+        from legal_harness.business.v4_mapper import map_source_packet
+
+        packet = {
+            "schema": "lcr.jc-source-packet/4",
+            "caseId": "case-v4-1",
+            "issueQueries": [{"issue_id": "issue-1", "claim": "返还借款",
+                              "profile": "precise"}],
+            "sources": [{"canonicalDocId": "doc-1", "docText": "……",
+                         "metadata": {}, "sourceHash": "h1", "sourceVersion": "v1",
+                         "sourceMonth": "2026-08", "sourceFileHash": "fh1",
+                         "sourceRow": 5, "recordHash": "rh1"}],
+            "sourceBindings": {"doc-1": {"sourceHash": "h1", "sourceVersion": "v1"}},
+            "cards": [{"cardId": "c1", "formalFact": True},
+                      {"cardId": "c2", "formalFact": False}],
+            "scenarios": [{
+                "scenarioId": "sc-1", "baseCardId": "c1", "baseCardHash": "h",
+                "assumedChanges": [{"atomId": "atom-9", "polarity": None,
+                                    "status": "USER_ASSUMED"}],
+                "sourceSpans": [], "nextAction": None, "formalFact": False,
+            }],
+            "missingEvidenceCandidates": [],
+        }
+        mapped = map_source_packet(packet)
+        self.assertEqual(mapped["caseBundle"]["case_id"], "case-v4-1")
+        self.assertEqual(mapped["issueQueries"][0]["issue_id"], "issue-1")
+        self.assertTrue(mapped["assumptionsNeverFacts"])
+        self.assertEqual(len(mapped["caseBundle"]["facts"]), 1)
+        self.assertEqual(mapped["caseBundle"]["assumptions"][0]["atomId"], "atom-9")
+        self.assertEqual(
+            mapped["caseBundle"]["sourceBindings"]["doc-1"]["sourceVersion"], "v1",
+        )
+        bad = {**packet, "scenarios": [{
+            "scenarioId": "sc-2", "assumedChanges": [
+                {"atomId": "a", "polarity": None, "status": "ESTABLISHED"}],
+        }]}
+        with self.assertRaises(Exception):
+            map_source_packet(bad)
+
+    def test_knowledge_pack_writes_retire_under_manual_bridge(self) -> None:
+        from legal_harness.knowledge_packs import KnowledgePackService
+
+        service = KnowledgePackService(self.root / "packs")
+        with patch_dict_env("LH_MANUAL_BRIDGE_ACTIVE", "1"):
+            with self.assertRaises(Exception) as caught:
+                service.import_pack(self.root / "nonexistent-pack")
+            self.assertIn("content_truth_write_retired:import_pack",
+                          str(caught.exception))
+        with self.assertRaises(Exception) as caught:
+            service.import_pack(self.root / "nonexistent-pack")
+        self.assertNotIn("content_truth_write_retired", str(caught.exception))
+
+    def test_method_adoption_recorded_and_restart_readable(self) -> None:
+        adopted = self.units.record_method_adoption(
+            "lawyer-1", _scope(), _key("ma-1"),
+            method_ref={"owner": "manuals", "kind": "method", "id": "m-1",
+                        "version": "3"},
+            purpose="drafting_complaint", output_ref=_ref("document", "doc-9"),
+            run_id="run-1", node_id="node-1",
+        )
+        self.assertEqual(adopted["ref"]["kind"], "method-adoption")
+        with contextlib_db(self.store) as read:
+            row = read.execute(
+                "SELECT method_ref, purpose FROM method_adoption_records"
+                " WHERE adoption_id=?",
+                (adopted["ref"]["id"],),
+            ).fetchone()
+            self.assertEqual(row["purpose"], "drafting_complaint")
+            self.assertIn("manuals", row["method_ref"])
+
+    def test_persona_absent_full_core_and_present_takes_priority(self) -> None:
+        from legal_harness.application.service import ApplicationService
+
+        service = ApplicationService(self.root / "svc-state")
+        service.set_persona_bundle_reader(None)
+        self.assertEqual(service.experience.persona_methods_for_role("drafter"), [])
+        self.units.save_fact(
+            "lawyer-1", _scope(), _key("pf-1"),
+            {"id": "f-1", "revision": 1, "text": "t", "establishment": "candidate",
+             "sourceLocations": [], "partyIds": [], "issueIds": []},
+        )
+        bundle = {"version": "persona-v5", "methods": [
+            {"id": "pm-1", "title": "我的合成起草法", "roles": ["drafter"],
+             "routeKeys": ["civil_commercial"], "purpose": "drafting",
+             "bodyRef": {"owner": "persona", "kind": "method", "id": "pm-1",
+                         "version": "3"}},
+        ]}
+        service.set_persona_bundle_reader(lambda: bundle)
+        methods = service.experience.persona_methods_for_role("drafter")
+        self.assertEqual(methods[0]["personaVersion"], "persona-v5")
+        self.assertEqual(service.experience.persona_methods_for_role("reviewer"), [])
+
+
+class patch_dict_env:
+    """Minimal env patch helper."""
+
+    def __init__(self, key: str, value: str) -> None:
+        self.key, self.value = key, value
+
+    def __enter__(self):
+        import os
+
+        self._saved = os.environ.get(self.key)
+        os.environ[self.key] = self.value
+
+    def __exit__(self, *args):
+        import os
+
+        if self._saved is None:
+            os.environ.pop(self.key, None)
+        else:
+            os.environ[self.key] = self._saved
+
+
 def json_loads(text: str) -> dict:
     import json
 

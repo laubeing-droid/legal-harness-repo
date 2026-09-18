@@ -128,6 +128,7 @@
     "src/legal_harness/business/projection.py",
     "src/legal_harness/business/provider_registry.py",
     "src/legal_harness/business/units.py",
+    "src/legal_harness/business/v4_mapper.py",
     "src/legal_harness/contracts/__init__.py",
     "src/legal_harness/contracts/contract_validation.py",
     "src/legal_harness/contracts/contracts.py",

@@ -62,6 +62,27 @@ class FinalizationError(RuntimeError):
     pass
 
 
+# C13 citation label vocabulary (frozen four levels). A formal document whose
+# citation paragraphs lack one of these labels has NO formal finalization.
+C13_LABELS = ("unverified_draft", "candidate", "verified", "invalidated")
+_CITATION_MARKER_RE = re.compile(r"引注|citation|依据", re.IGNORECASE)
+_CITATION_LABEL_RE = re.compile(r"\[(" + "|".join(C13_LABELS) + r")\]")
+
+
+def _require_citation_labels(path: Path) -> None:
+    """C13.formal_missing_label_rejected (harness half): the delivered file is
+    scanned — citation paragraphs without a frozen label refuse the commit."""
+    from docx import Document
+
+    document = Document(str(path))
+    for paragraph in document.paragraphs:
+        text = paragraph.text or ""
+        if "[" in text and "]" in text and _CITATION_LABEL_RE.search(text):
+            continue
+        if _CITATION_MARKER_RE.search(text) and not _CITATION_LABEL_RE.search(text):
+            raise FinalizationError("citation_label_missing")
+
+
 class FinalizationService:
     def __init__(self, store: MatterStore) -> None:
         self.store = store
@@ -489,6 +510,7 @@ class FinalizationService:
             raise FinalizationError("formal_commit_privacy_values_mismatch")
         check_target = target if recovery_candidate else staging
         final_check = self._final_check_typed(check_target, values)
+        _require_citation_labels(check_target)
         if final_check["output_sha256"] != preparation["output_sha256"]:
             raise FinalizationError("final_output_hash_changed")
         target.parent.mkdir(parents=True, exist_ok=True)

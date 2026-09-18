@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import tempfile
 import zipfile
@@ -35,6 +36,19 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from .runtime.protocol import canonical_json as _canonical
+
+# W06 retirement switch (0b step 12): once the composition root flips
+# LH_MANUAL_BRIDGE_ACTIVE, content truth lives behind manual.* ingestion only —
+# these local write entries retire and refuse new truth writes. Reads and
+# already-confirmed working state keep working.
+_CONTENT_TRUTH_RETIREMENT_ENV = "LH_MANUAL_BRIDGE_ACTIVE"
+
+
+def content_write_guard(operation: str) -> None:
+    if os.environ.get(_CONTENT_TRUTH_RETIREMENT_ENV) == "1":
+        raise PackImportError(
+            f"content_truth_write_retired:{operation}:use_manual_ingest",
+        )
 
 PACK_KINDS = frozenset({"shared_method", "personal_practice", "tool_pack"})
 RECORD_KINDS = frozenset({
@@ -129,6 +143,7 @@ class KnowledgePackService:
     # ------------------------------------------------------------------
 
     def import_pack(self, source: Path) -> dict[str, Any]:
+        content_write_guard("import_pack")
         source = Path(source)
         if zipfile.is_zipfile(source):
             with tempfile.TemporaryDirectory(prefix="lh-pack-") as staging:
@@ -345,6 +360,7 @@ class KnowledgePackService:
         return data if isinstance(data, dict) else {}
 
     def confirm(self, pack_id: str, version: str, *, user_statement: str = "就用这一版") -> dict[str, Any]:
+        content_write_guard("confirm")
         index = self._load_index()
         entry = index["packs"].get(pack_id)
         if entry is None or version not in entry.get("versions", {}):
@@ -400,6 +416,7 @@ class KnowledgePackService:
     })
 
     def apply_retirement(self, entry: dict[str, Any]) -> dict[str, Any]:
+        content_write_guard("apply_retirement")
         """Record one producer-scoped retirement as a replayable overlay.
 
         Retirements never delete history, never rewrite bodies and never
