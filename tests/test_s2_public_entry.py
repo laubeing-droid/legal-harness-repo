@@ -21,7 +21,7 @@ from harness import public_entry  # noqa: E402
 from harness.application_service import ApplicationService  # noqa: E402
 from harness.host_adapter import HostProbe, WorkBuddyHostAdapter  # noqa: E402
 from harness.matter_store import MatterConflictError, _hash  # noqa: E402
-from tests.helpers.sanitized_fixture import sanitized_bundle
+from tests.helpers.sanitized_fixture import complete_digital_manifest, sanitized_bundle
 from tests.helpers.runtime_fixture import RuntimeFixture, baseline_request  # noqa: E402
 
 
@@ -168,7 +168,7 @@ class S2PublicEntryTests(unittest.TestCase):
         self.assertTrue(section["text"].startswith("#"))
 
     def sanitized_manifest_ref(self, service: ApplicationService, matter_id: str) -> str:
-        context = sanitized_bundle(service.store, matter_id=matter_id)
+        context = sanitized_bundle(service.store, matter_id=matter_id, manifest=complete_digital_manifest(document_id=matter_id))
         manifest_ref = context.__enter__()
         self.addCleanup(context.__exit__, None, None, None)
         return manifest_ref

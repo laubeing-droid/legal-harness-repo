@@ -17,10 +17,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from ..state.audit_chain import append_audit
 from .trust import BUNDLE_ROOT_ENV, TrustRoot, canonical_json_bytes, safe_root
 
 BUNDLE_DESCRIPTOR = "bundle-descriptor.json"
@@ -130,26 +132,43 @@ def _register_sanitized_manifest(
     store: Any, request: dict[str, Any], descriptor: dict[str, Any],
     artifact_refs: list[str], receipt: dict[str, Any],
 ) -> str:
-    """Build the sanitized materials manifest and accept it as the matter manifest."""
-    # Harness-built sanitized materials manifest (no original names/paths)
+    """Build the sanitized materials manifest and accept it as the matter manifest.
+
+    0b step 4 (§3.2.4): segment/coverage facts come from the Anonymizer
+    handoff 1.1 source manifest carried on the request — never inferred from
+    "handoff passed". A legacy 1.0 handoff (no manifest) reads as
+    source_kind=unknown, declared pages null, coverage unknown, and is NOT
+    auto-marked usable/complete.
+    """
+    shape = _handoff_shape(request)
+    segments = []
+    for index, a in enumerate(descriptor["artifacts"]):
+        segments.append({
+            "schema_version": "1.0", "segment_id": f"seg-{request['request_id']}-{index}",
+            "artifact_ref": artifact_refs[index], "source_hash": a["sha256"],
+            "media_type": "text/plain", "page_number": None, "page_locator": "sanitized",
+            "extraction_method": shape["extraction_method"], "provider_id": receipt.get("provider_id", "legal-cn-anonymizer"),
+            "text_hash": None, "ocr_confidence": None,
+            "usable": shape["usable"],
+            "open_gaps": list(shape["open_gaps"]),
+        })
+    usable_count = sum(1 for segment in segments if segment["usable"])
     manifest = {
         "schema_version": "1.0", "manifest_id": f"manifest-{request['request_id']}",
         "matter_id": request["matter_id"], "source_hashes": [a["sha256"] for a in descriptor["artifacts"]],
-        "segments": [
-            {
-                "schema_version": "1.0", "segment_id": f"seg-{request['request_id']}-{index}",
-                "artifact_ref": artifact_refs[index], "source_hash": a["sha256"],
-                "media_type": "text/plain", "page_number": None, "page_locator": "sanitized",
-                "extraction_method": "DIGITAL_TEXT", "provider_id": receipt.get("provider_id", "legal-cn-anonymizer"),
-                "text_hash": None, "ocr_confidence": None, "usable": True, "open_gaps": [],
-            }
-            for index, a in enumerate(descriptor["artifacts"])
-        ],
+        "segments": segments,
         "expected_count": len(descriptor["artifacts"]),
         "accounted_count": len(descriptor["artifacts"]),
-        "usable_count": len(descriptor["artifacts"]),
-        "unusable_count": 0, "coverage_complete": True,
-        "open_gaps": [],
+        "usable_count": usable_count,
+        "unusable_count": len(segments) - usable_count,
+        "coverage_complete": shape["coverage"] == "complete",
+        "coverage": shape["coverage"],
+        "source_kind": shape["source_kind"],
+        "declared_page_count": shape["declared_page_count"],
+        "available_page_count": shape["available_page_count"],
+        "parsed_page_count": shape["parsed_page_count"],
+        "failed_pages": list(shape["failed_pages"]),
+        "open_gaps": list(shape["open_gaps"]),
     }
     manifest_hash = hashlib.sha256(canonical_json_bytes(manifest)).hexdigest()
     manifest["manifest_hash"] = manifest_hash
@@ -163,7 +182,169 @@ def _register_sanitized_manifest(
         operation="REGISTER_SANITIZED_BUNDLE", input_hash=binding_placeholder_hash(request),
         artifact_hash=manifest_sha256, outcome="PASS", receipt=manifest,
     )
+    _register_material_candidates(store, request, manifest_ref, shape)
     return manifest_ref
+
+
+_HANDOFF_11_FIELDS = frozenset({
+    "manifestVersion", "documentId", "sourceKind", "sourceFormat", "sourceVersion",
+    "declaredPageCount", "availablePageCount", "parsedPages", "failedPages",
+    "ocrEngineVersion", "parserProfileVersion", "redactionVersion", "reviewRequired",
+    "reviewReceiptRef", "blocksManifestRef", "tablesManifestRef", "coverage",
+    "legacyV1MigrationNoteRef",
+})
+_SOURCE_KINDS = frozenset({
+    "digital_text", "scan", "image", "office", "web_capture", "unknown",
+})
+_EXTRACTION_METHODS = {
+    "digital_text": "DIGITAL_TEXT", "scan": "SCAN", "image": "IMAGE",
+    "office": "OFFICE", "web_capture": "WEB_CAPTURE", "unknown": "UNKNOWN",
+}
+
+
+def _handoff_shape(request: dict[str, Any]) -> dict[str, Any]:
+    """Validate the frozen handoff 1.1 manifest (ifc-2 HandoffManifest) and
+    derive the honest material admission shape. Missing manifest = legacy 1.0."""
+    manifest = request.get("manifest")
+    if manifest is None:
+        return {
+            "source_kind": "unknown", "extraction_method": "UNKNOWN",
+            "declared_page_count": None, "available_page_count": 0,
+            "parsed_page_count": 0, "failed_pages": [], "coverage": "unknown",
+            "usable": False, "open_gaps": ["handoff_manifest_missing:legacy_1_0"],
+            "privacy_state": "review_required", "parse_version": "unknown",
+            "redaction_version": None,
+        }
+    if not isinstance(manifest, dict):
+        raise _reject("handoff_manifest_invalid:not_object")
+    if set(manifest) - _HANDOFF_11_FIELDS:
+        raise _reject(f"handoff_manifest_invalid:unknown_fields:{sorted(set(manifest) - _HANDOFF_11_FIELDS)}")
+    missing = {"manifestVersion", "documentId", "sourceKind", "coverage", "reviewRequired"} - set(manifest)
+    if missing:
+        raise _reject(f"handoff_manifest_invalid:missing_fields:{sorted(missing)}")
+    if manifest["manifestVersion"] != "1.1":
+        raise _reject(f"handoff_manifest_invalid:version:{manifest['manifestVersion']}")
+    source_kind = manifest["sourceKind"]
+    if source_kind not in _SOURCE_KINDS:
+        raise _reject(f"handoff_manifest_invalid:source_kind:{source_kind}")
+    coverage = manifest["coverage"]
+    if coverage not in {"complete", "partial", "unknown"}:
+        raise _reject(f"handoff_manifest_invalid:coverage:{coverage}")
+    parsed = list(manifest.get("parsedPages") or [])
+    failed = list(manifest.get("failedPages") or [])
+    available = manifest.get("availablePageCount")
+    declared = manifest.get("declaredPageCount")
+    open_gaps: list[str] = []
+    if failed:
+        open_gaps.append("failed_pages:" + ",".join(str(page) for page in sorted(failed)))
+    if coverage == "unknown":
+        open_gaps.append("coverage_unknown")
+    if declared is not None:
+        unread = sorted(set(range(1, int(declared) + 1)) - set(parsed))
+        if unread:
+            open_gaps.append("unread_pages:" + ",".join(str(page) for page in unread))
+    # A document is usable when it actually parsed and its coverage is known;
+    # partial coverage stays usable but keeps its open gaps — it never claims
+    # coverage_complete.
+    usable = coverage != "unknown" and bool(parsed) and source_kind != "unknown"
+    return {
+        "source_kind": source_kind,
+        "extraction_method": _EXTRACTION_METHODS[source_kind],
+        "declared_page_count": declared,
+        "available_page_count": int(available or 0),
+        "parsed_page_count": len(parsed),
+        "failed_pages": failed,
+        "coverage": coverage,
+        "usable": usable,
+        "open_gaps": open_gaps,
+        "privacy_state": "review_required" if manifest.get("reviewRequired") else "handoff_ready",
+        "parse_version": str(manifest.get("parserProfileVersion") or "unknown"),
+        "redaction_version": manifest.get("redactionVersion"),
+        "document_id": manifest["documentId"],
+    }
+
+
+def _register_material_candidates(
+    store: Any, request: dict[str, Any], manifest_ref: str, shape: dict[str, Any],
+) -> None:
+    """W05 step 1: every registered document lands as a material candidate
+    awaiting human admission; facts stay candidates too (admission chain)."""
+    now = _utc_now()
+    material_id = f"mat-{request['request_id']}"
+    revision = 1
+    coverage = {
+        "selectedMaterialIds": [material_id],
+        "declaredPageCount": shape["declared_page_count"],
+        "availablePageCount": shape["available_page_count"],
+        "parsedPageCount": shape["parsed_page_count"],
+        "readPageIndexes": list(range(1, shape["parsed_page_count"] + 1)),
+        "missingDeclaredPages": [],
+        "unreadPageIndexes": [],
+        "completeness": shape["coverage"],
+        "scopeDescription": ";".join(shape["open_gaps"]) if shape["open_gaps"] else "handoff coverage",
+    }
+    material = {
+        "id": material_id,
+        "revision": revision,
+        "ref": {
+            "owner": "harness", "kind": "material", "id": material_id,
+            "version": str(revision), "matterId": request["matter_id"],
+        },
+        "parseVersion": shape["parse_version"],
+        "redactionVersion": shape["redaction_version"],
+        "sourceKind": shape["source_kind"],
+        "admission": "candidate",
+        "privacyState": shape["privacy_state"],
+        "coverage": coverage,
+        "sourceManifestRef": {"owner": "harness", "kind": "source-manifest",
+                              "id": manifest_ref.removeprefix("cas://"), "version": "1",
+                              "matterId": request["matter_id"]},
+        "admissionReceiptRef": None,
+    }
+    payload = canonical_json_bytes(material)
+    record_hash = hashlib.sha256(payload).hexdigest()
+
+    def _apply(connection: Any) -> dict:
+        connection.execute(
+            """
+            INSERT INTO material_candidates(
+              material_id, matter_id, revision, material_json, record_hash,
+              admission, source_manifest_ref, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, 'candidate', ?, ?, ?)
+            """,
+            (material_id, request["matter_id"], revision, payload.decode("utf-8"),
+             record_hash, manifest_ref, now, now),
+        )
+        connection.execute(
+            "INSERT INTO change_events(matter_id, kind, ref_json, recorded_at)"
+            " VALUES (?, 'material_candidate_registered', ?, ?)",
+            (request["matter_id"], canonical_json_bytes(material["ref"]).decode("utf-8"), now),
+        )
+        append_audit(connection, f"matter:{request['matter_id']}", {
+            "kind": "material_candidate_registered",
+            "materialRef": material["ref"],
+            "sourceKind": shape["source_kind"],
+            "coverage": shape["coverage"],
+            "manifestDigest": manifest_ref.removeprefix("cas://"),
+        })
+        return {"materialId": material_id, "revision": revision}
+
+    connection = store._connect()
+    connection.row_factory = sqlite3.Row
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        _apply(connection)
+        connection.execute("COMMIT")
+    except BaseException:
+        if connection.in_transaction:
+            connection.execute("ROLLBACK")
+        raise
+    finally:
+        connection.close()
+
+
+def _utc_now() -> str:
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
 def _import_structured_objects(store: Any, descriptor: dict[str, Any]) -> list[str]:

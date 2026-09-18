@@ -134,9 +134,12 @@ class EndToEndLocalChainTests(unittest.TestCase):
 
         # 1b. production sanitization chain turns the raw material into a
         # readable SANITIZED_SOURCE manifest for legal work.
-        from tests.helpers.sanitized_fixture import sanitized_bundle
+        from tests.helpers.sanitized_fixture import complete_digital_manifest, sanitized_bundle
 
-        sanitizer = sanitized_bundle(self.service.store, matter_id="matter-e2e")
+        sanitizer = sanitized_bundle(
+            self.service.store, matter_id="matter-e2e",
+            manifest=complete_digital_manifest(document_id="matter-e2e"),
+        )
         manifest_ref = sanitizer.__enter__()
         self.addCleanup(sanitizer.__exit__, None, None, None)
 

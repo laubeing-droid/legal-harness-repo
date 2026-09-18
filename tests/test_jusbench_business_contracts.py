@@ -15,11 +15,16 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+for _p in (str(ROOT / "src"), str(ROOT / "tests")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
+from legal_harness.providers import load_cas_json  # noqa: E402
+from legal_harness.sanitization.registrar import SanitizationRejected  # noqa: E402
 from legal_harness.state.audit_chain import append_audit, export_mirror, verify_rows  # noqa: E402
 from legal_harness.state.command_tx import CommandConflict, execute_command  # noqa: E402
 from legal_harness.state.matter_store import MatterStore  # noqa: E402
+from tests.helpers.sanitized_fixture import sanitized_bundle  # noqa: E402
 
 
 class TransactionalTestCase(unittest.TestCase):
@@ -66,7 +71,7 @@ class CommandTxTests(TransactionalTestCase):
             "INSERT INTO change_events(matter_id, kind, ref_json, recorded_at)"
             " VALUES ('m-1', 'fact_saved', '{\"id\": \"fact-1\"}', '2026-01-01')",
         )
-        append_audit(connection, "m-1", {"kind": "fact_saved", "id": "fact-1"})
+        append_audit(connection, "matter:m-1", {"kind": "fact_saved", "id": "fact-1"})
         return {"saved": "fact-1", "revision": 2}
 
     def test_same_request_same_result(self) -> None:
@@ -227,6 +232,52 @@ class CommandTxTests(TransactionalTestCase):
                 connection.execute(
                     "SELECT COUNT(*) AS n FROM command_receipts WHERE request_id=?",
                     (self.REQUEST,),
+                ).fetchone()["n"],
+                1,
+            )
+
+
+    def test_process_restart_same_command_key_no_double_registration(self) -> None:
+        """0b step 7: after a full store restart (new instance over the same
+        state root), the same CommandKey replays the receipt — it never
+        double-registers the business action."""
+        connection = self._conn()
+        try:
+            first = execute_command(
+                connection, actor_id=self.ACTOR, scope_key=self.SCOPE,
+                request_id=self.REQUEST, command=self.COMMAND,
+                target_id=None, expected_revision=None,
+                authorize=lambda: None, apply=self._apply,
+            )
+        finally:
+            connection.close()
+        restarted = MatterStore(self.root)
+        self.assertEqual(restarted.matter("m-1")["matter_id"], "m-1")
+        connection = restarted._connect()
+        connection.row_factory = sqlite3.Row
+        try:
+            second = execute_command(
+                connection, actor_id=self.ACTOR, scope_key=self.SCOPE,
+                request_id=self.REQUEST, command=self.COMMAND,
+                target_id=None, expected_revision=None,
+                authorize=lambda: None, apply=self._apply,
+            )
+        finally:
+            connection.close()
+        self.assertEqual(first, second)
+        with contextlib_db(restarted) as read:
+            self.assertEqual(
+                read.execute("SELECT COUNT(*) AS n FROM command_receipts").fetchone()["n"],
+                1,
+            )
+            self.assertEqual(
+                read.execute("SELECT COUNT(*) AS n FROM change_events").fetchone()["n"],
+                1,
+            )
+            self.assertEqual(
+                read.execute(
+                    "SELECT COUNT(*) AS n FROM audit_entries WHERE stream_id=?",
+                    ("matter:m-1",),
                 ).fetchone()["n"],
                 1,
             )
@@ -414,6 +465,191 @@ def contextlib_db(store: MatterStore):
             connection.close()
 
     return _manager()
+
+
+def _handoff_manifest(**overrides: object) -> dict:
+    base = {
+        "manifestVersion": "1.1", "documentId": "doc-1", "sourceKind": "scan",
+        "sourceFormat": "pdf", "sourceVersion": "v1", "declaredPageCount": 3,
+        "availablePageCount": 3, "parsedPages": [1, 3], "failedPages": [2],
+        "ocrEngineVersion": "pp-ocr-v6", "parserProfileVersion": "prof-1",
+        "redactionVersion": "red-1", "reviewRequired": False, "reviewReceiptRef": None,
+        "blocksManifestRef": None, "tablesManifestRef": None, "coverage": "partial",
+        "legacyV1MigrationNoteRef": None,
+    }
+    base.update(overrides)
+    return base
+
+
+class RegistrarHandoffTests(TransactionalTestCase):
+    """0b step 4 (§3.2.4): segment/coverage facts come from the handoff 1.1
+    manifest; legacy 1.0 reads as unknown and never auto-complete."""
+
+    def _read_manifest(self, manifest_ref: str) -> dict:
+        return load_cas_json(self.store, manifest_ref)
+
+    def test_scan_registration_not_digital_complete(self) -> None:
+        with sanitized_bundle(self.store, matter_id="m-1", manifest=_handoff_manifest()) as ref:
+            manifest = self._read_manifest(ref)
+            segment = manifest["segments"][0]
+            self.assertEqual(segment["extraction_method"], "SCAN")
+            self.assertNotEqual(segment["extraction_method"], "DIGITAL_TEXT")
+            self.assertFalse(manifest["coverage_complete"])
+            self.assertEqual(manifest["coverage"], "partial")
+            self.assertEqual(manifest["source_kind"], "scan")
+            self.assertTrue(any("failed_pages:2" in gap for gap in manifest["open_gaps"]))
+            # W05 candidate chain: the registered document lands as candidate.
+            with contextlib_db(self.store) as read:
+                rows = read.execute(
+                    "SELECT * FROM material_candidates WHERE matter_id='m-1'",
+                ).fetchall()
+                self.assertEqual(len(rows), 1)
+                self.assertEqual(rows[0]["admission"], "candidate")
+                self.assertEqual(rows[0]["source_manifest_ref"], ref)
+                material = json_loads(rows[0]["material_json"])
+                self.assertEqual(material["sourceKind"], "scan")
+                self.assertEqual(material["privacyState"], "handoff_ready")
+                self.assertEqual(material["coverage"]["completeness"], "partial")
+            # the audit stream recorded the candidate registration
+            with contextlib_db(self.store) as read:
+                entries = read.execute(
+                    "SELECT COUNT(*) AS n FROM audit_entries WHERE stream_id='matter:m-1'",
+                ).fetchone()["n"]
+                self.assertGreaterEqual(entries, 1)
+
+    def test_digital_text_complete_registration_is_complete(self) -> None:
+        manifest = _handoff_manifest(
+            sourceKind="digital_text", declaredPageCount=2, availablePageCount=2,
+            parsedPages=[1, 2], failedPages=[], coverage="complete",
+        )
+        with sanitized_bundle(self.store, matter_id="m-1", manifest=manifest) as ref:
+            stored = self._read_manifest(ref)
+            self.assertEqual(stored["segments"][0]["extraction_method"], "DIGITAL_TEXT")
+            self.assertTrue(stored["coverage_complete"])
+            self.assertTrue(stored["segments"][0]["usable"])
+            self.assertEqual(stored["open_gaps"], [])
+
+    def test_legacy_handoff_without_manifest_is_not_auto_complete(self) -> None:
+        with sanitized_bundle(self.store, matter_id="m-1") as ref:
+            stored = self._read_manifest(ref)
+            self.assertFalse(stored["coverage_complete"])
+            self.assertEqual(stored["coverage"], "unknown")
+            self.assertEqual(stored["source_kind"], "unknown")
+            self.assertIsNone(stored["declared_page_count"])
+            self.assertFalse(stored["segments"][0]["usable"])
+            with contextlib_db(self.store) as read:
+                row = read.execute(
+                    "SELECT material_json FROM material_candidates WHERE matter_id='m-1'",
+                ).fetchone()
+                material = json_loads(row["material_json"])
+                self.assertEqual(material["sourceKind"], "unknown")
+                self.assertEqual(material["privacyState"], "review_required")
+
+    def test_manifest_unknown_field_rejected(self) -> None:
+        manifest = _handoff_manifest(sourcePages=[1])
+        with self.assertRaises(SanitizationRejected):
+            with sanitized_bundle(self.store, matter_id="m-1", manifest=manifest):
+                pass
+
+    def test_manifest_bad_version_rejected(self) -> None:
+        with self.assertRaises(SanitizationRejected):
+            with sanitized_bundle(
+                self.store, matter_id="m-1", manifest=_handoff_manifest(manifestVersion="1.0"),
+            ):
+                pass
+
+
+class InvalidationClosureTests(TransactionalTestCase):
+    """0b step 5 (§3.2.5): recursive withdrawal closure over real dependency rows."""
+
+    MAT_REF = {"owner": "harness", "kind": "material", "id": "mat-1", "version": "1"}
+
+    def _dependency(self, dependent_id: str, source_id: str, relation: str = "uses") -> None:
+        self.store.record_dependency(
+            dependent_ref={"owner": "harness", "kind": "object", "id": dependent_id, "version": "1"},
+            source_ref={"owner": "harness", "kind": "object", "id": source_id, "version": "1"},
+            relation=relation,
+        )
+
+    def _build_chain(self) -> None:
+        for object_id, kind in (
+            ("mat-1", "material"), ("fact-1", "fact"), ("fact-2", "fact"),
+            ("doc-1", "document"), ("fact-9", "fact"),
+        ):
+            self.store.bump_object_revision(
+                object_id=object_id, owner="harness", kind=kind, matter_id="m-1",
+            )
+        self._dependency("fact-1", "mat-1", "uses")
+        self._dependency("fact-2", "fact-1", "derived_from")
+        self._dependency("doc-1", "fact-2", "rendered_from")
+        with contextlib_db(self.store) as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            for task_id in ("fact-1", "unrelated-task"):
+                connection.execute(
+                    """
+                    INSERT INTO reminders(reminder_id, matter_id, revision, task_id,
+                        task_revision, scheduled_at, channel, state, reminder_json, recorded_at)
+                    VALUES (?, 'm-1', 1, ?, 1, '2026-09-25T09:00:00Z', 'desktop',
+                            'pending', '{}', '2026-09-19T00:00:00Z')
+                    """,
+                    (f"rem-{task_id}", task_id),
+                )
+            connection.execute("COMMIT")
+
+    def test_withdrawal_invalidates_closure(self) -> None:
+        self._build_chain()
+        result = self.store.invalidate_closure(
+            source_ref=self.MAT_REF, decision_ref="decision://d-1",
+        )
+        affected_ids = {row["object_id"] for row in result["invalidated"]}
+        self.assertEqual(affected_ids, {"fact-1", "fact-2", "doc-1"})
+        with contextlib_db(self.store) as read:
+            states = {
+                row["object_id"]: row["state"]
+                for row in read.execute("SELECT object_id, state FROM object_revisions")
+            }
+            self.assertEqual(states["mat-1"], "active", "source stays; bytes/history kept")
+            self.assertEqual(states["fact-1"], "invalidated")
+            self.assertEqual(states["fact-2"], "invalidated")
+            self.assertEqual(states["doc-1"], "invalidated")
+            self.assertEqual(states["fact-9"], "active", "unrelated objects untouched")
+            rechecks = {
+                row["task_id"] for row in read.execute(
+                    "SELECT task_id FROM proposed_tasks WHERE source_node_id='invalidation'",
+                )
+            }
+            self.assertEqual(rechecks, {"recheck-fact-1-v1", "recheck-fact-2-v1", "recheck-doc-1-v1"})
+            reminder_states = {
+                row["reminder_id"]: row["state"]
+                for row in read.execute("SELECT reminder_id, state FROM reminders")
+            }
+            self.assertEqual(reminder_states["rem-fact-1"], "cancelled")
+            self.assertEqual(reminder_states["rem-unrelated-task"], "pending")
+        # restart read-back: closure remains queryable
+        again = self.store.invalidation_closure(
+            source_owner="harness", source_id="mat-1", source_version="1",
+        )
+        self.assertEqual({row["object_id"] for row in again}, {"fact-1", "fact-2", "doc-1"})
+
+    def test_formal_reconsumption_blocked_after_invalidation(self) -> None:
+        self._build_chain()
+        self.store.require_dependencies_active(
+            dependent_owner="harness", dependent_id="doc-1", dependent_version="1",
+        )
+        self.store.invalidate_closure(
+            source_ref=self.MAT_REF, decision_ref="decision://d-1",
+        )
+        with self.assertRaises(Exception) as caught:
+            self.store.require_dependencies_active(
+                dependent_owner="harness", dependent_id="doc-1", dependent_version="1",
+            )
+        self.assertIn("dependency_invalidated", str(caught.exception))
+
+
+def json_loads(text: str) -> dict:
+    import json
+
+    return json.loads(text)
 
 
 if __name__ == "__main__":

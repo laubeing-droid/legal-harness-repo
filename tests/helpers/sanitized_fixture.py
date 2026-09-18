@@ -28,13 +28,27 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def complete_digital_manifest(document_id: str = "doc-1") -> dict[str, Any]:
+    """Frozen handoff 1.1 manifest for a fully parsed digital-text document."""
+    return {
+        "manifestVersion": "1.1", "documentId": document_id,
+        "sourceKind": "digital_text", "sourceFormat": "txt", "sourceVersion": "v1",
+        "declaredPageCount": 1, "availablePageCount": 1, "parsedPages": [1],
+        "failedPages": [], "ocrEngineVersion": None, "parserProfileVersion": "prof-1",
+        "redactionVersion": None, "reviewRequired": False, "reviewReceiptRef": None,
+        "blocksManifestRef": None, "tablesManifestRef": None, "coverage": "complete",
+        "legacyV1MigrationNoteRef": None,
+    }
+
+
 @contextlib.contextmanager
 def sanitized_bundle(store: Any, *, matter_id: str, artifacts: dict[str, bytes] | None = None,
                      corrupt_signature: bool = False, revoke_signer: bool = False,
                      drift_schema: bool = False, descriptor_path: str = "bundle-descriptor.json",
                      tamper_artifact: bool = False, leak_mapping: bool = False,
                      status: str = "AUTO_READY",
-                     expected_review_status: str = "AUTO_READY"):
+                     expected_review_status: str = "AUTO_READY",
+                     manifest: dict[str, Any] | None = None):
     """Register one sanitized bundle through the production chain.
 
     Yields the accepted materials manifest ref. Env overrides are scoped to
@@ -108,6 +122,8 @@ def sanitized_bundle(store: Any, *, matter_id: str, artifacts: dict[str, bytes] 
             "bundle_descriptor_relative_path": descriptor_path,
             "expected_review_status": expected_review_status,
         }
+        if manifest is not None:
+            request["manifest"] = manifest
         if leak_mapping:
             receipt["mapping_commitment"] = {"algorithm": "plaintext", "digest": "照:张三->假名A"}
             receipt_name = _sha256(canonical_json_bytes(receipt))

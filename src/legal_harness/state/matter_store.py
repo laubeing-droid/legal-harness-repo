@@ -152,7 +152,7 @@ CREATE TABLE IF NOT EXISTS audit_mirror_state (
 ) STRICT;
 CREATE TABLE IF NOT EXISTS material_candidates (
     material_id TEXT NOT NULL,
-    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    matter_id TEXT NOT NULL,
     revision INTEGER NOT NULL CHECK(revision >= 1),
     material_json TEXT NOT NULL,
     record_hash TEXT NOT NULL,
@@ -3243,6 +3243,178 @@ class MatterStore:
         "PUBLIC_KNOWLEDGE", "PERSONAL_PACK", "QC_RECEIPT", "PRIVATE_FORBIDDEN", "UNSANITIZED_LOCAL_ONLY",
         "UNKNOWN",
     )
+
+    # ------------------------------------------------------------------
+    # Object revisions, dependency graph and recursive invalidation (§3.2.5)
+    # ------------------------------------------------------------------
+
+    def bump_object_revision(
+        self, *, object_id: str, owner: str, kind: str, matter_id: str | None = None,
+    ) -> int:
+        """Create or advance the authoritative revision for a business object."""
+        now = _now()
+        with self.transaction() as connection:
+            row = connection.execute(
+                "SELECT revision FROM object_revisions WHERE object_id=?", (object_id,),
+            ).fetchone()
+            if row is None:
+                connection.execute(
+                    """
+                    INSERT INTO object_revisions(object_id, owner, kind, matter_id,
+                        revision, state, ref_json, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, 1, 'active', '{}', ?, ?)
+                    """,
+                    (object_id, owner, kind, matter_id, now, now),
+                )
+                return 1
+            connection.execute(
+                "UPDATE object_revisions SET revision=revision+1, updated_at=? WHERE object_id=?",
+                (now, object_id),
+            )
+            return int(row["revision"]) + 1
+
+    def object_revision(self, object_id: str) -> dict[str, Any] | None:
+        row = self._query(
+            "SELECT * FROM object_revisions WHERE object_id=?", (object_id,),
+        )
+        return None if row is None else dict(row)
+
+    def record_dependency(
+        self, *, dependent_ref: dict[str, Any], source_ref: dict[str, Any], relation: str,
+    ) -> None:
+        if relation not in {"uses", "quotes", "derived_from", "rendered_from", "approved_against"}:
+            raise ValueError(f"dependency_relation_invalid:{relation}")
+        with self.transaction() as connection:
+            connection.execute(
+                """
+                INSERT OR IGNORE INTO object_dependencies(
+                  dependent_owner, dependent_id, dependent_version,
+                  source_owner, source_id, source_version, relation, recorded_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (dependent_ref["owner"], dependent_ref["id"], str(dependent_ref["version"]),
+                 source_ref["owner"], source_ref["id"], str(source_ref["version"]),
+                 relation, _now()),
+            )
+
+    _INVALIDATION_CTE = """
+        WITH RECURSIVE affected(owner, object_id, version) AS (
+          SELECT dependent_owner, dependent_id, dependent_version
+          FROM object_dependencies
+          WHERE source_owner=? AND source_id=? AND source_version=?
+
+          UNION
+
+          SELECT d.dependent_owner, d.dependent_id, d.dependent_version
+          FROM object_dependencies AS d
+          JOIN affected AS a
+            ON d.source_owner=a.owner
+           AND d.source_id=a.object_id
+           AND d.source_version=a.version
+        )
+        SELECT owner, object_id, version FROM affected
+    """
+
+    def invalidation_closure(
+        self, *, source_owner: str, source_id: str, source_version: str,
+    ) -> list[dict[str, Any]]:
+        """Transitive dependents of a withdrawn object version (recursive CTE)."""
+        with self.transaction() as connection:
+            rows = connection.execute(
+                self._INVALIDATION_CTE, (source_owner, source_id, str(source_version)),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+    def invalidate_closure(
+        self, *, source_ref: dict[str, Any], decision_ref: str,
+    ) -> dict[str, Any]:
+        """Withdrawal closure (§3.2.5): mark dependents invalidated, keep bytes
+        and history, open recheck tasks, cancel unsent derived reminders.
+        Never deletes unrelated indexes, other facts, actual time, old bills
+        or historical formal deliveries."""
+        now = _now()
+        affected: list[dict[str, Any]] = []
+        rechecks: list[str] = []
+        cancelled_reminders = 0
+        with self.transaction() as connection:
+            rows = connection.execute(
+                self._INVALIDATION_CTE,
+                (source_ref["owner"], source_ref["id"], str(source_ref["version"])),
+            ).fetchall()
+            for row in rows:
+                affected.append(dict(row))
+                connection.execute(
+                    """
+                    UPDATE object_revisions SET state='invalidated', updated_at=?
+                    WHERE owner=? AND object_id=? AND revision=?
+                    """,
+                    (now, row["owner"], row["object_id"], int(row["version"])),
+                )
+                owner_row = connection.execute(
+                    "SELECT matter_id FROM object_revisions WHERE object_id=?",
+                    (row["object_id"],),
+                ).fetchone()
+                matter_of_object = owner_row["matter_id"] if owner_row else None
+                if matter_of_object and connection.execute(
+                    "SELECT 1 FROM matters WHERE matter_id=?", (matter_of_object,),
+                ).fetchone() is not None:
+                    task_id = f"recheck-{row['object_id']}-v{row['version']}"
+                    connection.execute(
+                        """
+                        INSERT OR IGNORE INTO proposed_tasks(
+                          matter_id, task_id, description, status, source_node_id, created_at)
+                        VALUES (?, ?, ?, 'proposed_task', 'invalidation', ?)
+                        """,
+                        (matter_of_object, task_id,
+                         f"重核：来源 {source_ref['id']} v{source_ref['version']} 撤回后失效", now),
+                    )
+                    rechecks.append(task_id)
+            affected_ids = [row["object_id"] for row in rows]
+            if affected_ids:
+                placeholders = ",".join("?" for _ in affected_ids)
+                cursor = connection.execute(
+                    f"""
+                    UPDATE reminders SET state='cancelled', reminder_json=json_set(
+                        reminder_json, '$.cancelReason', 'source_withdrawn')
+                    WHERE state='pending' AND task_id IN ({placeholders})
+                    """,
+                    affected_ids,
+                )
+                cancelled_reminders = cursor.rowcount
+            connection.execute(
+                "INSERT INTO change_events(matter_id, kind, ref_json, recorded_at)"
+                " VALUES (?, 'dependency_closure_invalidated', ?, ?)",
+                (source_ref.get("matterId"),
+                 json.dumps({"sourceRef": source_ref, "decisionRef": decision_ref,
+                             "affected": affected}, ensure_ascii=False),
+                 now),
+            )
+        return {
+            "invalidated": affected,
+            "recheckTasks": rechecks,
+            "cancelledReminders": cancelled_reminders,
+        }
+
+    def require_dependencies_active(
+        self, *, dependent_owner: str, dependent_id: str, dependent_version: str,
+    ) -> None:
+        """Re-consumption guard: a formal/derived object may not be committed
+        while any of its recorded source dependencies is invalidated."""
+        row = self._query(
+            """
+            SELECT o.object_id, o.state FROM object_dependencies d
+            JOIN object_revisions o
+              ON o.owner=d.source_owner AND o.object_id=d.source_id
+             AND o.revision=CAST(d.source_version AS INTEGER)
+            WHERE d.dependent_owner=? AND d.dependent_id=? AND d.dependent_version=?
+              AND o.state='invalidated'
+            """,
+            (dependent_owner, dependent_id, str(dependent_version)),
+        )
+        if row is not None:
+            raise MatterConflictError(
+                f"dependency_invalidated:{row['object_id']}"
+            )
 
     def record_provenance(self, sha256: str, provenance: str) -> None:
         if provenance not in self.CAS_PROVENANCE_CLASSES:
