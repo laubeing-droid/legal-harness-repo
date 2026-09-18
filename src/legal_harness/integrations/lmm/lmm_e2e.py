@@ -77,11 +77,24 @@ def run_integration_chain(
 
     # -- stage 0: resolve the pinned math subject -------------------------
     subject: MathSubject = resolve_subject(math_cache_root)
+    # The acceptance chain binds custody to a REAL verified checkout; the
+    # offline product asset (H-04) honestly cannot stand in for that.
+    if subject.root is None or subject.verification_basis != "checkout_blob_verified":
+        from .lmm_source import MathSubjectError
+
+        raise MathSubjectError(
+            f"integration_chain_requires_verified_checkout:{subject.verification_basis}"
+        )
     stages["subject"] = {
         "math_identity": subject.identity.as_dict(),
+        "verification_basis": subject.verification_basis,
         "contract_fingerprints": subject.contract_fingerprints,
+        "contract_evidence_status": subject.contract_evidence_status,
         "contract_subject_consistent": subject.contract_subject_consistent,
         "checkout_root": str(subject.root),
+        "registered_evidence_runs": [
+            str(entry["run_id"]) for entry in subject.registered_evidence
+        ],
     }
     identity = subject.identity
 
@@ -229,9 +242,22 @@ def run_integration_chain(
         "ROOT07 跨仓集成验证文书",
         content,
         rulings,
+        # H-01: the declared pairing — the first segment carries assumption 7,
+        # the second is an ordinary unconditional work segment.
+        segment_assumptions=(7, None),
         protected_keys=("internal_working_notes",),
         forbidden_values=(),
     )
+    # H-01: read the ACTUAL delivered file back and require every permitted
+    # segment in the body — not just the notice and the output hash.
+    from docx import Document as _ReadbackDocument
+
+    delivered_text = "\n".join(
+        paragraph.text for paragraph in _ReadbackDocument(str(output_docx)).paragraphs
+    )
+    for segment in content.segments:
+        if segment not in delivered_text:
+            raise AssertionError(f"delivered_body_missing_segment:{segment[:32]}")
     delivery_check = receipt["document_delivery_check"]
     if delivery_check["unique_keys_hold"] is not True:
         raise AssertionError("document_delivery_unique_keys_lost")

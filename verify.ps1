@@ -67,7 +67,8 @@ $Tests=@(
  'tests.test_jc_real_integration','tests.test_e2e_local_chain',
  'tests.test_business_inputs','tests.test_business_selection','tests.test_business_packs',
  'tests.test_business_projection','tests.test_business_delivery','tests.test_business_delivery_integration',
- 'tests.test_lmm_contracts','tests.test_lmm_source','tests.test_lmm_e2e'
+ 'tests.test_lmm_contracts','tests.test_lmm_source','tests.test_lmm_e2e','tests.test_lmm_delivery','tests.test_lmm_main_chain','tests.test_lmm_concurrency',
+ 'tests.test_jusbench_business_contracts'
 )
 & $PythonExe -B -m unittest @Tests -v
 if($LASTEXITCODE -ne 0){$Fail++}

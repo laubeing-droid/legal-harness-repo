@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from .contracts.contract_validation import validate_contract_payload
+from .integrations.lmm import lmm_main_chain
 from .runtime.protocol import canonical_json as _canonical, parse_utc, sha256_file as _sha256
 from .state.matter_store import MatterStore
 from .qc import QCService
@@ -49,7 +50,7 @@ PREPARATION_FIELDS = frozenset({
     "document_contract_hash", "output_name", "template_id",
     "template_sha256", "output_sha256", "cas_ref", "filled_slots",
     "style_source", "qc_receipt_refs", "privacy_check_hash",
-    "privacy_checked_value_count", "created_at",
+    "privacy_checked_value_count", "document_delivery_check", "created_at",
 })
 
 
@@ -338,6 +339,10 @@ class FinalizationService:
             run_id, document_type, fills_ref,
             qc_receipt_refs=qc_receipt_refs, forbidden_values=forbidden_values,
         )
+        # H-05: DOCUMENT_DELIVERY pure checks over the REAL fills artifact.
+        # The record (lens laws + per-payload true digests) travels with the
+        # preparation and is re-bound against the delivered file at commit.
+        delivery_check = lmm_main_chain.check_formal_delivery(fills)
         staging, manifest_path, target = self._preparation_paths(run_id, output_name)
         if any(self._path_present(path) for path in (staging, manifest_path, target)):
             raise FinalizationError("formal_preparation_exists_refused")
@@ -379,6 +384,7 @@ class FinalizationService:
                 "filled_slots": applied["filled_slots"],
                 "style_source": style_source,
                 "qc_receipt_refs": list(dict.fromkeys(qc_receipt_refs)),
+                "document_delivery_check": delivery_check,
                 "privacy_check_hash": hashlib.sha256(
                     _canonical(sorted(forbidden_values)),
                 ).hexdigest(),
@@ -412,7 +418,10 @@ class FinalizationService:
             preparation = json.loads(manifest_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as error:
             raise FinalizationError("formal_preparation_unavailable") from error
-        if not isinstance(preparation, dict) or set(preparation) != PREPARATION_FIELDS:
+        if not isinstance(preparation, dict) or set(preparation) not in (
+            PREPARATION_FIELDS,
+            PREPARATION_FIELDS - {"document_delivery_check"},
+        ):
             raise FinalizationError("formal_preparation_fields_invalid")
         if preparation.get("schema_version") != "1.0" or preparation.get("run_id") != run_id:
             raise FinalizationError("formal_preparation_binding_invalid")
@@ -428,9 +437,19 @@ class FinalizationService:
         if preparation["cas_ref"] != f"cas://{preparation['output_sha256']}":
             raise FinalizationError("formal_preparation_cas_binding_invalid")
         recovery_candidate = False
+        staging_verified = False
         if staging.is_file() and not staging.is_symlink():
-            if _sha256(staging) != preparation["output_sha256"]:
-                raise FinalizationError("formal_preparation_hash_changed")
+            try:
+                if _sha256(staging) != preparation["output_sha256"]:
+                    raise FinalizationError("formal_preparation_hash_changed")
+                staging_verified = True
+            except FileNotFoundError:
+                # H-06 race window: a concurrent finalizer promoted the
+                # staging file between the existence check and this read.
+                # Fall through and evaluate the delivered target instead.
+                staging_verified = False
+        if staging_verified:
+            pass
         elif not self._path_present(staging) and target.is_file() and not target.is_symlink():
             if _sha256(target) != preparation["output_sha256"]:
                 raise FinalizationError("formal_promotion_recovery_hash_changed")
@@ -439,6 +458,18 @@ class FinalizationService:
             raise FinalizationError("formal_preparation_file_invalid")
         self.store.cas.verify(str(preparation["cas_ref"])[6:])
         return preparation, staging, manifest_path, target, recovery_candidate
+
+    def _final_check_typed(self, path: Path, values: list[str]) -> dict[str, Any]:
+        """``final_document_check`` with the H-06 vanish window typed: a file
+        that existed at the caller's check but was promoted/deleted by a
+        concurrent finalizer before this open refuses with a FinalizationError
+        (retryable through the recovery path), not an untyped crash."""
+        try:
+            return final_document_check(path, values)
+        except FileNotFoundError as error:
+            raise FinalizationError(
+                f"formal_check_target_vanished:{path}"
+            ) from error
 
     def commit_formal(self, run_id: str, *, forbidden_values: list[str] | None = None) -> dict[str, Any]:
         """Run the real final-file check and atomically finalize the run.
@@ -457,7 +488,7 @@ class FinalizationService:
         if values and privacy_hash != preparation["privacy_check_hash"]:
             raise FinalizationError("formal_commit_privacy_values_mismatch")
         check_target = target if recovery_candidate else staging
-        final_check = final_document_check(check_target, values)
+        final_check = self._final_check_typed(check_target, values)
         if final_check["output_sha256"] != preparation["output_sha256"]:
             raise FinalizationError("final_output_hash_changed")
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -481,18 +512,53 @@ class FinalizationService:
         receipt["receipt_sha256"] = hashlib.sha256(
             _canonical(receipt),
         ).hexdigest()
-        promoted = False
+        promoted_by_us = False
         try:
             if not recovery_candidate:
                 try:
                     os.rename(staging, target)
                 except FileExistsError as error:
                     raise FinalizationError(f"output_exists_refused:{target}") from error
-            promoted = True
+                except FileNotFoundError as error:
+                    # H-06 race window: a concurrent finalizer already moved
+                    # this staging file between our load and rename. The
+                    # terminal outcome is decided by the store transaction,
+                    # not by this rename — refuse with a typed, explainable
+                    # error instead of crashing with a raw FileNotFoundError.
+                    if target.is_file():
+                        raise FinalizationError(f"output_promoted_by_peer:{target}") from error
+                    raise
+                except PermissionError as error:
+                    # H-06 race window (Windows): a concurrent finalizer
+                    # holds the staging file open mid-promotion. The staging
+                    # data is untouched — refuse with a typed, retryable
+                    # error rather than an untyped crash.
+                    raise FinalizationError(
+                        f"output_promotion_in_progress:{target}"
+                    ) from error
+                promoted_by_us = True
             # Re-check the file actually delivered, not a pre-rename copy.
-            delivered_check = final_document_check(target, values)
+            delivered_check = self._final_check_typed(target, values)
             if delivered_check["output_sha256"] != preparation["output_sha256"]:
                 raise FinalizationError("final_output_hash_changed")
+            # H-05: bind the preparation's checked payload digests to the
+            # delivered file — a payload that was checked but silently
+            # dropped by the exporter cannot finalize.
+            delivery_record = preparation.get("document_delivery_check")
+            if delivery_record is not None:
+                try:
+                    payload_binding = lmm_main_chain.verify_delivered_payloads(
+                        target, delivery_record["segment_checks"],
+                    )
+                except lmm_main_chain.MainChainCheckError as error:
+                    raise FinalizationError(str(error)) from error
+            else:
+                payload_binding = {
+                    "check": "delivered_payload_binding",
+                    "checked_payloads": 0,
+                    "skipped_reason": "legacy_preparation_without_delivery_check",
+                    "holds": None,
+                }
             open_gaps = self.store.authoritative_run_open_gaps(run_id)
             terminal = {
                 "schema_version": "1.0", "run_id": run_id,
@@ -500,10 +566,25 @@ class FinalizationService:
                 "output_artifact_refs": [preparation["cas_ref"]], "open_gaps": open_gaps,
                 "terminal_at": _now(),
             }
-            committed = self.store.finalize_run_atomic(terminal, document_receipt=receipt)
+            try:
+                committed = self.store.finalize_run_atomic(terminal, document_receipt=receipt)
+            except ValueError as error:
+                # H-06 race window: a concurrent finalizer committed the
+                # terminal state between our pre-checks and this transaction
+                # (e.g. ``terminal_run_not_in_finalization``). Refuse with a
+                # typed, explainable error; never a second terminal.
+                raise FinalizationError(
+                    f"formal_commit_terminalization_refused:{error}"
+                ) from error
         except BaseException:
-            if promoted and target.exists() and not staging.exists():
-                os.replace(target, staging)
+            # Roll back ONLY a promotion this process performed AND only
+            # while no terminal state references the delivered file. A
+            # recovery candidate or a race loser (H-06) must never move a
+            # file another finalizer delivered; if a peer's transaction
+            # already finalized this run, the target IS the terminal output.
+            if promoted_by_us and target.exists() and not staging.exists():
+                if self.store.run(run_id)["status"] != "TERMINAL":
+                    os.replace(target, staging)
             raise
         cleanup_pending = False
         try:
@@ -512,6 +593,7 @@ class FinalizationService:
             cleanup_pending = True
         return {"status": "PASS"} | committed | {
             "document_receipt": receipt, "final_check": delivered_check,
+            "payload_binding": payload_binding,
             "style_source": preparation["style_source"],
             "delivery_path": str(target), "preparation_cleanup_pending": cleanup_pending,
         }

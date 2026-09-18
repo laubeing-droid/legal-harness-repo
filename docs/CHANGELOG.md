@@ -3,6 +3,7 @@
 ## 当前索引
 
 - 当前事实入口：本文件。
+- 2026-09-17：JusBench v3 数学下游定向修复（H-01～H-06 + B-01）：`render_delivery_docx` 显式 segment→ruling 配对（zip 静默截短改类型化拒绝）、受保护字段按字段身份投影到真实导出、`segment_sha256_prefix` 伪哈希改真 SHA-256 并撤正文预览（schema v2 + 旧 witness 只读识别）、`load_final_contracts` 四态证据（missing/mismatch/verified + 检出固定源 HEAD blob 验证/工作树脏态记录 + 产品内最小合同资产离线解析 + run 35124268367 同主体证据单列登记）、H-05 纯检查接入唯一主链（MatterStore 修订点 P04 聚合 + FinalizationService prepare/commit 检查-交付摘要绑定，不建第二权威）、H-06 双进程真并发定稿/选择竞争与 rename 后崩溃恢复（三个真实竞争窗口修为类型化拒绝：rename FileNotFoundError/PermissionError、staging 消失、迟到者回滚他人已交付文件）（见下方该日记录）。
 - 2026-09-14：ROOT07 数学仓契约绑定落地：legal-math-modeling 固定 ref（`5084f25e`，run `34797682659`）接入托管/CAS任务修订/DOCX定稿/并发定稿（`integrations/lmm/` 契约镜像），CI 四 workflow 全绿 + LMM Integration 真跨仓链路通过；同轮修复四类存量 CI 故障（浅克隆基线、生成物 CRLF 漂移、托管守卫测试宿主依赖、fitz 缺依赖）（见下方该日记录）。
 - 2026-09-11：Route-1 业务根消费侧落地：CI 历史基线修复、MatterStore schema v10（v9 增量迁移保留旧数据）、I0 宿主保管/选择指针/原子业务终局、类型化 I0 输入、知识包版本不可变+整记录快照+退休 overlay、JC 业务能力协商与 verify-only、双文件交付链、业务结果投影、BUSINESS 复用域、版本元组报告（见下方该日记录）。
 - 2026-09-09：SPLIT-LOCAL-3 阶段 B 收口：拆除激活/签章/密钥总闸，回执全面内容哈希化，合同目录与验证/发行工具同步（见下方该日记录）。
@@ -18,6 +19,17 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+
+## 2026-09-17 — JusBench v3 数学下游定向修复（H-01～H-06 + B-01）
+
+- H-01（render_delivery_docx 不再 zip 截短）：新 `segment_assumptions` 参数声明 segment→ruling 显式配对（支持一对多与普通无条件工作段；未声明时按严格一对一计数校验，不符即 `delivery_shape_mismatch` 类型化拒绝）；未使用的 ruling、重复 assumption_id、未知配对均为类型化拒绝。断言改为实际 DOCX 读回：`tests/test_lmm_delivery.py` 覆盖 1:2、2:1、0:n、重复、引号/反斜杠、中文/Unicode、空段；`lmm_e2e` 演练链改为声明配对并对实际正文断言两段均在。
+- H-02（受保护字段作用于真实导出）：`_export_projection` 按字段身份从 fills 投影中排除 protected_keys；仅当受保护值不被任何允许字段持有时才加入导出禁值扫描（同值普通字段保留）；用户 keyed_fields 与系统保留键（conditional_conclusions 等）冲突显式拒绝；真实 OOXML 全部件（正文/表格/页眉脚/自定义属性）经既有 final_document_check + 禁值扫描验证。
+- H-03（伪哈希与审计预览）：`segment_sha256_prefix=segment[:24]` 正文切片改 `segment_sha256` 真 SHA-256；审计记录撤 `rendered` 正文预览；schema 升 `lmm-document-delivery/2`，`read_segment_witness` 只读识别旧 v1 witness（legacy=正文切片语义，不再新产生）；UNFORMALIZED_DELIVERY 等工程状态只留回执元数据，不再向正文注入调试免责声明。
+- H-04（证据四态 + 离线资产 + B-01）：`load_final_contracts` 返回 `FinalContractEvidence`（evidence_missing/evidence_mismatch/evidence_verified，逐文件记录 status/subject/run/attempt/摘要；run/attempt 对照 REGISTERED_EVIDENCE 注册集而非单一常量）；`verify_subject` 改验 HEAD blob（固定源，免疫 autocrlf 检出行尾漂移——修复了 Windows 上真检出也 hash_mismatch 的既有缺陷），`worktree_file_status` 另记工作树脏态与盘上摘要；`resolve_subject` 新增产品内最小合同资产路径（`rules/math-subject-evidence.json`，加入 package allowlist）：无 env/无 cache 时离线解析、诚实记 `verification_basis=local_evidence_asset` 且不授 FINAL 契约层。B-01：run `35124268367`（attempt 1，success，artifact zip sha256 `d6b571a8…`）作为同主体补充证据单列登记（代码常量 + JSON 资产），run `34797682659` 原记录与原字节不动，无语义重钉。
+- H-05（纯检查接入唯一主链）：新 `integrations/lmm/lmm_main_chain.py`——`check_claim_aggregation`（P04 去重/冲突/排除聚合约束，在 `MatterStore.apply_node_result_to_matter` 真实修订点对活 claims 表集合并同事务记闭字段 activity）、`check_formal_delivery`（真实 fills 工件的透镜律+逐段真摘要分类，入 preparation.json 新增 `document_delivery_check` 字段）、`verify_delivered_payloads`（commit 时对实际交付 DOCX 全部 w:p（含 sdt/表格）读回，检查过的载荷摘要必须全部在交付文件中——"检查A即交付B"绑定）。不建第二 custody/第二导出器；FinalizationService 原模板/默认样式/QC/原子终局保留；`_load_preparation` 兼容无新字段的旧 preparation。公共入口级 spy 测试（wraps 只观察不替换）证明 ApplicationService.accept_host_result/prepare_formal/commit_formal 真实到达检查并绑定真实工件；输入内容字节变化只使相关核验 STALE、无关节点不重跑（业务选择 revision CAS）。
+- H-06（双进程真并发 + 崩溃恢复）：`tests/test_lmm_concurrency.py`（multiprocessing spawn；`_spawn_without_main_fixup` 规避 `-m unittest` 下 spawn 子进程重跑 runner 的既有不安全主模块问题）。选择指针 CAS：双进程同 base revision，一胜一 `business_selection_revision_conflict`，迟到者不得盖新版，live revision 重试串行成功，历史不可变——原机制未改。formal commit 竞争暴露三个真实竞争窗口并按最小修：rename 的 FileNotFoundError/PermissionError（Windows 文件占用）改类型化 `output_promoted_by_peer`/`output_promotion_in_progress`；`_load_preparation` 与 final check 的 staging 消失 TOCTOU 改类型化拒绝；回滚仅限本进程自 promotion 且 run 尚未 TERMINAL（迟到者不再回滚他人已交付文件），finalize 事务竞争 ValueError 包装为类型化 FinalizationError。rename 后 kill(70) 崩溃由既有恢复路径完成定稿，DB/CAS/文件摘要一致、唯一 terminal 行。
+- 回归：verify.ps1 `$Tests` 增 `tests.test_lmm_delivery/main_chain/concurrency` 三模块；真数学检出（`.local/specifications/legal-math-modeling`@5084f25e）跨仓 subject/e2e 链路全绿。
+- 边界如实：lmm_main_chain 的检查是聚合不变式/字节语法分类/检查-交付绑定，不把自然语言法律语义或 Word 视觉升格为已形式验证；资产登记是 CI 观察记录非运行时证明；H-06 修复只覆盖实测竞争窗口，未重设计原子机制。
 
 ## 2026-09-14 — ROOT07 数学仓契约绑定（legal-math-modeling 消费端）
 
