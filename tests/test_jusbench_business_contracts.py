@@ -1139,6 +1139,232 @@ class patch_dict_env:
             os.environ[self.key] = self._saved
 
 
+class M2IntegrationFixTests(TransactionalTestCase):
+    """M2 round-trip fixes located by 01 (integration locator, 02 fixes):
+
+    F-B create_matter authorizes a non-existent target (§0b.2,
+        expectedRevision=null semantics);
+    F-C propose_materials resolves foreign-owner refs through the injected
+        port (05 bundle/manifest), persisting real coverage facts;
+    F-A seed_dispatch_run gives the bridge a public seeding entry so the
+        runtime importer chain and dispatches query run end to end.
+    """
+
+    def setUp(self) -> None:
+        super().setUp()
+        from legal_harness.business.units import HarnessUnits
+
+        self.units = HarnessUnits(self.store)
+
+    # ------------------------------------------------------------------
+    # F-B
+    # ------------------------------------------------------------------
+
+    def test_create_matter_authorizes_nonexistent_target(self) -> None:
+        created = self.units.create_matter(
+            "lawyer-1", _scope("m-new"), _key("cm-1"),
+            _ref("profile", "prof-1"), _ref("intake", "intake-1"),
+        )
+        self.assertEqual(created["ref"]["id"], "m-new")
+        with contextlib_db(self.store) as read:
+            self.assertEqual(
+                read.execute(
+                    "SELECT COUNT(*) AS n FROM matters WHERE matter_id='m-new'",
+                ).fetchone()["n"],
+                1,
+            )
+        # idempotent replay: same key + same payload → same result
+        replayed = self.units.create_matter(
+            "lawyer-1", _scope("m-new"), _key("cm-1"),
+            _ref("profile", "prof-1"), _ref("intake", "intake-1"),
+        )
+        self.assertEqual(replayed, created)
+        # same key + different payload → idempotency_conflict
+        with self.assertRaises(Exception) as caught:
+            self.units.create_matter(
+                "lawyer-1", _scope("m-new"), _key("cm-1"),
+                _ref("profile", "prof-OTHER"), _ref("intake", "intake-1"),
+            )
+        self.assertIn("idempotency_conflict", str(caught.exception))
+        # different key, existing matter row → insert conflict, still typed
+        with self.assertRaises(Exception) as caught:
+            self.units.create_matter(
+                "lawyer-1", _scope("m-new"), _key("cm-2"),
+                _ref("profile", "prof-1"), _ref("intake", "intake-1"),
+            )
+        self.assertIn("idempotency_conflict", str(caught.exception))
+        # creation gate does NOT weaken other commands: ghost matter still refused
+        with self.assertRaises(Exception) as caught:
+            self.units.save_fact(
+                "lawyer-1", _scope("m-ghost"), _key("sf-ghost"),
+                {"id": "f", "revision": 1, "text": "t",
+                 "establishment": "candidate", "sourceLocations": [],
+                 "partyIds": [], "issueIds": []},
+            )
+        self.assertIn("scope_mismatch", str(caught.exception))
+
+    # ------------------------------------------------------------------
+    # F-C
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _external_material(material_id: str, coverage: str) -> dict:
+        return {
+            "id": material_id, "revision": 1,
+            "ref": {"owner": "harness", "kind": "material", "id": material_id,
+                    "version": "1", "matterId": "m-1"},
+            "parseVersion": "prof-1", "redactionVersion": "red-1",
+            "sourceKind": "scan", "admission": "candidate",
+            "privacyState": "handoff_ready",
+            "coverage": {
+                "selectedMaterialIds": [material_id], "declaredPageCount": 3,
+                "availablePageCount": 3, "parsedPageCount": 2,
+                "readPageIndexes": [1, 3], "missingDeclaredPages": [],
+                "unreadPageIndexes": [2], "completeness": coverage,
+                "scopeDescription": "failed_pages:2",
+            },
+            "sourceManifestRef": {"owner": "anonymizer", "kind": "source-manifest",
+                                  "id": "manifest-ext-1", "version": "1"},
+            "admissionReceiptRef": None,
+        }
+
+    def test_propose_materials_resolves_foreign_owner_refs(self) -> None:
+        seen_refs: list[dict] = []
+
+        def resolver(payload: dict) -> dict:
+            seen_refs.append(payload)
+            return {"materials": [
+                self._external_material("mat-ext-1", "partial"),
+                self._external_material("mat-ext-2", "complete"),
+            ]}
+
+        self.units.set_external_ref_resolver(resolver)
+        bundle_ref = {"owner": "anonymizer", "kind": "sanitized-bundle",
+                      "id": "bundle-ext-1", "version": "1"}
+        manifest_ref = {"owner": "anonymizer", "kind": "source-manifest",
+                        "id": "manifest-ext-1", "version": "1"}
+        result = self.units.propose_materials(
+            "lawyer-1", _scope(), _key("pm-ext-1"), bundle_ref, manifest_ref,
+        )
+        self.assertEqual(seen_refs[0]["bundleRef"]["owner"], "anonymizer")
+        self.assertEqual(len(result["materials"]), 2)
+        with contextlib_db(self.store) as read:
+            rows = read.execute(
+                "SELECT material_json, admission FROM material_candidates"
+                " WHERE matter_id='m-1' ORDER BY material_id",
+            ).fetchall()
+            self.assertEqual(len(rows), 2)
+            by_id = {json_loads(row["material_json"])["id"]: row for row in rows}
+            self.assertEqual(by_id["mat-ext-1"]["admission"], "candidate")
+            scan_material = json_loads(by_id["mat-ext-1"]["material_json"])
+            self.assertEqual(scan_material["sourceKind"], "scan")
+            self.assertEqual(scan_material["coverage"]["completeness"], "partial")
+        # idempotent replay through the same CommandKey
+        again = self.units.propose_materials(
+            "lawyer-1", _scope(), _key("pm-ext-1"), bundle_ref, manifest_ref,
+        )
+        self.assertEqual(again["materials"], result["materials"])
+
+    def test_propose_materials_foreign_ref_without_resolver_is_retryable(self) -> None:
+        bundle_ref = {"owner": "anonymizer", "kind": "sanitized-bundle",
+                      "id": "bundle-ext-9", "version": "1"}
+        manifest_ref = {"owner": "anonymizer", "kind": "source-manifest",
+                        "id": "manifest-ext-9", "version": "1"}
+        with self.assertRaises(Exception) as caught:
+            self.units.propose_materials(
+                "lawyer-1", _scope(), _key("pm-ext-9"), bundle_ref, manifest_ref,
+            )
+        self.assertIn("ref_store_unavailable", str(caught.exception))
+        self.units.set_external_ref_resolver(lambda payload: {"materials": []})
+        with self.assertRaises(Exception) as caught:
+            self.units.propose_materials(
+                "lawyer-1", _scope(), _key("pm-ext-10"), bundle_ref, manifest_ref,
+            )
+        self.assertIn("ref_resolution_empty", str(caught.exception))
+
+    # ------------------------------------------------------------------
+    # F-A (bridge-level chain: seed → dispatch → transcript → accept → query)
+    # ------------------------------------------------------------------
+
+    def test_seed_run_dispatch_importer_chain_end_to_end(self) -> None:
+        from datetime import UTC, datetime, timedelta
+
+        from legal_harness_adapters.workbuddy_v1.adapter import (
+            canonical_event_of,
+            verify_raw_events,
+        )
+        from tests.helpers.runtime_fixture import RuntimeFixture, baseline_request
+        from tests.helpers.sanitized_fixture import (
+            complete_digital_manifest,
+            sanitized_bundle,
+        )
+
+        manifest = complete_digital_manifest(document_id="matter-seed")
+        service = self.service_seed()
+        with sanitized_bundle(service.store, matter_id="matter-seed",
+                              manifest=manifest) as ref:
+            seeded = service.seed_dispatch_run(baseline_request(
+                interaction_mode="RUN_TO_COMPLETE",
+                task_id="task-seed-1", matter_id="matter-seed",
+                materials_manifest_ref=ref,
+            ))
+        run_id = seeded["run_id"]
+        self.assertEqual(seeded["matter_id"], "matter-seed")
+        self.assertTrue(seeded["ready_nodes"])
+        node_id = seeded["ready_nodes"][0]["node_id"]
+
+        dispatch = self.service_facade.runtime_open_dispatch(
+            run_id, node_id, input_refs=["state://seed"], probe_dict={},
+        )
+        # importer chain accepts real observed events through the facade
+        node = next(node for node in self.store_fixture_store.nodes(run_id)
+                    if node["node_id"] == node_id)
+        artifact = str(self.store_fixture_store.cas.put_bytes(
+            f"seed output:{node_id}".encode("utf-8"),
+        )["sha256"])
+        node_result = {
+            "schema_version": "1.0", "node_id": node_id, "role_id": node["role_id"],
+            "role_contract_hash": node["role_contract_hash"], "artifacts": [],
+            "outputs": [
+                {"output_kind": kind, "artifact_sha256": artifact}
+                for kind in json.loads(node["required_outputs_json"])
+            ],
+            "claims": [], "payload": {"issues": [], "defects": [],
+                                      "proposed_tasks": [], "notes": []},
+            "open_gaps": [],
+        }
+        fixture = RuntimeFixture(self.store_fixture_store)
+        bundle = fixture.success_bundle(dispatch, node_result)
+        # The fixture stamps events at dispatch-open + N seconds; the real
+        # acceptance clock must be past the last observed_at, as in production.
+        import time as _time
+
+        _time.sleep(3.5)
+        dispatch_view = self.store_fixture_store.host_dispatch(dispatch["dispatch_id"])
+        verified = verify_raw_events(
+            dispatch_view, bundle["events"],
+            clock=lambda: datetime.now(UTC) + timedelta(seconds=30),
+        )
+        canonical_events = [canonical_event_of(event) for event in bundle["events"]]
+        accepted = self.service_facade.runtime_accept_canonical(
+            dispatch["dispatch_id"], dispatch["capability_lease"],
+            canonical_events, verified, node_result,
+        )
+        self.assertTrue(accepted["accepted"])
+        # dispatches query is non-empty and still hides internals
+        listing = self.service_facade.list_dispatches(run_id, matter_id="matter-seed")
+        self.assertGreaterEqual(len(listing["items"]), 1)
+        self.assertNotIn("capability_lease", json.dumps(listing))
+
+    # helpers shared by the chain test
+    def service_seed(self) -> object:
+        from legal_harness.application.service import ApplicationService
+
+        self.service_facade = ApplicationService(self.root / "seed-state")
+        self.store_fixture_store = self.service_facade.store
+        return self.service_facade
+
+
 def json_loads(text: str) -> dict:
     import json
 

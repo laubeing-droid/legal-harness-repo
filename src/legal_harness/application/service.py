@@ -687,3 +687,29 @@ class ApplicationService:
             run_id, matter_id=matter_id,
             after_dispatch_id=after_dispatch_id, limit=limit,
         )
+
+    def seed_dispatch_run(self, request: dict[str, Any]) -> dict[str, Any]:
+        """Bridge-facing run seeding (M2 F-A): drive the SAME public start
+        chain (request validation, materials gate, matter creation, plan,
+        start) and surface the first dispatchable node, so the runtime
+        facades and dispatches query can be exercised end to end by the
+        bridge with synthetic-case inputs. The request must run to complete
+        (a seeded run exists to be dispatched, not to wait on a plan
+        signature); materials_manifest_ref must be a real accepted manifest."""
+        started = self.start(request)
+        receipt = started.get("start_receipt")
+        if not isinstance(receipt, dict):
+            raise ValueError("seed_requires_run_to_complete")
+        run_id = str(receipt["run_id"])
+        ready = [
+            {"node_id": node["node_id"], "role_id": node["role_id"],
+             "node_type": node["node_type"], "capability": node["capability"],
+             "state": node["state"]}
+            for node in self.store.nodes(run_id) if node["state"] == "PENDING"
+        ]
+        return {
+            "schema_version": "1.0", "entrypoint": "legal-harness",
+            "status": "ACCEPTED",
+            "run_id": run_id, "matter_id": str(receipt["matter_id"]),
+            "ready_nodes": ready, "start_receipt": receipt,
+        }

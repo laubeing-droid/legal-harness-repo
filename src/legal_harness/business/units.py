@@ -90,6 +90,21 @@ class HarnessUnits:
 
     def __init__(self, store: Any) -> None:
         self.store = store
+        # M2 F-C: composition-root-injected resolver for foreign-owner refs
+        # (same pattern as event_importer_factory). The bridge routes e.g.
+        # owner="anonymizer" bundle/manifest refs to the 05 public surface;
+        # harness never reads another repo's internals directly.
+        self._external_ref_resolver: Callable[[dict[str, Any]], dict[str, Any]] | None = None
+
+    def set_external_ref_resolver(
+        self, resolver: Callable[[dict[str, Any]], dict[str, Any]] | None,
+    ) -> None:
+        """Compose the cross-owner ref resolution port (M2 F-C).
+
+        resolver(ref_dict) must return {"materials": [Material DTO, ...]} for
+        the referenced external bundle/manifest, or raise. Absent resolver +
+        foreign ref = ref_store_unavailable (retryable, honest)."""
+        self._external_ref_resolver = resolver
 
     # ------------------------------------------------------------------
     # command executor
@@ -588,8 +603,17 @@ class HarnessUnits:
 
         return self._run(
             actor_id=actor_id, scope=scope, key=key,
-            command={"op": "create_matter", "matterId": matter_id}, apply=_apply,
+            # The canonical command carries the full payload: two calls with
+            # the same CommandKey but different intake/profiles MUST conflict
+            # instead of replaying a cached result.
+            command={"op": "create_matter", "matterId": matter_id,
+                     "profile": _ref_text(profile_ref),
+                     "intake": _ref_text(intake_ref)},
+            apply=_apply,
             event_kind="matter_created", audit={"matterId": matter_id},
+            matter_required=False,  # §0b.2: creation commands authorize a
+            # non-existent target (expectedRevision=null); the FK-bound insert
+            # in _apply is the existence check, not the authorize gate.
         )
 
     def transition_matter(self, actor_id: str, scope: dict, key: dict, transition: str,
@@ -2164,9 +2188,70 @@ class HarnessUnits:
 
     def propose_materials(self, actor_id: str, scope: dict, key: dict,
                           bundle_ref: dict, manifest_ref: dict) -> dict:
-        """W05 propose step: return the candidates created at registration."""
+        """W05 propose step.
+
+        owner=harness refs resolve against local material_candidates (created
+        by register_sanitized_bundle). Foreign-owner refs (e.g.
+        owner=anonymizer) resolve through the composition-injected external
+        ref resolver port (M2 F-C): the resolved Material DTOs are persisted
+        here as candidates with their 05-side coverage facts intact, so the
+        admission chain starts from the real handoff, never from "handoff
+        passed"."""
         matter_id, _ = _matter_scope(scope)
-        command = {"op": "propose_materials", "manifestId": manifest_ref.get("id")}
+        bundle_owner = bundle_ref.get("owner") if isinstance(bundle_ref, dict) else None
+        manifest_owner = manifest_ref.get("owner") if isinstance(manifest_ref, dict) else None
+        command = {"op": "propose_materials",
+                   "manifestId": manifest_ref.get("id") if isinstance(manifest_ref, dict) else None,
+                   "bundleOwner": bundle_owner}
+
+        if bundle_owner not in (None, "harness") or manifest_owner not in (None, "harness"):
+            # Resolve OUTSIDE the write transaction: the resolver may cross to
+            # the owner repo through the bridge; holding BEGIN IMMEDIATE
+            # during remote IO would stall every other writer.
+            if self._external_ref_resolver is None:
+                raise UnitsError("ref_store_unavailable")
+            resolved = self._external_ref_resolver({
+                "bundleRef": bundle_ref, "manifestRef": manifest_ref,
+            })
+            materials = resolved.get("materials")
+            if not isinstance(materials, list) or not materials:
+                raise UnitsError("ref_resolution_empty")
+
+            def _apply_external(connection: sqlite3.Connection) -> dict:
+                persisted: list[dict[str, Any]] = []
+                now = _now()
+                for material in materials:
+                    if not isinstance(material, dict) or not material.get("id"):
+                        raise UnitsError("ref_resolution_material_invalid")
+                    if material.get("matterId") not in (None, matter_id):
+                        material = {**material, "matterId": matter_id}
+                        if isinstance(material.get("ref"), dict):
+                            material["ref"] = {**material["ref"], "matterId": matter_id}
+                    payload = _canonical(material).decode("utf-8")
+                    record_hash = _digest(material)
+                    connection.execute(
+                        """
+                        INSERT INTO material_candidates(
+                          material_id, matter_id, revision, material_json, record_hash,
+                          admission, source_manifest_ref, created_at, updated_at)
+                        VALUES (?, ?, ?, ?, ?, 'candidate', ?, ?, ?)
+                        ON CONFLICT(matter_id, material_id, revision) DO NOTHING
+                        """,
+                        (material["id"], matter_id,
+                         int(material.get("revision") or 1), payload, record_hash,
+                         manifest_ref.get("id") if isinstance(manifest_ref, dict) else None,
+                         now, now),
+                    )
+                    persisted.append(material)
+                receipt = self._receipt(connection, scope, [_ref_text(bundle_ref)], [])
+                return {"materials": persisted, "receipt": receipt}
+
+            return self._run(
+                actor_id=actor_id, scope=scope, key=key, command=command,
+                apply=_apply_external, event_kind="materials_proposed_external",
+                audit={"manifestId": manifest_ref.get("id"),
+                       "bundleOwner": bundle_owner},
+            )
 
         def _apply(connection: sqlite3.Connection) -> dict:
             rows = connection.execute(
