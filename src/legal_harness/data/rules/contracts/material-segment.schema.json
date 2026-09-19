@@ -1,0 +1,101 @@
+{
+  "$id": "material-segment.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "extraction_method": {
+      "enum": [
+        "DIGITAL_TEXT",
+        "OCR",
+        "NONE"
+      ]
+    },
+    "media_type": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "ocr_confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "open_gaps": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "page_locator": {
+      "oneOf": [
+        {
+          "minLength": 1,
+          "not": {
+            "const": "unknown"
+          },
+          "type": "string"
+        },
+        {
+          "const": "unknown"
+        }
+      ]
+    },
+    "page_number": {
+      "minimum": 1,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "provider_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "segment_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "source_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "text_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "usable": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema_version",
+    "segment_id",
+    "artifact_ref",
+    "source_hash",
+    "media_type",
+    "page_number",
+    "page_locator",
+    "extraction_method",
+    "provider_id",
+    "text_hash",
+    "ocr_confidence",
+    "usable",
+    "open_gaps"
+  ],
+  "title": "material-segment",
+  "type": "object"
+}

@@ -13,12 +13,12 @@ import json
 import secrets
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from .. import _resources
 from typing import Any, Callable
 
 from .protocol import PROTOCOL_VERSION, CanonicalDispatchRequest, canonical_json as canonical_json_bytes
 
-ROOT = Path(__file__).resolve().parents[3]
-REQUIREMENT_PROFILES_PATH = ROOT / "rules/runtime-requirement-profiles.json"
+REQUIREMENT_PROFILES_PATH = _resources.rules_file("runtime-requirement-profiles.json")
 DEFAULT_PROFILE_TTL = timedelta(minutes=30)
 
 
@@ -138,7 +138,7 @@ class RuntimeDispatchService:
 
     @staticmethod
     def _tool_policy(role_id: str) -> dict[str, list[str]]:
-        policy = json.loads((ROOT / "rules/generated/role-tool-policy.json").read_text(encoding="utf-8"))
+        policy = json.loads(_resources.rules_file("generated/role-tool-policy.json").read_text(encoding="utf-8"))
         return {
             "allowed": list(policy["roles"][role_id]["allowed"]),
             "denied": list(policy["roles"][role_id]["denied"]),

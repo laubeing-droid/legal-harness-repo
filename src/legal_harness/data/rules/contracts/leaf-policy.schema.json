@@ -1,0 +1,60 @@
+{
+  "$id": "leaf-policy.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "allowed_tools": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "denied_tools": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "network_access": {
+      "const": false
+    },
+    "readable_refs": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "role_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "spawn_agents": {
+      "const": false
+    },
+    "writable_root": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "role_id",
+    "allowed_tools",
+    "denied_tools",
+    "readable_refs",
+    "writable_root",
+    "network_access",
+    "spawn_agents"
+  ],
+  "title": "leaf-policy",
+  "type": "object"
+}

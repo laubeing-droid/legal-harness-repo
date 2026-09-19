@@ -1,0 +1,99 @@
+{
+  "$id": "node-ticket.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "allowed_tools": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "capability": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "input_refs": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "knowledge_provider_handle": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "leaf_policy_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "node_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "node_type": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "required_outputs": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "role_contract_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "role_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "run_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "dispatched",
+        "cancelled"
+      ]
+    },
+    "ticket_id": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "ticket_id",
+    "run_id",
+    "node_id",
+    "node_type",
+    "capability",
+    "role_id",
+    "role_contract_hash",
+    "input_refs",
+    "required_outputs",
+    "allowed_tools",
+    "leaf_policy_ref",
+    "knowledge_provider_handle",
+    "status"
+  ],
+  "title": "node-ticket",
+  "type": "object"
+}

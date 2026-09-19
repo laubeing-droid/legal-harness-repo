@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "variables": [
+    {
+      "name": "LH_AUTOMATION_RETIREMENT_POLICY",
+      "value_kind": "absolute_file_path",
+      "required": false,
+      "consumer": "automation-retirement-guard",
+      "default_behavior": "bundled_fail_closed_policy"
+    },
+    {
+      "name": "LH_KNOWLEDGE_PROVIDER_ROOT",
+      "value_kind": "absolute_directory_path",
+      "required": false,
+      "consumer": "local-signed-knowledge-provider",
+      "default_behavior": "knowledge_query_closed_block"
+    },
+    {
+      "name": "LH_LEGAL_MATERIAL_ROOT",
+      "value_kind": "absolute_directory_path",
+      "required": false,
+      "consumer": "material-ingest-provider",
+      "default_behavior": "material_ingest_closed_block"
+    },
+    {
+      "name": "LH_LEGAL_STATE_ROOT",
+      "value_kind": "absolute_directory_path",
+      "required": false,
+      "consumer": "legal-harness-runtime",
+      "default_behavior": "workbuddy_external_state_root"
+    },
+    {
+      "name": "LH_SANITIZATION_PROVIDER_ALLOWLIST",
+      "value_kind": "absolute_file_path",
+      "required": false,
+      "consumer": "sanitization-registrar",
+      "default_behavior": "legal-cn-anonymizer"
+    },
+    {
+      "name": "LH_SANITIZATION_TRUST_ROOT",
+      "value_kind": "absolute_directory_path",
+      "required": false,
+      "consumer": "sanitization-registrar",
+      "default_behavior": "closed_block"
+    },
+    {
+      "name": "LH_SANITIZED_BUNDLE_ROOT",
+      "value_kind": "absolute_directory_path",
+      "required": false,
+      "consumer": "sanitization-registrar",
+      "default_behavior": "closed_block"
+    },
+    {
+      "name": "LH_WORD_TEMPLATE_ROOT",
+      "value_kind": "absolute_directory_path",
+      "required": false,
+      "consumer": "formal-document-finalization",
+      "default_behavior": "default_style_fallback"
+    },
+    {
+      "name": "LH_WORKBUDDY_DB",
+      "value_kind": "absolute_file_path",
+      "required": false,
+      "consumer": "automation-retirement-guard",
+      "default_behavior": "workbuddy_default_database"
+    },
+    {
+      "name": "LH_WORKBUDDY_PLUGIN_ROOT",
+      "value_kind": "absolute_directory_path",
+      "required": false,
+      "consumer": "workbuddy-target-composition",
+      "default_behavior": "legacy_alias_with_conflict_fail_closed"
+    },
+    {
+      "name": "WORKBUDDY_PLUGIN_ROOT",
+      "value_kind": "absolute_directory_path",
+      "required": false,
+      "consumer": "legal-harness-wrapper",
+      "default_behavior": "resolved_installed_plugin_root"
+    }
+  ]
+}

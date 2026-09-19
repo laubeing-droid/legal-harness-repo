@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://legal-harness.local/schemas/capability-registry.schema.json",
+  "title": "capability-registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_id",
+    "runtime_kind",
+    "entries",
+    "registry_hash"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "registry_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "runtime_kind": {
+      "enum": [
+        "workbuddy",
+        "mock"
+      ]
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "capability",
+          "supported",
+          "required_node_types"
+        ],
+        "properties": {
+          "capability": {
+            "enum": [
+              "ISSUE_FRAME",
+              "DECISION_STRATEGY",
+              "MATERIAL_COVERAGE",
+              "LEGAL_RESEARCH",
+              "DRAFTING",
+              "DOCUMENT_CHECK",
+              "SUBSTANCE_QC"
+            ]
+          },
+          "supported": {
+            "type": "boolean"
+          },
+          "required_node_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "registry_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "description": "Closed capability pool; CapabilityResolver consults supported flags before routing."
+}

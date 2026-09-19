@@ -22,7 +22,8 @@ where = ["src"]
 include = ["legal_harness*", "legal_harness_adapters*"]
 
 [tool.setuptools.package-data]
-legal_harness = ["py.typed"]
+legal_harness = ["py.typed", "data/rules/**/*.json", "data/rules/**/*.yaml",
+    "data/rules/**/*.txt"]
 
 # Local-only packaging metadata (unified v3 U5). This package is never
 # published from this repository; release distribution remains the exact

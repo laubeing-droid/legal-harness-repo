@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "role_id": "intake-evidence-agent",
+  "description": "材料清单、解析覆盖、事实证据映射、矛盾和金额核对。",
+  "node_types": [
+    "material_coverage",
+    "target_evidence"
+  ],
+  "inputs": [
+    "node_ticket",
+    "matter_profile",
+    "materials_manifest",
+    "manual_search_handle"
+  ],
+  "outputs": [
+    "fact_inventory_result",
+    "material_analysis_result"
+  ],
+  "allowed_tools": [
+    "Read",
+    "Write",
+    "Glob",
+    "Grep",
+    "search_manuals",
+    "read_manual_section",
+    "search_packs",
+    "read_pack_record"
+  ],
+  "denied_tools": [
+    "Agent",
+    "WebFetch",
+    "Bash",
+    "SendMessage"
+  ],
+  "hook_policy": {
+    "pre": [
+      "bind_ticket",
+      "restrict_paths",
+      "restrict_tools"
+    ],
+    "post": [
+      "seal_result",
+      "bind_child_session"
+    ]
+  },
+  "max_turns": 48,
+  "instructions": [
+    "逐项登记 accounted 与 usable coverage，不以文件存在代替可用。",
+    "按明确检索预算调用唯一人工说明书搜索，并逐节读取命中原文；摘要不得替代原文。",
+    "事实只从 MatterProfile、Party、RepresentationProfile、ProceduralContext、ProceduralEvent 和材料定位取得。",
+    "矛盾、页码未知和低置信 OCR 写 open gap，不静默取舍。",
+    "不得提交 PASS、HostEvidence、FIXED 或 active；终态由 Core 计算。",
+    "有利与不利的材料都完整登记；核验结论区分内部核验与对外可用，内部核算结果不因对外未报而省略。"
+  ]
+}

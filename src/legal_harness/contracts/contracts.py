@@ -6,6 +6,8 @@ import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
+
+from .. import _resources
 from typing import Any
 
 from .generated_contracts import (
@@ -14,7 +16,6 @@ from .generated_contracts import (
 )
 
 
-ROOT = Path(__file__).resolve().parents[3]
 
 
 @dataclass(frozen=True)
@@ -23,10 +24,10 @@ class AgentContract:
     inputs: tuple[str, ...]
     outputs: tuple[str, ...]
 
-def load_agent_contracts(root: Path = ROOT) -> dict[str, AgentContract]:
+def load_agent_contracts(root: Path | None = None) -> dict[str, AgentContract]:
     contracts: dict[str, AgentContract] = {}
     for name in AGENT_NAMES:
-        path = root / f"rules/role-contracts/{name}.json"
+        path = (root or _resources.base_root()) / f"rules/role-contracts/{name}.json"
         data = json.loads(path.read_text(encoding="utf-8"))
         if data.get("role_id") != name:
             raise ValueError(f"agent_name_mismatch:{name}")

@@ -20,6 +20,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from . import _resources
 from .contracts.contract_validation import validate_contract_payload
 from .integrations.lmm import lmm_main_chain
 from .runtime.protocol import canonical_json as _canonical, parse_utc, sha256_file as _sha256
@@ -35,8 +36,7 @@ from .word_template import (
 )
 
 
-ROOT = Path(__file__).resolve().parents[2]
-DOCUMENT_TYPES_PATH = ROOT / "rules" / "document-types.json"
+DOCUMENT_TYPES_PATH = _resources.rules_file("document-types.json")
 EXPECTED_DOCUMENT_TYPES = frozenset({
     "complaint", "defense", "appeal", "retrial_application", "agency_statement",
     "legal_opinion", "lawyer_letter", "cross_examination_opinion", "evidence_index",

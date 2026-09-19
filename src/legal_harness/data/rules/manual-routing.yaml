@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "authority": "rules/manual-routing.yaml",
+  "formal_root": "manuals",
+  "layers": {
+    "L2": "manuals/00-业务总则/共通办案方法",
+    "L3": [
+      "manuals/10-民事与商事",
+      "manuals/20-刑事",
+      "manuals/30-行政与国家赔偿",
+      "manuals/40-商事仲裁与司法审查",
+      "manuals/50-执行"
+    ],
+    "L4_directory": "具体事项",
+    "conditional_annex": "manuals/90-条件附册"
+  },
+  "business_routes": {
+    "civil_commercial": "manuals/10-民事与商事",
+    "criminal": "manuals/20-刑事",
+    "administrative_state_compensation": "manuals/30-行政与国家赔偿",
+    "commercial_arbitration_judicial_review": "manuals/40-商事仲裁与司法审查",
+    "enforcement": "manuals/50-执行"
+  },
+  "special_placements": {
+    "common_method": "manuals/00-业务总则/共通办案方法",
+    "conditional_only": "manuals/90-条件附册"
+  },
+  "search": {
+    "algorithm": "deterministic_title_heading_character_bigram_v1",
+    "minimum_query_characters": 2,
+    "maximum_budget": 20
+  }
+}

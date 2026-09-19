@@ -1365,6 +1365,27 @@ class M2IntegrationFixTests(TransactionalTestCase):
         return self.service_facade
 
 
+class PackageRulesSyncTests(unittest.TestCase):
+    """Wheel-state guard: the packaged rules snapshot inside
+    legal_harness/data/rules must be byte-identical to the repo rules tree,
+    so an installed wheel resolves the same contracts the dev checkout does
+    (M2 seed_dispatch_run wheel-state fix)."""
+
+    def test_packaged_rules_match_repo_tree(self) -> None:
+        repo_rules = ROOT / "rules"
+        packaged = ROOT / "src" / "legal_harness" / "data" / "rules"
+        self.assertTrue(repo_rules.is_dir())
+        self.assertTrue(packaged.is_dir())
+
+        def snapshot(base: Path) -> dict:
+            return {
+                path.relative_to(base).as_posix(): path.read_bytes()
+                for path in sorted(base.rglob("*")) if path.is_file()
+            }
+
+        self.assertEqual(snapshot(repo_rules), snapshot(packaged))
+
+
 def json_loads(text: str) -> dict:
     import json
 

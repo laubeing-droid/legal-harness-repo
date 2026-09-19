@@ -1,0 +1,96 @@
+{
+  "$id": "host-event.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "agent_type": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "child_session_id": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "dispatch_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "event_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "event_type": {
+      "enum": [
+        "PreToolUse",
+        "SubagentStart",
+        "SubagentStop",
+        "PostToolUse",
+        "SessionStart",
+        "SessionEnd"
+      ]
+    },
+    "observed_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "PASS",
+        "REJECT",
+        "FAIL",
+        "CANCEL",
+        "TIMEOUT",
+        "ERROR"
+      ]
+    },
+    "result_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "role_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "sequence": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "ticket_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "transcript_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "event_id",
+    "dispatch_id",
+    "sequence",
+    "event_type",
+    "outcome",
+    "role_id",
+    "agent_type",
+    "child_session_id",
+    "ticket_hash",
+    "result_hash",
+    "transcript_hash",
+    "observed_at"
+  ],
+  "title": "host-event",
+  "type": "object"
+}

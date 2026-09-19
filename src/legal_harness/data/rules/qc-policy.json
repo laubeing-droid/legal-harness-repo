@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "planes": ["runtime_integrity", "substance_qc", "document_check"],
+  "outputs": ["fact_inventory", "legal_research", "material_analysis", "formal_document", "decision_brief"],
+  "blocking_statuses": ["OPEN", "IN_REPAIR"],
+  "blocking_severities": ["BLOCKER", "REPAIR", "NOTE"],
+  "accepted_gap_severity": "NOTE",
+  "plane_scope": {
+    "runtime_integrity": ["fact_inventory", "legal_research", "material_analysis", "formal_document", "decision_brief"],
+    "substance_qc": ["fact_inventory", "legal_research", "material_analysis", "formal_document", "decision_brief"],
+    "document_check": ["formal_document"]
+  },
+  "formal_required_planes": ["runtime_integrity", "substance_qc", "document_check"],
+  "nonformal_required_planes": ["runtime_integrity", "substance_qc"]
+}

@@ -1,0 +1,71 @@
+{
+  "$id": "host-dispatch.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "capability_lease_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "dispatch_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "expires_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "leaf_policy_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "node_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "role_contract_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "role_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "run_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "state": {
+      "enum": [
+        "DISPATCHED",
+        "EVIDENCE_READY",
+        "ACCEPTED",
+        "REJECTED",
+        "CANCELLED",
+        "TIMED_OUT"
+      ]
+    },
+    "ticket_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "dispatch_id",
+    "run_id",
+    "node_id",
+    "role_id",
+    "role_contract_hash",
+    "ticket_hash",
+    "leaf_policy_hash",
+    "capability_lease_hash",
+    "state",
+    "expires_at"
+  ],
+  "title": "host-dispatch",
+  "type": "object"
+}

@@ -1,0 +1,114 @@
+{
+  "$id": "document-receipt.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "created_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "document_contract_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "document_contract_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "document_type": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "output_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "placeholder_zero": {
+      "const": true
+    },
+    "privacy_check_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "privacy_checked_value_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "privacy_passed": {
+      "const": true
+    },
+    "qc_receipt_refs": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "receipt_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "receipt_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "render_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "run_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "slot_names": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "template_id": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "template_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "run_id",
+    "document_type",
+    "document_contract_ref",
+    "document_contract_hash",
+    "template_id",
+    "template_sha256",
+    "output_sha256",
+    "render_sha256",
+    "slot_names",
+    "qc_receipt_refs",
+    "privacy_passed",
+    "privacy_check_hash",
+    "privacy_checked_value_count",
+    "placeholder_zero",
+    "receipt_sha256",
+    "created_at"
+  ],
+  "title": "document-receipt",
+  "type": "object"
+}

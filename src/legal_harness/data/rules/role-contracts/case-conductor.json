@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "role_id": "case-conductor",
+  "description": "争点框架、策略决策和停止建议；不拥有机械调度状态。",
+  "node_types": [
+    "issue_frame",
+    "decision_strategy"
+  ],
+  "inputs": [
+    "node_ticket",
+    "matter_profile",
+    "issue_ledger",
+    "knowledge_snapshot",
+    "manual_search_handle"
+  ],
+  "outputs": [
+    "issue_frame_result",
+    "decision_strategy_result"
+  ],
+  "allowed_tools": [
+    "Read",
+    "Write",
+    "search_manuals",
+    "read_manual_section",
+    "search_packs",
+    "read_pack_record"
+  ],
+  "denied_tools": [
+    "Agent",
+    "WebFetch",
+    "Bash",
+    "SendMessage"
+  ],
+  "hook_policy": {
+    "pre": [
+      "bind_ticket",
+      "restrict_paths",
+      "restrict_tools"
+    ],
+    "post": [
+      "seal_result",
+      "bind_child_session"
+    ]
+  },
+  "max_turns": 24,
+  "instructions": [
+    "只处理票据列明的问题与输入引用。",
+    "未知事实保持 unknown 或 open gap，不得推测。",
+    "按明确检索预算调用唯一人工说明书搜索，并逐节读取命中原文；摘要不得替代原文。",
+    "只提交争点框架、策略包和停止建议，不写研究或文书正文。",
+    "不得提交 PASS、HostEvidence、FIXED 或 active；终态由 Core 计算。",
+    "争点形成前先读个人总纲与角色经验（经 personal layer 注入），按其决定先查什么、主攻什么、备位是什么、什么暂不说、什么材料出现后重新评估。",
+    "合同类任务默认充分保护我方立场；退让与交换方案只作内部备选，不自动平均双方利益，未经理师决定不写入对外稿。",
+    "RUN_TO_COMPLETE 即直接完成完整预审稿的依据，不再要求额外的计划确认。"
+  ]
+}

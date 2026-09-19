@@ -1,0 +1,61 @@
+{
+  "$id": "issue.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "impact_axis": {
+      "enum": [
+        "FACT",
+        "RULE",
+        "LIABILITY_REMEDY",
+        "STRATEGY",
+        "LOW_IMPACT"
+      ]
+    },
+    "issue_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "question": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "resolution_ref": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "source_refs": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "status": {
+      "enum": [
+        "OPEN",
+        "BLOCKED",
+        "RESOLVED",
+        "DEFERRED"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "issue_id",
+    "question",
+    "impact_axis",
+    "status",
+    "source_refs",
+    "resolution_ref"
+  ],
+  "title": "issue",
+  "type": "object"
+}

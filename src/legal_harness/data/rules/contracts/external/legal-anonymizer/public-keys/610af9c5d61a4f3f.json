@@ -1,0 +1,8 @@
+{
+  "algorithm": "Ed25519",
+  "key_id": "610af9c5d61a4f3f",
+  "note": "example verification key for conformance tests; deployment profiles must reference a real trust root via LH_SANITIZATION_TRUST_ROOT",
+  "public_key_hex": "610af9c5d61a4f3fc386883e306e058aa5a90b34393c9e7476efe780432c1f63",
+  "schema_version": "1.0",
+  "status": "EXAMPLE_ONLY_NOT_A_PRODUCTION_SIGNER"
+}

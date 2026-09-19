@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://legal-harness.local/schemas/delivery-profile.schema.json",
+  "title": "delivery-profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "user_visible_output",
+    "appendix_policy",
+    "silent_pass_policy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "user_visible_output": {
+      "enum": [
+        "decision_brief",
+        "formal_document",
+        "artifact"
+      ]
+    },
+    "appendix_policy": {
+      "enum": [
+        "ON_DEMAND",
+        "FULL_DETAIL"
+      ]
+    },
+    "silent_pass_policy": {
+      "const": "passed checks stay silent; only decision-changing, action, risk, user-decision, blocking or scope content enters the main body"
+    }
+  },
+  "description": "DeliveryProjection contract separating internal decision_basis from the user-visible projection."
+}

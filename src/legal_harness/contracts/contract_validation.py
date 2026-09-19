@@ -8,14 +8,14 @@ import re
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
+from .. import _resources
 from typing import Any
 
 from .generated_contracts import PUBLIC_REQUEST_FIELDS
 from .generated_contracts import OUTPUT_TYPES as LEGAL_OUTPUTS
 
 
-ROOT = Path(__file__).resolve().parents[3]
-CONTRACT_ROOT = ROOT / "rules/contracts"
+CONTRACT_ROOT = _resources.rules_dir("contracts")
 NODE_RESULT_SCHEMA_PATHS = {
     node_type: CONTRACT_ROOT / f"node-results/{node_type}.schema.json"
     for node_type in (

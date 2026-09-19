@@ -1,0 +1,126 @@
+{
+  "$id": "task-plan.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "created_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "graph_revision": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "matter_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "plan_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "plan_kind": {
+      "enum": [
+        "initial",
+        "expansion"
+      ]
+    },
+    "plan_revision": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "proposed_tasks": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "proposed_tasks_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "source_run_id": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "proposed_task",
+        "approved",
+        "rejected",
+        "consumed"
+      ]
+    },
+    "task_items": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "issue_id": {
+            "minLength": 1,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_node_id": {
+            "minLength": 1,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "task_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "task_kind": {
+            "enum": [
+              "INITIAL_TASK",
+              "PROPOSED_TASK",
+              "RULE_ISSUE"
+            ]
+          }
+        },
+        "required": [
+          "task_id",
+          "description",
+          "source_node_id",
+          "task_kind",
+          "issue_id"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "plan_id",
+    "matter_id",
+    "plan_kind",
+    "source_run_id",
+    "plan_revision",
+    "graph_revision",
+    "task_items",
+    "proposed_tasks",
+    "proposed_tasks_hash",
+    "status",
+    "created_at"
+  ],
+  "title": "task-plan",
+  "type": "object"
+}

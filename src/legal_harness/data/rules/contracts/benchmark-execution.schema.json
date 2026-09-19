@@ -1,0 +1,56 @@
+{
+  "$id": "benchmark-execution.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "document_type": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "execution_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "materials_manifest_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "materials_manifest_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "public_constraints": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "work_mode": {
+      "enum": [
+        "FULL_CASE",
+        "TARGETED_ISSUE",
+        "FAST_DELIVERY",
+        "RECOVER_RUN"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "execution_id",
+    "materials_manifest_ref",
+    "materials_manifest_hash",
+    "work_mode",
+    "document_type",
+    "public_constraints"
+  ],
+  "title": "benchmark-execution",
+  "type": "object"
+}

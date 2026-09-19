@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "document_types": {
+    "complaint": {
+      "label": "起诉状",
+      "expression_group": "litigation_document"
+    },
+    "defense": {
+      "label": "答辩状",
+      "expression_group": "litigation_document"
+    },
+    "appeal": {
+      "label": "上诉状",
+      "expression_group": "litigation_document"
+    },
+    "retrial_application": {
+      "label": "再审申请书",
+      "expression_group": "litigation_document"
+    },
+    "agency_statement": {
+      "label": "代理词",
+      "expression_group": "litigation_document"
+    },
+    "legal_opinion": {
+      "label": "法律意见书",
+      "expression_group": "legal_analysis"
+    },
+    "lawyer_letter": {
+      "label": "律师函",
+      "expression_group": "lawyer_letter"
+    },
+    "cross_examination_opinion": {
+      "label": "质证意见",
+      "expression_group": "evidence_trial"
+    },
+    "evidence_index": {
+      "label": "证据目录",
+      "expression_group": "evidence_trial"
+    },
+    "hearing_outline": {
+      "label": "庭审提纲",
+      "expression_group": "evidence_trial"
+    }
+  },
+  "expression_groups": {
+    "litigation_document": {
+      "label": "诉讼文书表达语料"
+    },
+    "legal_analysis": {
+      "label": "法律分析表达语料"
+    },
+    "evidence_trial": {
+      "label": "证据与庭审表达语料"
+    },
+    "lawyer_letter": {
+      "label": "律师函表达语料"
+    }
+  }
+}

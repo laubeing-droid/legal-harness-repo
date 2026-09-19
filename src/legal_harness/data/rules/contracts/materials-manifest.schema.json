@@ -1,0 +1,79 @@
+{
+  "$id": "materials-manifest.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "accounted_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "coverage_complete": {
+      "type": "boolean"
+    },
+    "expected_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "manifest_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "manifest_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "matter_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "open_gaps": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "segments": {
+      "items": {
+        "$ref": "material-segment.schema.json"
+      },
+      "type": "array"
+    },
+    "source_hashes": {
+      "items": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "unusable_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "usable_count": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema_version",
+    "manifest_id",
+    "matter_id",
+    "source_hashes",
+    "segments",
+    "expected_count",
+    "accounted_count",
+    "usable_count",
+    "unusable_count",
+    "coverage_complete",
+    "open_gaps",
+    "manifest_hash"
+  ],
+  "title": "materials-manifest",
+  "type": "object"
+}

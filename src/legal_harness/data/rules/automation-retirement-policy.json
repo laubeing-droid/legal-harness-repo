@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "retired_automations": [
+    {
+      "id": "automation-1786538014243",
+      "name": "legal-harness-nightly-autofix"
+    }
+  ],
+  "required_invariants": [
+    "no_effective_active_row",
+    "no_schedule",
+    "no_full_access",
+    "no_running_runtime"
+  ]
+}

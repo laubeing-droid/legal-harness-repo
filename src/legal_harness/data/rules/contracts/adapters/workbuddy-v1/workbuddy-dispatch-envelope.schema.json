@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://legal-harness.local/schemas/workbuddy-dispatch-envelope.schema.json",
+  "title": "workbuddy-dispatch-envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dispatch_id",
+    "ticket",
+    "ticket_hash",
+    "capability_lease",
+    "expires_at",
+    "leaf_policy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "dispatch_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ticket": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "ticket_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "capability_lease": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "leaf_policy": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "description": "Outbound WorkBuddy dispatch envelope; mirrors the host-dispatch wire surface during parity."
+}

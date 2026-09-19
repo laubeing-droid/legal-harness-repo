@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://legal-harness.local/contracts/s0-disposition-entry.schema.json",
+  "title": "S0DispositionEntry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "path",
+    "categories",
+    "generated",
+    "git_mode",
+    "bytes",
+    "sha256",
+    "disposition"
+  ],
+  "properties": {
+    "path": {"type": "string", "minLength": 1},
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "tracked",
+          "untracked",
+          "ignored",
+          "generated",
+          "symlink",
+          "junction",
+          "reparse"
+        ]
+      }
+    },
+    "generated": {"type": "boolean"},
+    "git_mode": {"type": ["string", "null"], "pattern": "^[0-9]{6}$"},
+    "bytes": {"type": "integer", "minimum": 0},
+    "sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "disposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "owner", "consumer", "validation", "reason"],
+      "properties": {
+        "action": {
+          "enum": ["keep", "rewrite", "migrate", "archive", "delete", "investigate"]
+        },
+        "owner": {"type": "string", "minLength": 1},
+        "consumer": {"type": "string", "minLength": 1},
+        "validation": {"type": "string", "minLength": 1},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

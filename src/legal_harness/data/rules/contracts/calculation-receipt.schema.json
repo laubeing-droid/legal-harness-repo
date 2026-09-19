@@ -1,0 +1,63 @@
+{
+  "$id": "calculation-receipt.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "amount_minor_units": {
+      "type": "integer"
+    },
+    "currency": {
+      "const": "CNY"
+    },
+    "formula": {
+      "enum": [
+        "SUM_MINOR_UNITS",
+        "SIMPLE_INTEREST_DAILY"
+      ]
+    },
+    "inputs": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "receipt_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "result_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "rounding": {
+      "const": "ROUND_HALF_UP_TO_MINOR_UNIT"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "source_refs": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "formula",
+    "inputs",
+    "rounding",
+    "amount_minor_units",
+    "currency",
+    "source_refs",
+    "result_hash"
+  ],
+  "title": "calculation-receipt",
+  "type": "object"
+}

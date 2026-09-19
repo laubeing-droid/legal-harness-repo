@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://legal-harness.local/schemas/sanitized-bundle-registration.schema.json",
+  "title": "sanitized-bundle-registration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "matter_id",
+    "bundle_relative_root",
+    "bundle_descriptor_relative_path",
+    "expected_review_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "matter_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bundle_relative_root": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._/-]+$"
+    },
+    "bundle_descriptor_relative_path": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._/-]+$"
+    },
+    "expected_review_status": {
+      "enum": [
+        "AUTO_READY",
+        "READY_BY_HUMAN"
+      ]
+    }
+  },
+  "description": "Registration request; only bundle-root-relative paths are accepted, never absolute paths or originals outside the bundle root."
+}

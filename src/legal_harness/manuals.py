@@ -7,10 +7,10 @@ import re
 from pathlib import Path
 from typing import Any
 
+from . import _resources
 from .runtime.protocol import canonical_json as _canonical, sha256_hex as _hash
 
 
-ROOT = Path(__file__).resolve().parents[2]
 ROUTING_FIELDS = frozenset({
     "schema_version", "authority", "formal_root", "layers", "business_routes",
     "special_placements", "search",
@@ -43,8 +43,8 @@ def _safe_relative(value: str) -> Path:
     return candidate
 
 
-def load_manual_routing(root: Path = ROOT) -> dict[str, Any]:
-    path = root / "rules/manual-routing.yaml"
+def load_manual_routing(root: Path | None = None) -> dict[str, Any]:
+    path = (root or _resources.base_root()) / "rules/manual-routing.yaml"
     try:
         routing = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
@@ -110,9 +110,9 @@ def _sections(path: str, raw: bytes) -> list[dict[str, Any]]:
 
 
 class ManualService:
-    def __init__(self, state_root: Path, *, repository_root: Path = ROOT) -> None:
+    def __init__(self, state_root: Path, *, repository_root: Path | None = None) -> None:
         self.state_root = state_root.resolve()
-        self.repository_root = repository_root.resolve()
+        self.repository_root = (repository_root or _resources.base_root()).resolve()
         self.routing = load_manual_routing(self.repository_root)
         self.formal_root = (self.repository_root / self.routing["formal_root"]).resolve()
         if self.repository_root not in self.formal_root.parents:

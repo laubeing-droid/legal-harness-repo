@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "trajectory_id", "experiment_id", "source_run_id",
+    "meta_skill_version", "meta_skill_sha256", "task_id", "task_type",
+    "rollout_index", "model_id", "temperature", "tool_chain",
+    "knowledge_snapshot", "architecture", "artifact_summary_sha256",
+    "gate_results", "dimension_scores", "score", "cost_units", "duration_ms",
+    "result_status", "failure_patterns", "success_patterns", "redaction_verified", "trajectory_hmac"
+  ],
+  "properties": {
+    "schema_version": {"const": "2.0"},
+    "trajectory_id": {"type": "string", "format": "uuid"},
+    "experiment_id": {"type": "string", "pattern": "^evo-[0-9]{8}-[0-9a-f]{8}$"},
+    "source_run_id": {"type": "string", "format": "uuid"},
+    "meta_skill_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "meta_skill_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "task_id": {"type": "string", "pattern": "^(reg|shadow)-(research|evidence|drafting|review|contract|client)-[0-9]{2}$"},
+    "task_type": {"enum": ["research", "evidence", "drafting", "review", "contract", "client_communication"]},
+    "rollout_index": {"type": "integer", "minimum": 1, "maximum": 5},
+    "model_id": {"type": "string", "minLength": 1, "maxLength": 100},
+    "temperature": {"type": "number", "minimum": 0, "maximum": 2},
+    "tool_chain": {"type": "array", "items": {"type": "string", "pattern": "^[a-zA-Z0-9_.:/-]+$"}, "maxItems": 50},
+    "knowledge_snapshot": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "repository_commit", "request_sha256"],
+      "properties": {
+        "status": {"enum": ["verified", "not_required", "open_gap"]},
+        "repository_commit": {"type": "string", "pattern": "^(not_required|[0-9a-f]{40})$"},
+        "request_sha256": {"type": "string", "pattern": "^(not_required|[0-9a-f]{64})$"}
+      }
+    },
+    "architecture": {
+      "type": "object", "additionalProperties": false,
+      "required": ["task_ids", "agent_roles", "workflow_edges"],
+      "properties": {
+        "task_ids": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9_-]+$"}, "minItems": 1, "maxItems": 30},
+        "agent_roles": {"type": "array", "items": {"enum": ["case-conductor", "intake-evidence-agent", "legal-research-agent", "advocacy-strategy-agent", "drafting-agent", "risk-review-agent"]}, "minItems": 1, "maxItems": 6},
+        "workflow_edges": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9_-]+->[a-z0-9_-]+$"}, "maxItems": 50}
+      }
+    },
+    "artifact_summary_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "gate_results": {
+      "type": "array", "minItems": 4, "maxItems": 4,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["gate", "status"],
+        "properties": {
+          "gate": {"enum": ["privacy_security", "traceability", "protected_diff", "verify_ps1"]},
+          "status": {"enum": ["PASS", "BLOCK"]}
+        }
+      }
+    },
+    "dimension_scores": {
+      "type": "object", "additionalProperties": false,
+      "required": ["fact_fidelity", "legal_source_and_citation", "evidence", "instruction_following", "format", "gates", "efficiency"],
+      "properties": {
+        "fact_fidelity": {"type": "number", "minimum": 0, "maximum": 20},
+        "legal_source_and_citation": {"type": "number", "minimum": 0, "maximum": 20},
+        "evidence": {"type": "number", "minimum": 0, "maximum": 15},
+        "instruction_following": {"type": "number", "minimum": 0, "maximum": 15},
+        "format": {"type": "number", "minimum": 0, "maximum": 10},
+        "gates": {"type": "number", "minimum": 0, "maximum": 10},
+        "efficiency": {"type": "number", "minimum": 0, "maximum": 10}
+      }
+    },
+    "score": {"type": "number", "minimum": 0, "maximum": 100},
+    "cost_units": {"type": "number", "minimum": 0},
+    "duration_ms": {"type": "integer", "minimum": 0},
+    "result_status": {"enum": ["PASS", "REVIEW", "BLOCK"]},
+    "failure_patterns": {
+      "type": "array", "uniqueItems": true,
+      "items": {"enum": ["missing_success_criteria", "hidden_dependency", "over_decomposition", "ambiguous_owner", "excess_context", "missing_failure_owner", "unverified_handoff", "raw_text_branch", "silent_fallback"]}
+    },
+    "success_patterns": {
+      "type": "array", "uniqueItems": true,
+      "items": {"enum": ["explicit_success_criteria", "dependency_first", "minimal_task_graph", "single_owner", "minimal_context", "explicit_failure_owner", "verified_handoff", "structured_branch", "explicit_open_gap"]}
+    },
+    "redaction_verified": {"const": true},
+    "trajectory_hmac": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

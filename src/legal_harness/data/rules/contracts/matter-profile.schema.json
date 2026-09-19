@@ -1,0 +1,97 @@
+{
+  "$id": "matter-profile.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "client_objectives": {
+      "items": {
+        "oneOf": [
+          {
+            "minLength": 1,
+            "not": {
+              "const": "unknown"
+            },
+            "type": "string"
+          },
+          {
+            "const": "unknown"
+          }
+        ]
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "matter_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "open_gaps": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "party_refs": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "procedural_context_ref": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "procedural_event_refs": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "representation_profile_ref": {
+      "minLength": 1,
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "title": {
+      "oneOf": [
+        {
+          "minLength": 1,
+          "not": {
+            "const": "unknown"
+          },
+          "type": "string"
+        },
+        {
+          "const": "unknown"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "matter_id",
+    "title",
+    "client_objectives",
+    "party_refs",
+    "representation_profile_ref",
+    "procedural_context_ref",
+    "procedural_event_refs",
+    "open_gaps"
+  ],
+  "title": "matter-profile",
+  "type": "object"
+}

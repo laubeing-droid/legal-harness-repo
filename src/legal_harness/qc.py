@@ -9,11 +9,11 @@ from pathlib import Path
 from typing import Any
 
 from .runtime.protocol import canonical_json
+from . import _resources
 from .state.matter_store import MatterStore
 
 
-ROOT = Path(__file__).resolve().parents[2]
-POLICY_PATH = ROOT / "rules" / "qc-policy.json"
+POLICY_PATH = _resources.rules_file("qc-policy.json")
 
 
 def _now() -> str:

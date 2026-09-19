@@ -1,0 +1,67 @@
+{
+  "$id": "human-decision-receipt.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "const": "ACCEPTED_GAP"
+    },
+    "decision_kind": {
+      "const": "DEFECT_GAP_ACCEPTANCE"
+    },
+    "defect_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "expires_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "issued_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "matter_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "nonce": {
+      "pattern": "^[A-Za-z0-9_-]{16,128}$",
+      "type": "string"
+    },
+    "receipt_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "run_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "single_use": {
+      "const": true
+    },
+    "user_message_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "decision_kind",
+    "matter_id",
+    "run_id",
+    "defect_id",
+    "decision",
+    "user_message_hash",
+    "nonce",
+    "issued_at",
+    "expires_at",
+    "single_use"
+  ],
+  "title": "human-decision-receipt",
+  "type": "object"
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://legal-harness.local/schemas/artifact-reuse-basis.schema.json",
+  "title": "artifact-reuse-basis",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_ref",
+    "scope",
+    "basis_hash"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "artifact_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "enum": [
+        "FACTS",
+        "LAW",
+        "STRATEGY",
+        "DOCUMENT",
+        "QC"
+      ]
+    },
+    "basis_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "description": "Minimal reuse basis binding each artifact to the inputs that can invalidate it; basis change invalidates only matching scope."
+}

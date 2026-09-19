@@ -35,7 +35,6 @@ from ..runtime.evidence import RuntimeEvidenceImporter
 from ..runtime.protocol import CanonicalRuntimeEvent, canonical_json
 
 
-ROOT = Path(__file__).resolve().parents[3]
 
 
 class ApplicationService:

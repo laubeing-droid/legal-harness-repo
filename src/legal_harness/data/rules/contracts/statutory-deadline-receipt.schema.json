@@ -1,0 +1,124 @@
+{
+  "$id": "statutory-deadline-receipt.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authority_source_refs": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "boundary_inclusive": {
+      "type": "boolean"
+    },
+    "calculation_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "calculation_steps": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "counting_mode": {
+      "enum": [
+        "CALENDAR_DAYS",
+        "BUSINESS_DAYS"
+      ]
+    },
+    "duration_days": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "event_time_field": {
+      "const": "served_at"
+    },
+    "expires_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "holiday_calendar_version": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "knowledge_snapshot_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "open_gaps": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "receipt_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "rule_claim_ref": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "rule_version": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "start_offset_days": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "starts_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "timezone": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "trigger_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "trigger_event_ref": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "rule_claim_ref",
+    "rule_version",
+    "knowledge_snapshot_ref",
+    "trigger_event_ref",
+    "trigger_at",
+    "event_time_field",
+    "starts_at",
+    "expires_at",
+    "timezone",
+    "counting_mode",
+    "duration_days",
+    "start_offset_days",
+    "boundary_inclusive",
+    "holiday_calendar_version",
+    "authority_source_refs",
+    "calculation_steps",
+    "calculation_hash",
+    "open_gaps"
+  ],
+  "title": "statutory-deadline-receipt",
+  "type": "object"
+}
