@@ -1386,6 +1386,138 @@ class PackageRulesSyncTests(unittest.TestCase):
         self.assertEqual(snapshot(repo_rules), snapshot(packaged))
 
 
+class RenderingFixTests(TransactionalTestCase):
+    """01 rendering-integration fixes: save_answers bytes bug, W14 dependency
+    state, C13 content-control scan lens."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        from legal_harness.business.units import HarnessUnits
+
+        self.units = HarnessUnits(self.store)
+
+    def _cas_ref(self, payload: dict, kind: str) -> dict:
+        digest = str(self.store.cas.put_bytes(_canonical_bytes(payload))["sha256"])
+        return {"owner": "harness", "kind": kind, "id": digest, "version": "1",
+                "matterId": "m-1"}
+
+    def test_save_answers_returns_fills_and_is_idempotent(self) -> None:
+        questionnaire = self._cas_ref({"required": ["title"], "fields": ["title"]},
+                                      "questionnaire")
+        answers = self._cas_ref({"title": "合成起诉状"}, "answers")
+        first = self.units.save_answers(
+            "lawyer-1", _scope(), _key("sa-1"), questionnaire, answers,
+        )
+        self.assertEqual(first["fillsRef"]["kind"], "fills")
+        self.assertEqual(first["missingFields"], [])
+        replayed = self.units.save_answers(
+            "lawyer-1", _scope(), _key("sa-1"), questionnaire, answers,
+        )
+        self.assertEqual(replayed, first)
+        answers_bad = self._cas_ref({}, "answers")
+        partial = self.units.save_answers(
+            "lawyer-1", _scope(), _key("sa-2"), questionnaire, answers_bad,
+        )
+        self.assertEqual(partial["missingFields"], ["title"])
+
+    def test_render_template_w14_channel_produces_preparation(self) -> None:
+        registered = self.units.register_template(
+            "lawyer-1", _scope(), _key("tr-1"),
+            template_ref=_ref("template", "tpl-body-1"),
+            template_type="docxtpl",
+            field_schema_ref=_ref("field-schema", "fs-1"),
+            structural_contract_ref=_ref("structural-contract", "sc-1"),
+        )
+        questionnaire = self._cas_ref({"required": []}, "questionnaire")
+        answers = self._cas_ref({
+            "title": "合成文书", "paragraphs": ["第一条 合成事实。"],
+            "citations": [{"text": "某法第一条", "locator": "art.1",
+                           "citationLabel": "verified"}],
+        }, "answers")
+        saved = self.units.save_answers(
+            "lawyer-1", _scope(), _key("sa-r"), questionnaire, answers,
+        )
+        preparation = self.units.render_template(
+            "lawyer-1", _scope(), _key("r-1"), document_type="complaint",
+            document_mode="formal", template_ref=registered["ref"],
+            field_schema_ref=_ref("field-schema", "fs-1"),
+            fills_ref=saved["fillsRef"], qc_receipt_refs=[],
+            output_name="seed-complaint",
+        )
+        self.assertEqual(preparation["state"], "prepared")
+        import io
+
+        from docx import Document as _Document
+
+        staged = self.store.cas.read_bytes(preparation["outputDigest"])
+        rendered = _Document(io.BytesIO(staged))
+        self.assertIn("合成文书", "".join(p.text for p in rendered.paragraphs))
+        with contextlib_db(self.store) as read:
+            row = read.execute(
+                "SELECT state, kind FROM object_revisions WHERE object_id=?",
+                (preparation["ref"]["id"],),
+            ).fetchone()
+            self.assertEqual(row["state"], "active")
+            self.assertEqual(row["kind"], "document-preparation")
+
+    def test_render_template_redline_mode_accepted(self) -> None:
+        registered = self.units.register_template(
+            "lawyer-1", _scope(), _key("tr-2"),
+            template_ref=_ref("template", "tpl-body-2"),
+            template_type="docxtpl",
+            field_schema_ref=_ref("field-schema", "fs-1"),
+            structural_contract_ref=_ref("structural-contract", "sc-1"),
+        )
+        questionnaire = self._cas_ref({"required": []}, "questionnaire")
+        answers = self._cas_ref({"title": "红线稿", "paragraphs": [], "citations": []},
+                                "answers")
+        saved = self.units.save_answers(
+            "lawyer-1", _scope(), _key("sa-2r"), questionnaire, answers,
+        )
+        preparation = self.units.render_template(
+            "lawyer-1", _scope(), _key("r-2"), document_type="complaint",
+            document_mode="redline", template_ref=registered["ref"],
+            field_schema_ref=_ref("field-schema", "fs-1"),
+            fills_ref=saved["fillsRef"], qc_receipt_refs=[],
+            output_name="seed-redline",
+        )
+        self.assertEqual(preparation["documentMode"], "redline")
+
+    def test_c13_scan_sees_content_control_text(self) -> None:
+        from docx import Document
+        from docx.oxml.ns import qn
+
+        from legal_harness.finalization import _require_citation_labels
+
+        def build(contained_text: str) -> Path:
+            document = Document()
+            document.add_heading("合成正式文书", level=1)
+            paragraph = document.add_paragraph("")
+            run = paragraph.add_run(contained_text)
+            sdt = paragraph._p.makeelement(qn("w:sdt"), {})
+            content = paragraph._p.makeelement(qn("w:sdtContent"), {})
+            paragraph._p.remove(run._r)
+            content.append(run._r)
+            sdt.append(content)
+            paragraph._p.append(sdt)
+            target = self.root / "c13-sdt.docx"
+            document.save(str(target))
+            return target
+
+        unlabeled = build("引注：某法第一条（来源 cas://abc）")
+        with self.assertRaises(Exception) as caught:
+            _require_citation_labels(unlabeled)
+        self.assertIn("citation_label_missing", str(caught.exception))
+        labeled = build("引注 [verified] 某法第一条（来源 cas://abc）")
+        _require_citation_labels(labeled)
+
+
+def _canonical_bytes(payload: dict) -> bytes:
+    from legal_harness.runtime.protocol import canonical_json
+
+    return canonical_json(payload)
+
+
 def json_loads(text: str) -> dict:
     import json
 

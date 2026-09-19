@@ -71,12 +71,16 @@ _CITATION_LABEL_RE = re.compile(r"\[(" + "|".join(C13_LABELS) + r")\]")
 
 def _require_citation_labels(path: Path) -> None:
     """C13.formal_missing_label_rejected (harness half): the delivered file is
-    scanned — citation paragraphs without a frozen label refuse the commit."""
+    scanned — citation paragraphs without a frozen label refuse the commit.
+    The lens is raw ``w:p`` itertext so text inside content controls
+    (``w:sdt`` — the legacy-content-control template channel) is visible;
+    python-docx's ``.paragraphs`` property does not surface it."""
     from docx import Document
+    from docx.oxml.ns import qn
 
     document = Document(str(path))
-    for paragraph in document.paragraphs:
-        text = paragraph.text or ""
+    for paragraph in document.element.iter(qn("w:p")):
+        text = "".join(paragraph.itertext())
         if "[" in text and "]" in text and _CITATION_LABEL_RE.search(text):
             continue
         if _CITATION_MARKER_RE.search(text) and not _CITATION_LABEL_RE.search(text):

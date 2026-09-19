@@ -2684,7 +2684,9 @@ class HarnessUnits:
             required = set(schema.get("required", []))
             missing = sorted(required - set(answers))
             fills = _canonical({"answers": answers, "questionnaire": questionnaire_ref.get("id")})
-            digest = hashlib.sha256(fills.encode("utf-8")).hexdigest()
+            # the fillsRef is a real cas:// reference — the bytes must land in
+            # the CAS here, or every downstream render reads a dangling ref.
+            digest = str(self.store.cas.put_bytes(fills)["sha256"])
             connection.execute(
                 "INSERT OR REPLACE INTO cas_provenance(sha256, provenance, recorded_at)"
                 " VALUES (?, 'TEMPLATE_FILLS', ?)",
@@ -2774,7 +2776,7 @@ class HarnessUnits:
                 """
                 INSERT INTO object_revisions(object_id, owner, kind, matter_id, revision,
                     state, ref_json, created_at, updated_at)
-                VALUES (?, 'harness', 'document-preparation', ?, 1, 'prepared', ?, ?, ?)
+                VALUES (?, 'harness', 'document-preparation', ?, 1, 'active', ?, ?, ?)
                 ON CONFLICT(object_id) DO UPDATE SET
                     ref_json=excluded.ref_json, updated_at=excluded.updated_at
                 """,
