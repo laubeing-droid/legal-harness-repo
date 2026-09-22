@@ -256,7 +256,7 @@ class DeliveryFinishTests(unittest.TestCase):
 
 
 class MigrationTests(unittest.TestCase):
-    """v9 → v10 → v11 additive migration keeps every pre-existing record."""
+    """v9 → v10 → v11 → v12 additive migration keeps every pre-existing record."""
 
     def setUp(self) -> None:
         import sqlite3
@@ -293,7 +293,13 @@ class MigrationTests(unittest.TestCase):
             version = connection.execute(
                 "SELECT value FROM metadata WHERE key='schema_version'",
             ).fetchone()[0]
-        self.assertEqual(version, "11")
+            law_check_table = connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+                " AND name='law_check_snapshots'",
+            ).fetchone()
+        self.assertEqual(version, "12")
+        # The v11→v12 step must land on a pre-existing root, not only a fresh one.
+        self.assertIsNotNone(law_check_table)
 
     def test_migration_is_idempotent(self) -> None:
         MatterStore(self.root)

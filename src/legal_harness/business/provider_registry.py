@@ -32,6 +32,9 @@ HARNESS_PROVIDER_METHODS: dict[str, str] = {
     "harness.start_review_round": "start_review_round",
     "harness.save_case_note": "save_case_note",
     "harness.export_chronology": "export_chronology",
+    # B05 law-check snapshots (02 card §02-4): append-only versioned ledger
+    "harness.save_law_check_snapshot": "save_law_check_snapshot",
+    "harness.read_law_check_snapshot": "read_law_check_snapshot",
     # W08 lifecycle
     "harness.create_matter": "create_matter",
     "harness.transition_matter": "transition_matter",

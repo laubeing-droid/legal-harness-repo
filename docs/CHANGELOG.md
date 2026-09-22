@@ -3,6 +3,7 @@
 ## 当前索引
 
 - 当前事实入口：本文件。
+- 2026-09-23：B05 案件核对快照账落地（02 卡 §02-4）：MatterStore schema v11→v12 增量新表 `law_check_snapshots`，新增两个 harness 公开方法 `save_law_check_snapshot`/`read_law_check_snapshot`——CommandKey 幂等（同键同内容重放同快照、同键异内容拒绝）、revision 只追加不覆盖、旧版本永远可回读、跨案件引用一律 `scope_mismatch`、机器快照 `reviewDecisionRef` 恒空、读回三态 `current/stale/unknown` 只报账本可证明的来源状态；字段定义取自主仓 plan-v4.2 运行草案，桥注册与 B03 发布门仍未实现（见下方该日记录）。
 - 2026-09-17：JusBench v3 数学下游定向修复（H-01～H-06 + B-01）：`render_delivery_docx` 显式 segment→ruling 配对（zip 静默截短改类型化拒绝）、受保护字段按字段身份投影到真实导出、`segment_sha256_prefix` 伪哈希改真 SHA-256 并撤正文预览（schema v2 + 旧 witness 只读识别）、`load_final_contracts` 四态证据（missing/mismatch/verified + 检出固定源 HEAD blob 验证/工作树脏态记录 + 产品内最小合同资产离线解析 + run 35124268367 同主体证据单列登记）、H-05 纯检查接入唯一主链（MatterStore 修订点 P04 聚合 + FinalizationService prepare/commit 检查-交付摘要绑定，不建第二权威）、H-06 双进程真并发定稿/选择竞争与 rename 后崩溃恢复（三个真实竞争窗口修为类型化拒绝：rename FileNotFoundError/PermissionError、staging 消失、迟到者回滚他人已交付文件）（见下方该日记录）。
 - 2026-09-14：ROOT07 数学仓契约绑定落地：legal-math-modeling 固定 ref（`5084f25e`，run `34797682659`）接入托管/CAS任务修订/DOCX定稿/并发定稿（`integrations/lmm/` 契约镜像），CI 四 workflow 全绿 + LMM Integration 真跨仓链路通过；同轮修复四类存量 CI 故障（浅克隆基线、生成物 CRLF 漂移、托管守卫测试宿主依赖、fitz 缺依赖）（见下方该日记录）。
 - 2026-09-11：Route-1 业务根消费侧落地：CI 历史基线修复、MatterStore schema v10（v9 增量迁移保留旧数据）、I0 宿主保管/选择指针/原子业务终局、类型化 I0 输入、知识包版本不可变+整记录快照+退休 overlay、JC 业务能力协商与 verify-only、双文件交付链、业务结果投影、BUSINESS 复用域、版本元组报告（见下方该日记录）。
@@ -19,6 +20,15 @@
 - 当前说明书：固定旧快照 938 份来源已闭合为 896 项重写、42 项排除和 66 篇 `manuals/**` 生产正文；Git/package 正文直接生效，不存在确认 ledger 或待审稿状态。
 - 唯一保留的历史材料台账：`docs/changelog-archive/external-material-source-ledger-pre-s5.jsonl`；仅用于来源追溯，不是现行运行权威。
 
+
+## 2026-09-23 — B05 案件核对快照账（harness.save/read_law_check_snapshot）
+
+- schema v11→v12：增量新表 `law_check_snapshots(matter_id,snapshot_id,revision,snapshot_sha256,snapshot_json,created_at)`，主键 `(matter_id,snapshot_id,revision)` 让旧版本无法被覆盖；`snapshot_json` 存提交原文的规范 JSON、`snapshot_sha256` 供读回复核。`MigrationTests` 断言 v9 根升到 `12` 且新表在旧根落地（不只新根），`verify-harness.py`/`verify-s6-qc-finalization.py` 钉值同步 11→12，前者建表探针增列该表。
+- 写：入参照主仓 `plan-v4.2-runtime-contracts.json` 的 `SaveLawCheckRequest{scope,key,snapshot}`（该草案是字段唯一定义，本仓不重定义）。幂等属于 CommandKey——同 `requestId`+同内容经 `command_receipts` 重放原结果（同 `snapshotRef`、不增行），同 `requestId`+异内容 `idempotency_conflict`；幂等命令载荷携带快照摘要，"内容"真实参与键判定。revision 只追加（链 `MAX+1`），`expectedRevision` 给了就必须等于链头否则 `revision_conflict`；无 UPDATE/DELETE 路径；`supersedesSnapshotRef` 指向不存在的本案版本即 `ref_not_found`。快照身份由账本给出（`{matterId}-snapshot`/`{matterId}-receipt`，Ref `digest` 返回 null 与草案示例一致），并登记 `object_revisions` 复用既有版本对象模式。
+- 铁律：`scope.kind` 非 matter、案件不存在、正文 `matterId` 与 scope 不符、任一 case-owned 引用指向他案 → `scope_mismatch`（读侧在查询前按引用声明的 `matterId` 拒绝，不用"查不到"掩盖跨案）；`owner=harness` 的 Ref 缺 `matterId` → `law_check_ref_scope_missing`。机器快照 `reviewDecisionRef` 非空即 `law_check_review_decision_machine_snapshot`，账本行与读回恒 `null`，`outputLabel` 固定 `候选/待律师核验`、`overallStatus` 只允许 `candidate`/`pending_legal_review`——人工复核仍走既有 `record_human_decision` 权威。快照/assessment/condition/legalBasis/Ref 逐层闭字段校验，未定义字段与越界枚举不得入账。
+- 读：不传 Ref 取链最新、传 Ref 取历史，同形返回 `{snapshotRef,snapshot,freshness}`；正文哈希漂移 → `law_check_snapshot_digest_drift`，本案无快照 → `law_check_snapshot_not_found`。`freshness` 只报账本可证明的来源状态、绝不按日期猜：被更高版本取代、或 case-owned 来源在账本内已前进/离开 `active` → `stale`；case-owned 来源在 `object_revisions` 无记录可核 → `unknown`；链头且可核来源一致 → `current`。外部 provider 归属的规则版本效力不由本仓掌握，故既不证实也不证伪。
+- 公共面与测试：`HARNESS_PROVIDER_METHODS` 显式绑定两个新方法名（闭 dict 不变，未知名仍 `MethodNotWhitelisted`）；`LawCheckSnapshotTests` 9 项真 store 合成用例覆盖两案件×两法律版本全流程（含重启回读与两案互不可见）、重放同快照、同键换内容拒绝、revision 竞争、跨案读写、复核字段恒空、三态 freshness、字段合同逐项拒绝、悬空 supersedes、注册表绑定。
+- 边界如实：本仓不落草案 JSON Schema 资产，字段权威在主仓草案；`freshness` 不是法律适用性判断也不是法源效力结论；02 卡 §02-4 的 B03 发布消费门与 01 桥注册未实现，产品可调用前"案件法律核对"只联通到本仓账本；本轮未 push、未打包、未激活。详见 `docs/upgrades/20260923-b05-law-check-snapshot.md`。
 
 ## 2026-09-17 — JusBench v3 数学下游定向修复（H-01～H-06 + B-01）
 

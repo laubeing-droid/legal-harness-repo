@@ -27,9 +27,20 @@
   （run `34870213120`）。同轮修复四类存量 CI 故障（浅克隆基线、生成物 CRLF 漂移、
   托管守卫测试宿主依赖、fitz 缺依赖）。差量、证据与边界见
   [ROOT07 落地记录](upgrades/20260914-root07-lmm-integration.md)。
+- B05 案件核对快照账已落地（2026-09-23，本地提交）：在 §3.2 账本机制（`command_tx`
+  幂等 + `object_revisions` 版本对象 + 增量迁移）上新增 MatterStore schema v12 一张
+  `law_check_snapshots` 表和两个 harness 公开方法 `harness.save_law_check_snapshot`/
+  `harness.read_law_check_snapshot`——CommandKey 幂等重放、revision 只追加不覆盖、
+  历史版本永远可回读、跨案件引用 `scope_mismatch`、机器快照 `reviewDecisionRef` 恒空、
+  读回三态 `current/stale/unknown`。字段定义取主仓 `plan-v4.2-runtime-contracts.json`
+  草案，本仓不重定义。差量与边界见
+  [B05 快照账记录](upgrades/20260923-b05-law-check-snapshot.md)。
 
 ## 尚未完成
 
+- B05 只到本仓账本边界：主仓桥（01）对 `harness.save_law_check_snapshot`/
+  `harness.read_law_check_snapshot` 的登记与 02 卡 §02-4 的 B03 发布消费门仍未实现，
+  产品侧"案件法律核对"在桥登记前不可调用这两个方法。
 - 真实 JC 尚未声明 `jc-business-root/1`：业务求值与 verify-only 的正向生产路径未与真实
   JC 走通，集成测试当前验证显式未支持路径；待第一路 JC 侧任务交付后闭合。
 - 双仓安装 wheel 的整机端到端联调（篡改/恢复/并发全套真实日志）待 JC 侧产物就绪后执行。

@@ -29,7 +29,7 @@ from ..orchestration.reuse import ReuseBasis
 from ..runtime.protocol import canonical_hash as _hash, canonical_json as _canonical, parse_utc
 
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 12
 # Additive v9→v10 migration: the business-root tables only. Existing v9 state
 # (matters, CAS, personal adoptions) is preserved in place; legacy roots below
 # 9 stay rejected with the documented reset path.
@@ -37,6 +37,8 @@ SCHEMA_VERSION = 11
 # receipt/change-event machinery, IFC-1/2/3 object tables, W05—W15f business
 # objects, W25 audit chain, W15f work events and machine decisions. Existing v10
 # state is preserved in place; each step only creates new tables and indexes.
+# Additive v11→v12 migration (02 card §02-4 B05): the append-only law-check
+# snapshot ledger only; existing v11 rows untouched.
 SCHEMA_MIGRATIONS: dict[int, str] = {
     10: """\
 CREATE TABLE IF NOT EXISTS business_input_snapshots (
@@ -582,6 +584,19 @@ CREATE TABLE IF NOT EXISTS settings (
     value_json TEXT NOT NULL,
     settings_version TEXT NOT NULL,
     updated_at TEXT NOT NULL
+) STRICT;
+""",
+    # v11→v12: B05 核对快照账（02 卡 §02-4 / plan-v4.2 运行草案 state_rules.snapshot）。
+    # 只建新表，既有行不动；主键使同一案件同一快照链的旧版本无法被覆盖。
+    12: """\
+CREATE TABLE IF NOT EXISTS law_check_snapshots (
+    matter_id TEXT NOT NULL REFERENCES matters(matter_id) ON DELETE CASCADE,
+    snapshot_id TEXT NOT NULL,
+    revision INTEGER NOT NULL CHECK(revision >= 1),
+    snapshot_sha256 TEXT NOT NULL,
+    snapshot_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY(matter_id,snapshot_id,revision)
 ) STRICT;
 """,
 }

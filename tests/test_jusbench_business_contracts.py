@@ -1512,6 +1512,270 @@ class RenderingFixTests(TransactionalTestCase):
         _require_citation_labels(labeled)
 
 
+LAW_CHECK_OUTPUT_LABEL = "候选/待律师核验"
+
+
+def _lc_ref(kind: str, ref_id: str, version: str = "1", *,
+            matter_id: str | None = "m-1", owner: str = "harness") -> dict:
+    """Ref as the frozen plan-v4.2 draft defines it: six closed fields."""
+    return {"owner": owner, "kind": kind, "id": ref_id, "version": version,
+            "matterId": matter_id, "digest": None}
+
+
+def _lc_rule(version: str) -> dict:
+    return _lc_ref("rule-version", "synthetic-rule", version,
+                   matter_id=None, owner="codices")
+
+
+def _lc_assessment(version: str, fact_ref: dict) -> dict:
+    return {
+        "ruleId": "synthetic-rule", "conceptId": "synthetic-concept",
+        "ruleVersionRef": _lc_rule(version), "decision": "undetermined",
+        "conditions": [{
+            "conditionId": "requires-authorized-legal-assessment", "state": "unknown",
+            "factRefs": [fact_ref], "explanation": "合成协议向量，不裁定真实法律事实",
+        }],
+        "legalBasis": [], "reasonCode": "synthetic_contract_transport_only",
+        "reasoningSteps": ["绑定案件事实引用", "同时保留新旧规则版本",
+                           "不从受理日期自行推出适用结论"],
+        "reviewStatus": "pending_lawyer_review", "presentation": "pending",
+        "citationUse": "pending_review",
+    }
+
+
+def _lc_snapshot(matter_id: str, fact_ref: dict, rule_versions: list,
+                 **overrides: object) -> dict:
+    """Synthetic two-version candidate assessment set (transport only)."""
+    snapshot = {
+        "schemaVersion": "1.0.0-draft", "matterId": matter_id,
+        "factRefs": [fact_ref], "ruleVersionRefs": [_lc_rule(v) for v in rule_versions],
+        "procedureEventRefs": [],
+        "assessments": [_lc_assessment(v, fact_ref) for v in rule_versions],
+        "overallStatus": "pending_legal_review", "outputLabel": LAW_CHECK_OUTPUT_LABEL,
+        "reviewDecisionRef": None, "supersedesSnapshotRef": None,
+    }
+    return {**snapshot, **overrides}
+
+
+class LawCheckSnapshotTests(TransactionalTestCase):
+    """§02-4 B05: append-only, CommandKey-idempotent law-check snapshot ledger."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        from legal_harness.business.units import HarnessUnits
+
+        self.units = HarnessUnits(self.store)
+        self.store.create_matter("m-2", "cas://profile-2")
+
+    def _fact_ref(self, matter_id: str, fact_id: str = "fact-lc-1",
+                  revision: int = 1) -> dict:
+        saved = self.units.save_fact(
+            "lawyer-1", _scope(matter_id),
+            _key(f"lc-fact-{matter_id}-{fact_id}-{revision}"),
+            {"id": fact_id, "revision": revision, "text": "合成：被告于2026-01-01交付",
+             "establishment": "candidate",
+             "sourceLocations": [{"materialRef": _lc_ref("material", "mat-lc-1",
+                                                         matter_id=matter_id),
+                                  "documentId": "doc-1", "pageIndex": 1, "blockId": "b-1"}],
+             "partyIds": [], "issueIds": []},
+        )
+        return {**saved["ref"], "digest": None}
+
+    def _save(self, matter_id: str, request_id: str, snapshot: dict,
+              expected_revision: int | None = None) -> dict:
+        return self.units.save_law_check_snapshot(
+            "lawyer-1", _scope(matter_id),
+            {"requestId": request_id, "targetId": None,
+             "expectedRevision": expected_revision, "inputRefs": snapshot["factRefs"]},
+            snapshot,
+        )
+
+    def _row_count(self, matter_id: str) -> int:
+        with contextlib_db(self.store) as read:
+            return read.execute(
+                "SELECT COUNT(*) AS n FROM law_check_snapshots WHERE matter_id=?",
+                (matter_id,),
+            ).fetchone()["n"]
+
+    def test_two_matters_two_rule_versions_full_flow(self) -> None:
+        refs: dict[str, dict] = {}
+        for matter_id in ("m-1", "m-2"):
+            fact = self._fact_ref(matter_id, f"fact-lc-{matter_id}")
+            first = _lc_snapshot(matter_id, fact, ["1"])
+            saved = self._save(matter_id, f"{matter_id}-check-1", first)
+            self.assertEqual(saved["revision"], 1)
+            self.assertEqual(saved["snapshotRef"], _lc_ref(
+                "law-check-snapshot", f"{matter_id}-snapshot", "1", matter_id=matter_id))
+            self.assertEqual(saved["receiptRef"]["id"], f"{matter_id}-receipt")
+            refs[matter_id] = saved["snapshotRef"]
+            # replay of the same CommandKey returns the same snapshot, no second row
+            self.assertEqual(
+                self._save(matter_id, f"{matter_id}-check-1", first), saved,
+            )
+            self.assertEqual(self._row_count(matter_id), 1)
+            # a second rule version appends; the old revision is never overwritten
+            second = _lc_snapshot(matter_id, fact, ["1", "2"])
+            appended = self._save(matter_id, f"{matter_id}-check-2", second,
+                                  expected_revision=1)
+            self.assertEqual(appended["revision"], 2)
+            self.assertEqual(self._row_count(matter_id), 2)
+            latest = self.units.read_law_check_snapshot(_scope(matter_id), None)
+            self.assertEqual(latest["snapshotRef"]["version"], "2")
+            self.assertEqual(latest["snapshot"], second)
+            self.assertEqual([ref["version"] for ref in latest["snapshot"]["ruleVersionRefs"]],
+                             ["1", "2"])
+            self.assertEqual(latest["freshness"], "current")
+            history = self.units.read_law_check_snapshot(_scope(matter_id), refs[matter_id])
+            self.assertEqual(history["snapshot"], first)
+            self.assertEqual(history["freshness"], "stale")
+        # each case only ever sees its own chain, before and after a restart
+        self.assertEqual(
+            self.units.read_law_check_snapshot(_scope("m-1"), None)["snapshot"]["matterId"],
+            "m-1",
+        )
+        from legal_harness.business.units import HarnessUnits
+
+        restarted = HarnessUnits(MatterStore(self.root))
+        for matter_id in ("m-1", "m-2"):
+            self.assertEqual(
+                restarted.read_law_check_snapshot(_scope(matter_id), None)["snapshotRef"],
+                refs[matter_id] | {"version": "2"},
+            )
+
+    def test_same_request_different_content_refused(self) -> None:
+        fact = self._fact_ref("m-1")
+        self._save("m-1", "lc-conflict-1", _lc_snapshot("m-1", fact, ["1"]))
+        with self.assertRaises(Exception) as caught:
+            self._save("m-1", "lc-conflict-1", _lc_snapshot("m-1", fact, ["1", "2"]))
+        self.assertIn("idempotency_conflict", str(caught.exception))
+        self.assertEqual(self._row_count("m-1"), 1)
+
+    def test_expected_revision_guard(self) -> None:
+        fact = self._fact_ref("m-1")
+        self._save("m-1", "lc-rev-1", _lc_snapshot("m-1", fact, ["1"]))
+        with self.assertRaises(Exception) as caught:
+            self._save("m-1", "lc-rev-2", _lc_snapshot("m-1", fact, ["2"]),
+                       expected_revision=0)
+        self.assertIn("revision_conflict", str(caught.exception))
+        self.assertEqual(self._row_count("m-1"), 1)
+
+    def test_cross_case_reads_and_writes_refused(self) -> None:
+        fact_one = self._fact_ref("m-1")
+        saved = self._save("m-1", "lc-scope-1", _lc_snapshot("m-1", fact_one, ["1"]))
+        self._fact_ref("m-2", "fact-lc-2")
+        # another case's snapshot reference
+        with self.assertRaises(Exception) as caught:
+            self.units.read_law_check_snapshot(_scope("m-2"), saved["snapshotRef"])
+        self.assertIn("scope_mismatch", str(caught.exception))
+        # a snapshot in this case bound to another case's fact
+        with self.assertRaises(Exception) as caught:
+            self._save("m-2", "lc-scope-2", _lc_snapshot("m-2", fact_one, ["1"]))
+        self.assertIn("scope_mismatch", str(caught.exception))
+        # a snapshot body that names another case
+        with self.assertRaises(Exception) as caught:
+            self._save("m-1", "lc-scope-3", _lc_snapshot("m-2", fact_one, ["1"]))
+        self.assertIn("scope_mismatch", str(caught.exception))
+        self.assertEqual(self._row_count("m-2"), 0)
+        with self.assertRaises(Exception) as caught:
+            self.units.read_law_check_snapshot(_scope("m-absent"), None)
+        self.assertIn("law_check_snapshot_not_found", str(caught.exception))
+
+    def test_machine_snapshot_never_carries_lawyer_review(self) -> None:
+        fact = self._fact_ref("m-1")
+        with self.assertRaises(Exception) as caught:
+            self._save("m-1", "lc-review-1", _lc_snapshot(
+                "m-1", fact, ["1"],
+                reviewDecisionRef=_lc_ref("human-decision", "hd-1"),
+            ))
+        self.assertIn("law_check_review_decision_machine_snapshot", str(caught.exception))
+        self._save("m-1", "lc-review-2", _lc_snapshot("m-1", fact, ["1"]))
+        stored = self.units.read_law_check_snapshot(_scope("m-1"), None)
+        self.assertIsNone(stored["snapshot"]["reviewDecisionRef"])
+        self.assertEqual(stored["snapshot"]["outputLabel"], LAW_CHECK_OUTPUT_LABEL)
+        self.assertEqual(stored["snapshot"]["overallStatus"], "pending_legal_review")
+        with contextlib_db(self.store) as read:
+            body = json.loads(read.execute(
+                "SELECT snapshot_json AS j FROM law_check_snapshots WHERE matter_id='m-1'",
+            ).fetchone()["j"])
+        self.assertIsNone(body["reviewDecisionRef"])
+
+    def test_freshness_states_current_stale_unknown(self) -> None:
+        fact = self._fact_ref("m-1")
+        self._save("m-1", "lc-fresh-1", _lc_snapshot("m-1", fact, ["1"]))
+        self.assertEqual(
+            self.units.read_law_check_snapshot(_scope("m-1"), None)["freshness"], "current",
+        )
+        # the bound case fact moves to a new revision: the snapshot is stale
+        self._fact_ref("m-1", "fact-lc-1", revision=2)
+        self.assertEqual(
+            self.units.read_law_check_snapshot(_scope("m-1"), None)["freshness"], "stale",
+        )
+        # a case-owned source with no ledger record cannot be verified at all
+        ghost = _lc_ref("fact", "fact-never-saved", matter_id="m-2")
+        self._save("m-2", "lc-fresh-2", _lc_snapshot("m-2", ghost, ["1"]))
+        self.assertEqual(
+            self.units.read_law_check_snapshot(_scope("m-2"), None)["freshness"], "unknown",
+        )
+
+    def test_snapshot_field_contract_refused(self) -> None:
+        fact = self._fact_ref("m-1")
+        mutations = {
+            "extra field": ({**_lc_snapshot("m-1", fact, ["1"]), "notes": "x"},
+                            "fields_not_closed"),
+            "schema version": (_lc_snapshot("m-1", fact, ["1"], schemaVersion="2.0"),
+                               "law_check_schema_version_invalid"),
+            "output label": (_lc_snapshot("m-1", fact, ["1"], outputLabel="已核验"),
+                             "law_check_output_label_invalid"),
+            "overall status": (_lc_snapshot("m-1", fact, ["1"], overallStatus="final"),
+                               "law_check_overall_status_invalid"),
+            "no rule version": (_lc_snapshot("m-1", fact, []),
+                                "law_check_rule_version_refs_invalid"),
+            "zero version ref": (_lc_snapshot("m-1", _lc_ref("fact", "f-0", "0"), ["1"]),
+                                 "law_check_ref_version_invalid"),
+            "review status": ({**_lc_snapshot("m-1", fact, ["1"]),
+                               "assessments": [{**_lc_assessment("1", fact),
+                                                "reviewStatus": "reviewed"}]},
+                              "law_check_review_status_invalid"),
+            "supersedes kind": (_lc_snapshot("m-1", fact, ["1"], supersedesSnapshotRef=
+                                             _lc_ref("snapshot", "m-1-snapshot")),
+                                "law_check_supersedes_kind_invalid"),
+        }
+        for index, (label, (snapshot, code)) in enumerate(mutations.items()):
+            with self.subTest(case=label):
+                with self.assertRaises(Exception) as caught:
+                    self._save("m-1", f"lc-bad-{index}", snapshot)
+                self.assertIn(code, str(caught.exception))
+        self.assertEqual(self._row_count("m-1"), 0)
+
+    def test_supersedes_reference_must_exist_in_this_case(self) -> None:
+        fact = self._fact_ref("m-1")
+        self._save("m-1", "lc-sup-1", _lc_snapshot("m-1", fact, ["1"]))
+        missing = _lc_ref("law-check-snapshot", "m-1-snapshot", "7")
+        with self.assertRaises(Exception) as caught:
+            self._save("m-1", "lc-sup-2",
+                       _lc_snapshot("m-1", fact, ["1", "2"], supersedesSnapshotRef=missing))
+        self.assertIn("ref_not_found", str(caught.exception))
+        previous = _lc_ref("law-check-snapshot", "m-1-snapshot", "1")
+        appended = self._save("m-1", "lc-sup-3",
+                             _lc_snapshot("m-1", fact, ["1", "2"],
+                                          supersedesSnapshotRef=previous))
+        self.assertEqual(appended["revision"], 2)
+
+    def test_registry_binds_both_public_names(self) -> None:
+        from legal_harness.business.provider_registry import (
+            MethodNotWhitelisted,
+            resolve_provider_method,
+        )
+
+        for method, name in (
+            ("harness.save_law_check_snapshot", "save_law_check_snapshot"),
+            ("harness.read_law_check_snapshot", "read_law_check_snapshot"),
+        ):
+            self.assertEqual(resolve_provider_method(method, self.units).__name__, name)
+        with self.assertRaises(MethodNotWhitelisted):
+            resolve_provider_method("harness.delete_law_check_snapshot", self.units)
+
+
 def _canonical_bytes(payload: dict) -> bytes:
     from legal_harness.runtime.protocol import canonical_json
 

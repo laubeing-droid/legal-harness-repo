@@ -14,7 +14,7 @@ import re
 import sqlite3
 import unicodedata
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 from ..providers import load_cas_json
 from ..runtime.protocol import canonical_json as _canonical
@@ -80,6 +80,168 @@ def _command_key(key: dict[str, Any]) -> tuple[str, str | None, int | None]:
         {"requestId", "targetId", "expectedRevision", "inputRefs"},
     )
     return key["requestId"], key.get("targetId"), key.get("expectedRevision")
+
+
+# ----------------------------------------------------------------------
+# B05 law-check snapshots (02 card §02-4; field vocabulary is the frozen
+# plan-v4.2 runtime-contract draft — this repo may not redefine it).
+# ----------------------------------------------------------------------
+
+LAW_CHECK_SNAPSHOT_KIND = "law-check-snapshot"
+LAW_CHECK_SCHEMA_VERSION = "1.0.0-draft"
+# Machine snapshots stay candidate-labelled; lawyer review only ever arrives
+# through the existing human-decision authority, never through this ledger.
+LAW_CHECK_OUTPUT_LABEL = "候选/待律师核验"
+_REF_FIELDS = frozenset({"owner", "kind", "id", "version", "matterId", "digest"})
+_REF_OWNERS = frozenset({"harness", "jc", "manuals", "codices", "anonymizer", "host"})
+_SNAPSHOT_FIELDS = frozenset({
+    "schemaVersion", "matterId", "factRefs", "ruleVersionRefs", "procedureEventRefs",
+    "assessments", "overallStatus", "outputLabel", "reviewDecisionRef",
+    "supersedesSnapshotRef",
+})
+_ASSESSMENT_FIELDS = frozenset({
+    "ruleId", "conceptId", "ruleVersionRef", "decision", "conditions", "legalBasis",
+    "reasonCode", "reasoningSteps", "reviewStatus", "presentation", "citationUse",
+})
+_CONDITION_FIELDS = frozenset({"conditionId", "state", "factRefs", "explanation"})
+_LEGAL_BASIS_FIELDS = frozenset({
+    "ruleId", "sourceRef", "article", "officialUrl", "locator", "supportStatus",
+})
+_REF_VERSION_RE = re.compile(r"^[1-9][0-9]*$")
+
+
+def _require_text(value: Any, code: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise UnitsError(code)
+    return value
+
+
+def _require_ref_list(refs: Any, path: str, matter_id: str, *, required: bool) -> None:
+    if not isinstance(refs, list) or (required and not refs):
+        raise UnitsError(f"law_check_{path}_invalid")
+    for ref in refs:
+        _require_ref(ref, path, matter_id)
+
+
+def _require_ref(ref: Any, path: str, matter_id: str) -> None:
+    if not isinstance(ref, dict) or set(ref) != _REF_FIELDS:
+        raise UnitsError(f"law_check_ref_fields_not_closed:{path}")
+    if ref["owner"] not in _REF_OWNERS:
+        raise UnitsError(f"ref_owner_unknown:{path}")
+    _require_text(ref["kind"], f"law_check_ref_fields_not_closed:{path}")
+    _require_text(ref["id"], f"law_check_ref_fields_not_closed:{path}")
+    if not isinstance(ref["version"], str) or not _REF_VERSION_RE.match(ref["version"]):
+        raise UnitsError(f"law_check_ref_version_invalid:{path}")
+    if ref["digest"] is not None and not isinstance(ref["digest"], str):
+        raise UnitsError(f"law_check_ref_fields_not_closed:{path}")
+    # Iron rule: a case-owned reference may never point outside the request scope.
+    if ref["matterId"] is not None and ref["matterId"] != matter_id:
+        raise UnitsError("scope_mismatch")
+    if ref["owner"] == "harness" and ref["matterId"] is None:
+        raise UnitsError(f"law_check_ref_scope_missing:{path}")
+
+
+def _snapshot_refs(snapshot: dict[str, Any]) -> Iterator[dict[str, Any]]:
+    """Every source reference the snapshot's outcome depends on."""
+    yield from snapshot["factRefs"]
+    yield from snapshot["ruleVersionRefs"]
+    yield from snapshot["procedureEventRefs"]
+    for assessment in snapshot["assessments"]:
+        yield assessment["ruleVersionRef"]
+        for condition in assessment["conditions"]:
+            yield from condition["factRefs"]
+        for basis in assessment["legalBasis"]:
+            yield basis["sourceRef"]
+
+
+def _validate_law_check_snapshot(snapshot: Any, matter_id: str) -> dict[str, Any]:
+    if not isinstance(snapshot, dict):
+        raise UnitsError("law_check_snapshot_invalid")
+    _require_fields(snapshot, set(_SNAPSHOT_FIELDS), set(_SNAPSHOT_FIELDS))
+    if snapshot["schemaVersion"] != LAW_CHECK_SCHEMA_VERSION:
+        raise UnitsError("law_check_schema_version_invalid")
+    if snapshot["matterId"] != matter_id:
+        raise UnitsError("scope_mismatch")
+    _require_ref_list(snapshot["factRefs"], "fact_refs", matter_id, required=False)
+    _require_ref_list(snapshot["ruleVersionRefs"], "rule_version_refs", matter_id, required=True)
+    _require_ref_list(snapshot["procedureEventRefs"], "procedure_event_refs", matter_id,
+                      required=False)
+    if snapshot["overallStatus"] not in {"candidate", "pending_legal_review"}:
+        raise UnitsError("law_check_overall_status_invalid")
+    if snapshot["outputLabel"] != LAW_CHECK_OUTPUT_LABEL:
+        raise UnitsError("law_check_output_label_invalid")
+    if snapshot["reviewDecisionRef"] is not None:
+        raise UnitsError("law_check_review_decision_machine_snapshot")
+    supersedes = snapshot["supersedesSnapshotRef"]
+    if supersedes is not None:
+        _require_ref(supersedes, "supersedesSnapshotRef", matter_id)
+        if (supersedes["owner"] != "harness"
+                or supersedes["kind"] != LAW_CHECK_SNAPSHOT_KIND):
+            raise UnitsError("law_check_supersedes_kind_invalid")
+    if not isinstance(snapshot["assessments"], list) or not snapshot["assessments"]:
+        raise UnitsError("law_check_assessments_invalid")
+    for assessment in snapshot["assessments"]:
+        _validate_assessment(assessment, matter_id)
+    return snapshot
+
+
+def _validate_assessment(assessment: Any, matter_id: str) -> None:
+    if not isinstance(assessment, dict):
+        raise UnitsError("law_check_assessment_invalid")
+    _require_fields(assessment, set(_ASSESSMENT_FIELDS), set(_ASSESSMENT_FIELDS))
+    _require_text(assessment["ruleId"], "law_check_assessment_invalid")
+    _require_text(assessment["conceptId"], "law_check_assessment_invalid")
+    _require_text(assessment["reasonCode"], "law_check_assessment_invalid")
+    _require_ref(assessment["ruleVersionRef"], "ruleVersionRef", matter_id)
+    if assessment["decision"] not in {"applicable", "inapplicable", "undetermined"}:
+        raise UnitsError("law_check_decision_invalid")
+    if assessment["reviewStatus"] != "pending_lawyer_review":
+        raise UnitsError("law_check_review_status_invalid")
+    if assessment["presentation"] not in {"normal_with_status", "demoted_with_status", "pending"}:
+        raise UnitsError("law_check_presentation_invalid")
+    if assessment["citationUse"] not in {
+        "candidate_support", "historical_or_opposing_only", "pending_review",
+    }:
+        raise UnitsError("law_check_citation_use_invalid")
+    if not isinstance(assessment["conditions"], list) or not assessment["conditions"]:
+        raise UnitsError("law_check_conditions_invalid")
+    for condition in assessment["conditions"]:
+        _validate_condition(condition, matter_id)
+    if not isinstance(assessment["legalBasis"], list):
+        raise UnitsError("law_check_legal_basis_invalid")
+    for basis in assessment["legalBasis"]:
+        _validate_legal_basis(basis, matter_id)
+    if not isinstance(assessment["reasoningSteps"], list) or not assessment["reasoningSteps"]:
+        raise UnitsError("law_check_reasoning_steps_invalid")
+    for step in assessment["reasoningSteps"]:
+        _require_text(step, "law_check_reasoning_steps_invalid")
+
+
+def _validate_condition(condition: Any, matter_id: str) -> None:
+    if not isinstance(condition, dict):
+        raise UnitsError("law_check_condition_invalid")
+    _require_fields(condition, set(_CONDITION_FIELDS), set(_CONDITION_FIELDS))
+    _require_text(condition["conditionId"], "law_check_condition_invalid")
+    _require_text(condition["explanation"], "law_check_condition_invalid")
+    if condition["state"] not in {"established", "negated", "unknown"}:
+        raise UnitsError("law_check_condition_state_invalid")
+    _require_ref_list(condition["factRefs"], "condition_fact_refs", matter_id, required=False)
+
+
+def _validate_legal_basis(basis: Any, matter_id: str) -> None:
+    if not isinstance(basis, dict):
+        raise UnitsError("law_check_legal_basis_invalid")
+    _require_fields(basis, set(_LEGAL_BASIS_FIELDS), set(_LEGAL_BASIS_FIELDS))
+    _require_text(basis["ruleId"], "law_check_legal_basis_invalid")
+    _require_text(basis["article"], "law_check_legal_basis_invalid")
+    _require_text(basis["locator"], "law_check_legal_basis_invalid")
+    if not isinstance(basis["officialUrl"], str) or not basis["officialUrl"].startswith("https://"):
+        raise UnitsError("law_check_basis_url_invalid")
+    if basis["supportStatus"] not in {
+        "verified_locator_only", "supported_after_review", "disputed", "unverified",
+    }:
+        raise UnitsError("law_check_basis_support_invalid")
+    _require_ref(basis["sourceRef"], "legalBasis.sourceRef", matter_id)
 
 
 class HarnessUnits:
@@ -2801,6 +2963,165 @@ class HarnessUnits:
             actor_id=actor_id, scope=scope, key=key, command=command, apply=_apply,
             event_kind="template_rendered", audit={"documentType": document_type},
         )
+
+    # ------------------------------------------------------------------
+    # B05 law-check snapshot ledger (02 card §02-4)
+    # ------------------------------------------------------------------
+
+    def save_law_check_snapshot(self, actor_id: str, scope: dict, key: dict,
+                                snapshot: dict) -> dict:
+        """Append one immutable law-check snapshot to the case ledger.
+
+        Idempotency belongs to the CommandKey: the same request id with the
+        same snapshot content replays the stored result (same Ref, no second
+        row), and the same request id with different content is refused rather
+        than silently re-described. ``expectedRevision`` guards the append when
+        the caller supplies it; a write only ever adds a higher revision, so
+        every old snapshot stays readable.
+        """
+        matter_id, _ = _matter_scope(scope)
+        expected_revision = _command_key(key)[2]
+        _require_ref_list(key["inputRefs"], "input_refs", matter_id, required=False)
+        validated = _validate_law_check_snapshot(snapshot, matter_id)
+        body = _canonical(validated)
+        snapshot_sha256 = hashlib.sha256(body).hexdigest()
+        snapshot_id = _law_check_snapshot_id(matter_id)
+        command = {"op": "save_law_check_snapshot", "snapshotId": snapshot_id,
+                   "snapshotSha256": snapshot_sha256}
+
+        def _apply(connection: sqlite3.Connection) -> dict:
+            head = connection.execute(
+                "SELECT MAX(revision) AS revision FROM law_check_snapshots"
+                " WHERE matter_id=? AND snapshot_id=?",
+                (matter_id, snapshot_id),
+            ).fetchone()
+            current = int(head["revision"]) if head["revision"] is not None else 0
+            if expected_revision is not None and expected_revision != current:
+                raise UnitsError(
+                    f"revision_conflict:expected={expected_revision},current={current}"
+                )
+            revision = current + 1
+            supersedes = validated["supersedesSnapshotRef"]
+            if supersedes is not None:
+                previous = connection.execute(
+                    "SELECT 1 FROM law_check_snapshots WHERE matter_id=? AND snapshot_id=?"
+                    " AND revision=?",
+                    (matter_id, supersedes["id"], int(supersedes["version"])),
+                ).fetchone()
+                if previous is None:
+                    raise UnitsError(f"ref_not_found:{supersedes['id']}")
+            ref = {"owner": "harness", "kind": LAW_CHECK_SNAPSHOT_KIND, "id": snapshot_id,
+                   "version": str(revision), "matterId": matter_id, "digest": None}
+            now = _now()
+            connection.execute(
+                "INSERT INTO law_check_snapshots(matter_id,snapshot_id,revision,"
+                "snapshot_sha256,snapshot_json,created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                (matter_id, snapshot_id, revision, snapshot_sha256,
+                 body.decode("utf-8"), now),
+            )
+            connection.execute(
+                """
+                INSERT INTO object_revisions(object_id, owner, kind, matter_id, revision,
+                    state, ref_json, created_at, updated_at)
+                VALUES (?, 'harness', ?, ?, ?, 'active', ?, ?, ?)
+                ON CONFLICT(object_id) DO UPDATE SET
+                    revision=excluded.revision, ref_json=excluded.ref_json, updated_at=excluded.updated_at
+                """,
+                (snapshot_id, LAW_CHECK_SNAPSHOT_KIND, matter_id, revision,
+                 _canonical(ref).decode("utf-8"), now, now),
+            )
+            return {
+                "snapshotRef": ref,
+                "revision": revision,
+                "receiptRef": {"owner": "harness", "kind": "receipt",
+                               "id": f"{matter_id}-receipt", "version": str(revision),
+                               "matterId": matter_id, "digest": None},
+            }
+
+        return self._run(
+            actor_id=actor_id, scope=scope, key=key, command=command, apply=_apply,
+            event_kind="law_check_snapshot_saved",
+            audit={"snapshotId": snapshot_id, "snapshotSha256": snapshot_sha256},
+        )
+
+    def read_law_check_snapshot(self, scope: dict, snapshot_ref: dict | None) -> dict:
+        """Read the newest snapshot, or one historical revision by its Ref.
+
+        ``freshness`` reports only what this ledger can prove — never a guess
+        from dates: ``stale`` once a newer snapshot supersedes it or a tracked
+        case-owned source has moved on or left the active state; ``unknown``
+        when a case-owned source has no ledger record to check against;
+        ``current`` only for the chain head with every checkable source intact.
+        """
+        matter_id, _ = _matter_scope(scope)
+        snapshot_id = _law_check_snapshot_id(matter_id)
+        revision = None
+        if snapshot_ref is not None:
+            _require_ref(snapshot_ref, "snapshotRef", matter_id)
+            if snapshot_ref["kind"] != LAW_CHECK_SNAPSHOT_KIND:
+                raise UnitsError("law_check_ref_kind_invalid")
+            snapshot_id = snapshot_ref["id"]
+            revision = int(snapshot_ref["version"])
+        with self.store.transaction() as connection:
+            if revision is None:
+                row = connection.execute(
+                    "SELECT * FROM law_check_snapshots WHERE matter_id=? AND snapshot_id=?"
+                    " ORDER BY revision DESC LIMIT 1",
+                    (matter_id, snapshot_id),
+                ).fetchone()
+            else:
+                row = connection.execute(
+                    "SELECT * FROM law_check_snapshots WHERE matter_id=? AND snapshot_id=?"
+                    " AND revision=?",
+                    (matter_id, snapshot_id, revision),
+                ).fetchone()
+            if row is None:
+                raise UnitsError(f"law_check_snapshot_not_found:{snapshot_id}")
+            snapshot = json.loads(row["snapshot_json"])
+            if _digest(snapshot) != row["snapshot_sha256"]:
+                raise UnitsError(f"law_check_snapshot_digest_drift:{row['snapshot_id']}")
+            head = connection.execute(
+                "SELECT MAX(revision) AS revision FROM law_check_snapshots"
+                " WHERE matter_id=? AND snapshot_id=?",
+                (matter_id, row["snapshot_id"]),
+            ).fetchone()
+            return {
+                "snapshotRef": {"owner": "harness", "kind": LAW_CHECK_SNAPSHOT_KIND,
+                                "id": row["snapshot_id"], "version": str(row["revision"]),
+                                "matterId": matter_id, "digest": None},
+                "snapshot": snapshot,
+                "freshness": _law_check_freshness(
+                    connection, snapshot, matter_id,
+                    revision=int(row["revision"]), head_revision=int(head["revision"]),
+                ),
+            }
+
+
+def _law_check_snapshot_id(matter_id: str) -> str:
+    return f"{matter_id}-snapshot"
+
+
+def _law_check_freshness(connection: sqlite3.Connection, snapshot: dict[str, Any],
+                         matter_id: str, *, revision: int,
+                         head_revision: int) -> str:
+    if revision < head_revision:
+        return "stale"
+    unverifiable = False
+    for ref in _snapshot_refs(snapshot):
+        if ref["owner"] != "harness":
+            # Foreign-owned sources (codices rule versions and the like) are
+            # authority the case ledger does not maintain: no in-ledger change
+            # evidence, so they neither confirm nor deny currency.
+            continue
+        source = connection.execute(
+            "SELECT revision, state, matter_id FROM object_revisions WHERE object_id=?",
+            (ref["id"],),
+        ).fetchone()
+        if source is None or source["matter_id"] != matter_id:
+            unverifiable = True
+        elif source["state"] != "active" or int(source["revision"]) > int(ref["version"]):
+            return "stale"
+    return "unknown" if unverifiable else "current"
 
 
 CURRENT_SETTINGS_VERSION = "settings/1"

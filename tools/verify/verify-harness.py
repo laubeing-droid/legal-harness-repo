@@ -49,7 +49,7 @@ def main() -> int:
         import legal_harness.state.matter_store as _matter_store_module
         from legal_harness.state.matter_store import MatterStore as _MatterStore
 
-        if _matter_store_module.SCHEMA_VERSION != 11:
+        if _matter_store_module.SCHEMA_VERSION != 12:
             errors.append("matter_store_schema_version_drift")
         with tempfile.TemporaryDirectory(prefix="lh-verify-harness-") as _probe_root:
             _probe_store = _MatterStore(Path(_probe_root))
@@ -62,7 +62,7 @@ def main() -> int:
                 }
         for table in (
             "observation_events", "terminal_results", "task_plans",
-            "task_plan_decisions", "graph_revisions",
+            "task_plan_decisions", "graph_revisions", "law_check_snapshots",
         ):
             if table not in _tables:
                 errors.append(f"matter_store_table_missing:{table}")
