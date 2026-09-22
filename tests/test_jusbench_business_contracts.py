@@ -8,6 +8,7 @@ MatterStore/CAS/main-chain with synthetic data only — no mocks. Entry:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 import sys
@@ -1515,6 +1516,11 @@ class RenderingFixTests(TransactionalTestCase):
 LAW_CHECK_OUTPUT_LABEL = "候选/待律师核验"
 
 
+def _law_snapshot_id(matter_id: str) -> str:
+    """The snapshot id the ledger derives for a case (draft: `{matter}-snapshot`)."""
+    return f"{matter_id}-snapshot"
+
+
 def _lc_ref(kind: str, ref_id: str, version: str = "1", *,
             matter_id: str | None = "m-1", owner: str = "harness") -> dict:
     """Ref as the frozen plan-v4.2 draft defines it: six closed fields."""
@@ -1699,6 +1705,96 @@ class LawCheckSnapshotTests(TransactionalTestCase):
             ).fetchone()["j"])
         self.assertIsNone(body["reviewDecisionRef"])
 
+    def test_freshness_survives_cross_matter_object_id_collision(self) -> None:
+        """object_revisions keys by object_id alone, so it cannot be the oracle.
+
+        Two cases may name the same fact id. Case A's fact moving to v9 must
+        stay stale for A even after case B writes its own v1 of the same id —
+        reading the shared row would report a false "current".
+        """
+        self.store.create_matter("ca", "cas://profile-ca")
+        self.store.create_matter("cb", "cas://profile-cb")
+        scope_ca = _scope("ca")
+        first = self._fact_ref("ca", "shared-fact")
+        self._save("ca", "ca-lc-1", _lc_snapshot("ca", first, ["1"]))
+        self.assertEqual(
+            self.units.read_law_check_snapshot(scope_ca, None)["freshness"], "current",
+        )
+        self._fact_ref("ca", "shared-fact", revision=9)
+        self.assertEqual(
+            self.units.read_law_check_snapshot(scope_ca, None)["freshness"], "stale",
+        )
+        self._fact_ref("cb", "shared-fact")
+        with contextlib_db(self.store) as read:
+            row = read.execute(
+                "SELECT matter_id, revision FROM object_revisions WHERE object_id='shared-fact'",
+            ).fetchone()
+            self.assertEqual(
+                (row["matter_id"], int(row["revision"])), ("ca", 1),
+            )  # the shared row was dragged back to v1 by case B's write
+        self.assertEqual(
+            self.units.read_law_check_snapshot(scope_ca, None)["freshness"], "stale",
+        )
+
+    def test_typed_refusals_for_oversized_and_unhashable_inputs(self) -> None:
+        from legal_harness.business.units import UnitsError
+
+        fact = self._fact_ref("m-1")
+        with self.assertRaises(Exception) as caught:
+            self.units.read_law_check_snapshot(_scope("m-1"), _lc_ref(
+                "law-check-snapshot", _law_snapshot_id("m-1"), "9" * 30,
+            ))
+        self.assertIsInstance(caught.exception, UnitsError)
+        self.assertIn("law_check_ref_version_invalid", str(caught.exception))
+        for field, value, code in (
+            ("overallStatus", ["candidate"], "law_check_overall_status_invalid"),
+            ("outputLabel", ["候选/待律师核验"], "law_check_output_label_invalid"),
+        ):
+            with self.subTest(field=field), self.assertRaises(Exception) as caught:
+                self._save("m-1", f"lc-unhash-{field}", _lc_snapshot(
+                    "m-1", fact, ["1"], **{field: value},
+                ))
+            self.assertIsInstance(caught.exception, UnitsError)
+            self.assertIn(code, str(caught.exception))
+        with self.assertRaises(Exception) as caught:
+            self.units.read_law_check_snapshot(_scope("m-1"), {
+                **_lc_ref("law-check-snapshot", _law_snapshot_id("m-1")),
+                "owner": "host", "matterId": None,
+            })
+        self.assertIn("law_check_ref_owner_invalid", str(caught.exception))
+        self.assertEqual(self._row_count("m-1"), 0)
+
+    def test_read_never_returns_another_matters_row_even_if_it_claims_this_one(self) -> None:
+        """Losing the query's matter filter must break this test."""
+        other = self._save("m-2", "m-2-lc-1", _lc_snapshot(
+            "m-2", self._fact_ref("m-2", "fact-lc-m2"), ["1"],
+        ))
+        smuggled = {**other["snapshotRef"], "matterId": "m-1"}
+        with self.assertRaises(Exception) as caught:
+            self.units.read_law_check_snapshot(_scope("m-1"), smuggled)
+        self.assertIn("law_check_snapshot_not_found", str(caught.exception))
+
+    def test_doctored_row_is_reported_not_crashed(self) -> None:
+        fact = self._fact_ref("m-1")
+        self._save("m-1", "lc-doctor-1", _lc_snapshot("m-1", fact, ["1"]))
+        from legal_harness.runtime.protocol import canonical_json
+
+        with self.store.transaction() as connection:
+            row = connection.execute(
+                "SELECT snapshot_json FROM law_check_snapshots WHERE matter_id='m-1'",
+            ).fetchone()
+            body = json.loads(row["snapshot_json"])
+            del body["factRefs"]
+            tampered = canonical_json(body)
+            connection.execute(
+                "UPDATE law_check_snapshots SET snapshot_json=?, snapshot_sha256=?"
+                " WHERE matter_id='m-1' AND revision=1",
+                (tampered.decode("utf-8"), hashlib.sha256(tampered).hexdigest()),
+            )
+        with self.assertRaises(Exception) as caught:
+            self.units.read_law_check_snapshot(_scope("m-1"), None)
+        self.assertIn("law_check_snapshot_row_invalid", str(caught.exception))
+
     def test_freshness_states_current_stale_unknown(self) -> None:
         fact = self._fact_ref("m-1")
         self._save("m-1", "lc-fresh-1", _lc_snapshot("m-1", fact, ["1"]))
@@ -1710,7 +1806,12 @@ class LawCheckSnapshotTests(TransactionalTestCase):
         self.assertEqual(
             self.units.read_law_check_snapshot(_scope("m-1"), None)["freshness"], "stale",
         )
-        # a case-owned source with no ledger record cannot be verified at all
+        # A case-owned source with no ledger record cannot be verified, and the
+        # draft's synthetic-case vectors are exactly this shape: their factRefs
+        # name a fact no ledger ever recorded, so a faithful replay of the
+        # frozen `savedResult` reads back `unknown`, not the example's
+        # placeholder `current`. Absence of evidence is never reported as
+        # currency.
         ghost = _lc_ref("fact", "fact-never-saved", matter_id="m-2")
         self._save("m-2", "lc-fresh-2", _lc_snapshot("m-2", ghost, ["1"]))
         self.assertEqual(

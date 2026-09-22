@@ -24,9 +24,13 @@
 
 ### 读：`harness.read_law_check_snapshot`
 
-- 不传 `snapshotRef` 读本案链最新；传 Ref 读历史版本；两者同形返回 `{snapshotRef, snapshot, freshness}`。
+- 不传 `snapshotRef` 读本案链最新；传 Ref 读历史版本；两者同形返回 `{snapshotRef, snapshot, freshness}`。历史读的 SQL 始终带 `matter_id=?`，所以一个谎称本案的引用（`matterId` 写成本案、`id` 是他案链）只会 `law_check_snapshot_not_found`，不会漏出他案行。
 - 读回时以 `snapshot_sha256` 复核正文规范哈希，漂移即 `law_check_snapshot_digest_drift`；本案无快照 → `law_check_snapshot_not_found`（不是"空快照"，也不是 unknown）。
-- `freshness` 只报本账能证明的事，绝不按日期推断：被同链更高版本取代、或 case-owned 来源在账本内已前进到更高 revision／离开 `active` 状态 → `stale`；case-owned 来源在 `object_revisions` 无记录可核 → `unknown`；链头且所有可核来源一致 → `current`。外部 provider 归属的规则版本其效力状态不由本仓掌握，故既不证实也不证伪（草案 `synthetic-case-*` 示例在此情形下即为 `current`）。
+- `receiptRef` 是按 `change_events` 序列同事务算出的引用（`{matterId}-receipt`，`version`=revision），账本不为它单列一行；草案 `SavedLawCheck` 只要求这一个字段，回执的可查性走 `audit.read`/`events.poll`。01 若需要按引用直读回执，须由 01/总控先登记该语义。
+- `freshness` 只报本账能证明的事，绝不按日期推断：被同链更高版本取代、或 case-owned 来源**在本案账本内**已前进到更高 revision／离开 `active` 状态 → `stale`；case-owned 来源在本案查无记录 → `unknown`；链头且所有可核来源一致 → `current`。
+- 来源是否前进一律按 `matter_id` 查业务表（`case_facts`/`case_issues`/`procedure_events` 的 `MAX(revision)`），**不查** `object_revisions` 的 revision：那张表按 object_id 全局唯一，两案可同名，用它会让他案的同名写入把本案已前进的来源谎报成未变。`object_revisions` 只用来取 `state`，且仅当该行 `matter_id` 就是本案时才据此判 `stale`——残留偏差只会多报过期，不会假报最新。外部 provider 归属的规则版本不由本仓掌握效力状态，故既不证实也不证伪。
+- **与草案示例的已知分歧（需 01/总控裁决）**：`x-case-examples.synthetic-case-*.saveRequest` 是 transport-only 向量，其 `factRefs` 指向一个任何账本都不存在的合成事实，所以按上条规则忠实重放该向量读回 `unknown`，而示例的 `readResult.freshness` 写的是 `current`。存储侧与 `savedResult` 逐字段一致（有测试），只有这一个字段不一致；把"查无记录"当成"最新"违反本工作区"证据缺失=UNKNOWN、fail-closed"的通则，故本仓保持 `unknown`，并在测试里钉住该行为等待草案澄清。
+- 读回时先用 `_validate_law_check_snapshot` 复核存储结构再做来源遍历：被手工改旧/改形的行报 `law_check_snapshot_row_invalid`，不抛 `KeyError`。`snapshotRef` 还要求 `owner=="harness"`，他主归属的引用在查询前即拒（`law_check_ref_owner_invalid`）。
 
 ### 公共面
 
@@ -34,11 +38,15 @@
 
 ## 测试
 
-`tests/test_jusbench_business_contracts.py::LawCheckSnapshotTests`（9 项；真 `MatterStore`/CAS，全合成数据，无 mock）：两案件×两法律版本全流程（含重启回读、两案互不可见）、同键重放返回同快照且账本不增行、同键换内容拒绝、`expectedRevision` 竞争拒绝、跨案读写与不存在案件、机器快照复核字段恒空、`current/stale/unknown` 三态、字段合同逐项拒绝、`supersedes` 悬空引用、注册表绑定与未知名拒绝。
+`tests/test_jusbench_business_contracts.py::LawCheckSnapshotTests`（13 项；真 `MatterStore`/CAS，全合成数据，无 mock）：两案件×两法律版本全流程（含重启回读、两案互不可见）、同键重放返回同快照且账本不增行、同键换内容拒绝、`expectedRevision` 竞争拒绝、跨案读写与不存在案件、机器快照复核字段恒空、`current/stale/unknown` 三态、字段合同逐项拒绝、`supersedes` 悬空引用、注册表绑定与未知名拒绝；另有三条独立盲审后补的回归：跨案同名 object_id 不得把已前进的来源洗成 `current`、契约合法的超长 version 与枚举位塞 list/dict 必须是类型化拒绝而不是 `OverflowError`/`TypeError`、被手工改形的存储行报 `law_check_snapshot_row_invalid` 而不是崩。其中"引用谎称本案"一条按 `id` 与 `matterId` 反向组合写，删掉读 SQL 的 matter 过滤即失败。
+
+## 受保护面与授权记录
+
+AGENTS.md 把 verifier 与测试列为受保护面，本轮只动被迫项：`tools/verify/verify-harness.py`、`tools/verify/verify-s6-qc-finalization.py` 的 schema 钉值 11→12，以及 `tests/test_business_selection.py` 的版本断言（不改则门禁与迁移测试硬失败）。首次提交另两处越界已在复审后处理：往 `verify-harness.py` 建表探针里加 `law_check_snapshots` 已撤回（不属该验证器职责面）；`MigrationTests` 里"v12 新表要在既有 v9 根上落地"的断言保留（它正是本轮迁移本身的验收）。锁文件、`.env`、公共入口、五身份、`manuals/**`、路由、合同与 Git 历史未动。
 
 ## 边界如实
 
-- 本仓不落草案的 JSON Schema 资产；字段权威在主仓草案，两侧漂移时以草案为准修本仓。
+- 本仓不落草案的 JSON Schema 资产；字段权威在主仓草案，两侧漂移时以草案为准修本仓（freshness 对草案示例向量的分歧已单列，待 01/总控裁决）。
 - `freshness` 不是法律适用性判断，也不是法源效力核对结论；法源正文与效力状态由外部 KnowledgeProvider/codices 维护。
 - 02 卡 §02-4 的 **B03 发布消费门仍未实现**，01 的桥注册未做：两个新方法在产品侧可调用之前，"案件法律核对"联通只到本仓账本边界。
 - 本轮未 push、未打包、未激活；`rules/current-readiness.json` 保持 `BLOCKED`。

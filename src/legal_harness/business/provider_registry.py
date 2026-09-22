@@ -1,8 +1,10 @@
 """Explicit provider method registry for the harness W surface (0b freeze).
 
 The bridge (01) resolves a frozen method name to its bound callable through
-this registry — a closed dict, never getattr-on-arbitrary-names. Method names
-are the frozen 121-method contract; only provider=harness entries appear here.
+this registry — a closed dict, never getattr-on-arbitrary-names. This dict is
+only the provider=harness subset; the authoritative method list and its count
+are registered by 01/总控 against the contract draft, so no number is repeated
+here.
 """
 
 from __future__ import annotations

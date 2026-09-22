@@ -62,7 +62,7 @@ def main() -> int:
                 }
         for table in (
             "observation_events", "terminal_results", "task_plans",
-            "task_plan_decisions", "graph_revisions", "law_check_snapshots",
+            "task_plan_decisions", "graph_revisions",
         ):
             if table not in _tables:
                 errors.append(f"matter_store_table_missing:{table}")

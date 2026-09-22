@@ -107,11 +107,41 @@ _CONDITION_FIELDS = frozenset({"conditionId", "state", "factRefs", "explanation"
 _LEGAL_BASIS_FIELDS = frozenset({
     "ruleId", "sourceRef", "article", "officialUrl", "locator", "supportStatus",
 })
+_OVERALL_STATUSES = frozenset({"candidate", "pending_legal_review"})
+_DECISIONS = frozenset({"applicable", "inapplicable", "undetermined"})
+_PRESENTATIONS = frozenset({"normal_with_status", "demoted_with_status", "pending"})
+_CITATION_USES = frozenset({
+    "candidate_support", "historical_or_opposing_only", "pending_review",
+})
+_CONDITION_STATES = frozenset({"established", "negated", "unknown"})
+_SUPPORT_STATUSES = frozenset({
+    "verified_locator_only", "supported_after_review", "disputed", "unverified",
+})
+
+# Ledger objects whose revision this case owns outright. Freshness reads these
+# matter-scoped tables and never the globally keyed object_revisions id: two
+# matters may name the same object, and one case's write would otherwise make
+# another case's moved-on source look current again.
+_CASE_VERSIONED_SOURCES = {
+    "fact": ("case_facts", "fact_id"),
+    "issue": ("case_issues", "issue_id"),
+    "procedure_event": ("procedure_events", "procedure_event_id"),
+}
 _REF_VERSION_RE = re.compile(r"^[1-9][0-9]*$")
+# SQLite INTEGER bounds: a longer digit run is contract-legal but cannot be
+# bound as a revision, so it is refused as a bad version, not as an overflow.
+_REF_VERSION_MAX_DIGITS = 18
 
 
 def _require_text(value: Any, code: str) -> str:
     if not isinstance(value, str) or not value:
+        raise UnitsError(code)
+    return value
+
+
+def _require_enum(value: Any, allowed: frozenset[str], code: str) -> str:
+    _require_text(value, code)
+    if value not in allowed:
         raise UnitsError(code)
     return value
 
@@ -126,11 +156,12 @@ def _require_ref_list(refs: Any, path: str, matter_id: str, *, required: bool) -
 def _require_ref(ref: Any, path: str, matter_id: str) -> None:
     if not isinstance(ref, dict) or set(ref) != _REF_FIELDS:
         raise UnitsError(f"law_check_ref_fields_not_closed:{path}")
-    if ref["owner"] not in _REF_OWNERS:
-        raise UnitsError(f"ref_owner_unknown:{path}")
+    _require_enum(ref["owner"], _REF_OWNERS, f"ref_owner_unknown:{path}")
     _require_text(ref["kind"], f"law_check_ref_fields_not_closed:{path}")
     _require_text(ref["id"], f"law_check_ref_fields_not_closed:{path}")
-    if not isinstance(ref["version"], str) or not _REF_VERSION_RE.match(ref["version"]):
+    if (not isinstance(ref["version"], str)
+            or not _REF_VERSION_RE.match(ref["version"])
+            or len(ref["version"]) > _REF_VERSION_MAX_DIGITS):
         raise UnitsError(f"law_check_ref_version_invalid:{path}")
     if ref["digest"] is not None and not isinstance(ref["digest"], str):
         raise UnitsError(f"law_check_ref_fields_not_closed:{path}")
@@ -166,8 +197,8 @@ def _validate_law_check_snapshot(snapshot: Any, matter_id: str) -> dict[str, Any
     _require_ref_list(snapshot["ruleVersionRefs"], "rule_version_refs", matter_id, required=True)
     _require_ref_list(snapshot["procedureEventRefs"], "procedure_event_refs", matter_id,
                       required=False)
-    if snapshot["overallStatus"] not in {"candidate", "pending_legal_review"}:
-        raise UnitsError("law_check_overall_status_invalid")
+    _require_enum(snapshot["overallStatus"], _OVERALL_STATUSES,
+                  "law_check_overall_status_invalid")
     if snapshot["outputLabel"] != LAW_CHECK_OUTPUT_LABEL:
         raise UnitsError("law_check_output_label_invalid")
     if snapshot["reviewDecisionRef"] is not None:
@@ -193,16 +224,11 @@ def _validate_assessment(assessment: Any, matter_id: str) -> None:
     _require_text(assessment["conceptId"], "law_check_assessment_invalid")
     _require_text(assessment["reasonCode"], "law_check_assessment_invalid")
     _require_ref(assessment["ruleVersionRef"], "ruleVersionRef", matter_id)
-    if assessment["decision"] not in {"applicable", "inapplicable", "undetermined"}:
-        raise UnitsError("law_check_decision_invalid")
+    _require_enum(assessment["decision"], _DECISIONS, "law_check_decision_invalid")
     if assessment["reviewStatus"] != "pending_lawyer_review":
         raise UnitsError("law_check_review_status_invalid")
-    if assessment["presentation"] not in {"normal_with_status", "demoted_with_status", "pending"}:
-        raise UnitsError("law_check_presentation_invalid")
-    if assessment["citationUse"] not in {
-        "candidate_support", "historical_or_opposing_only", "pending_review",
-    }:
-        raise UnitsError("law_check_citation_use_invalid")
+    _require_enum(assessment["presentation"], _PRESENTATIONS, "law_check_presentation_invalid")
+    _require_enum(assessment["citationUse"], _CITATION_USES, "law_check_citation_use_invalid")
     if not isinstance(assessment["conditions"], list) or not assessment["conditions"]:
         raise UnitsError("law_check_conditions_invalid")
     for condition in assessment["conditions"]:
@@ -223,8 +249,7 @@ def _validate_condition(condition: Any, matter_id: str) -> None:
     _require_fields(condition, set(_CONDITION_FIELDS), set(_CONDITION_FIELDS))
     _require_text(condition["conditionId"], "law_check_condition_invalid")
     _require_text(condition["explanation"], "law_check_condition_invalid")
-    if condition["state"] not in {"established", "negated", "unknown"}:
-        raise UnitsError("law_check_condition_state_invalid")
+    _require_enum(condition["state"], _CONDITION_STATES, "law_check_condition_state_invalid")
     _require_ref_list(condition["factRefs"], "condition_fact_refs", matter_id, required=False)
 
 
@@ -237,10 +262,7 @@ def _validate_legal_basis(basis: Any, matter_id: str) -> None:
     _require_text(basis["locator"], "law_check_legal_basis_invalid")
     if not isinstance(basis["officialUrl"], str) or not basis["officialUrl"].startswith("https://"):
         raise UnitsError("law_check_basis_url_invalid")
-    if basis["supportStatus"] not in {
-        "verified_locator_only", "supported_after_review", "disputed", "unverified",
-    }:
-        raise UnitsError("law_check_basis_support_invalid")
+    _require_enum(basis["supportStatus"], _SUPPORT_STATUSES, "law_check_basis_support_invalid")
     _require_ref(basis["sourceRef"], "legalBasis.sourceRef", matter_id)
 
 
@@ -3058,6 +3080,8 @@ class HarnessUnits:
         revision = None
         if snapshot_ref is not None:
             _require_ref(snapshot_ref, "snapshotRef", matter_id)
+            if snapshot_ref["owner"] != "harness":
+                raise UnitsError("law_check_ref_owner_invalid")
             if snapshot_ref["kind"] != LAW_CHECK_SNAPSHOT_KIND:
                 raise UnitsError("law_check_ref_kind_invalid")
             snapshot_id = snapshot_ref["id"]
@@ -3080,6 +3104,12 @@ class HarnessUnits:
             snapshot = json.loads(row["snapshot_json"])
             if _digest(snapshot) != row["snapshot_sha256"]:
                 raise UnitsError(f"law_check_snapshot_digest_drift:{row['snapshot_id']}")
+            # The freshness walk reads the stored structure, so a row that no
+            # longer satisfies the contract is reported, never KeyError'd.
+            try:
+                _validate_law_check_snapshot(snapshot, matter_id)
+            except UnitsError as error:
+                raise UnitsError(f"law_check_snapshot_row_invalid:{error}") from error
             head = connection.execute(
                 "SELECT MAX(revision) AS revision FROM law_check_snapshots"
                 " WHERE matter_id=? AND snapshot_id=?",
@@ -3113,13 +3143,31 @@ def _law_check_freshness(connection: sqlite3.Connection, snapshot: dict[str, Any
             # authority the case ledger does not maintain: no in-ledger change
             # evidence, so they neither confirm nor deny currency.
             continue
-        source = connection.execute(
-            "SELECT revision, state, matter_id FROM object_revisions WHERE object_id=?",
+        source = _CASE_VERSIONED_SOURCES.get(ref["kind"])
+        if source is None:
+            unverifiable = True
+            continue
+        table, id_column = source
+        top = connection.execute(
+            f"SELECT MAX(revision) AS revision FROM {table}"
+            f" WHERE matter_id=? AND {id_column}=?",
+            (matter_id, ref["id"]),
+        ).fetchone()
+        if top["revision"] is None:
+            unverifiable = True
+            continue
+        if int(top["revision"]) > int(ref["version"]):
+            return "stale"
+        # Withdrawal marks the ledger row non-active. That row is keyed by id
+        # alone, so a foreign claim is ignored and only an in-case non-active
+        # state reports stale: the residual risk is a false "stale", never a
+        # false "current".
+        lifecycle = connection.execute(
+            "SELECT state, matter_id FROM object_revisions WHERE object_id=?",
             (ref["id"],),
         ).fetchone()
-        if source is None or source["matter_id"] != matter_id:
-            unverifiable = True
-        elif source["state"] != "active" or int(source["revision"]) > int(ref["version"]):
+        if (lifecycle is not None and lifecycle["matter_id"] == matter_id
+                and lifecycle["state"] != "active"):
             return "stale"
     return "unknown" if unverifiable else "current"
 
