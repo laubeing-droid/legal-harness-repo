@@ -41,11 +41,11 @@
 - B05 只到本仓账本边界：主仓桥（01）对 `harness.save_law_check_snapshot`/
   `harness.read_law_check_snapshot` 的登记与 02 卡 §02-4 的 B03 发布消费门仍未实现，
   产品侧"案件法律核对"在桥登记前不可调用这两个方法。
-- B05 留下一条需 01/总控裁决的草案分歧：忠实重放 `plan-v4.2-runtime-contracts.json`
-  的 `synthetic-case-*` 向量时，`savedResult` 与 `readResult.snapshot` 逐字段一致，
-  只有 `freshness` 本仓返回 `unknown`（该向量的 `factRefs` 指向任何账本都不存在的合成
-  事实，按"证据缺失=UNKNOWN、fail-closed"通则不判最新），示例写 `current`。
-  要草案补 `freshness` 判定语义，还是要本仓改成"查无记录即视为未变化"，需明示。
+- B05 的草案分歧已裁决（2026-09-23，选 A1）：主仓草案 `x-state-rules.snapshot` 补
+  "case-owned 引用在本案账内查无在账记录报 unknown、不判 current（证据缺失
+  fail-closed）"语义，同名 md §4.1 读回语义同步（主仓 `jusbench-repo` 提交 `bfafaf6`）。
+  本仓实现即该语义，零代码改动；`test_freshness_states_current_stale_unknown`
+  继续钉住该行为。
 - 真实 JC 尚未声明 `jc-business-root/1`：业务求值与 verify-only 的正向生产路径未与真实
   JC 走通，集成测试当前验证显式未支持路径；待第一路 JC 侧任务交付后闭合。
 - 双仓安装 wheel 的整机端到端联调（篡改/恢复/并发全套真实日志）待 JC 侧产物就绪后执行。

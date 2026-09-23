@@ -50,3 +50,10 @@ AGENTS.md 把 verifier 与测试列为受保护面，本轮只动被迫项：`to
 - `freshness` 不是法律适用性判断，也不是法源效力核对结论；法源正文与效力状态由外部 KnowledgeProvider/codices 维护。
 - 02 卡 §02-4 的 **B03 发布消费门仍未实现**，01 的桥注册未做：两个新方法在产品侧可调用之前，"案件法律核对"联通只到本仓账本边界。
 - 本轮未 push、未打包、未激活；`rules/current-readiness.json` 保持 `BLOCKED`。
+
+## 后记：草案分歧已裁决（2026-09-23）
+
+01/总控裁决选 A1：主仓草案 `x-state-rules.snapshot` 补"case-owned 引用查无在账
+记录报 unknown、不判 current（证据缺失 fail-closed）"语义，同名 md §4.1 读回语义
+同步（主仓 `jusbench-repo` 提交 `bfafaf6`，草案 27 项结构测试绿）。本仓实现与该语义
+一致，零改动；上文两处"待 01/总控裁决"就此关闭。

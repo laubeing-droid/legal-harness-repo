@@ -4,6 +4,8 @@
 
 - 当前事实入口：本文件。
 - 2026-09-23：B05 案件核对快照账落地（02 卡 §02-4）：MatterStore schema v11→v12 增量新表 `law_check_snapshots`，新增两个 harness 公开方法 `save_law_check_snapshot`/`read_law_check_snapshot`——CommandKey 幂等（同键同内容重放同快照、同键异内容拒绝）、revision 只追加不覆盖、旧版本永远可回读、跨案件引用一律 `scope_mismatch`、机器快照 `reviewDecisionRef` 恒空、读回三态 `current/stale/unknown` 只报账本可证明的来源状态；字段定义取自主仓 plan-v4.2 运行草案，桥注册与 B03 发布门仍未实现（见下方该日记录）。
+- 2026-09-23：3A freshness 裁决落账（草案 A1）：主仓草案补"查无在账记录→unknown"
+  语义（主仓 `jusbench-repo` 提交 `bfafaf6`），本仓实现、测试零改动（见下方该日记录）。
 - 2026-09-17：JusBench v3 数学下游定向修复（H-01～H-06 + B-01）：`render_delivery_docx` 显式 segment→ruling 配对（zip 静默截短改类型化拒绝）、受保护字段按字段身份投影到真实导出、`segment_sha256_prefix` 伪哈希改真 SHA-256 并撤正文预览（schema v2 + 旧 witness 只读识别）、`load_final_contracts` 四态证据（missing/mismatch/verified + 检出固定源 HEAD blob 验证/工作树脏态记录 + 产品内最小合同资产离线解析 + run 35124268367 同主体证据单列登记）、H-05 纯检查接入唯一主链（MatterStore 修订点 P04 聚合 + FinalizationService prepare/commit 检查-交付摘要绑定，不建第二权威）、H-06 双进程真并发定稿/选择竞争与 rename 后崩溃恢复（三个真实竞争窗口修为类型化拒绝：rename FileNotFoundError/PermissionError、staging 消失、迟到者回滚他人已交付文件）（见下方该日记录）。
 - 2026-09-14：ROOT07 数学仓契约绑定落地：legal-math-modeling 固定 ref（`5084f25e`，run `34797682659`）接入托管/CAS任务修订/DOCX定稿/并发定稿（`integrations/lmm/` 契约镜像），CI 四 workflow 全绿 + LMM Integration 真跨仓链路通过；同轮修复四类存量 CI 故障（浅克隆基线、生成物 CRLF 漂移、托管守卫测试宿主依赖、fitz 缺依赖）（见下方该日记录）。
 - 2026-09-11：Route-1 业务根消费侧落地：CI 历史基线修复、MatterStore schema v10（v9 增量迁移保留旧数据）、I0 宿主保管/选择指针/原子业务终局、类型化 I0 输入、知识包版本不可变+整记录快照+退休 overlay、JC 业务能力协商与 verify-only、双文件交付链、业务结果投影、BUSINESS 复用域、版本元组报告（见下方该日记录）。
@@ -32,6 +34,14 @@
 - 与草案示例的已知分歧（待 01/总控裁决）：忠实重放 `x-case-examples.synthetic-case-*` 时 `savedResult` 与 `readResult.snapshot` 逐字段一致，只有 `freshness` 本仓返回 `unknown`、示例写 `current`——该向量的 `factRefs` 指向任何账本都不存在的合成事实，按"证据缺失=UNKNOWN、fail-closed"通则不判最新；行为已在测试钉住。
 - 受保护面边界：verifier 只动 schema 钉值（不改则门禁硬失败）；首提交往 `verify-harness.py` 建表探针加的 `law_check_snapshots` 属越界，已撤回。
 - 边界如实：本仓不落草案 JSON Schema 资产，字段权威在主仓草案；`freshness` 不是法律适用性判断也不是法源效力结论；02 卡 §02-4 的 B03 发布消费门与 01 桥注册未实现，产品可调用前"案件法律核对"只联通到本仓账本；本轮未 push、未打包、未激活。详见 `docs/upgrades/20260923-b05-law-check-snapshot.md`。
+
+## 2026-09-23 — 3A freshness 裁决落账（草案 A1，本仓零代码改动）
+
+- 01/总控裁决选 A1：主仓 `plan-v4.2-runtime-contracts.json` 的 `x-state-rules.snapshot`
+  补"case-owned reference absent from the in-ledger case record reports unknown,
+  never current (fail-closed)"，同名 md §4.1 读回语义同步（主仓提交 `bfafaf6`，草案
+  27 项结构测试绿）。本仓"查无记录报 unknown"即草案语义，实现与测试零改动；
+  B05 记录中两处"待 01/总控裁决"就此关闭（见该文档后记）。
 
 ## 2026-09-17 — JusBench v3 数学下游定向修复（H-01～H-06 + B-01）
 
