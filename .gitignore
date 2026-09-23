@@ -48,3 +48,8 @@ Microsoft/Windows/PowerShell/ModuleAnalysisCache
 
 # local working artifacts (install receipts, scratch state; never enters the repo)
 work/
+
+# Python packaging artifacts (in-tree copies go stale fast; never import from
+# build/lib or site-packages of an old install - always the working tree src/)
+build/
+*.egg-info/
