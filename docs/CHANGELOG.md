@@ -6,6 +6,10 @@
 - 2026-09-23：B05 案件核对快照账落地（02 卡 §02-4）：MatterStore schema v11→v12 增量新表 `law_check_snapshots`，新增两个 harness 公开方法 `save_law_check_snapshot`/`read_law_check_snapshot`——CommandKey 幂等（同键同内容重放同快照、同键异内容拒绝）、revision 只追加不覆盖、旧版本永远可回读、跨案件引用一律 `scope_mismatch`、机器快照 `reviewDecisionRef` 恒空、读回三态 `current/stale/unknown` 只报账本可证明的来源状态；字段定义取自主仓 plan-v4.2 运行草案，桥注册与 B03 发布门仍未实现（见下方该日记录）。
 - 2026-09-23：3A freshness 裁决落账（草案 A1）：主仓草案补"查无在账记录→unknown"
   语义（主仓 `jusbench-repo` 提交 `bfafaf6`），本仓实现、测试零改动（见下方该日记录）。
+- 2026-09-19：0b 步骤与 §3.2 账本机制基线（补记）：HarnessUnits 真持久化、schema v11
+  增量迁移（`object_revisions`/`object_dependencies` + `command_tx` 原子提交）、C13
+  引用标签门、`seed_dispatch_run` 桥播种与 wheel 修复——该波当时未入账，B05 构建于其上
+  （见下方该日记录）。
 - 2026-09-17：JusBench v3 数学下游定向修复（H-01～H-06 + B-01）：`render_delivery_docx` 显式 segment→ruling 配对（zip 静默截短改类型化拒绝）、受保护字段按字段身份投影到真实导出、`segment_sha256_prefix` 伪哈希改真 SHA-256 并撤正文预览（schema v2 + 旧 witness 只读识别）、`load_final_contracts` 四态证据（missing/mismatch/verified + 检出固定源 HEAD blob 验证/工作树脏态记录 + 产品内最小合同资产离线解析 + run 35124268367 同主体证据单列登记）、H-05 纯检查接入唯一主链（MatterStore 修订点 P04 聚合 + FinalizationService prepare/commit 检查-交付摘要绑定，不建第二权威）、H-06 双进程真并发定稿/选择竞争与 rename 后崩溃恢复（三个真实竞争窗口修为类型化拒绝：rename FileNotFoundError/PermissionError、staging 消失、迟到者回滚他人已交付文件）（见下方该日记录）。
 - 2026-09-14：ROOT07 数学仓契约绑定落地：legal-math-modeling 固定 ref（`5084f25e`，run `34797682659`）接入托管/CAS任务修订/DOCX定稿/并发定稿（`integrations/lmm/` 契约镜像），CI 四 workflow 全绿 + LMM Integration 真跨仓链路通过；同轮修复四类存量 CI 故障（浅克隆基线、生成物 CRLF 漂移、托管守卫测试宿主依赖、fitz 缺依赖）（见下方该日记录）。
 - 2026-09-11：Route-1 业务根消费侧落地：CI 历史基线修复、MatterStore schema v10（v9 增量迁移保留旧数据）、I0 宿主保管/选择指针/原子业务终局、类型化 I0 输入、知识包版本不可变+整记录快照+退休 overlay、JC 业务能力协商与 verify-only、双文件交付链、业务结果投影、BUSINESS 复用域、版本元组报告（见下方该日记录）。
@@ -42,6 +46,27 @@
   never current (fail-closed)"，同名 md §4.1 读回语义同步（主仓提交 `bfafaf6`，草案
   27 项结构测试绿）。本仓"查无记录报 unknown"即草案语义，实现与测试零改动；
   B05 记录中两处"待 01/总控裁决"就此关闭（见该文档后记）。
+
+## 2026-09-19 — 0b 步骤与 §3.2 账本机制基线（事后补记：该波当时未入账，B05 即构建于此基线）
+
+- `8163f323` 0b steps 1+8+9：HarnessUnits 真持久化（W05–W15f 事实/争点/程序事件/
+  机器决定/工时）+ IFC-1 摄入 + 显式 provider registry。
+- `b2291852` 0b steps 2/3/6：schema v11 增量迁移（§3.2.2，9→10→11 幂等已验）：
+  `object_revisions`（object_id 全局键版本对象）与 `object_dependencies` 两表；
+  `command_tx` 原子提交（§3.2.3，六组红绿）。
+- `d9213c71` 0b steps 10–15：C13 引用标签门进 commit_formal；V4 lcr.jc-source-packet
+  场景映射（assumptions 永不为 facts）等。
+- `7a7bb344` `seed_dispatch_run` 公开桥播种（同链起步、就绪节点浮出）；create_matter
+  对不存在目标的授权化（§0b.2）；propose_materials 外部 Ref 解析端口。
+- `42a86e8f` wheel 组合内 `seed_dispatch_run` 阻塞修复：`_resources.py`（dev 仓 rules
+  权威 + 打包快照回退），102 份 rules 随包并同步守卫。
+- `b8da88f2` 并发/主链测试文件白名单登记（§1.3）+ pre-commit/pre-push 钩子 GIT_* 消毒。
+- `6182d371` M2 渲染发现修复：save_answers fills 字节入 CAS（消除 dangling fillsRef）；
+  render_template 的 object_revisions 行用冻结状态词表；C13 formal 扫描透镜改 w:p
+  itertext 以覆盖 content control。
+- 补记说明：本波落在 2026-09-17（lmm）与 2026-09-23（B05）两条记录之间，当时未写
+  CHANGELOG；B05 的 schema v11→v12 与 freshness 判据均以此为基线。行为事实以各提交
+  与代码为准。
 
 ## 2026-09-17 — JusBench v3 数学下游定向修复（H-01～H-06 + B-01）
 
