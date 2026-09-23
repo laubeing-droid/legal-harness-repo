@@ -23,6 +23,8 @@
 - [工程规则](../AGENTS.md)：受保护面、验证命令和发布边界。
 - [当前 Changelog](CHANGELOG.md)：现行事实索引和近期变更。
 - [当前 HANDOFF](HANDOFF.md)：检查点、外部阻断和下一执行面。
+- [zcode 接手点](HANDOFF-zcode-20260923.md)：B05 收口后的已验事实、不要顺手改的语义、
+  四条待办待决（含一条需 01/总控裁决的草案分歧）与本机实测坑。
 - [Route-1 业务根消费侧落地](upgrades/20260911-route1-business-consumer.md)：I0 宿主保管、
   schema v10 迁移、业务交付链与能力协商的本轮差量和未闭合项。
 - [ROOT07 数学仓契约绑定](upgrades/20260914-root07-lmm-integration.md)：legal-math-modeling
